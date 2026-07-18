@@ -1,0 +1,7 @@
+﻿services:
+  mediatrackertelegrambot:
+    image: mediatrackertelegrambot
+    build:
+      context: .
+      dockerfile: MediaTrackerTelegramBot/Dockerfile
+
