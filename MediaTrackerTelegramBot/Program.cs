@@ -1,5 +1,7 @@
-﻿using MediaTrackerTelegramBot.Features.TelegramWorker;
+﻿using MediaTrackerTelegramBot.DB;
+using MediaTrackerTelegramBot.Features.TelegramWorker;
 using MediaTrackerTelegramBot.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -37,6 +39,13 @@ serviceCollection.AddHostedService<TelegramWorker>();
 // add features
 serviceCollection.AddTelegramWorkerFeature();
 
+// db
+serviceCollection.AddDbContext<BotContext>(options =>
+{
+	options.UseNpgsql(settings.ConnectionStrings.BotContext, b => b.MigrationsAssembly("MediaTrackerTelegramBot.DB"));
+});
+
 // start
 using var host = builder.Build();
+DatabaseMigration.ApplyDatabaseMigrations(host.Services);
 await host.RunAsync();

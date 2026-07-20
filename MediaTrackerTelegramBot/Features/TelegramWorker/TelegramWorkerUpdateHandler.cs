@@ -1,13 +1,18 @@
-using System.Diagnostics.Tracing;
+using System.Text.Json;
+using MediaTrackerTelegramBot.DB;
+using MediaTrackerTelegramBot.DB.Entities;
+using MediaTrackerTelegramBot.DB.Enums;
 using MediaTrackerTelegramBot.Models;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
+using Telegram.Bot.Types.ReplyMarkups;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 
-public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> logger)
+public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> logger, IServiceProvider services)
 {
 	public async Task HandleUpdateAsync(
 		ITelegramBotClient botClient, 
@@ -42,6 +47,9 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 				{ ChannelPost : {} message } => 
 					HandleMessageAsync(botClient, message, cancellationToken),
 				
+				{ CallbackQuery: { Data: {} data, Message.Chat: {} chat, Id : {} callbackQueryId}} => 
+					HandleCallbackQueryWithDataAsync(botClient, chat.Id, chat.Title ?? chat.Username!, data, callbackQueryId, cancellationToken),
+				
 				{ Type: UpdateType.MyChatMember } => 
 					IgnoreUpdate(update),
 				_ => 
@@ -50,7 +58,7 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 		}
 		catch (Exception e)
 		{
-			logger.LogError(e, "failed to handle tg update");
+			logger.LogError(e, $"failed to handle tg update {update.Type}");
 			throw;
 		}
 	}
@@ -85,18 +93,28 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 			OriginalDate = message.ForwardDate ?? message.Date,
 		};
 		
-		// todo:
-		// send to api
-		await botClient.SendMessage(message.Chat.Id, 
-			$"title: {model.Title}\n" +
-			$"postLink: {model.PostLink}\n" +
-			$"channelId: {model.ChannelId}\n" +
-			$"channelName: {model.ChannelName}\n" +
-			$"forwardedDate: {model.ForwardedDate}\n" +
-			$"originalDate: {model.OriginalDate}\n" +
-			$"tags: \n{string.Join("\n", model.Tags)}\n" +
-			$"links: \n{string.Join("\n", model.Links)}\n", 
-			cancellationToken: cancellationToken);
+		using var scope = services.CreateScope();
+		var dbContext = scope.ServiceProvider.GetRequiredService<BotContext>();
+		
+		var chatRecord = dbContext.ChatConfigs.FirstOrDefault(c => c.ChatId == message.Chat.Id);
+		if (chatRecord is not null && chatRecord.Role != ChatRole.Default)
+		{
+			// todo:
+			// send to api
+		}
+		else
+		{
+			await botClient.SendMessage(message.Chat.Id, 
+				$"title: {model.Title}\n" +
+				$"postLink: {model.PostLink}\n" +
+				$"channelId: {model.ChannelId}\n" +
+				$"channelName: {model.ChannelName}\n" +
+				$"forwardedDate: {model.ForwardedDate}\n" +
+				$"originalDate: {model.OriginalDate}\n" +
+				$"tags: \n{string.Join("\n", model.Tags)}\n" +
+				$"links: \n{string.Join("\n", model.Links)}\n", 
+				cancellationToken: cancellationToken);
+		}
 	}
 
 	private static string GetTitle(Message message, string backupValue)
@@ -112,9 +130,7 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 			return backupValue;
 		}
 		
-		var title = GetEntityText(text, firstHashtag)[1..].Replace('_', ' ');
-
-		return title;
+		return GetEntityText(text, firstHashtag)[1..].Replace('_', ' ');
 	}
 
 	private static List<MessageEntity> GetMessageEntities(Message message) => message switch
@@ -130,28 +146,112 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 
 	private static string GetEntityText(string text, MessageEntity entity) => 
 		text.Substring(entity.Offset, entity.Length);
+	
+	private async Task HandleCallbackQueryWithDataAsync(
+		ITelegramBotClient botClient, 
+		long chatId, 
+		string chatName, 
+		string data, 
+		string callbackQueryId, 
+		CancellationToken cancellationToken)
+	{
+		if (data == "Cancel")
+		{
+			await botClient.AnswerCallbackQuery(callbackQueryId, cancellationToken: cancellationToken);
+			return;
+		}
+		
+		var role = JsonSerializer.Deserialize<SetRoleData>(data);
+		if (role is null)
+		{
+			logger.LogError($"invalid callback data {data}");
+			return;
+		}
+			
+		using var scope = services.CreateScope();
+		var dbContext = scope.ServiceProvider.GetRequiredService<BotContext>();
+		
+		var chatRecord = dbContext.ChatConfigs.FirstOrDefault(c => c.ChatId == chatId);
+		if (chatRecord is not null)
+			chatRecord.Role = role.Role;
+		else
+			dbContext.ChatConfigs.Add(new ChatConfig { ChatId = chatId, Role = role.Role, ChatName = chatName });
+		
+		await dbContext.SaveChangesAsync(cancellationToken);
+		
+		await botClient.AnswerCallbackQuery(callbackQueryId, cancellationToken: cancellationToken);
+		await botClient.SendMessage(chatId, $"chat role set to {role.Role}", cancellationToken: cancellationToken);
+	}
 
-	private static Task IgnoreUpdate(Update update) => 
-		Task.CompletedTask;
+
+	private Task IgnoreUpdate(Update update)
+	{
+		logger.LogInformation($"ignoring update {update.Type}");
+		return Task.CompletedTask;
+	}
 
 	private static Task HandleRestAsync(ITelegramBotClient botClient, Update update, CancellationToken cancellationToken)
 	{
 		throw new NotImplementedException();
 	}
 
-	private static Task HandleMessageAsync(
+	private Task HandleMessageAsync(
 		ITelegramBotClient botClient, 
 		Message message, 
 		CancellationToken cancellationToken)
 	{
+		if (message.Text?.StartsWith("/setChatRole") == true)
+		{
+			var chatId = message.Chat.Id;
+			
+			botClient.SendMessage(
+				chatId, 
+				"Select chat role:", 
+				replyMarkup: GenerateReplyMarkup(), 
+				cancellationToken: cancellationToken);
+		}
+		else if (message.Text?.StartsWith("/getChatRole") == true)
+		{
+			using var scope = services.CreateScope();
+			var dbContext = scope.ServiceProvider.GetRequiredService<BotContext>();
+
+			var chat = dbContext.ChatConfigs.FirstOrDefault(c => c.ChatId == message.Chat.Id);
+
+			var reply = chat is null 
+				? "chat is not registered, equal to default role" 
+				: $"chat role: {chat.Role}";
+			
+			botClient.SendMessage(message.Chat.Id, reply, cancellationToken: cancellationToken);
+		}
+		
 		return Task.CompletedTask;
 	}
 
-	public async Task HandleErrorAsync(
+	private static InlineKeyboardMarkup GenerateReplyMarkup()
+	{
+		var availableRoles = Enum.GetValues<ChatRole>();
+			
+		var markup = availableRoles
+			.Select(r => new List<InlineKeyboardButton>
+			{
+				InlineKeyboardButton.WithCallbackData(
+					Enum.GetName(r) ?? "noname", 
+					JsonSerializer.Serialize(new SetRoleData(r)))
+			})
+			.ToList();
+		markup.Add([InlineKeyboardButton.WithCallbackData("Cancel", "cancel")]);
+		
+		return new InlineKeyboardMarkup(markup);
+	}
+
+	public Task HandleErrorAsync(
 		ITelegramBotClient botClient, 
 		Exception exception, 
 		CancellationToken cancellationToken)
 	{
-		throw new NotImplementedException();
+		logger.LogError(exception, "error handling update");
+		return Task.CompletedTask;
 	}
+
+	private record SetRoleData(ChatRole Role, string Type = "setRole");
 }
