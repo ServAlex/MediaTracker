@@ -20,8 +20,30 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 			{
 				{ Message : { ForwardFromChat: {} originChat, ForwardFromMessageId: {} messageId} message} => 
 					HandleForwardedAsync(botClient, message, originChat, messageId, cancellationToken),
+				{ ChannelPost : { ForwardFromChat: {} originChat, ForwardFromMessageId: {} messageId} message} =>
+					HandleForwardedAsync(botClient, message, originChat, messageId, cancellationToken),
+				
+				{ 
+					Message: 
+					{ Type: MessageType.NewChatTitle or MessageType.NewChatPhoto } or 
+					{ Type: MessageType.NewChatMembers } or
+					{ Type: MessageType.GroupChatCreated or MessageType.ChannelChatCreated } 
+				} or { 
+					ChannelPost: 
+					{ Type: MessageType.NewChatTitle or MessageType.NewChatPhoto } or 
+					{ Type: MessageType.NewChatMembers } or
+					{ Type: MessageType.GroupChatCreated or MessageType.ChannelChatCreated } 
+				}
+					=>
+					IgnoreUpdate(update),
+				
 				{ Message : {} message } => 
 					HandleMessageAsync(botClient, message, cancellationToken),
+				{ ChannelPost : {} message } => 
+					HandleMessageAsync(botClient, message, cancellationToken),
+				
+				{ Type: UpdateType.MyChatMember } => 
+					IgnoreUpdate(update),
 				_ => 
 					HandleRestAsync(botClient, update, cancellationToken)
 			});
@@ -108,18 +130,21 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 
 	private static string GetEntityText(string text, MessageEntity entity) => 
 		text.Substring(entity.Offset, entity.Length);
-	
 
-	private async Task HandleRestAsync(ITelegramBotClient botClient, Update update, CancellationToken cancellationToken)
+	private static Task IgnoreUpdate(Update update) => 
+		Task.CompletedTask;
+
+	private static Task HandleRestAsync(ITelegramBotClient botClient, Update update, CancellationToken cancellationToken)
 	{
 		throw new NotImplementedException();
 	}
 
-	private async Task HandleMessageAsync(
+	private static Task HandleMessageAsync(
 		ITelegramBotClient botClient, 
 		Message message, 
 		CancellationToken cancellationToken)
 	{
+		return Task.CompletedTask;
 	}
 
 	public async Task HandleErrorAsync(
