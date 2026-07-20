@@ -47,8 +47,8 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 		{
 			Title = GetTitle(message, link),
 			PostLink = link,
-			ChannelId = originChat.Id,
-			ChannelName = originChat.Username!,
+			ChannelId = originChat.Username!,
+			ChannelName = originChat.Title ?? originChat.Username!,
 			Tags = text is null ? [] : 
 				GetMessageEntities(message)
 				.Where(e => e.Type == MessageEntityType.Hashtag)

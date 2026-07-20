@@ -7,7 +7,7 @@ public class ReleaseFromTelegram
 	public List<string> Tags { get; set; } = [];
 	public required string PostLink { get; set; }
 	public required string ChannelName { get; set; }
-	public long ChannelId { get; set; }
+	public required string ChannelId { get; set; }
 	public List<string> Links { get; set; } = [];
 	public DateTime ForwardedDate { get; set; }
 	public DateTime OriginalDate { get; set; }
