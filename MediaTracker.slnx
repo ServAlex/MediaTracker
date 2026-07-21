@@ -2,6 +2,7 @@
   <Folder Name="/Solution Items/">
     <File Path="compose.yaml" />
   </Folder>
+  <Project Path="MediaTrackerCore.DB/MediaTrackerCore.DB.csproj" />
   <Project Path="MediaTrackerCore/MediaTrackerCore.csproj" />
   <Project Path="MediaTrackerTelegramBot.DB/MediaTrackerTelegramBot.DB.csproj" />
   <Project Path="MediaTrackerTelegramBot/MediaTrackerTelegramBot.csproj" />

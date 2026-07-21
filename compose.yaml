@@ -1,16 +1,16 @@
 ﻿services:
-  mediatrackertelegrambot:
-    image: mediatrackertelegrambot
+  telegram_bot:
+    image: media_tracker_telegram_bot
     build:
       context: .
       dockerfile: MediaTrackerTelegramBot/Dockerfile
     environment:
       - DOTNET_ENVIRONMENT=Development
     depends_on:
-      - db
+      - bot_db
       - core
 
-  db:
+  bot_db:
     image: postgres:18.4-alpine
     restart: unless-stopped
     container_name: mediatrackertelegrambot_pg
@@ -23,7 +23,7 @@
       - ./dbdata:/var/lib/postgresql
   
   core:
-    image: mediatrackercore
+    image: media_tracker_core
     build:
       context: .
       dockerfile: MediaTrackerCore/Dockerfile
@@ -32,3 +32,17 @@
     ports:
       - '8081:8081'
       - '8080:8080'
+    depends_on:
+      - core_db
+
+  core_db:
+    image: postgres:18.4-alpine
+    restart: unless-stopped
+    container_name: mediatrackercore_pg
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - '5433:5432'
+    volumes:
+      - ./dbdata:/var/lib/postgresql

@@ -1,10 +1,28 @@
+using MediaTrackerCore.DB;
+using MediaTrackerCore.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+
+var settings = builder.Configuration.Get<Configuration>();
+if (settings is null)
+{
+	throw new Exception("Configuration is null");
+}
+
+builder.Services.AddDbContext<CoreContext>(options =>
+{
+	options.UseNpgsql(settings.ConnectionStrings.CoreContext, b => b.MigrationsAssembly("MediaTrackerCore.DB"));
+});
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+DatabaseMigration.ApplyDatabaseMigrations(app.Services);
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -12,7 +30,17 @@ if (app.Environment.IsDevelopment())
 	app.MapOpenApi();
 }
 
+
 app.UseHttpsRedirection();
+
+
+
+
+
+
+
+
+
 
 var summaries = new[]
 {

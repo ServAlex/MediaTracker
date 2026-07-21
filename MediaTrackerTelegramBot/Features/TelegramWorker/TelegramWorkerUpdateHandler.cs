@@ -104,6 +104,8 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 		}
 		else
 		{
+			// todo:
+			// get status
 			await botClient.SendMessage(message.Chat.Id, 
 				$"title: {model.Title}\n" +
 				$"postLink: {model.PostLink}\n" +
