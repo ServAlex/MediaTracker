@@ -1,0 +1,6 @@
+@MediaTrackerCore_HostAddress = http://localhost:5040
+
+GET {{MediaTrackerCore_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

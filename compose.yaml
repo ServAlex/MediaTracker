@@ -8,6 +8,7 @@
       - DOTNET_ENVIRONMENT=Development
     depends_on:
       - db
+      - core
 
   db:
     image: postgres:18.4-alpine
@@ -20,3 +21,14 @@
       - '5432:5432'
     volumes:
       - ./dbdata:/var/lib/postgresql
+  
+  core:
+    image: mediatrackercore
+    build:
+      context: .
+      dockerfile: MediaTrackerCore/Dockerfile
+    environment:
+      - DOTNET_ENVIRONMENT=Development
+    ports:
+      - '8081:8081'
+      - '8080:8080'
