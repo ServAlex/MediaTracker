@@ -20,7 +20,7 @@
     ports:
       - '5432:5432'
     volumes:
-      - ./dbdata:/var/lib/postgresql
+      - ./dbdata/bot:/var/lib/postgresql
   
   core:
     image: media_tracker_core
@@ -45,4 +45,4 @@
     ports:
       - '5433:5432'
     volumes:
-      - ./dbdata:/var/lib/postgresql
+      - ./dbdata/core:/var/lib/postgresql
