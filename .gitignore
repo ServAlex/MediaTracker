@@ -8,3 +8,4 @@ riderModule.iml
 *.user
 appsettings.Development.json
 dbdata/
+**/__pycache__/
