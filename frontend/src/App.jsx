@@ -9,15 +9,16 @@ export default function App() {
   const [query, setQuery] = useState('')
   const [editingItem, setEditingItem] = useState(null) // null = "add" mode
   const [error, setError] = useState(null)
+  const [status, setStatus] = useState(null)
 
   // useCallback so this function has a stable identity across renders -
   // otherwise it would be a new function every render, which would make
   // the useEffect below re-run every render instead of only when query changes.
   const fetchItems = useCallback(() => {
-    listSeries(query)
+    listSeries(query, status)
       .then(setItems)
       .catch((err) => setError(err.message))
-  }, [query])
+  }, [query, status])
 
   // Re-fetch whenever the search query changes - including on first mount,
   // since query starts as ''.
@@ -54,7 +55,7 @@ export default function App() {
 
       {error && <p className="error">{error}</p>}
 
-      <SearchBar value={query} onChange={setQuery} />
+      <SearchBar value={query} onChange={setQuery} status={status} onStatusChange={setStatus}/>
 
       <SeriesForm
         initialValue={editingItem}

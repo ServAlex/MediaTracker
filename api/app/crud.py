@@ -10,7 +10,7 @@ def get_series(db: Session, series_id: uuid.UUID) -> Optional[models.SeriesItem]
     return db.query(models.SeriesItem).filter(models.SeriesItem.id == series_id).first()
 
 
-def list_series( db: Session, query_string: Optional[str] = None):
+def list_series( db: Session, query_string: Optional[str] = None, status: Optional[str] = None):
     query = db.query(models.SeriesItem)
 
     # ILIKE = case-insensitive LIKE, Postgres-specific (plain SQL LIKE is
@@ -31,6 +31,8 @@ def list_series( db: Session, query_string: Optional[str] = None):
                 func.array_to_string(models.SeriesItem.hashtags, ",").ilike(q)
             )
         )
+    if status:
+        query = query.filter(models.SeriesItem.status == status)
 
     print(query.statement.compile(compile_kwargs={"literal_binds": True}))
 

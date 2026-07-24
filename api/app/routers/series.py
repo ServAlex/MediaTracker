@@ -12,10 +12,11 @@ router = APIRouter(prefix="/series", tags=["series"])
 @router.get("", response_model=List[schemas.SeriesRead])
 def list_series(
     query_string: Optional[str] = None,
+    status: Optional[str] = None,
     db: Session = Depends(get_db),
 ):
     """Filter by name (partial, case-insensitive) and/or tag (exact match)."""
-    return crud.list_series(db, query_string=query_string)
+    return crud.list_series(db, query_string=query_string, status=status)
 
 
 @router.post("", response_model=schemas.SeriesRead, status_code=201)

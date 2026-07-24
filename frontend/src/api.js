@@ -9,10 +9,23 @@ async function handleResponse(res) {
   return res.json()
 }
 
-export function listSeries(query) {
-  const url = query
-    ? `${BASE_URL}/series?query_string=${encodeURIComponent(query)}`
-    : `${BASE_URL}/series`
+export function listSeries(query, status) {
+  var url = `${BASE_URL}/series`;
+
+  var params = [];
+  if(query)
+    params.push(`query_string=${encodeURIComponent(query)}`);
+
+  if(status)
+    params.push(`status=${encodeURIComponent(status)}`);
+
+  url = params.length
+    ? `${url}?${params.join('&')}`
+    : url;
+
+  // const url = query
+  //   ? `${BASE_URL}/series?query_string=${encodeURIComponent(query)}`
+  //   : `${BASE_URL}/series`
   return fetch(url).then(handleResponse)
 }
 
