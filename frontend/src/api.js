@@ -11,7 +11,7 @@ async function handleResponse(res) {
 
 export function listSeries(query) {
   const url = query
-    ? `${BASE_URL}/series?q=${encodeURIComponent(query)}`
+    ? `${BASE_URL}/series?query_string=${encodeURIComponent(query)}`
     : `${BASE_URL}/series`
   return fetch(url).then(handleResponse)
 }
