@@ -1,6 +1,11 @@
 <Solution>
   <Folder Name="/Solution Items/">
+    <File Path="AddTgMigration.sh" />
+    <File Path="build_and_push.sh" />
     <File Path="compose.yaml" />
+    <File Path="start_docker.sh" />
+    <File Path="start_dotnet_and_fe.sh" />
+    <File Path="start_python_and_fe.sh" />
   </Folder>
   <Project Path="MediaTrackerCore.DB/MediaTrackerCore.DB.csproj" />
   <Project Path="MediaTrackerCore/MediaTrackerCore.csproj" />
