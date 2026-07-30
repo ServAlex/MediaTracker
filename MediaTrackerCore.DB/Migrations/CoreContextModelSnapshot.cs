@@ -29,6 +29,9 @@ namespace MediaTrackerCore.DB.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("AiringStartDate")
+                        .HasColumnType("timestamp with time zone");
+
                     b.PrimitiveCollection<List<string>>("AlternativeNames")
                         .IsRequired()
                         .HasColumnType("text[]");
@@ -41,9 +44,6 @@ namespace MediaTrackerCore.DB.Migrations
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
-
-                    b.Property<DateTime?>("StartDate")
-                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
@@ -69,29 +69,26 @@ namespace MediaTrackerCore.DB.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("ChannelId")
-                        .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("ChannelName")
-                        .IsRequired()
+                    b.Property<string>("Link")
                         .HasColumnType("text");
-
-                    b.Property<DateTime>("ForwardedDate")
-                        .HasColumnType("timestamp with time zone");
 
                     b.PrimitiveCollection<List<string>>("Links")
                         .IsRequired()
                         .HasColumnType("text[]");
 
-                    b.Property<DateTime>("OriginalDate")
+                    b.Property<DateTime?>("OriginalDate")
                         .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("PostLink")
-                        .IsRequired()
-                        .HasColumnType("text");
 
                     b.Property<int>("Primality")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime>("RegisteredDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ReleaserName")
+                        .HasColumnType("text");
 
                     b.PrimitiveCollection<List<string>>("Tags")
                         .IsRequired()
