@@ -13,8 +13,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MediaTrackerCore.DB.Migrations
 {
     [DbContext(typeof(CoreContext))]
-    [Migration("20260730134956_models refining")]
-    partial class modelsrefining
+    [Migration("20260803172804_initial migration")]
+    partial class initialmigration
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -55,12 +55,7 @@ namespace MediaTrackerCore.DB.Migrations
                         .IsRequired()
                         .HasColumnType("text[]");
 
-                    b.Property<Guid?>("TitleId")
-                        .HasColumnType("uuid");
-
                     b.HasKey("Id");
-
-                    b.HasIndex("TitleId");
 
                     b.ToTable("Titles");
                 });
@@ -107,13 +102,6 @@ namespace MediaTrackerCore.DB.Migrations
                     b.ToTable("TitleSources");
                 });
 
-            modelBuilder.Entity("MediaTrackerCore.DB.Entities.Title", b =>
-                {
-                    b.HasOne("MediaTrackerCore.DB.Entities.Title", null)
-                        .WithMany("RelatedTitles")
-                        .HasForeignKey("TitleId");
-                });
-
             modelBuilder.Entity("MediaTrackerCore.DB.Entities.TitleSource", b =>
                 {
                     b.HasOne("MediaTrackerCore.DB.Entities.Title", "Title")
@@ -127,8 +115,6 @@ namespace MediaTrackerCore.DB.Migrations
 
             modelBuilder.Entity("MediaTrackerCore.DB.Entities.Title", b =>
                 {
-                    b.Navigation("RelatedTitles");
-
                     b.Navigation("Sources");
                 });
 #pragma warning restore 612, 618

@@ -52,12 +52,7 @@ namespace MediaTrackerCore.DB.Migrations
                         .IsRequired()
                         .HasColumnType("text[]");
 
-                    b.Property<Guid?>("TitleId")
-                        .HasColumnType("uuid");
-
                     b.HasKey("Id");
-
-                    b.HasIndex("TitleId");
 
                     b.ToTable("Titles");
                 });
@@ -104,13 +99,6 @@ namespace MediaTrackerCore.DB.Migrations
                     b.ToTable("TitleSources");
                 });
 
-            modelBuilder.Entity("MediaTrackerCore.DB.Entities.Title", b =>
-                {
-                    b.HasOne("MediaTrackerCore.DB.Entities.Title", null)
-                        .WithMany("RelatedTitles")
-                        .HasForeignKey("TitleId");
-                });
-
             modelBuilder.Entity("MediaTrackerCore.DB.Entities.TitleSource", b =>
                 {
                     b.HasOne("MediaTrackerCore.DB.Entities.Title", "Title")
@@ -124,8 +112,6 @@ namespace MediaTrackerCore.DB.Migrations
 
             modelBuilder.Entity("MediaTrackerCore.DB.Entities.Title", b =>
                 {
-                    b.Navigation("RelatedTitles");
-
                     b.Navigation("Sources");
                 });
 #pragma warning restore 612, 618

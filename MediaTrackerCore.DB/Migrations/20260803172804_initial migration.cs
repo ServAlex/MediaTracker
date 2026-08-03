@@ -22,17 +22,11 @@ namespace MediaTrackerCore.DB.Migrations
                     AlternativeNames = table.Column<List<string>>(type: "text[]", nullable: false),
                     Tags = table.Column<List<string>>(type: "text[]", nullable: false),
                     ExternalLinks = table.Column<List<string>>(type: "text[]", nullable: false),
-                    StartDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    TitleId = table.Column<Guid>(type: "uuid", nullable: true)
+                    AiringStartDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Titles", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Titles_Titles_TitleId",
-                        column: x => x.TitleId,
-                        principalTable: "Titles",
-                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -42,11 +36,11 @@ namespace MediaTrackerCore.DB.Migrations
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     TitleId = table.Column<Guid>(type: "uuid", nullable: false),
                     Primality = table.Column<int>(type: "integer", nullable: false),
-                    PostLink = table.Column<string>(type: "text", nullable: false),
-                    ChannelName = table.Column<string>(type: "text", nullable: false),
-                    ChannelId = table.Column<string>(type: "text", nullable: false),
-                    ForwardedDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    OriginalDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    Link = table.Column<string>(type: "text", nullable: true),
+                    ReleaserName = table.Column<string>(type: "text", nullable: true),
+                    ChannelId = table.Column<string>(type: "text", nullable: true),
+                    RegisteredDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    OriginalDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     Links = table.Column<List<string>>(type: "text[]", nullable: false),
                     Tags = table.Column<List<string>>(type: "text[]", nullable: false)
                 },
@@ -60,11 +54,6 @@ namespace MediaTrackerCore.DB.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Titles_TitleId",
-                table: "Titles",
-                column: "TitleId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_TitleSources_TitleId",
