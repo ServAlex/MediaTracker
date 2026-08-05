@@ -5,8 +5,9 @@ namespace MediaTrackerCore.DB.Entities;
 public class TitleSource
 {
 	public Guid Id { get; set; }
-	public required Title Title { get; set; }
-	public SourcePrimality Primality { get; set; }
+	public Title? Title { get; set; }
+	public Guid TitleId { get; set; }
+	public bool IsPrimary { get; set; }
 	public string? Link { get; set; }
 	public string? ReleaserName { get; set; }
 	public string? ChannelId { get; set; }

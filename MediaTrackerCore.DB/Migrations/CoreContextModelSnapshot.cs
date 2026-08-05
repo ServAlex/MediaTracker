@@ -66,6 +66,9 @@ namespace MediaTrackerCore.DB.Migrations
                     b.Property<string>("ChannelId")
                         .HasColumnType("text");
 
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Link")
                         .HasColumnType("text");
 
@@ -75,9 +78,6 @@ namespace MediaTrackerCore.DB.Migrations
 
                     b.Property<DateTime?>("OriginalDate")
                         .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("Primality")
-                        .HasColumnType("integer");
 
                     b.Property<DateTime>("RegisteredDate")
                         .HasColumnType("timestamp with time zone");
@@ -94,7 +94,9 @@ namespace MediaTrackerCore.DB.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TitleId");
+                    b.HasIndex("TitleId")
+                        .IsUnique()
+                        .HasFilter("\"IsPrimary\" = true");
 
                     b.ToTable("TitleSources");
                 });

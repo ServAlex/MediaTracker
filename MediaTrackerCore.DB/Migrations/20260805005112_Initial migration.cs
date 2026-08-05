@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace MediaTrackerCore.DB.Migrations
 {
     /// <inheritdoc />
-    public partial class initialmigration : Migration
+    public partial class Initialmigration : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -35,7 +35,7 @@ namespace MediaTrackerCore.DB.Migrations
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     TitleId = table.Column<Guid>(type: "uuid", nullable: false),
-                    Primality = table.Column<int>(type: "integer", nullable: false),
+                    IsPrimary = table.Column<bool>(type: "boolean", nullable: false),
                     Link = table.Column<string>(type: "text", nullable: true),
                     ReleaserName = table.Column<string>(type: "text", nullable: true),
                     ChannelId = table.Column<string>(type: "text", nullable: true),
@@ -58,7 +58,9 @@ namespace MediaTrackerCore.DB.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_TitleSources_TitleId",
                 table: "TitleSources",
-                column: "TitleId");
+                column: "TitleId",
+                unique: true,
+                filter: "\"IsPrimary\" = true");
         }
 
         /// <inheritdoc />
