@@ -1,4 +1,5 @@
 using MediaTrackerCore.DB;
+using MediaTrackerCore.DB.Enums;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,12 +22,29 @@ public static class TitleEndpoints
 		services.AddScoped<TitleMapper>();
 	}
 	
-	private static async Task<Ok<List<TitleDto>>> GetAll(
-		CoreContext dbContext, 
+	static async Task<Ok<List<TitleDto>>> GetAll(
+		string? query, 
+		TitleStatus? status,
+		CoreContext db, 
 		TitleMapper mapper, 
-		CancellationToken cancellationToken)
+		CancellationToken ct)
 	{
-		var titles = await dbContext.Titles.AsNoTracking().ToListAsync(cancellationToken);
+		var titlesQuery = db.Titles.AsNoTracking().AsQueryable();
+
+		if (status is not null)
+		{
+			titlesQuery = titlesQuery.Where(t => t.Status == status);
+		}
+
+		if (!string.IsNullOrWhiteSpace(query))
+		{
+			titlesQuery = titlesQuery.Where(t =>
+				EF.Functions.ILike(t.Name, $"%{query}%") ||
+				t.Tags.Any(tag => EF.Functions.ILike(tag, $"%{query}%")) ||
+				t.Sources.Any(s => s.Tags.Any(tag => EF.Functions.ILike(tag, $"%{query}%"))));
+		}
+
+		var titles = await titlesQuery.ToListAsync(ct);
 		return TypedResults.Ok(titles.Select(mapper.ToDto).ToList());
 	}
 
