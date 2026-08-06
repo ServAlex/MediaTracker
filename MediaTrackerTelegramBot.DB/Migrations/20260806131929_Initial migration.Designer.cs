@@ -11,8 +11,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MediaTrackerTelegramBot.DB.Migrations
 {
     [DbContext(typeof(BotContext))]
-    [Migration("20260720195958_renamed chat table")]
-    partial class renamedchattable
+    [Migration("20260806131929_Initial migration")]
+    partial class Initialmigration
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

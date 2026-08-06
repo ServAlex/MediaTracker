@@ -1,7 +1,7 @@
 <Solution>
   <Folder Name="/Solution Items/">
-    <File Path="AddTgMigration.sh" />
     <File Path="add_core_migration.sh" />
+    <File Path="add_tg_migration.sh" />
     <File Path="build_and_push.sh" />
     <File Path="compose.yaml" />
     <File Path="start_docker.sh" />
