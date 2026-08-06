@@ -26,7 +26,9 @@
       </PackageReference>
       <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.10" />
       <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.10" />
-      <PackageReference Include="Telegram.Bot" Version="22.10.2" />
+      <PackageReference Include="Refit" Version="14.0.1" />
+      <PackageReference Include="Refit.HttpClientFactory" Version="14.0.1" />
+      <PackageReference Include="Telegram.Bot" Version="22.10.2.1" />
     </ItemGroup>
 
     <ItemGroup>
@@ -39,6 +41,7 @@
     </ItemGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\MediaTrackerContracts\MediaTrackerContracts.csproj" />
       <ProjectReference Include="..\MediaTrackerTelegramBot.DB\MediaTrackerTelegramBot.DB.csproj" />
     </ItemGroup>
 

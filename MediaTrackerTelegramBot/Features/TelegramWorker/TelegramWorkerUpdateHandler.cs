@@ -1,8 +1,13 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using MediaTrackerContracts;
+using MediaTrackerContracts.Titles;
+using MediaTrackerContracts.TitleSources;
 using MediaTrackerTelegramBot.DB;
 using MediaTrackerTelegramBot.DB.Entities;
 using MediaTrackerTelegramBot.DB.Enums;
 using MediaTrackerTelegramBot.Models;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot;
@@ -19,6 +24,7 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 		Update update, 
 		CancellationToken cancellationToken)
 	{
+		logger.LogInformation($"handling update {update.Type}");
 		try
 		{
 			await (update switch
@@ -95,17 +101,41 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 		
 		using var scope = services.CreateScope();
 		var dbContext = scope.ServiceProvider.GetRequiredService<BotContext>();
+		var api = scope.ServiceProvider.GetRequiredService<ICoreApi>();
 		
 		var chatRecord = dbContext.ChatConfigs.FirstOrDefault(c => c.ChatId == message.Chat.Id);
 		if (chatRecord is not null && chatRecord.Role != ChatRole.Default)
 		{
-			// todo:
-			// send to api
+			// todo: check if exists
+			
+			var titleResult = await api.CreateTitle(
+				new CreateTitleDto(
+					model.Title,
+					TitleStatus.NotDecided,
+					null,
+					model.Tags,
+					null,
+					null
+				)
+			);
+
+			var sourceResult = await api.CreateSource(titleResult.Id,
+				new CreateTitleSourceDto(
+					model.PostLink,
+					model.ChannelName,
+					model.ChannelId,
+					model.OriginalDate,
+					model.Links,
+					model.Tags)
+			);
 		}
 		else
 		{
-			// todo:
-			// get status
+			var titles = await api.GetTitles(query:model.Title);
+
+			var notRegistered = "not registered";
+			var status = titles.Count > 0 ? string.Join(", ", titles.Select(s => s.Status).ToList()) : notRegistered;
+			
 			await botClient.SendMessage(message.Chat.Id, 
 				$"title: {model.Title}\n" +
 				$"postLink: {model.PostLink}\n" +
@@ -114,7 +144,8 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 				$"forwardedDate: {model.ForwardedDate}\n" +
 				$"originalDate: {model.OriginalDate}\n" +
 				$"tags: \n{string.Join("\n", model.Tags)}\n" +
-				$"links: \n{string.Join("\n", model.Links)}\n", 
+				$"links: \n{string.Join("\n", model.Links)}\n" +
+				$"status: \n{status}", 
 				cancellationToken: cancellationToken);
 		}
 	}
@@ -163,26 +194,53 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 			return;
 		}
 		
-		var role = JsonSerializer.Deserialize<SetRoleData>(data);
-		if (role is null)
+		var deserialized = JsonSerializer.Deserialize<ReplyData>(data)!;
+		
+		switch (deserialized)
 		{
-			logger.LogError($"invalid callback data {data}");
-			return;
-		}
+			case SetRoleData setRole:
+			{
+				var role = JsonSerializer.Deserialize<SetRoleData>(data);
+				if (role is null)
+				{
+					logger.LogError($"invalid callback data {data}");
+					return;
+				}
 			
-		using var scope = services.CreateScope();
-		var dbContext = scope.ServiceProvider.GetRequiredService<BotContext>();
+				using var scope = services.CreateScope();
+				var dbContext = scope.ServiceProvider.GetRequiredService<BotContext>();
 		
-		var chatRecord = dbContext.ChatConfigs.FirstOrDefault(c => c.ChatId == chatId);
-		if (chatRecord is not null)
-			chatRecord.Role = role.Role;
-		else
-			dbContext.ChatConfigs.Add(new ChatConfig { ChatId = chatId, Role = role.Role, ChatName = chatName });
+				var chatRecord = dbContext.ChatConfigs.FirstOrDefault(c => c.ChatId == chatId);
+				if (chatRecord is not null)
+					chatRecord.Role = role.Role;
+				else
+					dbContext.ChatConfigs.Add(new ChatConfig { ChatId = chatId, Role = role.Role, ChatName = chatName });
 		
-		await dbContext.SaveChangesAsync(cancellationToken);
+				await dbContext.SaveChangesAsync(cancellationToken);
 		
-		await botClient.AnswerCallbackQuery(callbackQueryId, cancellationToken: cancellationToken);
-		await botClient.SendMessage(chatId, $"chat role set to {role.Role}", cancellationToken: cancellationToken);
+				await botClient.AnswerCallbackQuery(callbackQueryId, cancellationToken: cancellationToken);
+				await botClient.SendMessage(chatId, $"chat role set to {role.Role}", cancellationToken: cancellationToken);
+				
+				break;
+			}
+			case TitleDetailsData titleDetails:
+			{
+				// get title details
+				using var scope = services.CreateScope();
+				var api = scope.ServiceProvider.GetRequiredService<ICoreApi>();
+				var title = await api.GetTitle(titleDetails.Id);
+
+				var message = $"{title.Name}\n" +
+				              $"{string.Join(", ", title.Tags)}";
+				
+				await botClient.AnswerCallbackQuery(callbackQueryId, cancellationToken: cancellationToken);
+				await botClient.SendMessage(chatId, message, cancellationToken: cancellationToken);
+				break;
+			}
+
+			default:
+				throw new NotSupportedException($"Unhandled reply type: {data.GetType()}");
+		}
 	}
 
 
@@ -197,36 +255,48 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 		throw new NotImplementedException();
 	}
 
-	private Task HandleMessageAsync(
+	private async Task HandleMessageAsync(
 		ITelegramBotClient botClient, 
 		Message message, 
-		CancellationToken cancellationToken)
+		CancellationToken ct)
 	{
 		if (message.Text?.StartsWith("/setChatRole") == true)
 		{
 			var chatId = message.Chat.Id;
 			
-			botClient.SendMessage(
+			await botClient.SendMessage(
 				chatId, 
 				"Select chat role:", 
 				replyMarkup: GenerateReplyMarkup(), 
-				cancellationToken: cancellationToken);
+				cancellationToken: ct);
 		}
 		else if (message.Text?.StartsWith("/getChatRole") == true)
 		{
 			using var scope = services.CreateScope();
 			var dbContext = scope.ServiceProvider.GetRequiredService<BotContext>();
 
-			var chat = dbContext.ChatConfigs.FirstOrDefault(c => c.ChatId == message.Chat.Id);
+			var chat = await dbContext.ChatConfigs.FirstOrDefaultAsync(c => c.ChatId == message.Chat.Id, cancellationToken: ct);
 
 			var reply = chat is null 
 				? "chat is not registered, equal to default role" 
 				: $"chat role: {chat.Role}";
 			
-			botClient.SendMessage(message.Chat.Id, reply, cancellationToken: cancellationToken);
+			await botClient.SendMessage(message.Chat.Id, reply, cancellationToken: ct);
 		}
-		
-		return Task.CompletedTask;
+		else if (message.Text?.StartsWith("/list") == true)
+		{
+			using var scope = services.CreateScope();
+			var api = scope.ServiceProvider.GetRequiredService<ICoreApi>();
+			
+			var titles = await api.GetTitles();
+
+			foreach (var title in titles)
+			{
+				var text = $"{title.Name} ({title.Status})";
+				var markup = GenerateTitleReplyMarkup(title);
+				await botClient.SendMessage(message.Chat.Id, text, replyMarkup:markup, cancellationToken: ct);
+			}
+		}
 	}
 
 	private static InlineKeyboardMarkup GenerateReplyMarkup()
@@ -238,12 +308,24 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 			{
 				InlineKeyboardButton.WithCallbackData(
 					Enum.GetName(r) ?? "noname", 
-					JsonSerializer.Serialize(new SetRoleData(r)))
+					JsonSerializer.Serialize<ReplyData>(new SetRoleData(r)))
 			})
 			.ToList();
 		markup.Add([InlineKeyboardButton.WithCallbackData("Cancel", "cancel")]);
 		
 		return new InlineKeyboardMarkup(markup);
+	}
+
+	private static InlineKeyboardMarkup GenerateTitleReplyMarkup(TitleDto title)
+	{
+		var data = new TitleDetailsData(title.Id);
+		return new InlineKeyboardMarkup(
+			new List<InlineKeyboardButton>
+			{ 
+				InlineKeyboardButton.WithCallbackData(
+				"Show details",
+				JsonSerializer.Serialize<ReplyData>(data))
+			});
 	}
 
 	public Task HandleErrorAsync(
@@ -255,5 +337,10 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 		return Task.CompletedTask;
 	}
 
-	private record SetRoleData(ChatRole Role, string Type = "setRole");
+	[JsonPolymorphic(TypeDiscriminatorPropertyName = "t")]
+	[JsonDerivedType(typeof(SetRoleData), typeDiscriminator: "setRole")]
+	[JsonDerivedType(typeof(TitleDetailsData), typeDiscriminator: "tdet")]
+	private abstract record ReplyData;
+	private record SetRoleData(ChatRole Role) : ReplyData;
+	private record TitleDetailsData(Guid Id) : ReplyData;
 }

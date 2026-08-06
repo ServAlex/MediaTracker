@@ -1,4 +1,5 @@
-﻿using MediaTrackerTelegramBot.DB;
+﻿using MediaTrackerContracts;
+using MediaTrackerTelegramBot.DB;
 using MediaTrackerTelegramBot.Features.TelegramWorker;
 using MediaTrackerTelegramBot.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Telegram.Bot;
+using Refit;
 
 // load environment and configuration
 var environmentName = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT");
@@ -30,6 +32,10 @@ if (settings is null)
 
 // add services
 var serviceCollection = builder.Services;
+
+serviceCollection
+	.AddRefitGeneratedClient<ICoreApi>()
+	.ConfigureHttpClient(c => c.BaseAddress = new Uri(settings.CoreApi.BaseUrl));
 
 var bot = new TelegramBotClient(settings.Telegram.AccessToken);
 serviceCollection.AddSingleton(bot);

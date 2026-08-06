@@ -4,6 +4,12 @@ public class Configuration
 {
 	public required TelegramSection Telegram { get; set; }
 	public required ConnectionStringsSection ConnectionStrings { get; set; }
+	public required CoreApiSection CoreApi { get; set; }
+}
+
+public class CoreApiSection
+{
+	public required string BaseUrl { get; set; }
 }
 
 public class TelegramSection
