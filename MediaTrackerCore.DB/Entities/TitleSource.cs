@@ -1,5 +1,3 @@
-using MediaTrackerCore.DB.Enums;
-
 namespace MediaTrackerCore.DB.Entities;
 
 public class TitleSource

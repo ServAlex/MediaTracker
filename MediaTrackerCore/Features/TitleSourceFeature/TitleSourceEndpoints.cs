@@ -1,8 +1,9 @@
+using MediaTrackerContracts.TitleSources;
 using MediaTrackerCore.DB;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
-namespace MediaTrackerCore.Features.TitleSource;
+namespace MediaTrackerCore.Features.TitleSourceFeature;
 
 public static class TitleSourceEndpoints
 {

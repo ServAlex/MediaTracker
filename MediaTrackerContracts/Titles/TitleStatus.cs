@@ -1,4 +1,4 @@
-namespace MediaTrackerCore.DB.Enums;
+namespace MediaTrackerContracts.Titles;
 
 public enum TitleStatus
 {

@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
 using MediaTrackerCore.DB;
-using MediaTrackerCore.Features.Title;
-using MediaTrackerCore.Features.TitleSource;
+using MediaTrackerCore.Features.TitleFeature;
+using MediaTrackerCore.Features.TitleSourceFeature;
 using MediaTrackerCore.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
@@ -47,6 +47,5 @@ app.MapGroup("/titles").WithTags("Titles").MapTitleEndpoints();
 
 app.MapGroup("/titles/{titleId:guid}/sources").WithTags("TitleSources").MapTitleSourceListEndpoints();
 app.MapGroup("/title-sources").WithTags("TitleSources").MapTitleSourceItemEndpoints();
-
 
 app.Run();

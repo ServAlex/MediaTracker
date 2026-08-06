@@ -1,9 +1,9 @@
+using MediaTrackerContracts.Titles;
 using MediaTrackerCore.DB;
-using MediaTrackerCore.DB.Enums;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
-namespace MediaTrackerCore.Features.Title;
+namespace MediaTrackerCore.Features.TitleFeature;
 
 public static class TitleEndpoints
 {
@@ -19,14 +19,14 @@ public static class TitleEndpoints
 
 	public static void AddTitleServices(this IServiceCollection services)
 	{
-		services.AddScoped<TitleMapper>();
+		services.AddScoped<TitleFeature.TitleMapper>();
 	}
 	
 	static async Task<Ok<List<TitleDto>>> GetAll(
 		string? query, 
 		TitleStatus? status,
 		CoreContext db, 
-		TitleMapper mapper, 
+		TitleFeature.TitleMapper mapper, 
 		CancellationToken ct)
 	{
 		var titlesQuery = db.Titles.AsNoTracking().AsQueryable();
@@ -51,7 +51,7 @@ public static class TitleEndpoints
 	private static async Task<Results<Ok<TitleDto>, NotFound>> GetById(
 		Guid id, 
 		CoreContext dbContext, 
-		TitleMapper mapper, 
+		TitleFeature.TitleMapper mapper, 
 		CancellationToken cancellationToken)
 	{
 		var title = await dbContext
@@ -66,7 +66,7 @@ public static class TitleEndpoints
 	private static async Task<Created<TitleDto>> Create(
 		CreateTitleDto dto, 
 		CoreContext dbContext, 
-		TitleMapper mapper, 
+		TitleFeature.TitleMapper mapper, 
 		CancellationToken cancellationToken)
 	{
 		var entity = mapper.ToEntity(dto);
@@ -81,7 +81,7 @@ public static class TitleEndpoints
 		Guid id, 
 		UpdateTitleDto dto, 
 		CoreContext dbContext, 
-		TitleMapper mapper, 
+		TitleFeature.TitleMapper mapper, 
 		CancellationToken cancellationToken)
 	{
 		var entity = await dbContext.Titles.FirstOrDefaultAsync(t => t.Id == id, cancellationToken);

@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using MediaTrackerCore.DB.Enums;
+using MediaTrackerContracts.Titles;
 
 namespace MediaTrackerCore.DB.Entities;
 
