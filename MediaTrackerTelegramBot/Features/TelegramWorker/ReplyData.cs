@@ -10,6 +10,7 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 [JsonDerivedType(typeof(TitleSetStatusShowMenuData), typeDiscriminator: "tssm")]
 [JsonDerivedType(typeof(TitleSetStatusData), typeDiscriminator: "tss")]
 [JsonDerivedType(typeof(ListTitlesWithStatusData), typeDiscriminator: "ls")]
+[JsonDerivedType(typeof(TitleRenameData), typeDiscriminator: "tr")]
 public abstract record ReplyData;
 
 public record SetRoleData(ChatRole Role) : ReplyData;
@@ -17,3 +18,4 @@ public record TitleDetailsData(Guid Id) : ReplyData;
 public record TitleSetStatusShowMenuData(Guid Id) : ReplyData;
 public record TitleSetStatusData(Guid Id, TitleStatus S) : ReplyData;
 public record ListTitlesWithStatusData(TitleStatus S): ReplyData;
+public record TitleRenameData(Guid Id, string Name, string? Link) : ReplyData;

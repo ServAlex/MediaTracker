@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using MediaTrackerContracts;
 using MediaTrackerContracts.Titles;
@@ -237,11 +238,38 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 				// get title details
 				var api = scope.ServiceProvider.GetRequiredService<ICoreApi>();
 				var title = await api.GetTitle(titleDetails.Id);
+				var sources = await api.GetSourcesForTitle(titleDetails.Id);
+				var primarySource = sources.FirstOrDefault(s => s.IsPrimary);
 
-				var message = $"{title.Name}\n" +
-				              $"{string.Join(", ", title.Tags)}";
+				var sb = new StringBuilder();
+				sb.AppendLine($"{title.Name}");
+				sb.AppendLine($"status: {title.Status}");
+				sb.AppendLine();
+				sb.AppendLine("tags:");
+				sb.AppendLine($"{string.Join(", ", title.Tags)}");
+				if (primarySource is not null)
+				{
+					sb.AppendLine();
+					sb.AppendLine($"main source: {primarySource.ReleaserName}");
+					sb.AppendLine($"{primarySource.Link}");
+					sb.AppendLine();
+					sb.AppendLine($"{string.Join(", ", primarySource.Tags)}");
+				}
+
+				if (sources.Any(s => !s.IsPrimary))
+				{
+					sb.AppendLine();
+					sb.AppendLine($"other sources: {string.Join(", ", sources
+						.Where(s => !s.IsPrimary)
+						.Select(s => s.ReleaserName))}");
+				}
 				
-				await botClient.SendMessage(chatId, message, cancellationToken: ct);
+				await botClient.SendMessage(
+					chatId, 
+					sb.ToString(), 
+					//replyMarkup:new ReplyKeyboardRemove(),
+					replyMarkup:await GenerateTitleDetailsMenuMarkup(title, dbContext), 
+					cancellationToken: ct);
 				break;
 			}
 			case TitleSetStatusShowMenuData titleSetStatusShowMenuData:
@@ -273,6 +301,24 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 				{
 					await SendTitleMessageAsync(botClient, chatId, ct, title, dbContext);
 				}
+				
+				if (titles.Count == 0)
+				{
+					await botClient.SendMessage(chatId, "No titles found", cancellationToken: ct);
+				}
+				break;
+			}
+			case TitleRenameData titleRenameData:
+			{
+				await botClient.SendMessage(
+					chatId, 
+					$"Rename title <tg-spoiler>{titleRenameData.Id}</tg-spoiler>:\n" +
+					$"\n" +
+					$"Reply to this message with new a name for\n" +
+					$"{titleRenameData.Name}({titleRenameData.Link})\n" +
+					$"to rename it", 
+					parseMode: ParseMode.Html, 
+					cancellationToken: ct);
 				break;
 			}
 			case null:
@@ -303,6 +349,15 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 		Message message, 
 		CancellationToken ct)
 	{
+		if (message.Text?.StartsWith("/start", StringComparison.CurrentCultureIgnoreCase) == true)
+		{
+			await botClient.SetMyCommands([
+				new BotCommand { Command = "/listall", Description = "List all titles" },
+				new BotCommand { Command = "/listwithstatus", Description = "List titles by status" }
+			], cancellationToken: ct);
+			
+			await botClient.SetChatMenuButton(menuButton: new MenuButtonCommands(), cancellationToken: ct);
+		}
 		if (message.Text?.StartsWith("/setChatRole", StringComparison.CurrentCultureIgnoreCase) == true)
 		{
 			var chatId = message.Chat.Id;
@@ -338,6 +393,12 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 			{
 				await SendTitleMessageAsync(botClient, message.Chat.Id, ct, title, dbContext);
 			}
+
+			if (titles.Count == 0)
+			{
+				await botClient.SendMessage(message.Chat.Id, "No titles found", cancellationToken: ct);
+			}
+			
 		}
 		else if (message.Text?.StartsWith("/listWithStatus", StringComparison.CurrentCultureIgnoreCase) == true)
 		{
@@ -351,16 +412,24 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 		{
 			//strip /search formessage
 			var query = message.Text[7..].Trim();
-			
-			using var scope = services.CreateScope();
-			var api = scope.ServiceProvider.GetRequiredService<ICoreApi>();
-			var dbContext = scope.ServiceProvider.GetRequiredService<BotContext>();
 
-			var titles = await api.GetTitles(query: query);
-			
-			foreach (var title in titles)
+			if (query.Length >= 3)
 			{
-				await SendTitleMessageAsync(botClient, message.Chat.Id, ct, title, dbContext);
+				using var scope = services.CreateScope();
+				var api = scope.ServiceProvider.GetRequiredService<ICoreApi>();
+				var dbContext = scope.ServiceProvider.GetRequiredService<BotContext>();
+
+				var titles = await api.GetTitles(query: query);
+				
+				foreach (var title in titles)
+				{
+					await SendTitleMessageAsync(botClient, message.Chat.Id, ct, title, dbContext);
+				}
+
+				if (titles.Count == 0)
+				{
+					await botClient.SendMessage(message.Chat.Id, "No titles found", cancellationToken: ct);
+				}
 			}
 		}
 		else if (message.Text?.StartsWith("/dropAll", StringComparison.CurrentCultureIgnoreCase) == true)
@@ -404,7 +473,40 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 			                        """;
 			await botClient.SendMessage(message.Chat.Id, helpText, cancellationToken: ct);
 		}
-		
+		else if (message.ReplyToMessage is not null)
+		{
+			if(message.ReplyToMessage.Text is not null && message.ReplyToMessage.Text.StartsWith("Rename title ", StringComparison.CurrentCultureIgnoreCase))
+			{
+				var entity = message.ReplyToMessage.Entities?.First(e => e.Type == MessageEntityType.Spoiler);
+				if (entity is not null)
+				{
+					var guid = Guid.Parse(message.ReplyToMessage.Text[entity.Offset .. (entity.Offset+entity.Length)]);
+					
+					if (!string.IsNullOrEmpty(message.Text))
+					{
+						using var scope = services.CreateScope();
+						var api = scope.ServiceProvider.GetRequiredService<ICoreApi>();
+						
+						var title = await api.GetTitle(guid);
+						var updateTitle = new UpdateTitleDto(
+							message.Text, 
+							title.Status, 
+							title.AlternativeNames, 
+							title.Tags,
+							title.ExternalLinks, 
+							title.AiringStartDate);
+						
+						await api.UpdateTitle(guid, updateTitle);
+						
+						await botClient.SendMessage(message.Chat.Id, "Title renamed", cancellationToken: ct);
+					}
+					else
+					{
+						await botClient.SendMessage(message.Chat.Id, "Name should not be empty", cancellationToken: ct);
+					}
+				}
+			}
+		}
 	}
 
 	private static InlineKeyboardMarkup GenerateSetChatRoleReplyMarkup()
@@ -477,6 +579,40 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 			}).ToList());
 
 		return new InlineKeyboardMarkup(markup);
+	}
+
+	private static ReplyKeyboardMarkup GenerateMenuMarkup()
+	{
+		var keyboard = new ReplyKeyboardMarkup([
+			["📺 My Titles", "➕ Add Title"],
+			["🔍 Search"]
+		])
+		{
+			ResizeKeyboard = true,      // shrink to fit buttons instead of full-size keys
+			OneTimeKeyboard = false,    // true = keyboard hides after one tap
+			IsPersistent = true         // keep it visible even after IsSelectionRequired-type UI actions
+			
+			// 	IsPersistent = false,
+			// 	ResizeKeyboard = true,
+			// 	OneTimeKeyboard = true,
+			// 	InputFieldPlaceholder = "test ",
+			// 	Selective = false
+			// };
+		};
+
+		return keyboard;
+	}
+	
+	private static async Task<InlineKeyboardMarkup> GenerateTitleDetailsMenuMarkup(TitleDto title, BotContext dbContext)
+	{
+		return new InlineKeyboardMarkup(
+			new List<InlineKeyboardButton>
+			{
+				InlineKeyboardButton.WithCallbackData(
+					"Rename ...",
+					await ReplyDataCodec.EncodeAsync(new TitleRenameData(title.Id, title.Name, title.MainSourceLink),
+						dbContext)),
+			});
 	}
 
 	public Task HandleErrorAsync(
