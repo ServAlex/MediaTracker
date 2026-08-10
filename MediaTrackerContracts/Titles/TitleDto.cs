@@ -7,5 +7,7 @@ public record TitleDto(
 	List<string> AlternativeNames,
 	List<string> Tags,
 	List<string> ExternalLinks,
-	DateTime? AiringStartDate
+	DateTime? AiringStartDate,
+	string? MainSourceName = null,
+	string? MainSourceLink = null
 );

@@ -18,10 +18,13 @@ public interface ICoreApi
 
 	[Put("/titles/{id}")]
 	Task UpdateTitle(Guid id, [Body] UpdateTitleDto dto);
+	
+	[Post("/titles/{id}/status")]
+	Task SetTitleStatus(Guid id, [Body] SetTitleStatusDto dto);
 
 	[Delete("/titles/{id}")]
 	Task DeleteTitle(Guid id);
-
+	
 	// TitleSources
 	[Get("/titles/{titleId}/sources")]
 	Task<List<TitleSourceDto>> GetSourcesForTitle(Guid titleId);
@@ -40,4 +43,14 @@ public interface ICoreApi
 
 	[Post("/title-sources/{sourceId}/promote")]
 	Task<TitleSourceDto> PromoteSource(Guid sourceId);
+	
+	// DevTools
+	[Post("/dev/reset")]
+	Task ResetDatabase();
+
+	[Get("/dev/db-info")]
+	Task<string> GetDbInfo();
+
+	[Get("/dev/migrations")]
+	Task<string> GetMigrationStatus();
 }

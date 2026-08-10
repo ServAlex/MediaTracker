@@ -13,23 +13,27 @@ public static class TitleEndpoints
 		group.MapGet("/{id:guid}", GetById);
 		group.MapPost("/", Create);
 		group.MapPut("/{id:guid}", Update);
+		group.MapPost("/{id:guid}/status", SetStatus);
 		group.MapDelete("/{id:guid}", Delete);
 		return group;
 	}
 
 	public static void AddTitleServices(this IServiceCollection services)
 	{
-		services.AddScoped<TitleFeature.TitleMapper>();
+		services.AddScoped<TitleMapper>();
 	}
 	
 	static async Task<Ok<List<TitleDto>>> GetAll(
 		string? query, 
 		TitleStatus? status,
 		CoreContext db, 
-		TitleFeature.TitleMapper mapper, 
+		TitleMapper mapper, 
 		CancellationToken ct)
 	{
-		var titlesQuery = db.Titles.AsNoTracking().AsQueryable();
+		var titlesQuery = db.Titles
+			.AsNoTracking()
+			.Include(t => t.Sources.Where(s => s.IsPrimary))
+			.AsQueryable();
 
 		if (status is not null)
 		{
@@ -44,29 +48,46 @@ public static class TitleEndpoints
 				t.Sources.Any(s => s.Tags.Any(tag => EF.Functions.ILike(tag, $"%{query}%"))));
 		}
 
-		var titles = await titlesQuery.ToListAsync(ct);
-		return TypedResults.Ok(titles.Select(mapper.ToDto).ToList());
+		var titles = await titlesQuery.Include(q => q.Sources).ToListAsync(ct);
+		return TypedResults.Ok(titles.Select(t =>
+		{
+			var primary = t.Sources.FirstOrDefault(s => s.IsPrimary);
+			return mapper.ToDto(t) with
+			{
+				MainSourceName = primary?.ReleaserName,
+				MainSourceLink = primary?.Link
+			};
+		}).ToList());
 	}
 
 	private static async Task<Results<Ok<TitleDto>, NotFound>> GetById(
 		Guid id, 
 		CoreContext dbContext, 
-		TitleFeature.TitleMapper mapper, 
+		TitleMapper mapper, 
 		CancellationToken cancellationToken)
 	{
 		var title = await dbContext
 			.Titles
+			.Include(t => t.Sources.Where(s => s.IsPrimary))
 			.AsNoTracking()
 			.FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
-		return title is null
-			? TypedResults.NotFound()
-			: TypedResults.Ok(mapper.ToDto(title));
+		
+		if (title is null) return TypedResults.NotFound();
+		
+		var primary = title.Sources.FirstOrDefault(s => s.IsPrimary);
+		var dto = mapper.ToDto(title) with
+		{
+			MainSourceName = primary?.ReleaserName,
+			MainSourceLink = primary?.Link
+		};
+		
+		return TypedResults.Ok(dto);
 	}
 
 	private static async Task<Created<TitleDto>> Create(
 		CreateTitleDto dto, 
 		CoreContext dbContext, 
-		TitleFeature.TitleMapper mapper, 
+		TitleMapper mapper, 
 		CancellationToken cancellationToken)
 	{
 		var entity = mapper.ToEntity(dto);
@@ -81,7 +102,7 @@ public static class TitleEndpoints
 		Guid id, 
 		UpdateTitleDto dto, 
 		CoreContext dbContext, 
-		TitleFeature.TitleMapper mapper, 
+		TitleMapper mapper, 
 		CancellationToken cancellationToken)
 	{
 		var entity = await dbContext.Titles.FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
@@ -89,6 +110,19 @@ public static class TitleEndpoints
 		mapper.UpdateEntity(dto, entity);
 		await dbContext.SaveChangesAsync(cancellationToken);
 		return TypedResults.NoContent();
+	}
+	
+	private static async Task<Results<NoContent, NotFound>> SetStatus(
+		Guid id, 
+		SetTitleStatusDto dto, 
+		CoreContext db, 
+		CancellationToken ct)
+	{
+		var rows = await db.Titles
+			.Where(t => t.Id == id)
+			.ExecuteUpdateAsync(t => t.SetProperty(x => x.Status, dto.Status), ct);
+
+		return rows == 0 ? TypedResults.NotFound() : TypedResults.NoContent();
 	}
 	
 	private static async Task<Results<NoContent, NotFound>> Delete(

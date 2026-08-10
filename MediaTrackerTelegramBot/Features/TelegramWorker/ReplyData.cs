@@ -1,0 +1,19 @@
+using System.Text.Json.Serialization;
+using MediaTrackerContracts.Titles;
+using MediaTrackerTelegramBot.DB.Enums;
+
+namespace MediaTrackerTelegramBot.Features.TelegramWorker;
+
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "t")]
+[JsonDerivedType(typeof(SetRoleData), typeDiscriminator: "setRole")]
+[JsonDerivedType(typeof(TitleDetailsData), typeDiscriminator: "td")]
+[JsonDerivedType(typeof(TitleSetStatusShowMenuData), typeDiscriminator: "tssm")]
+[JsonDerivedType(typeof(TitleSetStatusData), typeDiscriminator: "tss")]
+[JsonDerivedType(typeof(ListTitlesWithStatusData), typeDiscriminator: "ls")]
+public abstract record ReplyData;
+
+public record SetRoleData(ChatRole Role) : ReplyData;
+public record TitleDetailsData(Guid Id) : ReplyData;
+public record TitleSetStatusShowMenuData(Guid Id) : ReplyData;
+public record TitleSetStatusData(Guid Id, TitleStatus S) : ReplyData;
+public record ListTitlesWithStatusData(TitleStatus S): ReplyData;

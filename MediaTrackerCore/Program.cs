@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using MediaTrackerCore.DB;
+using MediaTrackerCore.Features.DevToolsFeature;
 using MediaTrackerCore.Features.TitleFeature;
 using MediaTrackerCore.Features.TitleSourceFeature;
 using MediaTrackerCore.Infrastructure;
@@ -17,6 +18,7 @@ builder.Services.AddDbContext<CoreContext>(options =>
 {
 	options.UseNpgsql(settings.ConnectionStrings.CoreContext, b => b.MigrationsAssembly("MediaTrackerCore.DB"));
 });
+builder.Services.AddHealthChecks().AddNpgSql(settings.ConnectionStrings.CoreContext);
 
 builder.Services.ConfigureHttpJsonOptions(opts =>
 {
@@ -42,10 +44,13 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.MapGet("/health", () => { }).WithName("GetHealth");
 app.MapGroup("/titles").WithTags("Titles").MapTitleEndpoints();
 
 app.MapGroup("/titles/{titleId:guid}/sources").WithTags("TitleSources").MapTitleSourceListEndpoints();
 app.MapGroup("/title-sources").WithTags("TitleSources").MapTitleSourceItemEndpoints();
+
+app.MapGroup("/dev").WithTags("DevTools").MapDevToolsEndpoints();
+
+app.MapHealthChecks("/health");
 
 app.Run();
