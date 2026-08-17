@@ -404,8 +404,11 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 		{
 			using var scope = services.CreateScope();
 			var dbContext = scope.ServiceProvider.GetRequiredService<BotContext>();
+			var api = scope.ServiceProvider.GetRequiredService<ICoreApi>();
 			
-			var markup = await GenerateListWithStatusMarkupAsync(dbContext);
+			var statusCounts = (await api.GetTitleStatusCounts()).ToDictionary(c => c.Status, c => c.Count);
+			
+			var markup = await GenerateListWithStatusMarkupAsync(dbContext, statusCounts, ct);
 			await botClient.SendMessage(message.Chat.Id, "Pick status of titles to list:", replyMarkup:markup, cancellationToken: ct);
 		}
 		else if (message.Text?.StartsWith("/search", StringComparison.CurrentCultureIgnoreCase) == true)
@@ -566,15 +569,18 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 					await ReplyDataCodec.EncodeAsync(new TitleSetStatusShowMenuData(title.Id), dbContext)),
 			});
 	}
-
-	private static async Task<InlineKeyboardMarkup> GenerateListWithStatusMarkupAsync(BotContext dbContext)
+	
+	private static async Task<InlineKeyboardMarkup> GenerateListWithStatusMarkupAsync(
+		BotContext dbContext, 
+		Dictionary<TitleStatus, int> statusCounts, 
+		CancellationToken ct)
 	{
 		var availableStatuses = Enum.GetValues<TitleStatus>();
 		var markup = await Task.WhenAll(
 			availableStatuses.Select(async s => new List<InlineKeyboardButton>
 			{
 				InlineKeyboardButton.WithCallbackData(
-					Enum.GetName(s) ?? "noname",
+					$"{Enum.GetName(s) ?? "noname"} ({statusCounts.GetValueOrDefault(s, 0)})",
 					await ReplyDataCodec.EncodeAsync(new ListTitlesWithStatusData(s), dbContext))
 			}).ToList());
 

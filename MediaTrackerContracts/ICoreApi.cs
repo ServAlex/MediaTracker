@@ -19,6 +19,9 @@ public interface ICoreApi
 	[Put("/titles/{id}")]
 	Task UpdateTitle(Guid id, [Body] UpdateTitleDto dto);
 	
+	[Get("/titles/status-counts")]
+	Task<List<TitleStatusCountDto>> GetTitleStatusCounts();
+	
 	[Post("/titles/{id}/status")]
 	Task SetTitleStatus(Guid id, [Body] SetTitleStatusDto dto);
 

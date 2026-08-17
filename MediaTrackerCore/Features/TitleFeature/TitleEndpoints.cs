@@ -13,6 +13,7 @@ public static class TitleEndpoints
 		group.MapGet("/{id:guid}", GetById);
 		group.MapPost("/", Create);
 		group.MapPut("/{id:guid}", Update);
+		group.MapGet("/status-counts", GetStatusCounts);
 		group.MapPost("/{id:guid}/status", SetStatus);
 		group.MapDelete("/{id:guid}", Delete);
 		return group;
@@ -110,6 +111,22 @@ public static class TitleEndpoints
 		mapper.UpdateEntity(dto, entity);
 		await dbContext.SaveChangesAsync(cancellationToken);
 		return TypedResults.NoContent();
+	}
+	
+	private static async Task<Ok<List<TitleStatusCountDto>>> GetStatusCounts(CoreContext db, CancellationToken ct)
+	{
+		var counts = await db.Titles
+			.GroupBy(t => t.Status)
+			.Select(g => new TitleStatusCountDto(g.Key, g.Count()))
+			.ToListAsync(ct);
+
+		var countsByStatus = counts.ToDictionary(c => c.Status, c => c.Count);
+
+		var result = Enum.GetValues<TitleStatus>()
+			.Select(status => new TitleStatusCountDto(status, countsByStatus.GetValueOrDefault(status)))
+			.ToList();
+
+		return TypedResults.Ok(result);
 	}
 	
 	private static async Task<Results<NoContent, NotFound>> SetStatus(
