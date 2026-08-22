@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>MediaTracker.Ai</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Versions are mid-2026 latest at time of writing; check before pinning. -->
+    <PackageReference Include="Microsoft.Extensions.AI" Version="10.9.0" />
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.9.0" />
+    <!-- Logging (not just .Abstractions): AddLogging() and ILogger<T> resolution live here. -->
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.10" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.10" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.10" />
+    <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" Version="10.0.10" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Prompts ship inside the assembly so consumers need no content-file plumbing. -->
+    <EmbeddedResource Include="Prompts\**\*.md" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Lets a future MediaTracker.Ai.Tests / .Eval drive the pipeline stages directly. -->
+    <InternalsVisibleTo Include="MediaTracker.Ai.Tests" />
+    <InternalsVisibleTo Include="MediaTracker.Ai.Eval" />
+  </ItemGroup>
+
+</Project>

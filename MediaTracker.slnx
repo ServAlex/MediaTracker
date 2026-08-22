@@ -8,6 +8,7 @@
     <File Path="start_dotnet_and_fe.sh" />
     <File Path="start_python_and_fe.sh" />
   </Folder>
+  <Project Path="MediaTracker.Ai/MediaTracker.Ai.csproj" />
   <Project Path="MediaTrackerContracts/MediaTrackerContracts.csproj" />
   <Project Path="MediaTrackerCore.DB/MediaTrackerCore.DB.csproj" />
   <Project Path="MediaTrackerCore/MediaTrackerCore.csproj" />
