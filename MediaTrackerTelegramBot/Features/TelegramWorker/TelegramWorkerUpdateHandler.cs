@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using MediaTracker.Ai.ReleaseParsing;
 using MediaTrackerContracts;
 using MediaTrackerContracts.Titles;
 using MediaTrackerContracts.TitleSources;
@@ -79,17 +80,39 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 		var link = GetOriginalMessageLink(originChat, messageId);
 		var text = message.Text ?? message.Caption;
 		
+		// get data with ai
+		using var scope = services.CreateScope();
+		var parser = scope.ServiceProvider.GetRequiredService<IReleaseParser>();
+
+		var channelName = originChat.Title ?? originChat.Username!;
+		var parsed = await parser.ParseAsync(channelName, text ?? "", ct);
+		string? parsedTitle = null;
+		List<string> parsedAlternativeNames = [];
+		if (parsed is not null)
+		{
+			var names = parsed.Names.Select(n => parsed.Season > 1 ? $"{n}, {parsed.Season} сезон" : n).ToList();
+			parsedTitle = names[0];
+			parsedAlternativeNames = parsed.Names.Count > 1 ? names[1..] : [];
+		}
+		else
+		{
+			await botClient.SendMessage(message.Chat.Id, "no usable content detected by llm parser", cancellationToken: ct);
+		}
+		
 		var model = new ReleaseFromTelegram()
 		{
-			Title = GetTitle(message, link),
+			Title = parsedTitle ?? GetTitle(message, link),
+			SeasonNumber = parsed?.Season ?? 1,
+			AlternativeNames = parsedAlternativeNames,
 			PostLink = link,
 			ChannelId = originChat.Username!,
-			ChannelName = originChat.Title ?? originChat.Username!,
-			Tags = text is null ? [] : 
+			ChannelName = channelName,
+			Tags = parsed?.Tags.ToList() ??
+				(text is null ? [] : 
 				GetMessageEntities(message)
 				.Where(e => e.Type == MessageEntityType.Hashtag)
 				.Select(e => GetEntityText(text, e))
-				.ToList(),
+				.ToList()),
 			Links = text is null ? [] :
 				GetMessageEntities(message)
 				.Where(e => e.Type == MessageEntityType.TextLink )
@@ -99,7 +122,6 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 			OriginalDate = message.ForwardDate ?? message.Date,
 		};
 		
-		using var scope = services.CreateScope();
 		var dbContext = scope.ServiceProvider.GetRequiredService<BotContext>();
 		var api = scope.ServiceProvider.GetRequiredService<ICoreApi>();
 		
@@ -118,7 +140,7 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 					new CreateTitleDto(
 						model.Title,
 						TitleStatus.NotDecided,
-						null,
+						model.AlternativeNames,
 						model.Tags,
 						null,
 						null

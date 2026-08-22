@@ -41,6 +41,7 @@
     </ItemGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\MediaTracker.Ai\MediaTracker.Ai.csproj" />
       <ProjectReference Include="..\MediaTrackerContracts\MediaTrackerContracts.csproj" />
       <ProjectReference Include="..\MediaTrackerTelegramBot.DB\MediaTrackerTelegramBot.DB.csproj" />
     </ItemGroup>

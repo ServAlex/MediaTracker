@@ -1,4 +1,5 @@
-﻿using MediaTrackerContracts;
+﻿using MediaTracker.Ai;
+using MediaTrackerContracts;
 using MediaTrackerTelegramBot.DB;
 using MediaTrackerTelegramBot.Features.TelegramWorker;
 using MediaTrackerTelegramBot.Infrastructure;
@@ -41,6 +42,8 @@ var bot = new TelegramBotClient(settings.Telegram.AccessToken);
 serviceCollection.AddSingleton(bot);
 
 serviceCollection.AddHostedService<TelegramWorker>();
+
+serviceCollection.AddAiModule(builder.Configuration.GetSection(AiModuleOptions.SectionName));
 
 // add features
 serviceCollection.AddTelegramWorkerFeature();
