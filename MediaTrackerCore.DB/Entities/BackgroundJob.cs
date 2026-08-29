@@ -22,17 +22,17 @@ public class BackgroundJob
     public int Attempts { get; set; }
 
     /// <summary>
-    /// Earliest time this job may be claimed. Set to now on enqueue, and pushed forward on
-    /// failure to implement backoff. A retrying job stays <see cref="BackgroundJobState.Pending"/>
-    /// so the enqueue-dedupe index keeps covering it.
+    /// Earliest time this job may be claimed. Set to now on enqueue, and pushed forward on failure
+    /// to implement backoff. A retrying job stays <see cref="BackgroundJobState.Pending"/> so the
+    /// enqueue-dedupe index keeps covering it. The processor also sleeps until the earliest such
+    /// value rather than polling on a fixed tick.
     /// </summary>
     public DateTime NextAttemptAt { get; set; }
 
     /// <summary>
-    /// Stamped while a worker holds the job. A job whose heartbeat has gone stale is reclaimed —
-    /// see <c>BackgroundJobProcessor</c>. Without this, a process crash leaves the row in
-    /// <c>Running</c> forever, and because the dedupe index covers Running, that target could
-    /// never be enqueued again.
+    /// Stamped while a worker holds the job. A job whose heartbeat has gone stale is reclaimed.
+    /// Without this, a process crash leaves the row in <c>Running</c> forever, and because the
+    /// enqueue-dedupe index covers Running, that target could never be enqueued again.
     /// </summary>
     public DateTime? HeartbeatAt { get; set; }
 

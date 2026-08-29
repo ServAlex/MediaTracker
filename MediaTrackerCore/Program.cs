@@ -4,7 +4,6 @@ using MediaTrackerCore.Features.DevToolsFeature;
 using MediaTrackerCore.Features.TitleFeature;
 using MediaTrackerCore.Features.TitleSourceFeature;
 using MediaTrackerCore.Infrastructure;
-using MediaTrackerCore.Infrastructure.BackgroundJobs;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);

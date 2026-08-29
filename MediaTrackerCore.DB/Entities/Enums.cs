@@ -63,17 +63,3 @@ public enum NotificationKind
     ExternalIdNeedsApproval,
     TitlesMerged
 }
-
-public enum BackgroundJobKind
-{
-    ResolveExternalIds,
-    DetectDuplicates
-}
-
-public enum BackgroundJobState
-{
-    Pending,
-    Running,
-    Succeeded,
-    Failed
-}
