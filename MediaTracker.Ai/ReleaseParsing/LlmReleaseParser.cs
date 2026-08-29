@@ -60,7 +60,7 @@ internal sealed class LlmReleaseParser : IReleaseParser
 
             try
             {
-                var response = await _chatClient.GetResponseAsync<ParsedRelease>(
+                var response = await _chatClient.GetResponseAsync<ReleaseParseResponse>(
                     messages, chatOptions, cancellationToken: cancellationToken);
 
                 if (!response.TryGetResult(out var parsed) || parsed is null)
@@ -150,7 +150,7 @@ internal sealed class LlmReleaseParser : IReleaseParser
     }
 
     /// <summary>Last-resort extraction of the outermost JSON object from a noisy response.</summary>
-    private static ParsedRelease? TrySalvage(string? raw)
+    private static ReleaseParseResponse? TrySalvage(string? raw)
     {
         if (string.IsNullOrWhiteSpace(raw)) return null;
 
@@ -160,7 +160,7 @@ internal sealed class LlmReleaseParser : IReleaseParser
 
         try
         {
-            return JsonSerializer.Deserialize<ParsedRelease>(raw[start..(end + 1)]);
+            return JsonSerializer.Deserialize<ReleaseParseResponse>(raw[start..(end + 1)]);
         }
         catch (JsonException)
         {

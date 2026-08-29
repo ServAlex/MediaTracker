@@ -36,7 +36,7 @@ internal static partial class ParsedReleaseValidator
         ["mvo", "dub", "sub", "даб", "дуб", "саб", "суб"];
 
     public static ValidationOutcome Validate(
-        ParsedRelease candidate,
+        ReleaseParseResponse candidate,
         string bodyText,
         IReadOnlyList<string> candidateTags)
     {
@@ -60,17 +60,17 @@ internal static partial class ParsedReleaseValidator
 
         var names = new List<string>();
 
-        foreach (var raw in candidate.Names)
+        foreach (var rawName in candidate.Names)
         {
-            if (string.IsNullOrWhiteSpace(raw))
+            if (string.IsNullOrWhiteSpace(rawName))
             {
                 warnings.Add("Dropped empty name.");
                 continue;
             }
 
-            var name = Tidy(raw);
-            if (name != raw.Trim())
-                warnings.Add($"Tidied name '{raw}' to '{name}'.");
+            var name = Tidy(rawName);
+            if (name != rawName.Trim())
+                warnings.Add($"Tidied name '{rawName}' to '{name}'.");
 
             if (IsGrounded(name, haystack, tagTitles.Values))
             {
@@ -110,17 +110,30 @@ internal static partial class ParsedReleaseValidator
         if (season != candidate.Season)
             warnings.Add($"Season {candidate.Season} coerced to 1.");
 
-        // --- Year sanity ---
-        var year = candidate.Year;
-        if (year is not null &&
-            !(year.Length == 4 && int.TryParse(year, CultureInfo.InvariantCulture, out var y) && y is >= 1900 and <= 2100))
+        // --- Year: string on the wire, int in the domain ---
+        int? year = null;
+        if (candidate.Year is { } raw)
         {
-            warnings.Add($"Dropped implausible year: '{year}'");
-            year = null;
+            if (raw.Length == 4 &&
+                int.TryParse(raw, CultureInfo.InvariantCulture, out var parsed) &&
+                parsed is >= 1900 and <= 2100)
+            {
+                year = parsed;
+            }
+            else
+            {
+                warnings.Add($"Dropped implausible year: '{raw}'");
+            }
         }
 
         return new ValidationOutcome(
-            candidate with { Names = names, Season = season, Year = year, Tags = keptTags },
+            new ParsedRelease
+            {
+                Names = names,
+                Season = season,
+                Year = year,
+                Tags = keptTags
+            },
             warnings);
     }
 
