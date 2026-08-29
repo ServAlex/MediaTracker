@@ -4,6 +4,7 @@ using MediaTrackerCore.Features.DevToolsFeature;
 using MediaTrackerCore.Features.TitleFeature;
 using MediaTrackerCore.Features.TitleSourceFeature;
 using MediaTrackerCore.Infrastructure;
+using MediaTrackerCore.Infrastructure.BackgroundJobs;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -27,6 +28,8 @@ builder.Services.ConfigureHttpJsonOptions(opts =>
 
 builder.Services.AddTitleServices();
 builder.Services.AddTitleSourceServices();
+
+builder.Services.AddBackgroundJobs(builder.Configuration.GetSection(BackgroundJobOptions.SectionName));
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

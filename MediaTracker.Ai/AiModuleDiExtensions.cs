@@ -13,7 +13,7 @@ using OpenAI.Chat;
 
 namespace MediaTracker.Ai;
 
-public static class AiModuleServiceCollectionExtensions
+public static class AiModuleDiExtensions
 {
     /// <summary>
     /// Registers the AI module and its domain operations (currently <see cref="IReleaseParser"/>).
