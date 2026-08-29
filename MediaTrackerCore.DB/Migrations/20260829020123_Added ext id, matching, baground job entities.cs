@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace MediaTrackerCore.DB.Migrations
 {
     /// <inheritdoc />
-    public partial class addedextidandmatchingentities : Migration
+    public partial class Addedextidmatchingbagroundjobentities : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -127,6 +127,8 @@ namespace MediaTrackerCore.DB.Migrations
                     TargetId = table.Column<Guid>(type: "uuid", nullable: true),
                     State = table.Column<string>(type: "text", nullable: false),
                     Attempts = table.Column<int>(type: "integer", nullable: false),
+                    NextAttemptAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    HeartbeatAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     StartedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     CompletedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
@@ -275,9 +277,9 @@ namespace MediaTrackerCore.DB.Migrations
                 filter: "\"State\" IN ('Pending', 'Running') AND \"TargetId\" IS NOT NULL");
 
             migrationBuilder.CreateIndex(
-                name: "IX_BackgroundJobs_State_CreatedAt",
+                name: "IX_BackgroundJobs_State_NextAttemptAt",
                 table: "BackgroundJobs",
-                columns: new[] { "State", "CreatedAt" });
+                columns: new[] { "State", "NextAttemptAt" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_Notifications_DeliveredToTelegramAt_CreatedAt",

@@ -13,8 +13,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MediaTrackerCore.DB.Migrations
 {
     [DbContext(typeof(CoreContext))]
-    [Migration("20260829004436_background job healthiness fields")]
-    partial class backgroundjobhealthinessfields
+    [Migration("20260829020123_Added ext id, matching, baground job entities")]
+    partial class Addedextidmatchingbagroundjobentities
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -70,7 +70,7 @@ namespace MediaTrackerCore.DB.Migrations
                         .IsUnique()
                         .HasFilter("\"State\" IN ('Pending', 'Running') AND \"TargetId\" IS NOT NULL");
 
-                    b.HasIndex("State", "CreatedAt");
+                    b.HasIndex("State", "NextAttemptAt");
 
                     b.ToTable("BackgroundJobs");
                 });
