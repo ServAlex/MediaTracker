@@ -1,7 +1,7 @@
 namespace MediaTrackerCore.DB.Entities;
 
 /// <summary>
-/// A queued unit of background work, drained by a <c>BackgroundService</c> poller.
+/// A queued unit of background work, drained by <c>BackgroundJobProcessor</c>.
 /// </summary>
 /// <remarks>
 /// A table rather than Hangfire or Quartz, consistent with the solution-wide minimal-dependency
@@ -20,6 +20,21 @@ public class BackgroundJob
     public BackgroundJobState State { get; set; } = BackgroundJobState.Pending;
 
     public int Attempts { get; set; }
+
+    /// <summary>
+    /// Earliest time this job may be claimed. Set to now on enqueue, and pushed forward on
+    /// failure to implement backoff. A retrying job stays <see cref="BackgroundJobState.Pending"/>
+    /// so the enqueue-dedupe index keeps covering it.
+    /// </summary>
+    public DateTime NextAttemptAt { get; set; }
+
+    /// <summary>
+    /// Stamped while a worker holds the job. A job whose heartbeat has gone stale is reclaimed —
+    /// see <c>BackgroundJobProcessor</c>. Without this, a process crash leaves the row in
+    /// <c>Running</c> forever, and because the dedupe index covers Running, that target could
+    /// never be enqueued again.
+    /// </summary>
+    public DateTime? HeartbeatAt { get; set; }
 
     public DateTime CreatedAt { get; set; }
     public DateTime? StartedAt { get; set; }
