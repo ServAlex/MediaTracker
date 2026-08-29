@@ -29,7 +29,7 @@ builder.Services.ConfigureHttpJsonOptions(opts =>
 builder.Services.AddTitleServices();
 builder.Services.AddTitleSourceServices();
 
-builder.Services.AddBackgroundJobs(builder.Configuration.GetSection(BackgroundJobOptions.SectionName));
+//builder.Services.AddBackgroundJobs(builder.Configuration.GetSection(BackgroundJobOptions.SectionName));
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
