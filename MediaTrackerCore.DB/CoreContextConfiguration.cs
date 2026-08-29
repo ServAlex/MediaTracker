@@ -119,12 +119,16 @@ internal static class CoreContextConfiguration
             job.Property(j => j.Kind).HasConversion<string>();
             job.Property(j => j.State).HasConversion<string>();
 
-            // The poller's claim query.
-            job.HasIndex(j => new { j.State, j.CreatedAt });
+            // The poller's claim query: pending jobs that are due, oldest first.
+            job.HasIndex(j => new { j.State, j.NextAttemptAt });
 
             // At most one outstanding job of a kind per target. Cheap insurance against the
             // re-entrancy question left open in duplicate-detection.md: approving an id enqueues
             // detection, and a merge is also a reason to re-detect.
+            //
+            // Because this covers Running as well as Pending, a job abandoned by a crashed process
+            // would block its target forever — which is what BackgroundJobProcessor's stale-job
+            // reclaim exists to prevent. The two are a pair; do not remove one without the other.
             job.HasIndex(j => new { j.Kind, j.TargetId })
                 .IsUnique()
                 .HasFilter("\"State\" IN ('Pending', 'Running') AND \"TargetId\" IS NOT NULL");

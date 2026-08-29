@@ -67,7 +67,7 @@ namespace MediaTrackerCore.DB.Migrations
                         .IsUnique()
                         .HasFilter("\"State\" IN ('Pending', 'Running') AND \"TargetId\" IS NOT NULL");
 
-                    b.HasIndex("State", "CreatedAt");
+                    b.HasIndex("State", "NextAttemptAt");
 
                     b.ToTable("BackgroundJobs");
                 });
