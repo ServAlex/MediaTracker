@@ -18,6 +18,41 @@ public sealed record ResolutionInput
 public static class ResolutionScorer
 {
     /// <summary>
+    /// Our names, plus a season-augmented variant of each when the season is known.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// We keep the season out of stored names on purpose, but AniList puts it <i>in</i> the title:
+    /// season two of Clevatess is "Clevatess Season 2" in English and "Clevatess II: …" in romaji.
+    /// Comparing bare "Clevatess" against those scores the <b>correct</b> entry lower than the
+    /// wrong one — season one matches exactly — so the name signal ends up arguing against the
+    /// answer that sequel depth is arguing for.
+    /// </para>
+    /// <para>
+    /// Adding "&lt;name&gt; &lt;season&gt;" as a comparison variant fixes that. It normalizes to the
+    /// same shape the season folding produces for "Season 2", "2 сезон" and "S2", so the season-two
+    /// entry now matches exactly too, and the two candidates are separated by season evidence
+    /// rather than by an artefact of where we happen to store the number.
+    /// </para>
+    /// <para>
+    /// Only when <c>ParsedSeason &gt; 1</c>: <c>1</c> means the release text was silent, and
+    /// appending "1" would invent a distinction AniList does not make either.
+    /// </para>
+    /// </remarks>
+    private static List<string> BuildComparableNames(ResolutionInput input)
+    {
+        var names = input.Names.Where(n => !string.IsNullOrWhiteSpace(n)).ToList();
+
+        if (input.ParsedSeason <= 1) return names;
+
+        // Append rather than replace: plenty of sequel entries carry no season marker in any
+        // title field, and those still have to match the bare form.
+        return names
+            .Concat(names.Select(n => $"{n} {input.ParsedSeason}"))
+            .ToList();
+    }
+
+    /// <summary>
     /// Produces a 0–100 score plus the facts behind it. Sequel depth is passed in rather than
     /// fetched, because computing it costs an AniList query per candidate.
     /// </summary>
@@ -30,28 +65,28 @@ public static class ResolutionScorer
         var score = 0;
 
         // --- Name ---
-        var ourNames = input.Names.Select(NameNormalizer.Normalize).Where(n => n.Length > 0).ToHashSet();
-        var theirNames = media.AllTitles().Select(NameNormalizer.Normalize).Where(n => n.Length > 0).ToList();
+        // Graded rather than exact-or-nothing. Transliteration between a release team and AniList
+        // differs by a character or a word boundary often enough that a binary check throws away
+        // most of the signal: "Tabidachi no Yoak" vs "Tabidachi no Yoake" is the same title.
+        var ourNames = BuildComparableNames(input);
+        var theirNames = media.AllTitles().Where(n => !string.IsNullOrWhiteSpace(n)).ToList();
 
-        var exact = theirNames.FirstOrDefault(ourNames.Contains);
-        if (exact is not null)
+        var (similarity, ours, theirs) = NameSimilarity.BestMatch(ourNames, theirNames);
+
+        var (nameScore, nameLabel) = similarity switch
         {
-            score += 55;
-            evidence.Add($"Name exact after normalization: '{exact}'.");
-        }
-        else
-        {
-            var contained = theirNames.FirstOrDefault(t => ourNames.Any(o => o.Contains(t) || t.Contains(o)));
-            if (contained is not null)
-            {
-                score += 25;
-                evidence.Add($"Name partially matches: '{contained}'.");
-            }
-            else
-            {
-                evidence.Add("No name match after normalization.");
-            }
-        }
+            >= 0.999 => (55, "exact"),
+            >= 0.92 => (45, "near-exact"),
+            >= 0.85 => (33, "close"),
+            >= 0.75 => (18, "loose"),
+            _ => (0, "no")
+        };
+
+        score += nameScore;
+
+        evidence.Add(nameScore > 0
+            ? $"Name {nameLabel} match ({similarity:P0}): '{ours}' vs '{theirs}'."
+            : "No name match after normalization.");
 
         // --- Year ---
         var mediaYear = media.SeasonYear ?? media.StartDate?.Year;

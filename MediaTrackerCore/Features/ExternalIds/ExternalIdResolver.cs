@@ -113,7 +113,7 @@ public sealed class ExternalIdResolver(
 
         foreach (var name in input.Names.Take(_options.MaxSearchNames))
         {
-            var results = await aniList.SearchAsync(name, cancellationToken);
+            var results = await SearchWithFallbackAsync(name, cancellationToken);
 
             foreach (var media in results)
             {
@@ -147,6 +147,52 @@ public sealed class ExternalIdResolver(
         }
 
         return byId.Values.ToList();
+    }
+
+    /// <summary>
+    /// Searches with progressively shorter forms of a name until something comes back.
+    /// </summary>
+    /// <remarks>
+    /// AniList's search tolerates fuzziness poorly on long strings: "Futsutsuka na Akujo dewa
+    /// Gozaimasu ga: Suuguu Chouso Torikae Den" returns nothing, because AniList spells it
+    /// "…de wa Gozaimasu ga" and that single space is enough. A prefix avoids the problem, since
+    /// the discrepancy is usually somewhere later in the string. Scoring still runs on the full
+    /// name, so a loose query cannot produce a confident wrong answer — it only widens what gets
+    /// considered.
+    /// </remarks>
+    private async Task<IReadOnlyList<AniListMedia>> SearchWithFallbackAsync(
+        string name,
+        CancellationToken cancellationToken)
+    {
+        foreach (var variant in SearchVariants(name))
+        {
+            var results = await aniList.SearchAsync(variant, cancellationToken);
+            if (results.Count == 0) continue;
+
+            if (!ReferenceEquals(variant, name))
+                logger.LogDebug("AniList found nothing for '{Name}'; '{Variant}' returned {Count}.", name, variant, results.Count);
+
+            return results;
+        }
+
+        return [];
+    }
+
+    private static IEnumerable<string> SearchVariants(string name)
+    {
+        yield return name;
+
+        // A subtitle after a colon or dash is frequently punctuated differently, or absent from
+        // AniList's romaji title entirely.
+        var head = name.Split(':', '—', '–', '|')[0].Trim();
+        if (head.Length > 0 && !string.Equals(head, name, StringComparison.Ordinal))
+            yield return head;
+
+        // Last resort: the first few words. Short enough that a word-boundary or vowel-length
+        // difference further along cannot suppress the match.
+        var words = head.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length > 3)
+            yield return string.Join(' ', words.Take(3));
     }
 
     private async Task ApplyWinnerAsync(Title title, ExternalIdCandidate winner, CancellationToken cancellationToken)

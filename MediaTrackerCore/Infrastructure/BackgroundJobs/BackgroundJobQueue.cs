@@ -1,7 +1,6 @@
 using MediaTrackerCore.DB;
 using MediaTrackerCore.DB.Entities;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 using Npgsql;
 
 namespace MediaTrackerCore.Infrastructure.BackgroundJobs;

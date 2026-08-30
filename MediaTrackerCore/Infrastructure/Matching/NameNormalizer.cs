@@ -21,9 +21,9 @@ public static partial class NameNormalizer
     private static partial Regex Whitespace { get; }
 
     // Trailing season markers in the forms actually observed: "Season 2", "2nd Season",
-    // "2 сезон", "сезон 2", " S2".
+    // "2 сезон", "сезон 2", " S2". The number is captured, not discarded — see FoldSeasonMarker.
     [GeneratedRegex(
-        @"(?:[,\s]+(?:season|сезон|сезону)\s*\d+|[,\s]+\d+\s*(?:season|сезон|сезону)|[,\s]+\d+(?:st|nd|rd|th)\s+season|\s+s\d{1,2})\s*$",
+        @"(?:[,\s]+(?:season|сезон|сезону)\s*(?<n>\d+)|[,\s]+(?<n>\d+)\s*(?:season|сезон|сезону)|[,\s]+(?<n>\d+)(?:st|nd|rd|th)\s+season|\s+s(?<n>\d{1,2}))\s*$",
         RegexOptions.IgnoreCase | RegexOptions.Compiled)]
     private static partial Regex SeasonSuffix { get; }
 
@@ -45,8 +45,7 @@ public static partial class NameNormalizer
         var text = value.Trim().ToLowerInvariant();
 
         text = StripDiacritics(text);      // ō -> o, before anything else reads the letters
-        text = SeasonSuffix.Replace(text, string.Empty);
-        text = FoldTrailingRomanNumeral(text);
+        text = FoldSeasonMarker(text);
         text = StripPunctuation(text);
         text = FoldLongVowels(text);
 
@@ -60,14 +59,44 @@ public static partial class NameNormalizer
         return a.Length > 0 && a == Normalize(right);
     }
 
-    private static string FoldTrailingRomanNumeral(string text)
-    {
-        var match = TrailingRomanNumeral.Match(text);
-        if (!match.Success) return text;
+    /// <summary>
+    /// <see cref="Normalize"/> with all whitespace removed.
+    /// </summary>
+    /// <remarks>
+    /// Romaji word segmentation is not standardised: AniList writes "Futsutsuka na Akujo de wa
+    /// Gozaimasu ga", a release team writes "…dewa Gozaimasu ga", and the two differ by a single
+    /// space. Comparing compact forms makes them equal. Only safe for comparison — never store or
+    /// display this, and never send it to a search API, which needs the word boundaries.
+    /// </remarks>
+    public static string NormalizeCompact(string? value) =>
+        Normalize(value).Replace(" ", string.Empty, StringComparison.Ordinal);
 
-        // "Date A Live V" -> "date a live 5", so it equals "Date A Live Season 5" — which AniList
-        // carries only in synonyms, not in any title field.
-        return string.Concat(text.AsSpan(0, match.Index), " ", RomanNumerals[match.Groups[1].Value]);
+    /// <summary>
+    /// Reduces any trailing season marker to a bare number, so every notation for the same season
+    /// lands on the same string.
+    /// </summary>
+    /// <remarks>
+    /// Both branches must produce the same shape or they never meet. "Date A Live V" and "Date A
+    /// Live Season 5" are the same show — the former is AniList's title, the latter appears only
+    /// in its synonyms — and both normalize to "date a live 5".
+    /// <para>
+    /// The number is kept rather than deleted. Deleting it would make season 1 and season 5
+    /// normalize identically, and <c>ParsedSeason</c> cannot be relied on to separate them: it
+    /// defaults to 1 whenever the release text is silent, so it is frequently "unspecified"
+    /// rather than "one".
+    /// </para>
+    /// </remarks>
+    private static string FoldSeasonMarker(string text)
+    {
+        var season = SeasonSuffix.Match(text);
+        if (season.Success)
+            return string.Concat(text.AsSpan(0, season.Index).TrimEnd(), " ", season.Groups["n"].Value);
+
+        var numeral = TrailingRomanNumeral.Match(text);
+        if (numeral.Success)
+            return string.Concat(text.AsSpan(0, numeral.Index).TrimEnd(), " ", RomanNumerals[numeral.Groups[1].Value]);
+
+        return text;
     }
 
     private static string StripDiacritics(string text)
