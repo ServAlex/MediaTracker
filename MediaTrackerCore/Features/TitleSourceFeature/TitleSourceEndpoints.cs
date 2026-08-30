@@ -1,5 +1,7 @@
 using MediaTrackerContracts.TitleSources;
 using MediaTrackerCore.DB;
+using MediaTrackerCore.DB.Entities;
+using MediaTrackerCore.Infrastructure.BackgroundJobs;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
@@ -65,6 +67,7 @@ public static class TitleSourceEndpoints
         CreateTitleSourceDto dto, 
         CoreContext db, 
         TitleSourceMapper mapper, 
+        IBackgroundJobQueue queue,
         CancellationToken ct)
     {
         var titleExists = await db.Titles.AnyAsync(t => t.Id == titleId, ct);
@@ -80,6 +83,14 @@ public static class TitleSourceEndpoints
 
         db.TitleSources.Add(entity);
         await db.SaveChangesAsync(ct);
+        
+        var state = await db.Titles
+            .Where(t => t.Id == titleId)
+            .Select(t => t.ExternalIds.State)
+            .FirstOrDefaultAsync(ct);
+
+        if (state != ResolutionState.Approved)
+            await queue.EnqueueAsync(BackgroundJobKind.ResolveExternalIds, titleId, ct);
 
         return TypedResults.Created($"/title-sources/{entity.Id}", mapper.ToDto(entity));
     }

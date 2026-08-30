@@ -36,6 +36,19 @@ public class BackgroundJob
     /// </summary>
     public DateTime? HeartbeatAt { get; set; }
 
+    /// <summary>
+    /// Set when an enqueue is deduped against this job while it is already <c>Running</c>.
+    /// </summary>
+    /// <remarks>
+    /// The running job loaded its data at claim time, so a change made after that is invisible to
+    /// it — and the dedupe index means the new enqueue is swallowed rather than queued. Without
+    /// this flag that change is simply lost: creating a title and then adding its first source
+    /// would leave the title resolved against no sources at all, with nothing left to trigger a
+    /// re-run. On completion the processor honours the flag by returning the job to
+    /// <c>Pending</c> instead of marking it <c>Succeeded</c>.
+    /// </remarks>
+    public bool RequeueRequested { get; set; }
+
     public DateTime CreatedAt { get; set; }
     public DateTime? StartedAt { get; set; }
     public DateTime? CompletedAt { get; set; }

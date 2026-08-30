@@ -1,0 +1,227 @@
+using MediaTrackerCore.DB;
+using MediaTrackerCore.DB.Entities;
+using MediaTrackerCore.Features.ExternalIds.AniList;
+using MediaTrackerCore.Features.ExternalIds.ArmServer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+
+namespace MediaTrackerCore.Features.ExternalIds;
+
+/// <inheritdoc cref="IExternalIdResolver"/>
+public sealed class ExternalIdResolver(
+    CoreContext context,
+    IAniListClient aniList,
+    IArmServerApi armServer,
+    IOptions<ExternalIdOptions> options,
+    ILogger<ExternalIdResolver> logger) : IExternalIdResolver
+{
+    private readonly ExternalIdOptions _options = options.Value;
+
+    public async Task ResolveAsync(Guid titleId, CancellationToken cancellationToken = default)
+    {
+        var title = await context.Titles
+            .Include(t => t.Sources)
+            .Include(title => title.ExternalIds)
+            .Include(title => title.ResolutionCandidates)
+            .FirstOrDefaultAsync(t => t.Id == titleId, cancellationToken);
+
+        if (title is null)
+        {
+            logger.LogWarning("Title {TitleId} no longer exists; skipping resolution.", titleId);
+            return;
+        }
+
+        // A human decision outranks anything we can infer. Re-resolving would either confirm what
+        // is already known or quietly overwrite it.
+        if (title.ExternalIds.State == ResolutionState.Approved)
+        {
+            logger.LogDebug("Title {TitleId} is already approved; skipping resolution.", titleId);
+            return;
+        }
+
+        var input = BuildInput(title);
+        if (input.Names.Count == 0)
+        {
+            logger.LogWarning("Title {TitleId} has no names to search with.", titleId);
+            return;
+        }
+
+        var candidates = await GatherCandidatesAsync(input, cancellationToken);
+
+        title.ResolutionCandidates = candidates
+            .OrderByDescending(c => c.Score)
+            .Take(_options.ResultsPerSearch)
+            .ToList();
+
+        var winner = title.ResolutionCandidates.FirstOrDefault();
+
+        if (winner is null || winner.Score < _options.MinimumScoreToWrite)
+        {
+            // Candidates are still stored: a human reviewing this title should not have to trigger
+            // a re-query just to see what was considered and rejected.
+            title.ExternalIds.State = ResolutionState.NoMatch;
+            title.ExternalIds.ResolvedAt = DateTime.UtcNow;
+
+            logger.LogInformation(
+                "No confident AniList match for title {TitleId}; best score {Score}.",
+                titleId, winner?.Score ?? 0);
+        }
+        else
+        {
+            await ApplyWinnerAsync(title, winner, cancellationToken);
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    private static ResolutionInput BuildInput(Title title) => new()
+    {
+        // Name leads: it is what a human last asserted this title is, so a hand-corrected name
+        // should drive the search rather than sit unused behind machine-derived ones. It carries
+        // a season suffix ("Пихкиця, 2 сезон") — NameNormalizer strips that before comparison,
+        // and AniList's own fuzzy search tolerates it in the query string.
+        //
+        // The rest is the aggregate corpus: names the user or AniList put on the title, plus
+        // everything every source called it.
+        Names = new[] { title.Name }
+            .Concat(title.AlternativeNames)
+            .Concat(title.Sources.SelectMany(s => s.Names))
+            .Where(n => !string.IsNullOrWhiteSpace(n))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList(),
+
+        // Max across sources, because 1 means "unspecified" — one well-labelled source should
+        // rescue the comparison rather than being averaged away by silent ones.
+        ParsedSeason = title.Sources.Count > 0 ? title.Sources.Max(s => s.ParsedSeason) : 1,
+
+        // Earliest, not first. FirstOrDefault over an unordered set is whichever row EF happened
+        // to return. Earliest is also the better answer on the merits: AniList reports the
+        // original airing year, so a later re-release or a back-catalogue repost should not
+        // outvote the source that recorded the original.
+        Year = title.Sources
+            .Where(s => s.Year is not null)
+            .Select(s => s.Year)
+            .DefaultIfEmpty(null)
+            .Min()
+    };
+
+    private async Task<List<ExternalIdCandidate>> GatherCandidatesAsync(
+        ResolutionInput input,
+        CancellationToken cancellationToken)
+    {
+        var byId = new Dictionary<int, ExternalIdCandidate>();
+
+        foreach (var name in input.Names.Take(_options.MaxSearchNames))
+        {
+            var results = await aniList.SearchAsync(name, cancellationToken);
+
+            foreach (var media in results)
+            {
+                if (byId.ContainsKey(media.Id)) continue;
+
+                // Sequel depth costs a query per hop, so only pay for it when the release text
+                // actually stated a season — otherwise it cannot contribute to the score anyway.
+                int? sequelDepth = input.ParsedSeason > 1
+                    ? await aniList.GetSequelDepthAsync(media.Id, cancellationToken)
+                    : null;
+
+                var (score, evidence) = ResolutionScorer.Score(input, media, sequelDepth);
+
+                byId[media.Id] = new ExternalIdCandidate
+                {
+                    AniListId = media.Id,
+                    RomajiTitle = media.Title?.Romaji,
+                    EnglishTitle = media.Title?.English,
+                    SeasonYear = media.SeasonYear ?? media.StartDate?.Year,
+                    Season = ParseSeason(media.Season),
+                    SequelDepth = sequelDepth,
+                    Episodes = media.Episodes,
+                    Score = score,
+                    Evidence = evidence
+                };
+            }
+
+            // A clean hit on the first name is the common case; stop rather than burning queries
+            // on the remaining names to rediscover the same entry.
+            if (byId.Values.Any(c => c.Score >= _options.GoodEnoughScore)) break;
+        }
+
+        return byId.Values.ToList();
+    }
+
+    private async Task ApplyWinnerAsync(Title title, ExternalIdCandidate winner, CancellationToken cancellationToken)
+    {
+        // The partial unique index on AniListId will reject a second title claiming the same entry.
+        // Checking first turns a SaveChanges exception into a recorded outcome, and the duplicate
+        // is exactly what phase 4 should be looking at anyway.
+        var taken = await context.Titles
+            .AnyAsync(t => t.Id != title.Id && t.ExternalIds.AniListId == winner.AniListId, cancellationToken);
+
+        if (taken)
+        {
+            title.ExternalIds.State = ResolutionState.NoMatch;
+            title.ExternalIds.ResolvedAt = DateTime.UtcNow;
+
+            logger.LogInformation(
+                "AniList id {AniListId} is already held by another title; leaving {TitleId} unresolved for duplicate detection.",
+                winner.AniListId, title.Id);
+
+            return;
+        }
+
+        title.ExternalIds.AniListId = winner.AniListId;
+        title.ExternalIds.State = ResolutionState.Provisional;
+        title.ExternalIds.ResolvedAt = DateTime.UtcNow;
+
+        title.AiringYear = winner.SeasonYear;
+        title.AiringSeason = winner.Season;
+        title.SequelDepth = winner.SequelDepth;
+
+        await CrossMapAsync(title, winner.AniListId, cancellationToken);
+
+        AppendExternalNames(title, winner);
+
+        logger.LogInformation(
+            "Resolved title {TitleId} to AniList {AniListId} provisionally (score {Score}).",
+            title.Id, winner.AniListId, winner.Score);
+    }
+
+    private async Task CrossMapAsync(Title title, int aniListId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            // Null body, not 404, when arm-server has no mapping for this id.
+            var ids = await armServer.GetIdsAsync("anilist", aniListId, cancellationToken);
+            if (ids is null)
+            {
+                logger.LogDebug("arm-server has no mapping for AniList {AniListId}.", aniListId);
+                return;
+            }
+
+            title.ExternalIds.MalId = ids.MyAnimeList;
+            title.ExternalIds.AniDbId = ids.AniDb;
+        }
+        catch (Exception ex)
+        {
+            // Cross-mapping is enrichment. Losing the MAL and AniDB links is a cosmetic failure;
+            // failing the whole job would discard a good AniList resolution over it.
+            logger.LogWarning(ex, "arm-server lookup failed for AniList {AniListId}; ids left unset.", aniListId);
+        }
+    }
+
+    private static void AppendExternalNames(Title title, ExternalIdCandidate winner)
+    {
+        // Append-only. Replacing the list would discard user-entered names and names rescued
+        // during a merge — see duplicate-detection.md.
+        foreach (var name in new[] { winner.RomajiTitle, winner.EnglishTitle })
+        {
+            if (string.IsNullOrWhiteSpace(name)) continue;
+            if (title.AlternativeNames.Contains(name, StringComparer.OrdinalIgnoreCase)) continue;
+
+            title.AlternativeNames.Add(name);
+        }
+    }
+
+    private static AiringSeason? ParseSeason(string? season) =>
+        Enum.TryParse<AiringSeason>(season, ignoreCase: true, out var parsed) ? parsed : null;
+}

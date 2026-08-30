@@ -29,11 +29,17 @@
       dockerfile: MediaTrackerCore/Dockerfile
     environment:
       - DOTNET_ENVIRONMENT=Development
+      - ExternalIds__ArmServerBaseUrl=http://arm-server:3000
     ports:
       - '8081:8081'
       - '8080:8080'
     depends_on:
-      - core_db
+      core_db:
+        condition: service_healthy
+      arm-server:
+        # First boot downloads and imports the mapping dataset, so give it a start_period rather
+        # than letting Core come up against an empty database and record null mappings.
+        condition: service_healthy
 
   core_db:
     image: postgres:18.4-alpine
@@ -44,8 +50,29 @@
       - POSTGRES_PASSWORD=postgres
     ports:
       - '5433:5432'
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     volumes:
       - ./dbdata/core:/var/lib/postgresql
+  
+  arm-server:
+    image: ghcr.io/beeequeue/arm-server:latest
+    container_name: mediatracker-arm-server
+    restart: unless-stopped
+    ports:
+      # Exposed for debugging only. Core reaches it by service name.
+      - "3001:3000"
+    volumes:
+      - ./dbdata/arm-data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/v2/ids?source=anilist&id=1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     
   python_api:
     build: ./api

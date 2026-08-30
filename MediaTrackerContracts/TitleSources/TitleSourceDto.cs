@@ -7,8 +7,11 @@ public record TitleSourceDto(
 	string? Link,
 	string? ReleaserName,
 	string? ChannelId,
+	int ParsedSeason,
+	int? Year,
 	DateTime RegisteredDate,
 	DateTime? OriginalDate,
+	List<string> Names,
 	List<string> Links,
 	List<string> Tags
 );

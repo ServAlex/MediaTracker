@@ -1,6 +1,9 @@
 using MediaTrackerCore.DB;
 using MediaTrackerCore.DB.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace MediaTrackerCore.Infrastructure.BackgroundJobs;
@@ -59,7 +62,9 @@ public sealed class BackgroundJobProcessor(
             }
             catch (Exception ex)
             {
-                // Out here means infrastructure (the database is unreachable), not a bad job.
+                // Reaching here now means claiming or the stale sweep failed — i.e. the database
+                // is unreachable. Per-job failures are handled inside TryProcessOneAsync and
+                // recorded on the row.
                 logger.LogError(ex, "Background job loop failed; retrying shortly.");
                 idleFor = _options.MaxIdleInterval;
             }
@@ -107,24 +112,31 @@ public sealed class BackgroundJobProcessor(
         var job = await ClaimNextAsync(context, cancellationToken);
         if (job is null) return false;
 
-        var handler = scope.ServiceProvider.GetKeyedService<IBackgroundJobHandler>(job.Kind);
-        if (handler is null)
-        {
-            // Phases land incrementally, so an unhandled kind is expected rather than alarming.
-            // Park it instead of retrying against a handler that does not exist yet.
-            logger.LogWarning("No handler registered for job kind {Kind}; parking job {JobId}.", job.Kind, job.Id);
-            await FinishAsync(context, job, $"No handler registered for {job.Kind}.", cancellationToken);
-            return true;
-        }
-
         logger.LogInformation(
             "Running {Kind} job {JobId} for target {TargetId} (attempt {Attempt}).",
             job.Kind, job.Id, job.TargetId, job.Attempts);
 
         try
         {
+            // Resolution is inside the try deliberately. Constructing a handler pulls its whole
+            // dependency graph, and anything wrong there — an unregistered client, options that
+            // fail validation — throws here. Outside the try that exception escaped to the loop's
+            // catch, leaving the job stuck in Running with nothing written to explain why.
+            var handler = scope.ServiceProvider.GetKeyedService<IBackgroundJobHandler>(job.Kind);
+
+            if (handler is null)
+            {
+                // Phases land incrementally, so an unhandled kind is expected rather than alarming.
+                // Park it instead of retrying against a handler that does not exist yet.
+                logger.LogWarning("No handler registered for job kind {Kind}; parking job {JobId}.", job.Kind, job.Id);
+                await FinishAsync(context, job, $"No handler registered for {job.Kind}.", cancellationToken);
+                return true;
+            }
+
             await handler.HandleAsync(job, cancellationToken);
-            await FinishAsync(context, job, error: null, cancellationToken);
+            await FinishOrRequeueAsync(context, job, cancellationToken);
+
+            logger.LogInformation("Completed {Kind} job {JobId}.", job.Kind, job.Id);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -135,7 +147,17 @@ public sealed class BackgroundJobProcessor(
         catch (Exception ex)
         {
             logger.LogError(ex, "{Kind} job {JobId} failed on attempt {Attempt}.", job.Kind, job.Id, job.Attempts);
-            await ScheduleRetryAsync(context, job, ex, cancellationToken);
+
+            // Best-effort: if the database is the thing that broke, this write fails too and the
+            // stale sweep reclaims the job. Never let bookkeeping mask the original error.
+            try
+            {
+                await ScheduleRetryAsync(context, job, ex, cancellationToken);
+            }
+            catch (Exception bookkeeping)
+            {
+                logger.LogError(bookkeeping, "Could not record failure for job {JobId}.", job.Id);
+            }
         }
 
         return true;
@@ -152,10 +174,13 @@ public sealed class BackgroundJobProcessor(
         var claimed = await context.BackgroundJobs
             .FromSql($"""
                 UPDATE "BackgroundJobs" AS j
-                SET "State"       = 'Running',
-                    "Attempts"    = j."Attempts" + 1,
-                    "StartedAt"   = COALESCE(j."StartedAt", {now}),
-                    "HeartbeatAt" = {now}
+                SET "State"            = 'Running',
+                    "Attempts"         = j."Attempts" + 1,
+                    "StartedAt"        = COALESCE(j."StartedAt", {now}),
+                    "HeartbeatAt"      = {now},
+                    -- Cleared on claim: anything flagged from here on happened after this run
+                    -- read its data, and therefore still needs a re-run.
+                    "RequeueRequested" = false
                 WHERE j."Id" = (
                     SELECT inner_job."Id"
                     FROM "BackgroundJobs" AS inner_job
@@ -203,6 +228,30 @@ public sealed class BackgroundJobProcessor(
         if (reclaimed > 0)
             logger.LogWarning("Reclaimed {Count} stale running job(s).", reclaimed);
     }
+
+    /// <summary>
+    /// Completes a successful job — unless something asked for it again while it was running, in
+    /// which case it goes straight back to <c>Pending</c> with a fresh attempt count.
+    /// </summary>
+    /// <remarks>
+    /// The conditional lives in the UPDATE rather than in a read-then-write so the flag cannot be
+    /// set in the window between reading and writing it.
+    /// </remarks>
+    private Task FinishOrRequeueAsync(CoreContext context, BackgroundJob job, CancellationToken cancellationToken) =>
+        context.BackgroundJobs
+            .Where(j => j.Id == job.Id)
+            .ExecuteUpdateAsync(
+                set => set
+                    .SetProperty(j => j.State, j => j.RequeueRequested
+                        ? BackgroundJobState.Pending
+                        : BackgroundJobState.Succeeded)
+                    .SetProperty(j => j.Attempts, j => j.RequeueRequested ? 0 : j.Attempts)
+                    .SetProperty(j => j.NextAttemptAt, j => j.RequeueRequested ? DateTime.UtcNow : j.NextAttemptAt)
+                    .SetProperty(j => j.CompletedAt, j => j.RequeueRequested ? null : DateTime.UtcNow)
+                    .SetProperty(j => j.RequeueRequested, false)
+                    .SetProperty(j => j.HeartbeatAt, (DateTime?)null)
+                    .SetProperty(j => j.Error, (string?)null),
+                cancellationToken);
 
     private static Task FinishAsync(CoreContext context, BackgroundJob job, string? error, CancellationToken cancellationToken) =>
         context.BackgroundJobs

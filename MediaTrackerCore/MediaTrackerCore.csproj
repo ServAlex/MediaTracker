@@ -20,6 +20,7 @@
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
         <PackageReference Include="Microsoft.OpenApi" Version="2.11.0" />
+        <PackageReference Include="Refit.HttpClientFactory" Version="15.2.0" />
         <PackageReference Include="Riok.Mapperly" Version="4.3.1" />
     </ItemGroup>
 

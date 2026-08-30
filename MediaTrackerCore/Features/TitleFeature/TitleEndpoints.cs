@@ -1,5 +1,7 @@
 using MediaTrackerContracts.Titles;
 using MediaTrackerCore.DB;
+using MediaTrackerCore.DB.Entities;
+using MediaTrackerCore.Infrastructure.BackgroundJobs;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,6 +18,7 @@ public static class TitleEndpoints
 		group.MapGet("/status-counts", GetStatusCounts);
 		group.MapPost("/{id:guid}/status", SetStatus);
 		group.MapDelete("/{id:guid}", Delete);
+		group.MapPost("/{id:guid}/retry-external-id-resolution", RetryExternalIdResolution);
 		return group;
 	}
 
@@ -89,12 +92,36 @@ public static class TitleEndpoints
 		CreateTitleDto dto, 
 		CoreContext dbContext, 
 		TitleMapper mapper, 
-		CancellationToken cancellationToken)
+		IBackgroundJobQueue queue, 
+		CancellationToken ct)
 	{
 		var entity = mapper.ToEntity(dto);
 		entity.Id = Guid.NewGuid();
+		
+		for (var i = 0; i < dto.Sources.Count; i++)
+		{
+			var source = dto.Sources[i];
+ 
+			entity.Sources.Add(new TitleSource
+			{
+				IsPrimary = i == 0,
+				Names = [.. source.Names],
+				ParsedSeason = source.ParsedSeason,
+				Year = source.Year,
+				Tags = [.. source.Tags ?? []],
+				Link = source.Link,
+				ReleaserName = source.ReleaserName,
+				ChannelId = source.ChannelId,
+				RegisteredDate = DateTime.UtcNow,
+				OriginalDate = source.OriginalDate
+			});
+		}
+		
 		dbContext.Titles.Add(entity);
-		await dbContext.SaveChangesAsync(cancellationToken);
+		await dbContext.SaveChangesAsync(ct);
+		
+		await queue.EnqueueAsync(BackgroundJobKind.ResolveExternalIds, entity.Id, ct);
+		
 		var result = mapper.ToDto(entity);
 		return TypedResults.Created($"/titles/{entity.Id}", result);
 	}
@@ -104,12 +131,24 @@ public static class TitleEndpoints
 		UpdateTitleDto dto, 
 		CoreContext dbContext, 
 		TitleMapper mapper, 
-		CancellationToken cancellationToken)
+		IBackgroundJobQueue queue,
+		CancellationToken ct)
 	{
-		var entity = await dbContext.Titles.FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
+		var entity = await dbContext.Titles
+			.Include(title => title.ExternalIds)
+			.FirstOrDefaultAsync(t => t.Id == id, ct);
 		if (entity is null) return TypedResults.NotFound();
+		
+		var namesChanged =
+			!string.Equals(entity.Name, dto.Name, StringComparison.Ordinal) ||
+			(dto.AlternativeNames is not null && !entity.AlternativeNames.SequenceEqual(dto.AlternativeNames, StringComparer.Ordinal));	
+		
 		mapper.UpdateEntity(dto, entity);
-		await dbContext.SaveChangesAsync(cancellationToken);
+		await dbContext.SaveChangesAsync(ct);
+		
+		if (namesChanged && entity.ExternalIds.State != ResolutionState.Approved)
+			await queue.EnqueueAsync(BackgroundJobKind.ResolveExternalIds, entity.Id, ct);	
+		
 		return TypedResults.NoContent();
 	}
 	
@@ -149,5 +188,28 @@ public static class TitleEndpoints
 	{
 		var rows = await dbContext.Titles.Where(t => t.Id == id).ExecuteDeleteAsync(cancellationToken);
 		return rows == 0 ? TypedResults.NotFound() : TypedResults.NoContent();
+	}
+	
+	// For a title stuck at NoMatch after the user has edited things, or when the model or scoring
+	// weights have changed. Idempotent: enqueue dedupe means pressing it twice does nothing.
+	private static async Task<Results<Accepted, NotFound, Conflict<string>>> RetryExternalIdResolution(
+		Guid id,
+		CoreContext context,
+		IBackgroundJobQueue queue,
+		CancellationToken ct)
+	{
+		var title = await context
+			.Titles
+			.Include(title => title.ExternalIds)
+			.FirstOrDefaultAsync(t => t.Id == id, ct);
+		if (title is null) return TypedResults.NotFound();
+
+		if (title.ExternalIds.State == ResolutionState.Approved)
+			return TypedResults.Conflict("Title already has an approved external id.");
+
+		await queue.EnqueueAsync(BackgroundJobKind.ResolveExternalIds, id, ct);
+
+		// Null means one was already queued, which is a success from the caller's point of view.
+		return TypedResults.Accepted($"/titles/{id}");
 	}
 }

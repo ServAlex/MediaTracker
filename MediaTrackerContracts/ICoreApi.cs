@@ -28,6 +28,9 @@ public interface ICoreApi
 	[Delete("/titles/{id}")]
 	Task DeleteTitle(Guid id);
 	
+	[Post("/titles/{id}/retry-external-id-resolution")]
+	Task RetryTitleExternalIdResolution(Guid id);
+	
 	// TitleSources
 	[Get("/titles/{titleId}/sources")]
 	Task<List<TitleSourceDto>> GetSourcesForTitle(Guid titleId);

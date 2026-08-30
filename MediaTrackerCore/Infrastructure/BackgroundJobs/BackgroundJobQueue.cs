@@ -1,6 +1,7 @@
 using MediaTrackerCore.DB;
 using MediaTrackerCore.DB.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Npgsql;
 
 namespace MediaTrackerCore.Infrastructure.BackgroundJobs;
@@ -44,9 +45,31 @@ public sealed class BackgroundJobQueue(
             // second is a no-op, not an error.
             context.Entry(job).State = EntityState.Detached;
 
-            logger.LogDebug(
-                "Skipped duplicate {Kind} enqueue for target {TargetId}; one is already queued.",
-                kind, targetId);
+            // A job already exists for this target. Which state it is in changes what we must do:
+            //
+            //   Pending  — it has not read anything yet, so it will see our change. Nothing to do.
+            //   Running  — it loaded its data at claim time and cannot see our change. Mark it so
+            //              the processor re-runs it on completion, or the change is lost outright.
+            var markedDirty = await context.BackgroundJobs
+                .Where(j => j.Kind == kind
+                            && j.TargetId == targetId
+                            && j.State == BackgroundJobState.Running)
+                .ExecuteUpdateAsync(
+                    set => set.SetProperty(j => j.RequeueRequested, true),
+                    cancellationToken);
+
+            if (markedDirty > 0)
+            {
+                logger.LogDebug(
+                    "{Kind} for target {TargetId} is mid-flight; flagged for a re-run.",
+                    kind, targetId);
+            }
+            else
+            {
+                logger.LogDebug(
+                    "Skipped duplicate {Kind} enqueue for target {TargetId}; one is already pending.",
+                    kind, targetId);
+            }
 
             return null;
         }

@@ -51,6 +51,9 @@ namespace MediaTrackerCore.DB.Migrations
                     b.Property<DateTime>("NextAttemptAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("RequeueRequested")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime?>("StartedAt")
                         .HasColumnType("timestamp with time zone");
 

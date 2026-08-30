@@ -140,21 +140,24 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 					new CreateTitleDto(
 						model.Title,
 						TitleStatus.NotDecided,
-						model.AlternativeNames,
+						null,// model.AlternativeNames,
 						model.Tags,
 						null,
-						null
+						null,
+						new List<CreateTitleSourceDto>
+						{
+							new(
+								model.PostLink,
+								model.ChannelName,
+								model.ChannelId,
+								parsed?.Season ?? 1,
+								parsed?.Year,
+								model.OriginalDate,
+								(List<string>)parsed?.Names! ?? [],
+								model.Links,
+								model.Tags)		
+						}
 					)
-				);
-
-				var sourceResult = await api.CreateSource(titleResult.Id,
-					new CreateTitleSourceDto(
-						model.PostLink,
-						model.ChannelName,
-						model.ChannelId,
-						model.OriginalDate,
-						model.Links,
-						model.Tags)
 				);
 
 				// report created title
