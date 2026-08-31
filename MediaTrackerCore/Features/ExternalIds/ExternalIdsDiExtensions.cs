@@ -22,6 +22,10 @@ public static class ExternalIdsDiExtensions
         services.AddSingleton(sp =>
             new RequestThrottle(sp.GetRequiredService<IOptions<ExternalIdOptions>>().Value.AniListRequestsPerMinute));
 
+        // Shared across resolutions: sequel chains are reused between titles in a franchise, not
+        // just between candidates for one title.
+        services.AddMemoryCache();
+
         services.AddHttpClient<IAniListClient, AniListClient>((sp, client) =>
         {
             var options = sp.GetRequiredService<IOptions<ExternalIdOptions>>().Value;
@@ -29,6 +33,8 @@ public static class ExternalIdsDiExtensions
             client.Timeout = TimeSpan.FromSeconds(30);
         });
 
+        // Generated client, not AddRefitClient: the reflection request builder lives in the
+        // Refit.Reflection package, which this solution deliberately does not reference.
         services.AddRefitGeneratedClient<IArmServerApi>()
             .ConfigureHttpClient((sp, client) =>
             {

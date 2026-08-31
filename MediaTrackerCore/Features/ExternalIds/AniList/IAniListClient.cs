@@ -7,8 +7,19 @@ public interface IAniListClient
     Task<AniListMedia?> GetWithRelationsAsync(int id, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Counts entries in the prequel chain, so entry #1 is depth 1. Returns null when the walk hits
-    /// the depth cap.
+    /// Counts TV entries in the prequel chain, so a first season is depth 1. Returns
+    /// <see langword="null"/> when the entry is not a TV season at all — the question is
+    /// meaningless for a movie or a special.
     /// </summary>
-    Task<int?> GetSequelDepthAsync(int id, CancellationToken cancellationToken = default);
+    /// <param name="countCap">
+    /// Stop as soon as the count would exceed this, returning an inexact
+    /// <see cref="SequelDepth"/>. Scoring only asks whether the depth equals the parsed season, so
+    /// once the walk passes that number the answer is already decided and further queries buy
+    /// nothing. Pass <see langword="null"/> for an exact answer — worth doing once for the winning
+    /// candidate, whose depth is persisted and later compared against other titles.
+    /// </param>
+    Task<SequelDepth?> GetSequelDepthAsync(
+        int id,
+        int? countCap = null,
+        CancellationToken cancellationToken = default);
 }

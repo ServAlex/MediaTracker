@@ -105,48 +105,82 @@ public sealed class ExternalIdResolver(
             .Min()
     };
 
+    /// <summary>
+    /// Searches, then scores in two passes: cheaply for everything, then again with sequel depth
+    /// for the leaders only.
+    /// </summary>
+    /// <remarks>
+    /// Depth costs one AniList query per hop per candidate, so computing it for a full page of
+    /// results is wasteful. The earlier version avoided that by only computing depth when the
+    /// release text stated a season — which meant a first-season entry could never earn season
+    /// evidence, while a season-3 rival could. Restricting depth to the leaders instead gives
+    /// every finalist the same evidence available to it, and issues fewer queries than before.
+    /// </remarks>
     private async Task<List<ExternalIdCandidate>> GatherCandidatesAsync(
         ResolutionInput input,
         CancellationToken cancellationToken)
     {
-        var byId = new Dictionary<int, ExternalIdCandidate>();
+        var found = new Dictionary<int, AniListMedia>();
 
         foreach (var name in input.Names.Take(_options.MaxSearchNames))
         {
-            var results = await SearchWithFallbackAsync(name, cancellationToken);
-
-            foreach (var media in results)
-            {
-                if (byId.ContainsKey(media.Id)) continue;
-
-                // Sequel depth costs a query per hop, so only pay for it when the release text
-                // actually stated a season — otherwise it cannot contribute to the score anyway.
-                int? sequelDepth = input.ParsedSeason > 1
-                    ? await aniList.GetSequelDepthAsync(media.Id, cancellationToken)
-                    : null;
-
-                var (score, evidence) = ResolutionScorer.Score(input, media, sequelDepth);
-
-                byId[media.Id] = new ExternalIdCandidate
-                {
-                    AniListId = media.Id,
-                    RomajiTitle = media.Title?.Romaji,
-                    EnglishTitle = media.Title?.English,
-                    SeasonYear = media.SeasonYear ?? media.StartDate?.Year,
-                    Season = ParseSeason(media.Season),
-                    SequelDepth = sequelDepth,
-                    Episodes = media.Episodes,
-                    Score = score,
-                    Evidence = evidence
-                };
-            }
+            foreach (var media in await SearchWithFallbackAsync(name, cancellationToken))
+                found.TryAdd(media.Id, media);
 
             // A clean hit on the first name is the common case; stop rather than burning queries
-            // on the remaining names to rediscover the same entry.
-            if (byId.Values.Any(c => c.Score >= _options.GoodEnoughScore)) break;
+            // on the remaining names to rediscover the same entry. Compared against the pre-depth
+            // score, since depth has not been computed yet.
+            if (found.Values.Any(m => ResolutionScorer.Score(input, m, null).Score >= _options.GoodEnoughScore))
+                break;
         }
 
-        return byId.Values.ToList();
+        // One past the season we are testing is all the walk ever needs to reach.
+        var depthCap = Math.Max(input.ParsedSeason, 1);
+
+        var ranked = found.Values
+            .Select(media => (Media: media, Scored: ResolutionScorer.Score(input, media, sequelDepth: null)))
+            .OrderByDescending(x => x.Scored.Score)
+            .ToList();
+
+        var finalists = ranked
+            .Take(_options.DepthCandidates)
+            .Select(x => x.Media.Id)
+            .ToHashSet();
+
+        var candidates = new List<ExternalIdCandidate>();
+
+        foreach (var (media, firstPass) in ranked)
+        {
+            SequelDepth? depth = null;
+            var scored = firstPass;
+
+            if (finalists.Contains(media.Id))
+            {
+                // Capped: scoring only asks whether the depth equals the parsed season, so the
+                // walk can stop as soon as it passes that number. Mismatches — the majority —
+                // terminate after a hop or two instead of climbing the whole chain.
+                depth = await aniList.GetSequelDepthAsync(media.Id, depthCap, cancellationToken);
+                scored = ResolutionScorer.Score(input, media, depth);
+            }
+
+            candidates.Add(new ExternalIdCandidate
+            {
+                AniListId = media.Id,
+                RomajiTitle = media.Title?.Romaji,
+                EnglishTitle = media.Title?.English,
+                SeasonYear = media.SeasonYear ?? media.StartDate?.Year,
+                Season = ParseSeason(media.Season),
+                // Null when the walk stopped early: an inexact bound is enough to reject a
+                // candidate, but not something to persist as a number. The winner is re-walked
+                // without a cap below, because its depth is compared against other titles later.
+                SequelDepth = depth is { IsExact: true } exact ? exact.Value : null,
+                Episodes = media.Episodes,
+                Score = scored.Score,
+                Evidence = scored.Evidence
+            });
+        }
+
+        return candidates;
     }
 
     /// <summary>
@@ -221,6 +255,16 @@ public sealed class ExternalIdResolver(
 
         title.AiringYear = winner.SeasonYear;
         title.AiringSeason = winner.Season;
+
+        // The winner's depth is persisted and later compared against other titles during duplicate
+        // detection, so it has to be a number rather than a bound. One uncapped walk, only for the
+        // candidate that actually won.
+        if (winner.SequelDepth is null)
+        {
+            var exact = await aniList.GetSequelDepthAsync(winner.AniListId, countCap: null, cancellationToken);
+            winner.SequelDepth = exact is { IsExact: true } resolved ? resolved.Value : null;
+        }
+
         title.SequelDepth = winner.SequelDepth;
 
         await CrossMapAsync(title, winner.AniListId, cancellationToken);

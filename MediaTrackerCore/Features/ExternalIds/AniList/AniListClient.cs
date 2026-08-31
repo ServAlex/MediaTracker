@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using MediaTrackerCore.Infrastructure.Http;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 
 namespace MediaTrackerCore.Features.ExternalIds.AniList;
@@ -10,6 +11,7 @@ namespace MediaTrackerCore.Features.ExternalIds.AniList;
 public sealed class AniListClient(
     HttpClient httpClient,
     RequestThrottle throttle,
+    IMemoryCache cache,
     IOptions<ExternalIdOptions> options,
     ILogger<AniListClient> logger) : IAniListClient
 {
@@ -30,49 +32,91 @@ public sealed class AniListClient(
 
     public async Task<AniListMedia?> GetWithRelationsAsync(int id, CancellationToken cancellationToken = default)
     {
+        // Cached because sequel candidates share a chain by construction: a search for "Jidou
+        // Hanbaiki" returns seasons 1, 2 and 3, and walking season 3 already fetches the other
+        // two. Without this every candidate re-walks the same entries — six requests for that
+        // franchise instead of three, and roughly twenty instead of eight for Attack on Titan.
+        //
+        // Keyed by AniList id, not by our Title id: depth is a property of their entry, and we do
+        // not yet know which candidate is ours while we are still scoring them.
+        if (cache.TryGetValue(RelationsKey(id), out AniListMedia? cached))
+            return cached;
+
         var response = await SendAsync<MediaResponse>(
             AniListQueries.MediaWithRelations,
             new { id },
             cancellationToken);
 
+        // Relations change rarely — new entries appear at the start of a season, existing links
+        // effectively never move — so a long TTL is safe and a stale answer is recoverable by
+        // re-running resolution.
+        cache.Set(RelationsKey(id), response?.Media, _options.MediaCacheDuration);
+
         return response?.Media;
     }
 
-    public async Task<int?> GetSequelDepthAsync(int id, CancellationToken cancellationToken = default)
+    public async Task<SequelDepth?> GetSequelDepthAsync(
+        int id,
+        int? countCap = null,
+        CancellationToken cancellationToken = default)
     {
-        // AniList's relation graph can contain cycles, and long franchises are genuinely deep
-        // (Attack on Titan reaches 6). Track visited ids and cap the walk.
-        var visited = new HashSet<int>();
-        var current = id;
-        var depth = 1;
+        var current = await GetWithRelationsAsync(id, cancellationToken);
 
-        while (depth <= _options.MaxSequelDepth)
+        // "Which season is this" is meaningless for a movie or a special, and answering anyway
+        // produces noise: the Attack on Titan specials would otherwise report depths of 1 and 7
+        // depending on where they happen to sit in the chain.
+        if (!IsSeason(current?.Format)) return null;
+
+        // AniList's relation graph can contain cycles, and long franchises are genuinely deep
+        // (Attack on Titan reaches 6). Track visited ids and cap the traversal.
+        var visited = new HashSet<int>();
+        var depth = 0;
+
+        while (current is not null && visited.Count <= _options.MaxSequelDepth)
         {
-            if (!visited.Add(current))
+            if (!visited.Add(current.Id))
             {
-                logger.LogWarning("Cycle in AniList relations at {MediaId}; stopping prequel walk.", current);
-                return depth;
+                logger.LogWarning("Cycle in AniList relations at {MediaId}; stopping prequel walk.", current.Id);
+                return new SequelDepth(depth, IsExact: false);
             }
 
-            var media = await GetWithRelationsAsync(current, cancellationToken);
+            if (IsSeason(current.Format)) depth++;
 
-            var prequel = media?.Relations?.Edges
-                .FirstOrDefault(e =>
-                    string.Equals(e.RelationType, "PREQUEL", StringComparison.OrdinalIgnoreCase) &&
-                    // Only TV entries count toward the ordinal. Specials, OVAs and movies sit in
-                    // the chain but nobody numbers seasons through them.
-                    string.Equals(e.Node?.Format, "TV", StringComparison.OrdinalIgnoreCase))
-                ?.Node;
+            // Once the count exceeds what the caller cares about, the comparison it wanted is
+            // already settled — every further hop is a query spent confirming an answer we have.
+            if (countCap is { } cap && depth > cap)
+                return new SequelDepth(depth, IsExact: false);
 
-            if (prequel is null) return depth;
+            var prequels = current.Relations?.Edges
+                .Where(e => string.Equals(e.RelationType, "PREQUEL", StringComparison.OrdinalIgnoreCase))
+                .Select(e => e.Node)
+                .Where(n => n is not null)
+                .ToList() ?? [];
 
-            current = prequel.Id;
-            depth++;
+            if (prequels.Count == 0) return new SequelDepth(depth, IsExact: true);
+
+            // Traverse through specials and OVAs rather than stopping at them — they sit in the
+            // chain but are not seasons. Uma Musume S3's immediate prequel is a special, and
+            // filtering the walk to TV entries reported it as season 1.
+            var next = prequels.FirstOrDefault(n => IsSeason(n!.Format)) ?? prequels[0];
+
+            current = await GetWithRelationsAsync(next!.Id, cancellationToken);
         }
 
         logger.LogWarning("Prequel walk from {MediaId} exceeded depth cap {Cap}.", id, _options.MaxSequelDepth);
-        return null;
+        return depth > 0 ? new SequelDepth(depth, IsExact: false) : null;
     }
+
+    /// <summary>
+    /// Cache key for one AniList entry's relations. Namespaced because <c>IMemoryCache</c> is
+    /// shared process-wide — a bare integer would collide with any other feature caching by id.
+    /// </summary>
+    private static string RelationsKey(int id) => $"anilist:relations:{id}";
+
+    /// <summary>Only TV entries are numbered as seasons. Movies, specials and OVAs are not.</summary>
+    private static bool IsSeason(string? format) =>
+        string.Equals(format, "TV", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(format, "TV_SHORT", StringComparison.OrdinalIgnoreCase);
 
     private async Task<T?> SendAsync<T>(string query, object variables, CancellationToken cancellationToken)
         where T : class

@@ -37,12 +37,34 @@ public sealed class ExternalIdOptions
     /// Stop searching early once a candidate scores this well. Saves queries on the common case
     /// where the first name is a clean hit.
     /// </summary>
+    /// <remarks>
+    /// Compared against the <i>pre-depth</i> score, which tops out around 80 (exact name, matching
+    /// year, known format). Setting it above that disables the early exit entirely.
+    /// </remarks>
     [Range(0, 100)]
-    public int GoodEnoughScore { get; set; } = 85;
+    public int GoodEnoughScore { get; set; } = 75;
+
+    /// <summary>
+    /// How many leading candidates get a sequel-depth walk. Each costs one AniList query per hop,
+    /// so this is the main lever on query volume per resolution.
+    /// </summary>
+    [Range(1, 10)]
+    public int DepthCandidates { get; set; } = 5;
 
     /// <summary>Guard against cycles in AniList's relation graph when walking prequels.</summary>
     [Range(1, 20)]
     public int MaxSequelDepth { get; set; } = 12;
 
     public int MaxRateLimitRetries { get; set; } = 3;
+
+    /// <summary>
+    /// How long AniList entries and computed sequel depths stay cached, keyed by AniList id.
+    /// </summary>
+    /// <remarks>
+    /// Long by design. Relations change rarely — new entries appear at the start of a season and
+    /// existing links effectively never move — and a stale answer costs only a re-run of
+    /// resolution. The cache matters most *within* one resolution, where sequel candidates share
+    /// a prequel chain and would otherwise each re-walk it.
+    /// </remarks>
+    public TimeSpan MediaCacheDuration { get; set; } = TimeSpan.FromHours(12);
 }

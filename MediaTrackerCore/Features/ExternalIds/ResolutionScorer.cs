@@ -59,7 +59,7 @@ public static class ResolutionScorer
     public static (int Score, List<string> Evidence) Score(
         ResolutionInput input,
         AniListMedia media,
-        int? sequelDepth)
+        SequelDepth? sequelDepth)
     {
         var evidence = new List<string>();
         var score = 0;
@@ -143,36 +143,68 @@ public static class ResolutionScorer
         }
 
         // --- Season ---
-        // ParsedSeason == 1 means "the text said nothing", not "season one". Scoring it as
-        // agreement would reward every candidate equally; scoring it as conflict would penalise
-        // correct matches for shows like Final Season Part 2, whose posts carry no digit at all.
-        if (input.ParsedSeason > 1 && sequelDepth is { } depth)
+        // Only equality matters here, never the depth value itself — which is why the walk is
+        // allowed to stop early and report "at least N". An inexact depth is still conclusive
+        // for a mismatch: "at least 3" cannot equal 2.
+        if (sequelDepth is { } depth)
         {
-            if (depth == input.ParsedSeason)
+            if (input.ParsedSeason > 1)
             {
-                score += 20;
-                evidence.Add($"Sequel depth matches parsed season: {depth}.");
+                if (depth.Matches(input.ParsedSeason))
+                {
+                    score += 20;
+                    evidence.Add($"Sequel depth matches parsed season: {depth.Value}.");
+                }
+                else
+                {
+                    score -= 15;
+                    evidence.Add($"Sequel depth {depth} differs from parsed season {input.ParsedSeason}.");
+                }
+            }
+            else if (depth.Matches(1))
+            {
+                // Silence usually means a first season — release teams rarely write "season 1".
+                // Scoring nothing here systematically disadvantaged first seasons: a season-3
+                // candidate could claim +20 for a confirmed match while the correct first-season
+                // entry got nothing, on evidence that was equally available.
+                score += 10;
+                evidence.Add("First season, consistent with no season stated in the release text.");
             }
             else
             {
-                score -= 15;
-                evidence.Add($"Sequel depth {depth} differs from parsed season {input.ParsedSeason}.");
+                // Mild, not decisive. Silence is ambiguous — it can also mean the parser missed a
+                // season marker it should have caught ("Оші но ко 3" yields 1 today).
+                score -= 5;
+                evidence.Add($"Sequel depth {depth} against no season stated; weak evidence against.");
             }
         }
-        else if (input.ParsedSeason == 1)
+        else if (input.ParsedSeason > 1)
         {
-            evidence.Add("Parsed season unspecified; not scored.");
+            evidence.Add($"Parsed season {input.ParsedSeason} stated, but this entry has no season position.");
         }
 
         // --- Format ---
-        if (string.Equals(media.Format, "TV", StringComparison.OrdinalIgnoreCase))
+        // TV and MOVIE are both first-class: the library tracks films as well as series, and a
+        // movie entry is a perfectly ordinary thing to be looking for. Only formats that are
+        // usually *accompaniments* to a release are penalised — those are what clutter the
+        // candidate list for franchises like Attack on Titan.
+        var format = media.Format?.ToUpperInvariant();
+
+        switch (format)
         {
-            score += 5;
-        }
-        else if (media.Format is { Length: > 0 })
-        {
-            score -= 5;
-            evidence.Add($"Format is {media.Format}, not TV.");
+            case "TV":
+            case "TV_SHORT":
+            case "MOVIE":
+                score += 5;
+                break;
+
+            case "SPECIAL":
+            case "MUSIC":
+                score -= 5;
+                evidence.Add($"Format is {media.Format}.");
+                break;
+
+            // ONA and OVA are neither: legitimate releases, but a weaker prior than a TV run.
         }
 
         return (Math.Clamp(score, 0, 100), evidence);
