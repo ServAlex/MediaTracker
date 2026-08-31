@@ -93,6 +93,11 @@ public static class AiModuleDiExtensions
             if (extraFields.Count > 0)
                 clientOptions.AddPolicy(new OpenRouterBodyPolicy(extraFields), PipelinePosition.PerCall);
 
+            // PerTry: a provider failure is per-attempt, and every attempt's body needs checking.
+            // Without this, OpenRouter's HTTP-200 error bodies reach the SDK's mapper and surface
+            // as ArgumentOutOfRangeException from ChatCompletion.Role.
+            clientOptions.AddPolicy(new OpenRouterResponsePolicy(), PipelinePosition.PerTry);
+
             var chatClient = new ChatClient(options.Model, new ApiKeyCredential(options.ApiKey), clientOptions);
 
             return new ChatClientBuilder(chatClient.AsIChatClient())

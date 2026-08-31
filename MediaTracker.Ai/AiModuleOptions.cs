@@ -46,9 +46,21 @@ public sealed class AiModuleOptions
     [Range(0, 6000)]
     public int RequestsPerMinute { get; set; } = 12;
 
-    /// <summary>How many times to retry an HTTP 429 before giving up. Only 429 is retried.</summary>
+    /// <summary>How many times to retry an HTTP 429 before giving up.</summary>
     [Range(0, 10)]
     public int MaxRateLimitRetries { get; set; } = 4;
+
+    /// <summary>
+    /// How many times to retry an upstream provider failure — OpenRouter returning HTTP 200 with
+    /// an <c>error</c> body or no choices.
+    /// </summary>
+    /// <remarks>
+    /// Worth retrying because OpenRouter routes across a pool of providers and the next attempt
+    /// usually lands somewhere healthy. Kept low: if every provider for a model is failing,
+    /// retrying harder does not help.
+    /// </remarks>
+    [Range(0, 5)]
+    public int MaxUpstreamRetries { get; set; } = 3;
 
     /// <summary>
     /// Sends <c>provider: { require_parameters: true }</c>, restricting routing to endpoints that

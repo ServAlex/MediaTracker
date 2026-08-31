@@ -53,6 +53,7 @@ internal sealed class LlmReleaseParser : IReleaseParser
 
         var chatOptions = BuildChatOptions();
         var retries = 0;
+        var upstreamRetries = 0;
 
         while (true)
         {
@@ -87,6 +88,19 @@ internal sealed class LlmReleaseParser : IReleaseParser
                 }
 
                 return validated.Value;
+            }
+            catch (OpenRouterUpstreamException ex) when (upstreamRetries < _options.MaxUpstreamRetries)
+            {
+                // Transient by nature: OpenRouter routes to a pool of providers, and the same
+                // request usually succeeds on the next one. Short fixed delay rather than
+                // exponential — this is a reroute, not congestion.
+                upstreamRetries++;
+
+                _logger.LogWarning(
+                    "OpenRouter upstream failure for channel {Channel}; retrying ({Retry}/{Max}). {Message}",
+                    channelName, upstreamRetries, _options.MaxUpstreamRetries, ex.Message);
+
+                await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
             }
             catch (ClientResultException ex) when (ex.Status == 429 && retries < _options.MaxRateLimitRetries)
             {
