@@ -71,9 +71,9 @@ public static class ResolutionScorer
         var ourNames = BuildComparableNames(input);
         var theirNames = media.AllTitles().Where(n => !string.IsNullOrWhiteSpace(n)).ToList();
 
-        var (similarity, ours, theirs) = NameSimilarity.BestMatch(ourNames, theirNames);
+        var match = NameSimilarity.BestMatch(ourNames, theirNames);
 
-        var (nameScore, nameLabel) = similarity switch
+        var (similarityScore, similarityLabel) = match.Similarity switch
         {
             >= 0.999 => (55, "exact"),
             >= 0.92 => (45, "near-exact"),
@@ -82,11 +82,41 @@ public static class ResolutionScorer
             _ => (0, "no")
         };
 
-        score += nameScore;
+        // Containment covers what edit distance cannot: a name that is a *truncation* of the
+        // other. Hashtags routinely shorten long titles — "#Jidou_Hanbaiki" for "Jidou Hanbaiki ni
+        // Umarekawatta Ore wa Meikyuu wo Samayou" — and against a 45-character title a 12-character
+        // prefix scores near zero on edit distance despite being unambiguous.
+        //
+        // Scored below "close" on purpose: a prefix cannot distinguish between seasons of one show
+        // (it matches all of them equally), so it exists to get the right candidates over the
+        // confidence floor and let season and year evidence do the discriminating.
+        var (containmentScore, containmentLabel) = (match.Containment, match.IsPrefix) switch
+        {
+            ( >= 0.60, true) => (30, "truncated"),
+            ( >= 0.60, false) => (24, "contained"),
+            ( >= 0.35, true) => (22, "truncated"),
+            ( >= 0.35, false) => (16, "contained"),
+            ( >= 0.20, true) => (18, "truncated"),
+            ( >= 0.20, false) => (10, "contained"),
+            _ => (0, "no")
+        };
 
-        evidence.Add(nameScore > 0
-            ? $"Name {nameLabel} match ({similarity:P0}): '{ours}' vs '{theirs}'."
-            : "No name match after normalization.");
+        if (similarityScore >= containmentScore)
+        {
+            score += similarityScore;
+
+            evidence.Add(similarityScore > 0
+                ? $"Name {similarityLabel} match ({match.Similarity:P0}): '{match.Left}' vs '{match.Right}'."
+                : "No name match after normalization.");
+        }
+        else
+        {
+            score += containmentScore;
+
+            evidence.Add(
+                $"Name {containmentLabel} match ({match.Containment:P0} of the longer form): " +
+                $"'{match.ContainedLeft}' vs '{match.ContainedRight}'.");
+        }
 
         // --- Year ---
         var mediaYear = media.SeasonYear ?? media.StartDate?.Year;
