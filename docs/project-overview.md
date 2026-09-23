@@ -1,0 +1,184 @@
+# Project Overview
+
+## Purpose
+A project to track series the user is interested in and the sources of those series.
+
+## Companion Documents
+
+This file is the map. Detailed decisions live alongside it:
+
+| Document | Covers |
+|---|---|
+| `ai-decisions.md` | The `MediaTracker.Ai` module — LLM client choice, structured output, model selection, release-parsing rules and the deterministic pre/post-processing pipeline |
+| `duplicate-detection.md` | External-ID resolution (AniList + arm-server), the three season fields, duplicate scoring and tiers, merge semantics, raw-post retention, notifications and background jobs |
+
+## Components
+
+### 1. Backend — `Core`
+- Built with .NET 10.
+- Source of data for both the frontend and the Telegram bot.
+- Has its own PostgreSQL database: `core_db`, accessed via EF Core `DbContext` named `CoreContext`.
+- Has its own EF Core migrations, applied on container start.
+- API organized as vertical slices per feature (e.g. `Titles`, `TitleSources`), each with its own DTOs, mapper, and endpoints.
+
+### 2. Frontend
+- Built with React 18.3.
+- Consumes data from the backend (`Core`).
+
+### 3. Telegram Bot
+- Built with .NET 10.
+- Uses the [Telegram.Bot](https://github.com/TelegramBots/Telegram.Bot) library for Telegram Bot API integration.
+- Consumes data from the backend (`Core`) via a Refit-generated client, using the shared `MediaTrackerContracts` project.
+- Has its own PostgreSQL database: `bot_db`, accessed via EF Core `DbContext` named `BotContext`.
+- Has its own EF Core migrations, applied on container start.
+
+### 4. Shared Contracts — `MediaTrackerContracts`
+- Class library referenced by both `Core` and the Telegram Bot.
+- Contains the API DTOs (`TitleDto`, `CreateTitleDto`, `UpdateTitleDto`, `SetTitleStatusDto`, `TitleStatusCountDto`, `TitleSourceDto`, `CreateTitleSourceDto`, `UpdateTitleSourceDto`) and the `TitleStatus` enum — the single source of truth for both sides of the API contract, avoiding duplicated/drifting shapes.
+- Contains `ICoreApi`, a Refit interface describing every `Core` endpoint; consumed by the bot via `AddRefitGeneratedClient<ICoreApi>()` (Refit's source-generator-based client, no reflection at runtime).
+- References the `Refit` package (needed for the Refit attributes on `ICoreApi`); mapping code (Mapperly mappers) stays in `Core`, not here — this project only describes shapes, not behavior.
+
+### 5. AI Module — `MediaTracker.Ai`
+- Class library referenced by whichever project needs AI-backed operations (the Telegram bot today; possibly `Core` later). Not a separate service — an in-process library avoids a second container, a network hop, and a duplicated set of secrets, while keeping a clean seam.
+- Registered with `builder.Services.AddAiModule(...)`, binding `AiModuleOptions` from the `Ai` configuration section or configured inline. Options are validated at startup.
+- Exposes **domain operations**, not LLM primitives. Currently one: `IReleaseParser`, which turns a raw Telegram channel post into a `ParsedRelease` (`Names` priority-ordered, `Season`, `Year`, `Tags`). Prompts, JSON schema, model slug, rate limiting and post-validation are all internal.
+- Built on `Microsoft.Extensions.AI` (`IChatClient`) over the official OpenAI SDK pointed at OpenRouter's OpenAI-compatible endpoint. The `IChatClient` is registered **keyed**, so the module never replaces one the host app owns.
+- Detailed decisions, extraction rules and the deterministic pre/post-processing pipeline live in **`ai-decisions.md`**.
+- Model choice is validated by `MediaTracker.Ai.Eval`, a standalone console project outside the solution that scores candidate models against labelled cases.
+
+## Persistence
+- Database engine: PostgreSQL.
+- `core_db` — used by the backend (`Core`).
+- `bot_db` — used by the Telegram bot.
+- Each database is independent, with its own EF Core migrations, applied on container start.
+
+## Infrastructure & Deployment
+- Entire project is dockerised.
+- During development: components are brought together via Docker Compose.
+- After development: deployment target is Kubernetes.
+- Inter-service calls (e.g. bot → `Core`) use the Compose service name as host (e.g. `http://core:8080`), not `localhost` — `localhost` inside a container refers to that container itself, not sibling services.
+
+## Data Model
+
+### Entity: `Title`
+```csharp
+public class Title
+{
+	public Guid Id { get; set; }
+	public required string Name { get; set; }              // display name; seeded at creation, editable
+	public List<string> AlternativeNames { get; set; } = []; // AniList names + rescued Names; APPEND-ONLY
+	public TitleStatus Status { get; set; }
+	public List<string> Tags { get; set; } = [];      // USER-CURATED, never derived from sources
+	public List<string> ExternalLinks { get; set; } = [];
+	public List<TitleSource> Sources { get; set; } = [];
+	public ExternalIds ExternalIds { get; set; } = new();
+	public List<ExternalIdCandidate> ResolutionCandidates { get; set; } = [];
+	public AiringSeason? AiringSeason { get; set; }
+	public int? AiringYear { get; set; }
+	public int? SequelDepth { get; set; }
+	public DateTime? AiringStartDate { get; set; }
+	public DateTime CreatedAt { get; set; }
+}
+```
+
+- `Name` is the **only** field storing a season marker in text (`"Пихкиця, 2 сезон"`), composed at creation and editable afterwards.
+- `AlternativeNames` keeps its column but changes meaning: it now holds AniList names plus `Name`s rescued during a merge. Machine writers **append, never replace** — a re-resolve must not discard user-entered or rescued names.
+- `AggregatedNames` is new and **not stored**: the union of `AlternativeNames` and every `TitleSource.Names`, computed in the endpoint like `MainSourceName`. It is both the display list and the matching corpus, and it is what makes a merge mostly just relinking sources.
+- `RelatedTitles` was dropped in favour of `Tags` for franchise grouping.
+
+### Entity: `TitleSource`
+```csharp
+public class TitleSource
+{
+	public Guid Id { get; set; }
+	public Title? Title { get; set; }
+	public Guid TitleId { get; set; }
+	public bool IsPrimary { get; set; }
+	public List<string> Names { get; set; } = [];     // priority-ordered, never carries a season
+	public int ParsedSeason { get; set; } = 1;        // 1 means UNSPECIFIED
+	public int? Year { get; set; }
+	public string? Link { get; set; }
+	public string? ReleaserName { get; set; }
+	public string? ChannelId { get; set; }
+	public DateTime RegisteredDate { get; set; }
+	public DateTime? OriginalDate { get; set; }
+	public List<string> Links { get; set; } = [];
+	public List<string> Tags { get; set; } = [];      // as published by the release team
+	public List<RawChannelPost> RawPosts { get; set; } = [];
+}
+```
+
+- `TitleId` is the explicit FK used for querying/filtering without loading `Title`.
+- `Title` is a nullable navigation property (not `required`) — the relationship is driven by `TitleId`; `Title` is populated only when explicitly `Include`d.
+- Exactly one `TitleSource` per `Title` may have `IsPrimary = true`, enforced by:
+  - a partial unique index in Postgres: `UNIQUE (TitleId) WHERE IsPrimary = true`
+  - application logic: a title's first source is always created as primary; subsequent primary changes go through a dedicated promote action, which demotes the previous primary in the same operation.
+
+### Enum: `TitleStatus`
+```csharp
+public enum TitleStatus
+{
+	NotDecided,
+	ToWatch,
+	Watching,
+	Completed,
+	Dropped,
+	Skip
+}
+```
+
+## Duplicate Detection & External IDs
+
+Titles arriving from different release teams may share no characters (`Пихкиця` and `Кішка-куряга` are two Ukrainian translations of one series), so detection rests on external IDs and structured evidence rather than string similarity. Every merge is proposed and manually approved.
+
+- **AniList GraphQL** resolves names to IDs; **arm-server** (Fribb's anime-lists, self-hosted via Docker) supplies MAL and AniDB IDs by local join. AniDB's own API is never called — its rate limits make it unusable as a resolver.
+- Resolution is **provisional** until approved, and that state is scoring evidence: matching IDs are decisive only when both sides are approved.
+- Three separate season fields: `AiringSeason`/`AiringYear` (display), `SequelDepth` (matching), `TitleSource.ParsedSeason` (matching, seeds the display name). `ParsedSeason == 1` means *unspecified* and is scored as near-neutral.
+- Detection produces a **score plus an evidence list**, banded into tiers. Only `Certain` (approved IDs agree) merges without review.
+- Original post text is retained as `RawChannelPost`, so a bad merge is recoverable by reprocessing rather than by re-forwarding messages by hand.
+
+Full rationale, scoring weights and phase plan: **`duplicate-detection.md`**.
+
+## Open Items
+This document reflects only what has been explicitly defined so far. Areas not yet covered (e.g. authentication, bot command set, frontend structure, CI/CD, k8s manifests, wiring `ParsedRelease` into `Title`/`TitleSource` creation) are to be filled in as decisions are made.
+
+## API
+
+Built with .NET Minimal APIs (route groups, static classes, static handler methods, method/parameter-level DI — not controllers). DTOs are C# records, separate from EF entities. Mapping between entities and DTOs via Mapperly. OpenAPI via the built-in `AddOpenApi()`/`MapOpenApi()`, with Scalar as the UI. No authentication yet.
+
+### `Titles`
+
+| Method | Route | Purpose |
+|---|---|---|
+| `GET` | `/titles?query=&status=` | list titles; both params optional. `query` matches (case-insensitive) against title name, title tags, or any of its sources' tags. `status` filters by exact `TitleStatus`. Combined filters are AND'd. |
+| `GET` | `/titles/{id}` | get one title |
+| `POST` | `/titles` | create a title, optionally with its first sources nested. The first source is primary. Enqueues external-ID resolution after commit — nesting exists so the job cannot read a title that has no sources yet |
+| `PUT` | `/titles/{id}` | update a title |
+| `DELETE` | `/titles/{id}` | delete a title |
+| `POST` | `/titles/{id}/status` | set a title's status only, via `SetTitleStatusDto { Status }`; dedicated action endpoint for a frequent single-field change, same pattern as `TitleSources` promote |
+| `GET` | `/titles/status-counts` | returns `TitleStatusCountDto { Status, Count }` for every `TitleStatus` value (zero-filled for statuses with no titles) |
+
+`TitleDto` also includes read-only `MainSourceName` and `MainSourceLink` (both nullable), populated from the title's primary `TitleSource` (via a filtered `Include`) and not present on the entity — set manually in the endpoint after mapping, ignored by Mapperly. `AggregatedNames` is populated the same way, as the union of `Title.AlternativeNames` and every source's `Names`.
+
+### `TitleSources`
+
+Sources are listed/created under their parent title, but read/updated/deleted as flat resources (their `Id` is globally unique, so `titleId` isn't needed to resolve them individually).
+
+| Method | Route | Purpose |
+|---|---|---|
+| `GET` | `/titles/{titleId}/sources` | list sources for a title |
+| `POST` | `/titles/{titleId}/sources` | create a source under a title (`IsPrimary` decided server-side: first source for a title is always primary) |
+| `GET` | `/title-sources/{sourceId}` | get one source |
+| `PUT` | `/title-sources/{sourceId}` | update a source's data fields (does not touch `IsPrimary`) |
+| `DELETE` | `/title-sources/{sourceId}` | delete a source (if it was primary, the oldest remaining source is auto-promoted) |
+| `POST` | `/title-sources/{sourceId}/promote` | make this source primary, demoting the current primary; idempotent |
+
+### `DevTools`
+
+Development convenience endpoints for clearing/inspecting state while iterating. Not currently environment-gated — reachable in any environment this API runs in. **Revisit before a real/production deployment** (e.g. gate behind `app.Environment.IsDevelopment()`), since `/dev/reset` is destructive.
+
+| Method | Route | Purpose |
+|---|---|---|
+| `POST` | `/dev/reset` | delete all titles and sources |
+| `GET` | `/dev/db-info` | plain-text summary: title/source counts, count of titles missing a primary source (integrity check) |
+| `GET` | `/dev/migrations` | plain-text list of applied vs. pending EF Core migrations |
