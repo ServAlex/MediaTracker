@@ -1,5 +1,4 @@
 using System.Text;
-using System.Text.Json;
 using MediaTracker.Ai.ReleaseParsing;
 using MediaTrackerContracts;
 using MediaTrackerContracts.Titles;
@@ -239,22 +238,15 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 		{
 			case SetRoleData setRole:
 			{
-				var role = JsonSerializer.Deserialize<SetRoleData>(data);
-				if (role is null)
-				{
-					logger.LogError($"invalid callback data {data}");
-					return;
-				}
-		
 				var chatRecord = dbContext.ChatConfigs.FirstOrDefault(c => c.ChatId == chatId);
 				if (chatRecord is not null)
-					chatRecord.Role = role.Role;
+					chatRecord.Role = setRole.Role;
 				else
-					dbContext.ChatConfigs.Add(new ChatConfig { ChatId = chatId, Role = role.Role, ChatName = chatName });
+					dbContext.ChatConfigs.Add(new ChatConfig { ChatId = chatId, Role = setRole.Role, ChatName = chatName });
 		
 				await dbContext.SaveChangesAsync(ct);
 		
-				await botClient.SendMessage(chatId, $"chat role set to {role.Role}", cancellationToken: ct);
+				await botClient.SendMessage(chatId, $"chat role set to {setRole.Role}", cancellationToken: ct);
 				
 				break;
 			}
@@ -387,10 +379,13 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 		{
 			var chatId = message.Chat.Id;
 			
+			using var scope = services.CreateScope();
+			var dbContext = scope.ServiceProvider.GetRequiredService<BotContext>();
+			
 			await botClient.SendMessage(
 				chatId, 
 				"Select chat role:", 
-				replyMarkup: GenerateSetChatRoleReplyMarkup(), 
+				replyMarkup: await GenerateSetChatRoleReplyMarkup(dbContext), 
 				cancellationToken: ct);
 		}
 		else if (message.Text?.StartsWith("/getChatRole", StringComparison.CurrentCultureIgnoreCase) == true)
@@ -433,7 +428,7 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 			
 			var statusCounts = (await api.GetTitleStatusCounts()).ToDictionary(c => c.Status, c => c.Count);
 			
-			var markup = await GenerateListWithStatusMarkupAsync(dbContext, statusCounts, ct);
+			var markup = await GenerateListWithStatusMarkupAsync(dbContext, statusCounts);
 			await botClient.SendMessage(message.Chat.Id, "Pick status of titles to list:", replyMarkup:markup, cancellationToken: ct);
 		}
 		else if (message.Text?.StartsWith("/search", StringComparison.CurrentCultureIgnoreCase) == true)
@@ -537,19 +532,19 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 		}
 	}
 
-	private static InlineKeyboardMarkup GenerateSetChatRoleReplyMarkup()
+	private static async Task<InlineKeyboardMarkup> GenerateSetChatRoleReplyMarkup(BotContext dbContext)
 	{
 		var availableRoles = Enum.GetValues<ChatRole>();
 			
-		var markup = availableRoles
-			.Select(r => new List<InlineKeyboardButton>
+		var markup = await Task.WhenAll(availableRoles
+			.Select(async r => new List<InlineKeyboardButton>
 			{
 				InlineKeyboardButton.WithCallbackData(
 					Enum.GetName(r) ?? "noname", 
-					JsonSerializer.Serialize<ReplyData>(new SetRoleData(r)))
+					await ReplyDataCodec.EncodeAsync(new SetRoleData(r), dbContext))
 			})
-			.ToList();
-		markup.Add([InlineKeyboardButton.WithCallbackData("Cancel", "cancel")]);
+			.ToList());
+		//markup = markup.Append([InlineKeyboardButton.WithCallbackData("Cancel", "cancel")]);
 		
 		return new InlineKeyboardMarkup(markup);
 	}
@@ -597,8 +592,7 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 	
 	private static async Task<InlineKeyboardMarkup> GenerateListWithStatusMarkupAsync(
 		BotContext dbContext, 
-		Dictionary<TitleStatus, int> statusCounts, 
-		CancellationToken ct)
+		Dictionary<TitleStatus, int> statusCounts)
 	{
 		var availableStatuses = Enum.GetValues<TitleStatus>();
 		var markup = await Task.WhenAll(
