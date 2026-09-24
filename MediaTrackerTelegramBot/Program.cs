@@ -3,6 +3,7 @@ using MediaTrackerContracts;
 using MediaTrackerTelegramBot.DB;
 using MediaTrackerTelegramBot.Features.TelegramWorker;
 using MediaTrackerTelegramBot.Infrastructure;
+using MediaTrackerTelegramBot.Infrastructure.Capture;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -34,7 +35,7 @@ if (settings is null)
 // add services
 var serviceCollection = builder.Services;
 
-serviceCollection
+var coreApiBuilder = serviceCollection
 	.AddRefitGeneratedClient<ICoreApi>()
 	.ConfigureHttpClient(c => c.BaseAddress = new Uri(settings.CoreApi.BaseUrl));
 
@@ -47,6 +48,9 @@ serviceCollection.AddAiModule(builder.Configuration.GetSection(AiModuleOptions.S
 
 // add features
 serviceCollection.AddTelegramWorkerFeature();
+
+// records real sessions as replayable fixtures; no-op unless Capture:Enabled
+serviceCollection.AddCapture(builder.Configuration, coreApiBuilder);
 
 // db
 serviceCollection.AddDbContext<BotContext>(options =>

@@ -6,6 +6,11 @@
       dockerfile: MediaTrackerTelegramBot/Dockerfile
     environment:
       - DOTNET_ENVIRONMENT=Development
+      # CAPTURE=true records each handled update as a replayable fixture in ./captures
+      - Capture__Enabled=${CAPTURE:-false}
+      - Capture__OutputDirectory=/captures
+    volumes:
+      - ./captures:/captures
     depends_on:
       - bot_db
       - core

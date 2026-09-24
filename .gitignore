@@ -10,3 +10,5 @@ ignored_files/
 appsettings.Development.json
 dbdata/
 **/__pycache__/
+captures/*
+!captures/.gitkeep
