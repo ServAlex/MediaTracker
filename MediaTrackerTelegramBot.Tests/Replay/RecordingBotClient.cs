@@ -1,0 +1,60 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Telegram.Bot;
+using Telegram.Bot.Args;
+using Telegram.Bot.Exceptions;
+using Telegram.Bot.Requests.Abstractions;
+using Telegram.Bot.Types;
+
+namespace MediaTrackerTelegramBot.Tests.Replay;
+
+/// <summary>
+/// Stands in for Telegram and keeps what the handler sent. Every send funnels through
+/// SendRequest, so this is the whole observable output.
+/// </summary>
+public sealed class RecordingBotClient : ITelegramBotClient
+{
+	public List<JsonObject> Sent { get; } = [];
+
+	public bool LocalBotServer => false;
+	public long BotId => 900000001;
+	public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(100);
+	public IExceptionParser ExceptionsParser { get; set; } = new DefaultExceptionParser();
+
+	public event AsyncEventHandler<ApiRequestEventArgs>? OnMakingApiRequest;
+	public event AsyncEventHandler<ApiResponseEventArgs>? OnApiResponseReceived;
+
+	public Task<TResponse> SendRequest<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
+	{
+		Sent.Add(new JsonObject
+		{
+			["method"] = request.MethodName,
+			["payload"] = JsonSerializer.SerializeToNode(request, request.GetType(), JsonBotAPI.Options)
+		});
+
+		return Task.FromResult(Blank<TResponse>());
+	}
+
+	// The handler discards every response, so a blank instance is enough to keep it moving.
+	private static TResponse Blank<TResponse>()
+	{
+		if (typeof(TResponse) == typeof(bool)) return (TResponse)(object)true;
+
+		try
+		{
+			return Activator.CreateInstance<TResponse>();
+		}
+		catch (MissingMethodException)
+		{
+			return default!;
+		}
+	}
+
+	public Task<bool> TestApi(CancellationToken cancellationToken = default) => Task.FromResult(true);
+
+	public Task DownloadFile(string filePath, Stream destination, CancellationToken cancellationToken = default) =>
+		throw new NotSupportedException();
+
+	public Task DownloadFile(TGFile file, Stream destination, CancellationToken cancellationToken = default) =>
+		throw new NotSupportedException();
+}

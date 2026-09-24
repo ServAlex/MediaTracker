@@ -12,3 +12,5 @@ dbdata/
 **/__pycache__/
 captures/*
 !captures/.gitkeep
+
+*.received.*

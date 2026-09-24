@@ -1,4 +1,4 @@
-<Solution>
+﻿<Solution>
   <Folder Name="/Solution Items/">
     <File Path="add_core_migration.sh" />
     <File Path="add_tg_migration.sh" />
@@ -14,4 +14,5 @@
   <Project Path="MediaTrackerCore/MediaTrackerCore.csproj" />
   <Project Path="MediaTrackerTelegramBot.DB/MediaTrackerTelegramBot.DB.csproj" />
   <Project Path="MediaTrackerTelegramBot/MediaTrackerTelegramBot.csproj" />
+  <Project Path="MediaTrackerTelegramBot.Tests/MediaTrackerTelegramBot.Tests.csproj" />
 </Solution>

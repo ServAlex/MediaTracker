@@ -139,6 +139,36 @@ Titles arriving from different release teams may share no characters (`Пихк�
 
 Full rationale, scoring weights and phase plan: **`duplicate-detection.md`**.
 
+## Testing
+
+`MediaTrackerTelegramBot.Tests` pins the behaviour of `TelegramWorkerUpdateHandler` before it is
+refactored. The tests are **characterization tests**: they record what the handler does today,
+quirks included, rather than asserting what it should do. Only the public entry point
+`HandleUpdateAsync` is exercised — the private methods are what a refactor moves, so testing them
+would protect nothing.
+
+Fixtures are recorded from the running bot rather than written by hand.
+`MediaTrackerTelegramBot/Infrastructure/Capture/` wraps the Core client, `IReleaseParser` and the
+outbound bot client, and writes one JSON file per handled update containing the `Update`, the Core
+exchanges, the model's answer, the outbound Telegram calls and the bot DB either side. It registers
+nothing unless `Capture:Enabled`; `CAPTURE=true docker compose up telegram_bot` turns it on and the
+files land in `./captures`. `tools/scrub_captures.py` remaps real ids before fixtures are committed.
+
+On replay, Core is faked *below* Refit via `ConfigurePrimaryHttpMessageHandler`, so the real
+`ICoreApi` and the DTO contract stay under test; the bot DB is a real Postgres container running the
+real migrations. The snapshot holds the outbound calls, the Core call sequence, the resulting DB rows
+and any exception. Values that cannot repeat — the `CallbackDataCache` Guid and expiry the handler
+writes when a payload overflows Telegram's 64-byte `callback_data` limit — are replaced with
+placeholders; everything else is compared verbatim.
+
+Two things the suite depends on: the tests pin `InvariantCulture`, because the Default-role reply
+interpolates a `DateTime` straight into text, and Core's plain-text endpoints (`/dev/db-info`,
+`/dev/migrations`) are recorded as JSON strings and unwrapped on replay.
+
+Four fixtures are hand-built from recorded ones, for states the bot cannot easily be driven into: an
+expired callback button, the parser returning `null`, the parser returning no names (which throws),
+and a title with no primary source.
+
 ## Open Items
 This document reflects only what has been explicitly defined so far. Areas not yet covered (e.g. authentication, bot command set, frontend structure, CI/CD, k8s manifests, wiring `ParsedRelease` into `Title`/`TitleSource` creation) are to be filled in as decisions are made.
 
