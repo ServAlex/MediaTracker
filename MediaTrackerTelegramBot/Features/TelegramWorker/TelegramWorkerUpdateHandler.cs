@@ -13,6 +13,7 @@ using Telegram.Bot.Types.Enums;
 using Telegram.Bot.Types.ReplyMarkups;
 
 using MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
+using MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 
@@ -21,9 +22,9 @@ public class TelegramWorkerUpdateHandler(
 	BotContext dbContext,
 	ICoreApi api,
 	IReleaseParser parser,
-	ReplyMarkupFactory markup,
 	TitleMessageSender titleMessages,
-	CallbackDispatcher callbacks)
+	CallbackDispatcher callbacks,
+	MessageDispatcher messages)
 {
 	public async Task HandleUpdateAsync(
 		ITelegramBotClient botClient, 
@@ -55,9 +56,9 @@ public class TelegramWorkerUpdateHandler(
 					IgnoreUpdate(update),
 				
 				{ Message : {} message } => 
-					HandleMessageAsync(botClient, message, cancellationToken),
+					messages.DispatchAsync(new MessageContext(botClient, message), cancellationToken),
 				{ ChannelPost : {} message } => 
-					HandleMessageAsync(botClient, message, cancellationToken),
+					messages.DispatchAsync(new MessageContext(botClient, message), cancellationToken),
 				
 				{ CallbackQuery: { Data: {} data, Message.Chat: {} chat, Id : {} callbackQueryId}} => 
 					callbacks.DispatchAsync(
@@ -225,158 +226,6 @@ public class TelegramWorkerUpdateHandler(
 	private static Task HandleRestAsync(ITelegramBotClient botClient, Update update, CancellationToken cancellationToken)
 	{
 		throw new NotImplementedException();
-	}
-
-	private async Task HandleMessageAsync(
-		ITelegramBotClient botClient, 
-		Message message, 
-		CancellationToken ct)
-	{
-		if (message.Text?.StartsWith("/start", StringComparison.CurrentCultureIgnoreCase) == true)
-		{
-			await botClient.SetMyCommands([
-				new BotCommand { Command = "/listall", Description = "List all titles" },
-				new BotCommand { Command = "/listwithstatus", Description = "List titles by status" }
-			], cancellationToken: ct);
-			
-			await botClient.SetChatMenuButton(menuButton: new MenuButtonCommands(), cancellationToken: ct);
-		}
-		else if (message.Text?.StartsWith("/setChatRole", StringComparison.CurrentCultureIgnoreCase) == true)
-		{
-			var chatId = message.Chat.Id;
-		
-			await botClient.SendMessage(
-				chatId, 
-				"Select chat role:", 
-				replyMarkup: await markup.SetChatRoleAsync(), 
-				cancellationToken: ct);
-		}
-		else if (message.Text?.StartsWith("/getChatRole", StringComparison.CurrentCultureIgnoreCase) == true)
-		{
-
-			var chat = await dbContext.ChatConfigs.FirstOrDefaultAsync(c => c.ChatId == message.Chat.Id, cancellationToken: ct);
-
-			var reply = chat is null 
-				? "chat is not registered, equal to default role" 
-				: $"chat role: {chat.Role}";
-			
-			await botClient.SendMessage(message.Chat.Id, reply, cancellationToken: ct);
-		}
-		else if (message.Text?.StartsWith("/listAll", StringComparison.CurrentCultureIgnoreCase) == true)
-		{
-			
-			var titles = await api.GetTitles();
-
-			foreach (var title in titles)
-			{
-				await titleMessages.SendAsync(botClient, message.Chat.Id, title, ct);
-			}
-
-			if (titles.Count == 0)
-			{
-				await botClient.SendMessage(message.Chat.Id, "No titles found", cancellationToken: ct);
-			}
-			
-		}
-		else if (message.Text?.StartsWith("/listWithStatus", StringComparison.CurrentCultureIgnoreCase) == true)
-		{
-			
-			var statusCounts = (await api.GetTitleStatusCounts()).ToDictionary(c => c.Status, c => c.Count);
-			
-			await botClient.SendMessage(
-				message.Chat.Id,
-				"Pick status of titles to list:",
-				replyMarkup: await markup.ListWithStatusAsync(statusCounts),
-				cancellationToken: ct);
-		}
-		else if (message.Text?.StartsWith("/search", StringComparison.CurrentCultureIgnoreCase) == true)
-		{
-			//strip /search formessage
-			var query = message.Text[7..].Trim();
-
-			if (query.Length >= 3)
-			{
-
-				var titles = await api.GetTitles(query: query);
-				
-				foreach (var title in titles)
-				{
-					await titleMessages.SendAsync(botClient, message.Chat.Id, title, ct);
-				}
-
-				if (titles.Count == 0)
-				{
-					await botClient.SendMessage(message.Chat.Id, "No titles found", cancellationToken: ct);
-				}
-			}
-		}
-		else if (message.Text?.StartsWith("/dropAll", StringComparison.CurrentCultureIgnoreCase) == true)
-		{
-			await api.ResetDatabase();
-		}
-		else if (message.Text?.StartsWith("/dbInfo", StringComparison.CurrentCultureIgnoreCase) == true)
-		{
-			var info = await api.GetDbInfo();
-			await botClient.SendMessage(message.Chat.Id, info, cancellationToken: ct);
-		}
-		else if (message.Text?.StartsWith("/migrations", StringComparison.CurrentCultureIgnoreCase) == true)
-		{
-			var info = await api.GetMigrationStatus();
-			await botClient.SendMessage(message.Chat.Id, info, cancellationToken: ct);
-		}
-		else if (message.Text?.StartsWith("/help", StringComparison.CurrentCultureIgnoreCase) == true)
-		{
-			const string helpText = """
-			                        /listAll
-
-			                        /listWithStatus
-
-			                        /search name
-
-			                        /setChatRole
-
-			                        /getChatRole
-			                        
-			                        /dbInfo
-			                        
-			                        /migrations
-
-			                        /help
-			                        """;
-			await botClient.SendMessage(message.Chat.Id, helpText, cancellationToken: ct);
-		}
-		else if (message.ReplyToMessage is not null)
-		{
-			if(message.ReplyToMessage.Text is not null && message.ReplyToMessage.Text.StartsWith("Rename title ", StringComparison.CurrentCultureIgnoreCase))
-			{
-				var entity = message.ReplyToMessage.Entities?.First(e => e.Type == MessageEntityType.Spoiler);
-				if (entity is not null)
-				{
-					var guid = Guid.Parse(message.ReplyToMessage.Text[entity.Offset .. (entity.Offset+entity.Length)]);
-					
-					if (!string.IsNullOrEmpty(message.Text))
-					{
-						
-						var title = await api.GetTitle(guid);
-						var updateTitle = new UpdateTitleDto(
-							message.Text, 
-							title.Status, 
-							title.AlternativeNames, 
-							title.Tags,
-							title.ExternalLinks, 
-							title.AiringStartDate);
-						
-						await api.UpdateTitle(guid, updateTitle);
-						
-						await botClient.SendMessage(message.Chat.Id, "Title renamed", cancellationToken: ct);
-					}
-					else
-					{
-						await botClient.SendMessage(message.Chat.Id, "Name should not be empty", cancellationToken: ct);
-					}
-				}
-			}
-		}
 	}
 	
 	public Task HandleErrorAsync(

@@ -7,6 +7,7 @@ using MediaTrackerTelegramBot.DB;
 using MediaTrackerTelegramBot.DB.Entities;
 using MediaTrackerTelegramBot.Features.TelegramWorker;
 using MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
+using MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -42,11 +43,9 @@ public static class ReplayHost
 		services.AddScoped<ReplyMarkupFactory>();
 		services.AddScoped<TitleMessageSender>();
 		services.AddScoped<CallbackDispatcher>();
-		foreach (var handler in typeof(ICallbackHandler).Assembly.GetTypes()
-			.Where(t => t is { IsAbstract: false, IsInterface: false } && t.IsAssignableTo(typeof(ICallbackHandler))))
-		{
-			services.AddScoped(typeof(ICallbackHandler), handler);
-		}
+		services.AddScoped<MessageDispatcher>();
+		Register<ICallbackHandler>(services);
+		Register<IMessageHandler>(services);
 		services.AddDbContext<BotContext>(o => o.UseNpgsql(connectionString));
 		services
 			.AddRefitGeneratedClient<ICoreApi>()
@@ -74,6 +73,16 @@ public static class ReplayHost
 		}
 
 		return new ReplayResult(bot.Sent, core.Calls, parser.Calls, await ReadBackAsync(provider), exception);
+	}
+
+	// mirrors AddTelegramWorkerFeature: handlers are found, not listed
+	private static void Register<TService>(IServiceCollection services)
+	{
+		foreach (var implementation in typeof(TService).Assembly.GetTypes()
+			.Where(t => t is { IsAbstract: false, IsInterface: false } && t.IsAssignableTo(typeof(TService))))
+		{
+			services.AddScoped(typeof(TService), implementation);
+		}
 	}
 
 	private static async Task SeedAsync(IServiceProvider provider, BotDbSnapshot snapshot)

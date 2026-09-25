@@ -1,5 +1,6 @@
 using System.Reflection;
 using MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
+using MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker;
@@ -14,19 +15,20 @@ public static class TelegramWorkerDiExtension
 		servicecollection.AddScoped<ReplyMarkupFactory>();
 		servicecollection.AddScoped<TitleMessageSender>();
 		servicecollection.AddScoped<CallbackDispatcher>();
-		servicecollection.AddCallbackHandlers();
+		servicecollection.AddScoped<MessageDispatcher>();
+
+		// A new button or command is a new class and nothing else: neither the dispatchers
+		// nor this method need editing.
+		servicecollection.AddImplementationsOf<ICallbackHandler>();
+		servicecollection.AddImplementationsOf<IMessageHandler>();
 	}
 
-	/// <summary>
-	/// Adding a button means adding a <see cref="ReplyData"/> variant and a handler class;
-	/// nothing here or in the dispatcher needs editing.
-	/// </summary>
-	private static void AddCallbackHandlers(this IServiceCollection servicecollection)
+	private static void AddImplementationsOf<TService>(this IServiceCollection servicecollection)
 	{
-		var handlers = Assembly.GetExecutingAssembly().GetTypes()
-			.Where(t => t is { IsAbstract: false, IsInterface: false } && t.IsAssignableTo(typeof(ICallbackHandler)));
+		var implementations = Assembly.GetExecutingAssembly().GetTypes()
+			.Where(t => t is { IsAbstract: false, IsInterface: false } && t.IsAssignableTo(typeof(TService)));
 
-		foreach (var handler in handlers)
-			servicecollection.AddScoped(typeof(ICallbackHandler), handler);
+		foreach (var implementation in implementations)
+			servicecollection.AddScoped(typeof(TService), implementation);
 	}
 }
