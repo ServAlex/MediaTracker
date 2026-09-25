@@ -38,6 +38,8 @@ public static class ReplayHost
 		services.AddLogging();
 		services.AddSingleton<IReleaseParser>(parser);
 		services.AddScoped<TelegramWorkerUpdateHandler>();
+		services.AddScoped<ReplyMarkupFactory>();
+		services.AddScoped<TitleMessageSender>();
 		services.AddDbContext<BotContext>(o => o.UseNpgsql(connectionString));
 		services
 			.AddRefitGeneratedClient<ICoreApi>()

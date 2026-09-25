@@ -20,7 +20,9 @@ public class TelegramWorkerUpdateHandler(
 	ILogger<TelegramWorkerUpdateHandler> logger,
 	BotContext dbContext,
 	ICoreApi api,
-	IReleaseParser parser)
+	IReleaseParser parser,
+	ReplyMarkupFactory markup,
+	TitleMessageSender titleMessages)
 {
 	public async Task HandleUpdateAsync(
 		ITelegramBotClient botClient, 
@@ -157,7 +159,7 @@ public class TelegramWorkerUpdateHandler(
 
 				// report created title
 				var title = await api.GetTitle(titleResult.Id);
-				await SendTitleMessageAsync(botClient, message.Chat.Id, ct, title, dbContext);
+				await titleMessages.SendAsync(botClient, message.Chat.Id, title, ct);
 			}
 		}
 		else
@@ -276,7 +278,7 @@ public class TelegramWorkerUpdateHandler(
 					chatId, 
 					sb.ToString(), 
 					//replyMarkup:new ReplyKeyboardRemove(),
-					replyMarkup:await GenerateTitleDetailsMenuMarkup(title, dbContext), 
+					replyMarkup: await markup.TitleDetailsMenuAsync(title), 
 					cancellationToken: ct);
 				break;
 			}
@@ -285,7 +287,7 @@ public class TelegramWorkerUpdateHandler(
 				await botClient.SendMessage(
 					chatId, 
 					"Set status for {todo}:", 
-					replyMarkup: await GenerateSetStatusMenuMarkup(titleSetStatusShowMenuData.Id, dbContext),  
+					replyMarkup: await markup.SetStatusMenuAsync(titleSetStatusShowMenuData.Id),  
 					cancellationToken: ct);
 				
 				break;
@@ -295,7 +297,7 @@ public class TelegramWorkerUpdateHandler(
 				await api.SetTitleStatus(titleSetStatusData.Id, new SetTitleStatusDto(titleSetStatusData.S));
 				
 				var title = await api.GetTitle(titleSetStatusData.Id);
-				await SendTitleMessageAsync(botClient, chatId, ct, title, dbContext);
+				await titleMessages.SendAsync(botClient, chatId, title, ct);
 				
 				break;
 			}
@@ -305,7 +307,7 @@ public class TelegramWorkerUpdateHandler(
 
 				foreach (var title in titles)
 				{
-					await SendTitleMessageAsync(botClient, chatId, ct, title, dbContext);
+					await titleMessages.SendAsync(botClient, chatId, title, ct);
 				}
 				
 				if (titles.Count == 0)
@@ -371,7 +373,7 @@ public class TelegramWorkerUpdateHandler(
 			await botClient.SendMessage(
 				chatId, 
 				"Select chat role:", 
-				replyMarkup: await GenerateSetChatRoleReplyMarkup(dbContext), 
+				replyMarkup: await markup.SetChatRoleAsync(), 
 				cancellationToken: ct);
 		}
 		else if (message.Text?.StartsWith("/getChatRole", StringComparison.CurrentCultureIgnoreCase) == true)
@@ -392,7 +394,7 @@ public class TelegramWorkerUpdateHandler(
 
 			foreach (var title in titles)
 			{
-				await SendTitleMessageAsync(botClient, message.Chat.Id, ct, title, dbContext);
+				await titleMessages.SendAsync(botClient, message.Chat.Id, title, ct);
 			}
 
 			if (titles.Count == 0)
@@ -406,8 +408,11 @@ public class TelegramWorkerUpdateHandler(
 			
 			var statusCounts = (await api.GetTitleStatusCounts()).ToDictionary(c => c.Status, c => c.Count);
 			
-			var markup = await GenerateListWithStatusMarkupAsync(dbContext, statusCounts);
-			await botClient.SendMessage(message.Chat.Id, "Pick status of titles to list:", replyMarkup:markup, cancellationToken: ct);
+			await botClient.SendMessage(
+				message.Chat.Id,
+				"Pick status of titles to list:",
+				replyMarkup: await markup.ListWithStatusAsync(statusCounts),
+				cancellationToken: ct);
 		}
 		else if (message.Text?.StartsWith("/search", StringComparison.CurrentCultureIgnoreCase) == true)
 		{
@@ -421,7 +426,7 @@ public class TelegramWorkerUpdateHandler(
 				
 				foreach (var title in titles)
 				{
-					await SendTitleMessageAsync(botClient, message.Chat.Id, ct, title, dbContext);
+					await titleMessages.SendAsync(botClient, message.Chat.Id, title, ct);
 				}
 
 				if (titles.Count == 0)
@@ -498,115 +503,7 @@ public class TelegramWorkerUpdateHandler(
 			}
 		}
 	}
-
-	private static async Task<InlineKeyboardMarkup> GenerateSetChatRoleReplyMarkup(BotContext dbContext)
-	{
-		var availableRoles = Enum.GetValues<ChatRole>();
-			
-		var markup = await Task.WhenAll(availableRoles
-			.Select(async r => new List<InlineKeyboardButton>
-			{
-				InlineKeyboardButton.WithCallbackData(
-					Enum.GetName(r) ?? "noname", 
-					await ReplyDataCodec.EncodeAsync(new SetRoleData(r), dbContext))
-			})
-			.ToList());
-		//markup = markup.Append([InlineKeyboardButton.WithCallbackData("Cancel", "cancel")]);
-		
-		return new InlineKeyboardMarkup(markup);
-	}
-
-	private static async Task<InlineKeyboardMarkup> GenerateSetStatusMenuMarkup(Guid id, BotContext dbContext)
-	{
-		var availableStatuses = Enum.GetValues<TitleStatus>();
-		var markup = await Task.WhenAll(
-			availableStatuses.Select(async s => new List<InlineKeyboardButton>
-			{
-				InlineKeyboardButton.WithCallbackData(
-					Enum.GetName(s) ?? "noname",
-					await ReplyDataCodec.EncodeAsync(new TitleSetStatusData(id, s), dbContext))
-			}).ToList());
-
-		return new InlineKeyboardMarkup(markup);
-	}
 	
-	private static async Task SendTitleMessageAsync(ITelegramBotClient botClient, long chatId, CancellationToken ct,
-		TitleDto title, BotContext dbContext)
-	{
-		var text = $"{title.Name} ({title.Status})\n{title.MainSourceName}\n{title.MainSourceLink}";
-		var markup = await GenerateTitleReplyMarkupAsync(title, dbContext);
-		await botClient.SendMessage(
-			chatId, 
-			text, 
-			replyMarkup:markup, 
-			linkPreviewOptions:new LinkPreviewOptions{IsDisabled = true}, 
-			cancellationToken: ct);
-	}
-
-	private static async Task<InlineKeyboardMarkup> GenerateTitleReplyMarkupAsync(TitleDto title, BotContext dbContext)
-	{
-		return new InlineKeyboardMarkup(
-			new List<InlineKeyboardButton>
-			{
-				InlineKeyboardButton.WithCallbackData(
-					"Show details",
-					await ReplyDataCodec.EncodeAsync(new TitleDetailsData(title.Id), dbContext)),
-				InlineKeyboardButton.WithCallbackData(
-					"Set status ...",
-					await ReplyDataCodec.EncodeAsync(new TitleSetStatusShowMenuData(title.Id), dbContext)),
-			});
-	}
-	
-	private static async Task<InlineKeyboardMarkup> GenerateListWithStatusMarkupAsync(
-		BotContext dbContext, 
-		Dictionary<TitleStatus, int> statusCounts)
-	{
-		var availableStatuses = Enum.GetValues<TitleStatus>();
-		var markup = await Task.WhenAll(
-			availableStatuses.Select(async s => new List<InlineKeyboardButton>
-			{
-				InlineKeyboardButton.WithCallbackData(
-					$"{Enum.GetName(s) ?? "noname"} ({statusCounts.GetValueOrDefault(s, 0)})",
-					await ReplyDataCodec.EncodeAsync(new ListTitlesWithStatusData(s), dbContext))
-			}).ToList());
-
-		return new InlineKeyboardMarkup(markup);
-	}
-
-	private static ReplyKeyboardMarkup GenerateMenuMarkup()
-	{
-		var keyboard = new ReplyKeyboardMarkup([
-			["📺 My Titles", "➕ Add Title"],
-			["🔍 Search"]
-		])
-		{
-			ResizeKeyboard = true,      // shrink to fit buttons instead of full-size keys
-			OneTimeKeyboard = false,    // true = keyboard hides after one tap
-			IsPersistent = true         // keep it visible even after IsSelectionRequired-type UI actions
-			
-			// 	IsPersistent = false,
-			// 	ResizeKeyboard = true,
-			// 	OneTimeKeyboard = true,
-			// 	InputFieldPlaceholder = "test ",
-			// 	Selective = false
-			// };
-		};
-
-		return keyboard;
-	}
-	
-	private static async Task<InlineKeyboardMarkup> GenerateTitleDetailsMenuMarkup(TitleDto title, BotContext dbContext)
-	{
-		return new InlineKeyboardMarkup(
-			new List<InlineKeyboardButton>
-			{
-				InlineKeyboardButton.WithCallbackData(
-					"Rename ...",
-					await ReplyDataCodec.EncodeAsync(new TitleRenameData(title.Id, title.Name, title.MainSourceLink),
-						dbContext)),
-			});
-	}
-
 	public Task HandleErrorAsync(
 		ITelegramBotClient botClient, 
 		Exception exception, 
