@@ -7,6 +7,7 @@ using MediaTrackerTelegramBot.DB;
 using MediaTrackerTelegramBot.DB.Entities;
 using MediaTrackerTelegramBot.Features.TelegramWorker;
 using MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
+using MediaTrackerTelegramBot.Features.TelegramWorker.Forwarded;
 using MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -44,6 +45,7 @@ public static class ReplayHost
 		services.AddScoped<TitleMessageSender>();
 		services.AddScoped<CallbackDispatcher>();
 		services.AddScoped<MessageDispatcher>();
+		services.AddScoped<ForwardedReleaseHandler>();
 		Register<ICallbackHandler>(services);
 		Register<IMessageHandler>(services);
 		services.AddDbContext<BotContext>(o => o.UseNpgsql(connectionString));
