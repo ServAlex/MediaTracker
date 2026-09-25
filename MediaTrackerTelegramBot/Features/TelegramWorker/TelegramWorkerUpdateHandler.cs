@@ -55,9 +55,15 @@ public class TelegramWorkerUpdateHandler(
 				{ ChannelPost : {} message } => 
 					messages.DispatchAsync(new MessageContext(botClient, message), cancellationToken),
 				
-				{ CallbackQuery: { Data: {} data, Message.Chat: {} chat, Id : {} callbackQueryId, From: {} sender}} => 
+				{ CallbackQuery: { Data: {} data, Message: {} origin, Id : {} callbackQueryId, From: {} sender}} => 
 					callbacks.DispatchAsync(
-						new CallbackContext(botClient, chat.Id, chat.Title ?? chat.Username!, callbackQueryId, sender.Id),
+						new CallbackContext(
+							botClient,
+							origin.Chat.Id,
+							origin.Chat.Title ?? origin.Chat.Username!,
+							callbackQueryId,
+							sender.Id,
+							origin.MessageId),
 						data,
 						cancellationToken),
 				

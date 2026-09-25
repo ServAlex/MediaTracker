@@ -86,6 +86,66 @@
       },
       "statusCode": 204,
       "responseBody": null
+    },
+    {
+      "method": "GET",
+      "path": "/titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": {
+        "id": "084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+        "name": "clevatess 2",
+        "status": "Watching",
+        "alternativeNames": [
+          "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+          "Clevatess Season 2"
+        ],
+        "tags": [
+          "#клеватесс",
+          "#clevatess"
+        ],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "mainSourceName": "Shiwa — Аніме українською",
+        "mainSourceLink": "https://t.me/shiwa_anime/677",
+        "externalIds": {
+          "aniListId": 198946,
+          "malId": 62513,
+          "aniDbId": 19581,
+          "state": "Approved",
+          "resolvedAt": "2026-09-24T22:34:20.113456Z",
+          "approvedBy": "telegram:100000001"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871/sources",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": [
+        {
+          "id": "01a0d58e-285e-7f72-8958-909f42ef8621",
+          "titleId": "084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+          "isPrimary": true,
+          "link": "https://t.me/shiwa_anime/677",
+          "releaserName": "Shiwa — Аніме українською",
+          "channelId": "shiwa_anime",
+          "parsedSeason": 2,
+          "year": null,
+          "registeredDate": "2026-09-24T22:34:18.444534Z",
+          "originalDate": "2026-07-15T06:34:50Z",
+          "names": [
+            "Клеватесс: легенда про володаря демонів і фальшиву героїню",
+            "Clevatess"
+          ],
+          "links": [],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ]
+        }
+      ]
     }
   ],
   "outboundTelegram": [

@@ -16,4 +16,5 @@ public sealed record CallbackContext(
 	long ChatId,
 	string ChatName,
 	string CallbackQueryId,
-	long SenderId);
+	long SenderId,
+	int MessageId);
