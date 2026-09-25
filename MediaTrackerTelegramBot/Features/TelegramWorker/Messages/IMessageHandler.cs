@@ -23,7 +23,28 @@ public interface IMessageHandler
 public abstract class CommandHandler(string command) : IMessageHandler
 {
 	public bool Matches(Message message) =>
-		message.Text?.StartsWith(command, StringComparison.CurrentCultureIgnoreCase) == true;
+		string.Equals(CommandOf(message), command, StringComparison.CurrentCultureIgnoreCase);
 
 	public abstract Task HandleAsync(MessageContext context, CancellationToken ct);
+
+	/// <summary>Everything after the command word, empty when there is none.</summary>
+	protected static string Arguments(Message message)
+	{
+		var text = message.Text ?? "";
+		var space = text.IndexOf(' ');
+
+		return space < 0 ? "" : text[(space + 1)..].Trim();
+	}
+
+	// In a group Telegram addresses the command to the bot: "/search@my_bot terms".
+	private static string? CommandOf(Message message)
+	{
+		if (message.Text is not { } text || !text.StartsWith('/')) return null;
+
+		var space = text.IndexOf(' ');
+		var word = space < 0 ? text : text[..space];
+		var addressed = word.IndexOf('@');
+
+		return addressed < 0 ? word : word[..addressed];
+	}
 }

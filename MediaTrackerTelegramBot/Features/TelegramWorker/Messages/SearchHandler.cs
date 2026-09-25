@@ -7,7 +7,7 @@ public sealed class SearchHandler(ICoreApi api, TitleMessageSender titleMessages
 {
 	public override async Task HandleAsync(MessageContext context, CancellationToken ct)
 	{
-		var query = context.Message.Text![7..].Trim();
+		var query = Arguments(context.Message);
 
 		// too short to be worth a round trip, and silently so
 		if (query.Length < 3) return;
