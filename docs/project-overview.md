@@ -34,7 +34,7 @@ This file is the map. Detailed decisions live alongside it:
 
 ### 4. Shared Contracts — `MediaTrackerContracts`
 - Class library referenced by both `Core` and the Telegram Bot.
-- Contains the API DTOs (`TitleDto`, `CreateTitleDto`, `UpdateTitleDto`, `SetTitleStatusDto`, `TitleStatusCountDto`, `TitleSourceDto`, `CreateTitleSourceDto`, `UpdateTitleSourceDto`) and the `TitleStatus` enum — the single source of truth for both sides of the API contract, avoiding duplicated/drifting shapes.
+- Contains the API DTOs (`TitleDto`, `CreateTitleDto`, `UpdateTitleDto`, `SetTitleStatusDto`, `TitleStatusCountDto`, `TitleSourceDto`, `CreateTitleSourceDto`, `UpdateTitleSourceDto`) and the `TitleStatus` and `ResolutionState` enums — the single source of truth for both sides of the API contract, avoiding duplicated/drifting shapes.
 - Contains `ICoreApi`, a Refit interface describing every `Core` endpoint; consumed by the bot via `AddRefitGeneratedClient<ICoreApi>()` (Refit's source-generator-based client, no reflection at runtime).
 - References the `Refit` package (needed for the Refit attributes on `ICoreApi`); mapping code (Mapperly mappers) stays in `Core`, not here — this project only describes shapes, not behavior.
 
@@ -214,6 +214,8 @@ Built with .NET Minimal APIs (route groups, static classes, static handler metho
 | `GET` | `/titles/status-counts` | returns `TitleStatusCountDto { Status, Count }` for every `TitleStatus` value (zero-filled for statuses with no titles) |
 
 `TitleDto` also includes read-only `MainSourceName` and `MainSourceLink` (both nullable), populated from the title's primary `TitleSource` (via a filtered `Include`) and not present on the entity — set manually in the endpoint after mapping, ignored by Mapperly. `AggregatedNames` is populated the same way, as the union of `Title.AlternativeNames` and every source's `Names`.
+
+`TitleDto.ExternalIds` carries the resolved AniList/MAL/AniDB ids and their `ResolutionState`. Ids, not URLs: the link shape is a display concern, and the bot composes it in `ExternalIdLinks`. It is nullable on the DTO so the bot still reads a Core that predates the field, although Core always sends it.
 
 ### `TitleSources`
 

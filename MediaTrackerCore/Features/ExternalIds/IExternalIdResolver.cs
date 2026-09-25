@@ -1,3 +1,4 @@
+using MediaTrackerContracts.Titles;
 using MediaTrackerCore.DB.Entities;
 
 namespace MediaTrackerCore.Features.ExternalIds;

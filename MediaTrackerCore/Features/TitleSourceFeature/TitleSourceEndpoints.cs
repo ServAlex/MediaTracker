@@ -1,3 +1,4 @@
+using MediaTrackerContracts.Titles;
 using MediaTrackerContracts.TitleSources;
 using MediaTrackerCore.DB;
 using MediaTrackerCore.DB.Entities;

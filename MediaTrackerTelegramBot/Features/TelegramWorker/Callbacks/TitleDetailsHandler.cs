@@ -25,6 +25,14 @@ public sealed class TitleDetailsHandler(ICoreApi api, ReplyMarkupFactory markup)
 			sb.AppendLine(string.Join("\n", title.ExternalLinks));
 		}
 
+		var externalIdLinks = ExternalIdLinks.For(title.ExternalIds);
+		if (externalIdLinks.Count > 0)
+		{
+			sb.AppendLine();
+			sb.AppendLine($"external databases ({title.ExternalIds!.State}):");
+			sb.AppendLine(string.Join("\n", externalIdLinks));
+		}
+
 		if (primarySource is not null)
 		{
 			sb.AppendLine();
