@@ -364,7 +364,7 @@ public class TelegramWorkerUpdateHandler(
 			
 			await botClient.SetChatMenuButton(menuButton: new MenuButtonCommands(), cancellationToken: ct);
 		}
-		if (message.Text?.StartsWith("/setChatRole", StringComparison.CurrentCultureIgnoreCase) == true)
+		else if (message.Text?.StartsWith("/setChatRole", StringComparison.CurrentCultureIgnoreCase) == true)
 		{
 			var chatId = message.Chat.Id;
 		
