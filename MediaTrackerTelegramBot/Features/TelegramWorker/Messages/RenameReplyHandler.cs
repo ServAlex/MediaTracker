@@ -12,22 +12,21 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 /// </summary>
 public sealed class RenameReplyHandler(ICoreApi api) : IMessageHandler
 {
-	// matches on being a reply at all, so it must not shadow the commands
+	private const string Prompt = "Rename title ";
+
+	// matches on a reply rather than on a command, so it must not shadow them
 	public int Order => 1;
 
-	public bool Matches(Message message) => message.ReplyToMessage is not null;
+	/// <summary>
+	/// A reply only counts when it answers a prompt this bot sent. Anything else — a reply
+	/// to another message, a prompt with no spoiler, a spoiler holding something other than
+	/// an id — is not a rename, and no handler takes it.
+	/// </summary>
+	public bool Matches(Message message) => TitleId(message) is not null;
 
 	public async Task HandleAsync(MessageContext context, CancellationToken ct)
 	{
-		var repliedTo = context.Message.ReplyToMessage!;
-
-		if (repliedTo.Text is null || !repliedTo.Text.StartsWith("Rename title ", StringComparison.CurrentCultureIgnoreCase))
-			return;
-
-		var entity = repliedTo.Entities?.First(e => e.Type == MessageEntityType.Spoiler);
-		if (entity is null) return;
-
-		var guid = Guid.Parse(repliedTo.Text[entity.Offset .. (entity.Offset + entity.Length)]);
+		if (TitleId(context.Message) is not { } titleId) return;
 
 		if (string.IsNullOrEmpty(context.Message.Text))
 		{
@@ -35,8 +34,8 @@ public sealed class RenameReplyHandler(ICoreApi api) : IMessageHandler
 			return;
 		}
 
-		var title = await api.GetTitle(guid);
-		await api.UpdateTitle(guid, new UpdateTitleDto(
+		var title = await api.GetTitle(titleId);
+		await api.UpdateTitle(titleId, new UpdateTitleDto(
 			context.Message.Text,
 			title.Status,
 			title.AlternativeNames,
@@ -45,5 +44,19 @@ public sealed class RenameReplyHandler(ICoreApi api) : IMessageHandler
 			title.AiringStartDate));
 
 		await context.Bot.SendMessage(context.ChatId, "Title renamed", cancellationToken: ct);
+	}
+
+	private static Guid? TitleId(Message message)
+	{
+		if (message.ReplyToMessage is not { Text: { } prompt } repliedTo) return null;
+		if (!prompt.StartsWith(Prompt, StringComparison.CurrentCultureIgnoreCase)) return null;
+
+		if (repliedTo.Entities?.FirstOrDefault(e => e.Type == MessageEntityType.Spoiler) is not { } spoiler)
+			return null;
+
+		var end = spoiler.Offset + spoiler.Length;
+		if (spoiler.Offset < 0 || end > prompt.Length) return null;
+
+		return Guid.TryParse(prompt[spoiler.Offset..end], out var titleId) ? titleId : null;
 	}
 }
