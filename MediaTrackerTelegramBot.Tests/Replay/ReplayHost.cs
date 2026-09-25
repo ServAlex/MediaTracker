@@ -31,6 +31,10 @@ public sealed record ReplayResult(
 /// </summary>
 public static class ReplayHost
 {
+	/// <summary>The id tools/scrub_captures.py maps the real sender to.</summary>
+	private const long TestUserId = 100000001;
+
+
 	public static async Task<ReplayResult> ReplayAsync(CapturedSession session, string connectionString)
 	{
 		var core = new RecordedCoreHandler(session.CoreCalls);
@@ -39,6 +43,7 @@ public static class ReplayHost
 
 		var services = new ServiceCollection();
 		services.AddLogging();
+		services.AddSingleton(new UserWhitelist([TestUserId]));
 		services.AddSingleton<IReleaseParser>(parser);
 		services.AddScoped<TelegramWorkerUpdateHandler>();
 		services.AddScoped<ReplyMarkupFactory>();

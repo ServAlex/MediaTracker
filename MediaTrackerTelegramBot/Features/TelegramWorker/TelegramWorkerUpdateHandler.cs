@@ -10,6 +10,7 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 
 public class TelegramWorkerUpdateHandler(
 	ILogger<TelegramWorkerUpdateHandler> logger,
+	UserWhitelist whitelist,
 	ForwardedReleaseHandler forwarded,
 	CallbackDispatcher callbacks,
 	MessageDispatcher messages)
@@ -19,6 +20,12 @@ public class TelegramWorkerUpdateHandler(
 		Update update, 
 		CancellationToken cancellationToken)
 	{
+		if (!whitelist.Allows(update))
+		{
+			logger.LogWarning($"dropping update {update.Type}: sender is not whitelisted");
+			return;
+		}
+
 		logger.LogInformation($"handling update {update.Type}");
 		try
 		{

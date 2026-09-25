@@ -4,7 +4,7 @@
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,
-        "text": "Set status for clevatess 2:",
+        "text": "Set status for\nclevatess 2",
         "reply_markup": {
           "inline_keyboard": [
             [
