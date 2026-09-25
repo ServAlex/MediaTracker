@@ -4,7 +4,8 @@
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,
-        "text": "clevatess 2\nstatus: Watching\n\ntags:\n#\u043A\u043B\u0435\u0432\u0430\u0442\u0435\u0441\u0441, #clevatess\n\nmain source: Shiwa \u2014 \u0410\u043D\u0456\u043C\u0435 \u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u043E\u044E\nhttps://t.me/shiwa_anime/677\n\n#\u043A\u043B\u0435\u0432\u0430\u0442\u0435\u0441\u0441, #clevatess\n",
+        "text": "\u003Cb\u003Eclevatess 2\u003C/b\u003E\nstatus: \u003Cb\u003EWatching\u003C/b\u003E\n\ntags:\n#\u043A\u043B\u0435\u0432\u0430\u0442\u0435\u0441\u0441, #clevatess\n\nmain source: Shiwa \u2014 \u0410\u043D\u0456\u043C\u0435 \u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u043E\u044E\nhttps://t.me/shiwa_anime/677\n\n#\u043A\u043B\u0435\u0432\u0430\u0442\u0435\u0441\u0441, #clevatess\n",
+        "parse_mode": "Html",
         "reply_markup": {
           "inline_keyboard": [
             [

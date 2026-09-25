@@ -1,6 +1,8 @@
 using System.Text;
 using MediaTrackerContracts;
 using Telegram.Bot;
+using Telegram.Bot.Types.Enums;
+using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 
@@ -13,16 +15,16 @@ public sealed class TitleDetailsHandler(ICoreApi api, ReplyMarkupFactory markup)
 		var primarySource = sources.FirstOrDefault(s => s.IsPrimary);
 
 		var sb = new StringBuilder();
-		sb.AppendLine($"{title.Name}");
-		sb.AppendLine($"status: {title.Status}");
+		sb.AppendLine($"<b>{Escape(title.Name)}</b>");
+		sb.AppendLine($"status: <b>{title.Status}</b>");
 		sb.AppendLine();
 		sb.AppendLine("tags:");
-		sb.AppendLine($"{string.Join(", ", title.Tags)}");
+		sb.AppendLine(Escape(string.Join(", ", title.Tags)));
 		if (title.ExternalLinks.Count > 0)
 		{
 			sb.AppendLine();
 			sb.AppendLine("external links:");
-			sb.AppendLine(string.Join("\n", title.ExternalLinks));
+			sb.AppendLine(Escape(string.Join("\n", title.ExternalLinks)));
 		}
 
 		var externalIdLinks = ExternalIdLinks.For(title.ExternalIds);
@@ -30,29 +32,30 @@ public sealed class TitleDetailsHandler(ICoreApi api, ReplyMarkupFactory markup)
 		{
 			sb.AppendLine();
 			sb.AppendLine($"external databases ({title.ExternalIds!.State}):");
-			sb.AppendLine(string.Join("\n", externalIdLinks));
+			sb.AppendLine(Escape(string.Join("\n", externalIdLinks)));
 		}
 
 		if (primarySource is not null)
 		{
 			sb.AppendLine();
-			sb.AppendLine($"main source: {primarySource.ReleaserName}");
-			sb.AppendLine($"{primarySource.Link}");
+			sb.AppendLine($"main source: {Escape(primarySource.ReleaserName)}");
+			sb.AppendLine(Escape(primarySource.Link));
 			sb.AppendLine();
-			sb.AppendLine($"{string.Join(", ", primarySource.Tags)}");
+			sb.AppendLine(Escape(string.Join(", ", primarySource.Tags)));
 		}
 
 		if (sources.Any(s => !s.IsPrimary))
 		{
 			sb.AppendLine();
-			sb.AppendLine($"other sources: {string.Join(", ", sources
+			sb.AppendLine($"other sources: {Escape(string.Join(", ", sources
 				.Where(s => !s.IsPrimary)
-				.Select(s => s.ReleaserName))}");
+				.Select(s => s.ReleaserName)))}");
 		}
 
 		await context.Bot.SendMessage(
 			context.ChatId,
 			sb.ToString(),
+			parseMode: ParseMode.Html,
 			replyMarkup: await markup.TitleDetailsMenuAsync(title),
 			cancellationToken: ct);
 	}
