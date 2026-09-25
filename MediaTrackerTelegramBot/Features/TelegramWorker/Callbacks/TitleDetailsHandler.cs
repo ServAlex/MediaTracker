@@ -18,6 +18,13 @@ public sealed class TitleDetailsHandler(ICoreApi api, ReplyMarkupFactory markup)
 		sb.AppendLine();
 		sb.AppendLine("tags:");
 		sb.AppendLine($"{string.Join(", ", title.Tags)}");
+		if (title.ExternalLinks.Count > 0)
+		{
+			sb.AppendLine();
+			sb.AppendLine("external links:");
+			sb.AppendLine(string.Join("\n", title.ExternalLinks));
+		}
+
 		if (primarySource is not null)
 		{
 			sb.AppendLine();
