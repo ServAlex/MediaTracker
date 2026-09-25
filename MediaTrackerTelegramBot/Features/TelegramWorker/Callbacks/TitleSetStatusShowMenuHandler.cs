@@ -10,6 +10,6 @@ public sealed class TitleSetStatusShowMenuHandler(ReplyMarkupFactory markup)
 		await context.Bot.SendMessage(
 			context.ChatId,
 			$"Set status for\n{data.Name}",
-			replyMarkup: await markup.SetStatusMenuAsync(data.Id),
+			replyMarkup: await markup.SetStatusMenuAsync(data.Id, data.Name, data.Status),
 			cancellationToken: ct);
 }

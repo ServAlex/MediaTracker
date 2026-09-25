@@ -9,85 +9,65 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 /// Builds the inline keyboards. Every button carries a <see cref="ReplyData"/> encoded by
 /// <see cref="ReplyDataCodec"/>, which is why this needs the database.
 /// </summary>
+/// <remarks>
+/// Buttons are encoded one after another, never through Task.WhenAll: a payload too large
+/// for callback_data is written to <see cref="DB.Entities.CallbackDataCache"/>, and
+/// overlapping writes on one DbContext throw.
+/// </remarks>
 public sealed class ReplyMarkupFactory(BotContext dbContext)
 {
-	public async Task<InlineKeyboardMarkup> SetChatRoleAsync()
-	{
-		var availableRoles = Enum.GetValues<ChatRole>();
+	public Task<InlineKeyboardMarkup> SetChatRoleAsync() =>
+		ColumnAsync(Enum.GetValues<ChatRole>(), role => (Enum.GetName(role) ?? "noname", new SetRoleData(role)));
 
-		var markup = await Task.WhenAll(availableRoles
-			.Select(async r => new List<InlineKeyboardButton>
-			{
-				InlineKeyboardButton.WithCallbackData(
-					Enum.GetName(r) ?? "noname",
-					await ReplyDataCodec.EncodeAsync(new SetRoleData(r), dbContext))
-			})
-			.ToList());
+	public Task<InlineKeyboardMarkup> SetStatusMenuAsync(Guid id, string name, TitleStatus was) =>
+		ColumnAsync(
+			Enum.GetValues<TitleStatus>(),
+			status => (Enum.GetName(status) ?? "noname", new TitleSetStatusData(id, status, was, name)));
 
-		return new InlineKeyboardMarkup(markup);
-	}
+	public Task<InlineKeyboardMarkup> ListWithStatusAsync(Dictionary<TitleStatus, int> statusCounts) =>
+		ColumnAsync(
+			Enum.GetValues<TitleStatus>(),
+			status => (
+				$"{Enum.GetName(status) ?? "noname"} ({statusCounts.GetValueOrDefault(status, 0)})",
+				new ListTitlesWithStatusData(status)));
 
-	public async Task<InlineKeyboardMarkup> SetStatusMenuAsync(Guid id)
-	{
-		var availableStatuses = Enum.GetValues<TitleStatus>();
-		var markup = await Task.WhenAll(
-			availableStatuses.Select(async s => new List<InlineKeyboardButton>
-			{
-				InlineKeyboardButton.WithCallbackData(
-					Enum.GetName(s) ?? "noname",
-					await ReplyDataCodec.EncodeAsync(new TitleSetStatusData(id, s), dbContext))
-			}).ToList());
-
-		return new InlineKeyboardMarkup(markup);
-	}
-
-	public async Task<InlineKeyboardMarkup> TitleAsync(TitleDto title)
-	{
-		return new InlineKeyboardMarkup(
-			new List<InlineKeyboardButton>
-			{
-				InlineKeyboardButton.WithCallbackData(
-					"Show details",
-					await ReplyDataCodec.EncodeAsync(new TitleDetailsData(title.Id), dbContext)),
-				InlineKeyboardButton.WithCallbackData(
-					"Set status ...",
-					await ReplyDataCodec.EncodeAsync(new TitleSetStatusShowMenuData(title.Id, title.Name), dbContext)),
-			});
-	}
-
-	public async Task<InlineKeyboardMarkup> ListWithStatusAsync(Dictionary<TitleStatus, int> statusCounts)
-	{
-		var availableStatuses = Enum.GetValues<TitleStatus>();
-		var markup = await Task.WhenAll(
-			availableStatuses.Select(async s => new List<InlineKeyboardButton>
-			{
-				InlineKeyboardButton.WithCallbackData(
-					$"{Enum.GetName(s) ?? "noname"} ({statusCounts.GetValueOrDefault(s, 0)})",
-					await ReplyDataCodec.EncodeAsync(new ListTitlesWithStatusData(s), dbContext))
-			}).ToList());
-
-		return new InlineKeyboardMarkup(markup);
-	}
+	public async Task<InlineKeyboardMarkup> TitleAsync(TitleDto title) =>
+		new(await RowAsync([
+			("Show details", new TitleDetailsData(title.Id)),
+			("Set status ...", new TitleSetStatusShowMenuData(title.Id, title.Name, title.Status))
+		]));
 
 	public async Task<InlineKeyboardMarkup> TitleDetailsMenuAsync(TitleDto title)
 	{
-		var buttons = new List<InlineKeyboardButton>
-		{
-			InlineKeyboardButton.WithCallbackData(
-				"Rename ...",
-				await ReplyDataCodec.EncodeAsync(new TitleRenameData(title.Id, title.Name, title.MainSourceLink),
-					dbContext)),
-		};
+		List<(string, ReplyData)> buttons =
+			[("Rename ...", new TitleRenameData(title.Id, title.Name, title.MainSourceLink))];
 
 		// Nothing to approve unless the resolver guessed and no one has confirmed it yet.
 		if (title.ExternalIds?.State == ResolutionState.Provisional)
-		{
-			buttons.Add(InlineKeyboardButton.WithCallbackData(
-				"Approve ids",
-				await ReplyDataCodec.EncodeAsync(new ApproveExternalIdsData(title.Id), dbContext)));
-		}
+			buttons.Add(("Approve ids", new ApproveExternalIdsData(title.Id)));
 
-		return new InlineKeyboardMarkup(buttons);
+		return new InlineKeyboardMarkup(await RowAsync(buttons));
 	}
 
+	private async Task<InlineKeyboardMarkup> ColumnAsync<T>(
+		IEnumerable<T> values,
+		Func<T, (string Text, ReplyData Data)> button)
+	{
+		var rows = new List<List<InlineKeyboardButton>>();
+
+		foreach (var value in values)
+			rows.Add([.. await RowAsync([button(value)])]);
+
+		return new InlineKeyboardMarkup(rows);
+	}
+
+	private async Task<List<InlineKeyboardButton>> RowAsync(List<(string Text, ReplyData Data)> buttons)
+	{
+		var row = new List<InlineKeyboardButton>();
+
+		foreach (var (text, data) in buttons)
+			row.Add(InlineKeyboardButton.WithCallbackData(text, await ReplyDataCodec.EncodeAsync(data, dbContext)));
+
+		return row;
+	}
 }

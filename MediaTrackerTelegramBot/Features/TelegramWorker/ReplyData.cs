@@ -16,8 +16,8 @@ public abstract record ReplyData;
 
 public record SetRoleData(ChatRole Role) : ReplyData;
 public record TitleDetailsData(Guid Id) : ReplyData;
-public record TitleSetStatusShowMenuData(Guid Id, string Name) : ReplyData;
-public record TitleSetStatusData(Guid Id, TitleStatus S) : ReplyData;
+public record TitleSetStatusShowMenuData(Guid Id, string Name, TitleStatus Status) : ReplyData;
+public record TitleSetStatusData(Guid Id, TitleStatus S, TitleStatus Was, string Name) : ReplyData;
 public record ListTitlesWithStatusData(TitleStatus S): ReplyData;
 public record TitleRenameData(Guid Id, string Name, string? Link) : ReplyData;
 public record ApproveExternalIdsData(Guid Id) : ReplyData;
