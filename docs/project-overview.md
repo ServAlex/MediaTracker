@@ -139,13 +139,38 @@ Titles arriving from different release teams may share no characters (`Пихк�
 
 Full rationale, scoring weights and phase plan: **`duplicate-detection.md`**.
 
+## Telegram update handling
+
+`TelegramWorkerUpdateHandler` only routes. An update is a forwarded release, a message, a button
+press, something deliberately ignored, or unknown — and unknown still throws.
+
+| Kind | Goes to |
+|---|---|
+| Forwarded post | `Forwarded/ForwardedReleaseHandler`, which registers the title or only reports on it depending on the chat's `ChatRole` |
+| Message | `Messages/MessageDispatcher` → the first `IMessageHandler` whose `Matches` holds |
+| Button press | `Callbacks/CallbackDispatcher` → the `ICallbackHandler` registered for the decoded `ReplyData` type |
+
+**Adding a command** is one class deriving from `CommandHandler`. **Adding a button** is one
+`ReplyData` variant plus one class deriving from `CallbackHandler<T>`. Both are found by assembly
+scanning in `AddTelegramWorkerFeature`, so neither the dispatchers nor the registration change. A
+test walks the `JsonDerivedType` attributes on `ReplyData` and fails if a variant has no handler.
+
+Two rules the structure depends on:
+
+- **`ITelegramBotClient` travels in the context**, never from DI. Capture and the tests both work by
+  substituting the client that arrives from the update loop; resolving it from the container would
+  leave both silently observing nothing, still passing.
+- **Message handler order only matters against a handler that could match the same message.** The
+  command prefixes are mutually exclusive, so they share the default `Order`. `RenameReplyHandler`
+  matches any reply whatever its text, so it sits last.
+
 ## Testing
 
-`MediaTrackerTelegramBot.Tests` pins the behaviour of `TelegramWorkerUpdateHandler` before it is
-refactored. The tests are **characterization tests**: they record what the handler does today,
+`MediaTrackerTelegramBot.Tests` pins the behaviour of the Telegram update handling. The tests are
+**characterization tests**: they record what the handler did before it was split up,
 quirks included, rather than asserting what it should do. Only the public entry point
-`HandleUpdateAsync` is exercised — the private methods are what a refactor moves, so testing them
-would protect nothing.
+`HandleUpdateAsync` is exercised — everything below it is what the refactor moved, so testing it
+directly would protect nothing.
 
 Fixtures are recorded from the running bot rather than written by hand.
 `MediaTrackerTelegramBot/Infrastructure/Capture/` wraps the Core client, `IReleaseParser` and the
