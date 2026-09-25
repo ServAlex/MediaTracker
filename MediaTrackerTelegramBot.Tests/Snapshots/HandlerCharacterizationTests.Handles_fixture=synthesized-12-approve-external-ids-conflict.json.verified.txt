@@ -1,5 +1,12 @@
 ﻿{
-  "outbound": [],
+  "outbound": [
+    {
+      "method": "answerCallbackQuery",
+      "payload": {
+        "callback_query_id": "1810287046373658322"
+      }
+    }
+  ],
   "coreCalls": [
     {
       "call": "POST /titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871/approve-external-id-resolution",
