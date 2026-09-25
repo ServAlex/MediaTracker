@@ -85,6 +85,11 @@ public static class ReplyDataCodec
                 .Select(param => type.GetProperty(param.Name!, BindingFlags.Public | BindingFlags.Instance)!)
                 .Select(prop => FormatValue(prop.GetValue(data)!)));
 
+        // A value containing the separator would come back as two parts, so it goes to the
+        // cache instead, where the payload is JSON.
+        if (parts.Skip(1).Any(p => p.Contains(Separator)))
+            return null;
+
         var result = string.Join(Separator, parts);
         return Encoding.UTF8.GetByteCount(result) <= 64 ? result : null;
     }

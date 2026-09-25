@@ -51,7 +51,7 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 					await ReplyDataCodec.EncodeAsync(new TitleDetailsData(title.Id), dbContext)),
 				InlineKeyboardButton.WithCallbackData(
 					"Set status ...",
-					await ReplyDataCodec.EncodeAsync(new TitleSetStatusShowMenuData(title.Id), dbContext)),
+					await ReplyDataCodec.EncodeAsync(new TitleSetStatusShowMenuData(title.Id, title.Name), dbContext)),
 			});
 	}
 

@@ -4,47 +4,7 @@
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,
-        "text": "Set status for {todo}:",
-        "reply_markup": {
-          "inline_keyboard": [
-            [
-              {
-                "text": "NotDecided",
-                "callback_data": "tss:084ad7b7b74a43db8e351ec11fbbb871:NotDecided"
-              }
-            ],
-            [
-              {
-                "text": "ToWatch",
-                "callback_data": "tss:084ad7b7b74a43db8e351ec11fbbb871:ToWatch"
-              }
-            ],
-            [
-              {
-                "text": "Watching",
-                "callback_data": "tss:084ad7b7b74a43db8e351ec11fbbb871:Watching"
-              }
-            ],
-            [
-              {
-                "text": "Completed",
-                "callback_data": "tss:084ad7b7b74a43db8e351ec11fbbb871:Completed"
-              }
-            ],
-            [
-              {
-                "text": "Dropped",
-                "callback_data": "tss:084ad7b7b74a43db8e351ec11fbbb871:Dropped"
-              }
-            ],
-            [
-              {
-                "text": "Skip",
-                "callback_data": "tss:084ad7b7b74a43db8e351ec11fbbb871:Skip"
-              }
-            ]
-          ]
-        }
+        "text": "button expired, regenerate"
       }
     },
     {
