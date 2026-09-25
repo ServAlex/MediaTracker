@@ -49,7 +49,10 @@
     }
   ],
   "coreCalls": [
-    "GET /titles/status-counts"
+    {
+      "call": "GET /titles/status-counts",
+      "body": null
+    }
   ],
   "parserCalls": [],
   "botDbAfter": {

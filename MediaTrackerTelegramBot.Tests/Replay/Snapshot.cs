@@ -17,7 +17,7 @@ public static partial class Snapshot
 		var snapshot = new JsonObject
 		{
 			["outbound"] = new JsonArray([.. result.Outbound.Select(o => Scrub(o, seeded))]),
-			["coreCalls"] = new JsonArray([.. result.CoreCalls.Select(c => JsonValue.Create(c))]),
+			["coreCalls"] = new JsonArray([.. result.CoreCalls.Select(c => Scrub(c, seeded))]),
 			["parserCalls"] = new JsonArray([.. result.ParserCalls.Select(c => JsonValue.Create(c))]),
 			["botDbAfter"] = new JsonObject
 			{

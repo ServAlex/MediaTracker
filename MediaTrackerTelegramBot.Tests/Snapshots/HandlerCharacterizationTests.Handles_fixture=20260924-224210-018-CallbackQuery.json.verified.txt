@@ -32,7 +32,10 @@
     }
   ],
   "coreCalls": [
-    "GET /titles?status=ToWatch"
+    {
+      "call": "GET /titles?status=ToWatch",
+      "body": null
+    }
   ],
   "parserCalls": [],
   "botDbAfter": {

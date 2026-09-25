@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace MediaTrackerTelegramBot.Tests.Replay;
 
@@ -14,12 +15,19 @@ public sealed class RecordedCoreHandler(IEnumerable<CapturedCoreCall> recorded) 
 		.GroupBy(c => c.Key)
 		.ToDictionary(g => g.Key, g => new Queue<CapturedCoreCall>(g));
 
-	public List<string> Calls { get; } = [];
+	public List<JsonObject> Calls { get; } = [];
 
-	protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+	protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
 	{
 		var key = $"{request.Method.Method} {request.RequestUri!.PathAndQuery}";
-		Calls.Add(key);
+
+		// the body matters as much as the route: it is the DTO the bot sends Core
+		var sent = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
+		Calls.Add(new JsonObject
+		{
+			["call"] = key,
+			["body"] = sent is null ? null : JsonNode.Parse(sent)
+		});
 
 		if (!byKey.TryGetValue(key, out var queue) || queue.Count == 0)
 			throw new InvalidOperationException(
@@ -34,9 +42,9 @@ public sealed class RecordedCoreHandler(IEnumerable<CapturedCoreCall> recorded) 
 			? (body.Value.GetString() ?? "", "text/plain")
 			: (body?.GetRawText() ?? "", "application/json");
 
-		return Task.FromResult(new HttpResponseMessage((HttpStatusCode)recordedCall.StatusCode)
+		return new HttpResponseMessage((HttpStatusCode)recordedCall.StatusCode)
 		{
 			Content = new StringContent(content, Encoding.UTF8, mediaType)
-		});
+		};
 	}
 }

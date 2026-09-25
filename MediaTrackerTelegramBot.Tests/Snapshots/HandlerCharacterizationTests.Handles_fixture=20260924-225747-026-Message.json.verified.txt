@@ -9,7 +9,10 @@
     }
   ],
   "coreCalls": [
-    "GET /titles?query=zzzzz"
+    {
+      "call": "GET /titles?query=zzzzz",
+      "body": null
+    }
   ],
   "parserCalls": [],
   "botDbAfter": {

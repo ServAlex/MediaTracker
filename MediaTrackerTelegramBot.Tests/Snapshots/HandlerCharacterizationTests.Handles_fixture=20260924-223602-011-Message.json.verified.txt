@@ -50,7 +50,10 @@
     }
   ],
   "coreCalls": [
-    "GET /titles"
+    {
+      "call": "GET /titles",
+      "body": null
+    }
   ],
   "parserCalls": [],
   "botDbAfter": {

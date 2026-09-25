@@ -1,7 +1,10 @@
 ﻿{
   "outbound": [],
   "coreCalls": [
-    "POST /dev/reset"
+    {
+      "call": "POST /dev/reset",
+      "body": null
+    }
   ],
   "parserCalls": [],
   "botDbAfter": {

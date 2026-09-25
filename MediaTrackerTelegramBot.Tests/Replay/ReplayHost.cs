@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Nodes;
 using MediaTracker.Ai.ReleaseParsing;
 using MediaTrackerContracts;
 using MediaTrackerTelegramBot.DB;
@@ -16,7 +17,7 @@ namespace MediaTrackerTelegramBot.Tests.Replay;
 
 public sealed record ReplayResult(
 	List<JsonObject> Outbound,
-	List<string> CoreCalls,
+	List<JsonObject> CoreCalls,
 	List<string> ParserCalls,
 	BotDbSnapshot BotDbAfter,
 	string? Exception);

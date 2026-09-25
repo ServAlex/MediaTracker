@@ -9,7 +9,10 @@
     }
   ],
   "coreCalls": [
-    "GET /dev/db-info"
+    {
+      "call": "GET /dev/db-info",
+      "body": null
+    }
   ],
   "parserCalls": [],
   "botDbAfter": {
