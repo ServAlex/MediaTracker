@@ -44,7 +44,9 @@ public sealed class RecordedCoreHandler(IEnumerable<CapturedCoreCall> recorded) 
 
 		return new HttpResponseMessage((HttpStatusCode)recordedCall.StatusCode)
 		{
-			Content = new StringContent(content, Encoding.UTF8, mediaType)
+			Content = new StringContent(content, Encoding.UTF8, mediaType),
+			// HttpClient sets this; Refit reads it to build an ApiException from a failure
+			RequestMessage = request
 		};
 	}
 }

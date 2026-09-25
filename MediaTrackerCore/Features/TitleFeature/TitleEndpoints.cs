@@ -19,6 +19,7 @@ public static class TitleEndpoints
 		group.MapPost("/{id:guid}/status", SetStatus);
 		group.MapDelete("/{id:guid}", Delete);
 		group.MapPost("/{id:guid}/retry-external-id-resolution", RetryExternalIdResolution);
+		group.MapPost("/{id:guid}/approve-external-id-resolution", ApproveExternalIdResolution);
 		return group;
 	}
 
@@ -211,5 +212,32 @@ public static class TitleEndpoints
 
 		// Null means one was already queued, which is a success from the caller's point of view.
 		return TypedResults.Accepted($"/titles/{id}");
+	}
+
+	// The resolver writes its top candidate as Provisional; approval is a human saying it is
+	// right, which is what lets a matching id be decisive during duplicate detection.
+	private static async Task<Results<NoContent, NotFound, Conflict<string>>> ApproveExternalIdResolution(
+		Guid id,
+		ApproveExternalIdsDto dto,
+		CoreContext context,
+		CancellationToken ct)
+	{
+		var title = await context
+			.Titles
+			.Include(title => title.ExternalIds)
+			.FirstOrDefaultAsync(t => t.Id == id, ct);
+		if (title is null) return TypedResults.NotFound();
+
+		// Approving twice is the same as approving once, so a repeated press is not an error.
+		if (title.ExternalIds.State == ResolutionState.Approved) return TypedResults.NoContent();
+
+		if (title.ExternalIds.State != ResolutionState.Provisional)
+			return TypedResults.Conflict($"Title has no provisional external id to approve (state: {title.ExternalIds.State}).");
+
+		title.ExternalIds.State = ResolutionState.Approved;
+		title.ExternalIds.ApprovedBy = dto.ApprovedBy;
+		await context.SaveChangesAsync(ct);
+
+		return TypedResults.NoContent();
 	}
 }

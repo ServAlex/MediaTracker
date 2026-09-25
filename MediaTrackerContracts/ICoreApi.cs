@@ -30,6 +30,9 @@ public interface ICoreApi
 	
 	[Post("/titles/{id}/retry-external-id-resolution")]
 	Task RetryTitleExternalIdResolution(Guid id);
+
+	[Post("/titles/{id}/approve-external-id-resolution")]
+	Task ApproveTitleExternalIdResolution(Guid id, [Body] ApproveExternalIdsDto dto);
 	
 	// TitleSources
 	[Get("/titles/{titleId}/sources")]

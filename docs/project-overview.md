@@ -211,6 +211,7 @@ Built with .NET Minimal APIs (route groups, static classes, static handler metho
 | `PUT` | `/titles/{id}` | update a title |
 | `DELETE` | `/titles/{id}` | delete a title |
 | `POST` | `/titles/{id}/status` | set a title's status only, via `SetTitleStatusDto { Status }`; dedicated action endpoint for a frequent single-field change, same pattern as `TitleSources` promote |
+| `POST` | `/titles/{id}/approve-external-id-resolution` | confirm the resolver's provisional match, via `ApproveExternalIdsDto { ApprovedBy }`. Idempotent when already approved; conflicts when there is no provisional match to confirm |
 | `GET` | `/titles/status-counts` | returns `TitleStatusCountDto { Status, Count }` for every `TitleStatus` value (zero-filled for statuses with no titles) |
 
 `TitleDto` also includes read-only `MainSourceName` and `MainSourceLink` (both nullable), populated from the title's primary `TitleSource` (via a filtered `Include`) and not present on the entity — set manually in the endpoint after mapping, ignored by Mapperly. `AggregatedNames` is populated the same way, as the union of `Title.AlternativeNames` and every source's `Names`.

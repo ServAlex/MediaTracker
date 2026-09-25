@@ -15,4 +15,5 @@ public sealed record CallbackContext(
 	ITelegramBotClient Bot,
 	long ChatId,
 	string ChatName,
-	string CallbackQueryId);
+	string CallbackQueryId,
+	long SenderId);

@@ -71,14 +71,23 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 
 	public async Task<InlineKeyboardMarkup> TitleDetailsMenuAsync(TitleDto title)
 	{
-		return new InlineKeyboardMarkup(
-			new List<InlineKeyboardButton>
-			{
-				InlineKeyboardButton.WithCallbackData(
-					"Rename ...",
-					await ReplyDataCodec.EncodeAsync(new TitleRenameData(title.Id, title.Name, title.MainSourceLink),
-						dbContext)),
-			});
+		var buttons = new List<InlineKeyboardButton>
+		{
+			InlineKeyboardButton.WithCallbackData(
+				"Rename ...",
+				await ReplyDataCodec.EncodeAsync(new TitleRenameData(title.Id, title.Name, title.MainSourceLink),
+					dbContext)),
+		};
+
+		// Nothing to approve unless the resolver guessed and no one has confirmed it yet.
+		if (title.ExternalIds?.State == ResolutionState.Provisional)
+		{
+			buttons.Add(InlineKeyboardButton.WithCallbackData(
+				"Approve ids",
+				await ReplyDataCodec.EncodeAsync(new ApproveExternalIdsData(title.Id), dbContext)));
+		}
+
+		return new InlineKeyboardMarkup(buttons);
 	}
 
 }

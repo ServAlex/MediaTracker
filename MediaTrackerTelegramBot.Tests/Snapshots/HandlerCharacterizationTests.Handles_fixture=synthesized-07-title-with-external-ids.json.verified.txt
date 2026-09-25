@@ -11,6 +11,10 @@
               {
                 "text": "Rename ...",
                 "callback_data": "r:{new}"
+              },
+              {
+                "text": "Approve ids",
+                "callback_data": "aei:084ad7b7b74a43db8e351ec11fbbb871"
               }
             ]
           ]
