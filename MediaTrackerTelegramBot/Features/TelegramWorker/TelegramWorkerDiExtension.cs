@@ -7,6 +7,7 @@ public static class TelegramWorkerDiExtension
 	public static void AddTelegramWorkerFeature(this IServiceCollection servicecollection)
 	{
 		servicecollection.AddSingleton<TelegramWorker>();
-		servicecollection.AddSingleton<TelegramWorkerUpdateHandler>();
+		// scoped: one handler, and one BotContext, per update
+		servicecollection.AddScoped<TelegramWorkerUpdateHandler>();
 	}	
 }

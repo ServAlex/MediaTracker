@@ -1,4 +1,5 @@
 using MediaTrackerTelegramBot.Infrastructure.Capture;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Telegram.Bot;
 using Telegram.Bot.Types;
@@ -7,19 +8,36 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 
 public sealed class TelegramWorker(
 	TelegramBotClient bot,
-	TelegramWorkerUpdateHandler updateHandler,
+	IServiceScopeFactory scopeFactory,
 	UpdateCaptureCoordinator? capture = null) : BackgroundService
 {
 	protected override async Task ExecuteAsync(CancellationToken stoppingToken)
 	{
-		Func<ITelegramBotClient, Update, CancellationToken, Task> handleUpdate =
-			capture is null
-				? updateHandler.HandleUpdateAsync
-				: (client, update, ct) => capture.CaptureAsync(client, update, ct, updateHandler.HandleUpdateAsync);
+		Func<ITelegramBotClient, Update, CancellationToken, Task> handleUpdate = HandleUpdateAsync;
 
 		await bot.ReceiveAsync(
-			handleUpdate,
-			updateHandler.HandleErrorAsync,
+			capture is null
+				? handleUpdate
+				: (client, update, ct) => capture.CaptureAsync(client, update, ct, handleUpdate),
+			HandleErrorAsync,
 			cancellationToken: stoppingToken);
+	}
+
+	// One scope per update: the handler and its BotContext live exactly as long as the
+	// update being handled.
+	private async Task HandleUpdateAsync(ITelegramBotClient client, Update update, CancellationToken ct)
+	{
+		await using var scope = scopeFactory.CreateAsyncScope();
+		await scope.ServiceProvider
+			.GetRequiredService<TelegramWorkerUpdateHandler>()
+			.HandleUpdateAsync(client, update, ct);
+	}
+
+	private async Task HandleErrorAsync(ITelegramBotClient client, Exception exception, CancellationToken ct)
+	{
+		await using var scope = scopeFactory.CreateAsyncScope();
+		await scope.ServiceProvider
+			.GetRequiredService<TelegramWorkerUpdateHandler>()
+			.HandleErrorAsync(client, exception, ct);
 	}
 }

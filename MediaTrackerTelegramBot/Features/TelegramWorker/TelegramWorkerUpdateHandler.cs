@@ -8,7 +8,6 @@ using MediaTrackerTelegramBot.DB.Entities;
 using MediaTrackerTelegramBot.DB.Enums;
 using MediaTrackerTelegramBot.Models;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot;
 using Telegram.Bot.Types;
@@ -17,7 +16,11 @@ using Telegram.Bot.Types.ReplyMarkups;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 
-public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> logger, IServiceProvider services)
+public class TelegramWorkerUpdateHandler(
+	ILogger<TelegramWorkerUpdateHandler> logger,
+	BotContext dbContext,
+	ICoreApi api,
+	IReleaseParser parser)
 {
 	public async Task HandleUpdateAsync(
 		ITelegramBotClient botClient, 
@@ -79,10 +82,6 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 		var link = GetOriginalMessageLink(originChat, messageId);
 		var text = message.Text ?? message.Caption;
 		
-		// get data with ai
-		using var scope = services.CreateScope();
-		var parser = scope.ServiceProvider.GetRequiredService<IReleaseParser>();
-
 		var channelName = originChat.Title ?? originChat.Username!;
 		var parsed = await parser.ParseAsync(channelName, text ?? "", ct);
 		string? parsedTitle = null;
@@ -120,9 +119,6 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 			ForwardedDate = message.Date,
 			OriginalDate = message.ForwardDate ?? message.Date,
 		};
-		
-		var dbContext = scope.ServiceProvider.GetRequiredService<BotContext>();
-		var api = scope.ServiceProvider.GetRequiredService<ICoreApi>();
 		
 		var chatRecord = dbContext.ChatConfigs.FirstOrDefault(c => c.ChatId == message.Chat.Id);
 		if (chatRecord is not null && chatRecord.Role != ChatRole.Default)
@@ -208,7 +204,6 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 		_ => []
 	};
 		
-
 	private static string GetOriginalMessageLink(Chat originChat, int messageId) => 
 		$"https://t.me/{originChat.Username}/{messageId}";
 
@@ -228,9 +223,6 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 			await botClient.AnswerCallbackQuery(callbackQueryId, cancellationToken: ct);
 			return;
 		}
-		
-		using var scope = services.CreateScope();
-		var dbContext = scope.ServiceProvider.GetRequiredService<BotContext>();
 		
 		var deserialized = await ReplyDataCodec.DecodeAsync(data, dbContext);
 		
@@ -253,7 +245,6 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 			case TitleDetailsData titleDetails:
 			{
 				// get title details
-				var api = scope.ServiceProvider.GetRequiredService<ICoreApi>();
 				var title = await api.GetTitle(titleDetails.Id);
 				var sources = await api.GetSourcesForTitle(titleDetails.Id);
 				var primarySource = sources.FirstOrDefault(s => s.IsPrimary);
@@ -301,7 +292,6 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 			}
 			case TitleSetStatusData titleSetStatusData:
 			{
-				var api = scope.ServiceProvider.GetRequiredService<ICoreApi>();
 				await api.SetTitleStatus(titleSetStatusData.Id, new SetTitleStatusDto(titleSetStatusData.S));
 				
 				var title = await api.GetTitle(titleSetStatusData.Id);
@@ -311,7 +301,6 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 			}
 			case ListTitlesWithStatusData listTitlesWithStatusData:
 			{
-				var api = scope.ServiceProvider.GetRequiredService<ICoreApi>();
 				var titles = await api.GetTitles(status:listTitlesWithStatusData.S);
 
 				foreach (var title in titles)
@@ -378,10 +367,7 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 		if (message.Text?.StartsWith("/setChatRole", StringComparison.CurrentCultureIgnoreCase) == true)
 		{
 			var chatId = message.Chat.Id;
-			
-			using var scope = services.CreateScope();
-			var dbContext = scope.ServiceProvider.GetRequiredService<BotContext>();
-			
+		
 			await botClient.SendMessage(
 				chatId, 
 				"Select chat role:", 
@@ -390,8 +376,6 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 		}
 		else if (message.Text?.StartsWith("/getChatRole", StringComparison.CurrentCultureIgnoreCase) == true)
 		{
-			using var scope = services.CreateScope();
-			var dbContext = scope.ServiceProvider.GetRequiredService<BotContext>();
 
 			var chat = await dbContext.ChatConfigs.FirstOrDefaultAsync(c => c.ChatId == message.Chat.Id, cancellationToken: ct);
 
@@ -403,9 +387,6 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 		}
 		else if (message.Text?.StartsWith("/listAll", StringComparison.CurrentCultureIgnoreCase) == true)
 		{
-			using var scope = services.CreateScope();
-			var api = scope.ServiceProvider.GetRequiredService<ICoreApi>();
-			var dbContext = scope.ServiceProvider.GetRequiredService<BotContext>();
 			
 			var titles = await api.GetTitles();
 
@@ -422,9 +403,6 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 		}
 		else if (message.Text?.StartsWith("/listWithStatus", StringComparison.CurrentCultureIgnoreCase) == true)
 		{
-			using var scope = services.CreateScope();
-			var dbContext = scope.ServiceProvider.GetRequiredService<BotContext>();
-			var api = scope.ServiceProvider.GetRequiredService<ICoreApi>();
 			
 			var statusCounts = (await api.GetTitleStatusCounts()).ToDictionary(c => c.Status, c => c.Count);
 			
@@ -438,9 +416,6 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 
 			if (query.Length >= 3)
 			{
-				using var scope = services.CreateScope();
-				var api = scope.ServiceProvider.GetRequiredService<ICoreApi>();
-				var dbContext = scope.ServiceProvider.GetRequiredService<BotContext>();
 
 				var titles = await api.GetTitles(query: query);
 				
@@ -457,21 +432,15 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 		}
 		else if (message.Text?.StartsWith("/dropAll", StringComparison.CurrentCultureIgnoreCase) == true)
 		{
-			using var scope = services.CreateScope();
-			var api = scope.ServiceProvider.GetRequiredService<ICoreApi>();
 			await api.ResetDatabase();
 		}
 		else if (message.Text?.StartsWith("/dbInfo", StringComparison.CurrentCultureIgnoreCase) == true)
 		{
-			using var scope = services.CreateScope();
-			var api = scope.ServiceProvider.GetRequiredService<ICoreApi>();
 			var info = await api.GetDbInfo();
 			await botClient.SendMessage(message.Chat.Id, info, cancellationToken: ct);
 		}
 		else if (message.Text?.StartsWith("/migrations", StringComparison.CurrentCultureIgnoreCase) == true)
 		{
-			using var scope = services.CreateScope();
-			var api = scope.ServiceProvider.GetRequiredService<ICoreApi>();
 			var info = await api.GetMigrationStatus();
 			await botClient.SendMessage(message.Chat.Id, info, cancellationToken: ct);
 		}
@@ -507,8 +476,6 @@ public class TelegramWorkerUpdateHandler(ILogger<TelegramWorkerUpdateHandler> lo
 					
 					if (!string.IsNullOrEmpty(message.Text))
 					{
-						using var scope = services.CreateScope();
-						var api = scope.ServiceProvider.GetRequiredService<ICoreApi>();
 						
 						var title = await api.GetTitle(guid);
 						var updateTitle = new UpdateTitleDto(

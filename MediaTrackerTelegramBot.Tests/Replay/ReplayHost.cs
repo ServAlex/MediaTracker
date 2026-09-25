@@ -36,6 +36,7 @@ public static class ReplayHost
 		var services = new ServiceCollection();
 		services.AddLogging();
 		services.AddSingleton<IReleaseParser>(parser);
+		services.AddScoped<TelegramWorkerUpdateHandler>();
 		services.AddDbContext<BotContext>(o => o.UseNpgsql(connectionString));
 		services
 			.AddRefitGeneratedClient<ICoreApi>()
@@ -46,16 +47,16 @@ public static class ReplayHost
 
 		await SeedAsync(provider, session.BotDbBefore);
 
-		var handler = new TelegramWorkerUpdateHandler(
-			provider.GetRequiredService<ILogger<TelegramWorkerUpdateHandler>>(),
-			provider);
-
 		var update = JsonSerializer.Deserialize<Update>(session.Update.GetRawText(), JsonBotAPI.Options)!;
 
 		string? exception = null;
 		try
 		{
-			await handler.HandleUpdateAsync(bot, update, CancellationToken.None);
+			// one scope per update, as TelegramWorker does
+			await using var scope = provider.CreateAsyncScope();
+			await scope.ServiceProvider
+				.GetRequiredService<TelegramWorkerUpdateHandler>()
+				.HandleUpdateAsync(bot, update, CancellationToken.None);
 		}
 		catch (Exception e)
 		{
