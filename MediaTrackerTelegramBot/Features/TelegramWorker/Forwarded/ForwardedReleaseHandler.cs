@@ -80,7 +80,7 @@ public sealed class ForwardedReleaseHandler(
 						parsed?.Season ?? 1,
 						parsed?.Year,
 						model.OriginalDate,
-						(List<string>)parsed?.Names! ?? [],
+						parsed?.Names.ToList() ?? [],
 						model.Links,
 						model.Tags)		
 				}
