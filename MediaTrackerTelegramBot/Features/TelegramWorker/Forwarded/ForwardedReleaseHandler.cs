@@ -30,7 +30,7 @@ public sealed class ForwardedReleaseHandler(
 		var text = message.Text ?? message.Caption;
 		var parsed = await parser.ParseAsync(ReleaseFromTelegramFactory.ChannelName(originChat), text ?? "", ct);
 
-		if (parsed is null)
+		if (parsed is null || parsed.Names.Count == 0)
 		{
 			await botClient.SendMessage(message.Chat.Id, "no usable content detected by llm parser", cancellationToken: ct);
 		}

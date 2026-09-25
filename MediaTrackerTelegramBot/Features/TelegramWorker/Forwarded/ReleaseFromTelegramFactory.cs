@@ -18,7 +18,9 @@ public static class ReleaseFromTelegramFactory
 
 		string? parsedTitle = null;
 		List<string> parsedAlternativeNames = [];
-		if (parsed is not null)
+		// The model can answer with no names at all; that is a parse that yielded nothing,
+		// not a title called "".
+		if (parsed is not null && parsed.Names.Count > 0)
 		{
 			var names = parsed.Names.Select(n => parsed.Season > 1 ? $"{n}, {parsed.Season} сезон" : n).ToList();
 			parsedTitle = names[0];
