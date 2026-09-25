@@ -1,10 +1,8 @@
-using System.Text;
 using MediaTracker.Ai.ReleaseParsing;
 using MediaTrackerContracts;
 using MediaTrackerContracts.Titles;
 using MediaTrackerContracts.TitleSources;
 using MediaTrackerTelegramBot.DB;
-using MediaTrackerTelegramBot.DB.Entities;
 using MediaTrackerTelegramBot.DB.Enums;
 using MediaTrackerTelegramBot.Models;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +12,8 @@ using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 using Telegram.Bot.Types.ReplyMarkups;
 
+using MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
+
 namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 
 public class TelegramWorkerUpdateHandler(
@@ -22,7 +22,8 @@ public class TelegramWorkerUpdateHandler(
 	ICoreApi api,
 	IReleaseParser parser,
 	ReplyMarkupFactory markup,
-	TitleMessageSender titleMessages)
+	TitleMessageSender titleMessages,
+	CallbackDispatcher callbacks)
 {
 	public async Task HandleUpdateAsync(
 		ITelegramBotClient botClient, 
@@ -59,7 +60,10 @@ public class TelegramWorkerUpdateHandler(
 					HandleMessageAsync(botClient, message, cancellationToken),
 				
 				{ CallbackQuery: { Data: {} data, Message.Chat: {} chat, Id : {} callbackQueryId}} => 
-					HandleCallbackQueryWithDataAsync(botClient, chat.Id, chat.Title ?? chat.Username!, data, callbackQueryId, cancellationToken),
+					callbacks.DispatchAsync(
+						new CallbackContext(botClient, chat.Id, chat.Title ?? chat.Username!, callbackQueryId),
+						data,
+						cancellationToken),
 				
 				{ Type: UpdateType.MyChatMember } => 
 					IgnoreUpdate(update),
@@ -212,135 +216,6 @@ public class TelegramWorkerUpdateHandler(
 	private static string GetEntityText(string text, MessageEntity entity) => 
 		text.Substring(entity.Offset, entity.Length);
 	
-	private async Task HandleCallbackQueryWithDataAsync(
-		ITelegramBotClient botClient, 
-		long chatId, 
-		string chatName, 
-		string data, 
-		string callbackQueryId, 
-		CancellationToken ct)
-	{
-		if (data == "Cancel")
-		{
-			await botClient.AnswerCallbackQuery(callbackQueryId, cancellationToken: ct);
-			return;
-		}
-		
-		var deserialized = await ReplyDataCodec.DecodeAsync(data, dbContext);
-		
-		switch (deserialized)
-		{
-			case SetRoleData setRole:
-			{
-				var chatRecord = dbContext.ChatConfigs.FirstOrDefault(c => c.ChatId == chatId);
-				if (chatRecord is not null)
-					chatRecord.Role = setRole.Role;
-				else
-					dbContext.ChatConfigs.Add(new ChatConfig { ChatId = chatId, Role = setRole.Role, ChatName = chatName });
-		
-				await dbContext.SaveChangesAsync(ct);
-		
-				await botClient.SendMessage(chatId, $"chat role set to {setRole.Role}", cancellationToken: ct);
-				
-				break;
-			}
-			case TitleDetailsData titleDetails:
-			{
-				// get title details
-				var title = await api.GetTitle(titleDetails.Id);
-				var sources = await api.GetSourcesForTitle(titleDetails.Id);
-				var primarySource = sources.FirstOrDefault(s => s.IsPrimary);
-
-				var sb = new StringBuilder();
-				sb.AppendLine($"{title.Name}");
-				sb.AppendLine($"status: {title.Status}");
-				sb.AppendLine();
-				sb.AppendLine("tags:");
-				sb.AppendLine($"{string.Join(", ", title.Tags)}");
-				if (primarySource is not null)
-				{
-					sb.AppendLine();
-					sb.AppendLine($"main source: {primarySource.ReleaserName}");
-					sb.AppendLine($"{primarySource.Link}");
-					sb.AppendLine();
-					sb.AppendLine($"{string.Join(", ", primarySource.Tags)}");
-				}
-
-				if (sources.Any(s => !s.IsPrimary))
-				{
-					sb.AppendLine();
-					sb.AppendLine($"other sources: {string.Join(", ", sources
-						.Where(s => !s.IsPrimary)
-						.Select(s => s.ReleaserName))}");
-				}
-				
-				await botClient.SendMessage(
-					chatId, 
-					sb.ToString(), 
-					//replyMarkup:new ReplyKeyboardRemove(),
-					replyMarkup: await markup.TitleDetailsMenuAsync(title), 
-					cancellationToken: ct);
-				break;
-			}
-			case TitleSetStatusShowMenuData titleSetStatusShowMenuData:
-			{
-				await botClient.SendMessage(
-					chatId, 
-					"Set status for {todo}:", 
-					replyMarkup: await markup.SetStatusMenuAsync(titleSetStatusShowMenuData.Id),  
-					cancellationToken: ct);
-				
-				break;
-			}
-			case TitleSetStatusData titleSetStatusData:
-			{
-				await api.SetTitleStatus(titleSetStatusData.Id, new SetTitleStatusDto(titleSetStatusData.S));
-				
-				var title = await api.GetTitle(titleSetStatusData.Id);
-				await titleMessages.SendAsync(botClient, chatId, title, ct);
-				
-				break;
-			}
-			case ListTitlesWithStatusData listTitlesWithStatusData:
-			{
-				var titles = await api.GetTitles(status:listTitlesWithStatusData.S);
-
-				foreach (var title in titles)
-				{
-					await titleMessages.SendAsync(botClient, chatId, title, ct);
-				}
-				
-				if (titles.Count == 0)
-				{
-					await botClient.SendMessage(chatId, "No titles found", cancellationToken: ct);
-				}
-				break;
-			}
-			case TitleRenameData titleRenameData:
-			{
-				await botClient.SendMessage(
-					chatId, 
-					$"Rename title <tg-spoiler>{titleRenameData.Id}</tg-spoiler>:\n" +
-					$"\n" +
-					$"Reply to this message with new a name for\n" +
-					$"{titleRenameData.Name}({titleRenameData.Link})\n" +
-					$"to rename it", 
-					parseMode: ParseMode.Html, 
-					cancellationToken: ct);
-				break;
-			}
-			case null:
-			{
-				await botClient.SendMessage(chatId, "button expired, regenerate", cancellationToken: ct);
-				break;
-			}
-			default:
-				throw new NotSupportedException($"Unhandled reply type: {data.GetType()}");
-		}
-		
-		await botClient.AnswerCallbackQuery(callbackQueryId, cancellationToken: ct);
-	}
-
 	private Task IgnoreUpdate(Update update)
 	{
 		logger.LogInformation($"ignoring update {update.Type}");

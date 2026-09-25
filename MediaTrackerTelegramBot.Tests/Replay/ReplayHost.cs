@@ -6,6 +6,7 @@ using MediaTrackerContracts;
 using MediaTrackerTelegramBot.DB;
 using MediaTrackerTelegramBot.DB.Entities;
 using MediaTrackerTelegramBot.Features.TelegramWorker;
+using MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -40,6 +41,12 @@ public static class ReplayHost
 		services.AddScoped<TelegramWorkerUpdateHandler>();
 		services.AddScoped<ReplyMarkupFactory>();
 		services.AddScoped<TitleMessageSender>();
+		services.AddScoped<CallbackDispatcher>();
+		foreach (var handler in typeof(ICallbackHandler).Assembly.GetTypes()
+			.Where(t => t is { IsAbstract: false, IsInterface: false } && t.IsAssignableTo(typeof(ICallbackHandler))))
+		{
+			services.AddScoped(typeof(ICallbackHandler), handler);
+		}
 		services.AddDbContext<BotContext>(o => o.UseNpgsql(connectionString));
 		services
 			.AddRefitGeneratedClient<ICoreApi>()
