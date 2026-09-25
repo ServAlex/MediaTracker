@@ -19,12 +19,6 @@ public sealed class CallbackDispatcher
 
 	public async Task DispatchAsync(CallbackContext context, string data, CancellationToken ct)
 	{
-		if (data == "Cancel")
-		{
-			await context.Bot.AnswerCallbackQuery(context.CallbackQueryId, cancellationToken: ct);
-			return;
-		}
-
 		var decoded = await ReplyDataCodec.DecodeAsync(data, dbContext);
 
 		if (decoded is null)

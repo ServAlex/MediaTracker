@@ -81,18 +81,4 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 			});
 	}
 
-	public static ReplyKeyboardMarkup Menu()
-	{
-		var keyboard = new ReplyKeyboardMarkup([
-			["📺 My Titles", "➕ Add Title"],
-			["🔍 Search"]
-		])
-		{
-			ResizeKeyboard = true,      // shrink to fit buttons instead of full-size keys
-			OneTimeKeyboard = false,    // true = keyboard hides after one tap
-			IsPersistent = true         // keep it visible even after IsSelectionRequired-type UI actions
-		};
-
-		return keyboard;
-	}
 }
