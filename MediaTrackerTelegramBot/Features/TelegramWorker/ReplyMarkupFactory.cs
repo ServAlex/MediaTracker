@@ -7,13 +7,10 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 
 /// <summary>
 /// Builds the inline keyboards. Every button carries a <see cref="ReplyData"/> encoded by
-/// <see cref="ReplyDataCodec"/>, which is why this needs the database.
+/// <see cref="ReplyDataCodec"/>; those too large for callback_data become
+/// <see cref="DB.Entities.CallbackDataCache"/> rows, written once per keyboard rather than
+/// once per button.
 /// </summary>
-/// <remarks>
-/// Buttons are encoded one after another, never through Task.WhenAll: a payload too large
-/// for callback_data is written to <see cref="DB.Entities.CallbackDataCache"/>, and
-/// overlapping writes on one DbContext throw.
-/// </remarks>
 public sealed class ReplyMarkupFactory(BotContext dbContext)
 {
 	public Task<InlineKeyboardMarkup> SetChatRoleAsync() =>
@@ -31,13 +28,13 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 				$"{Enum.GetName(status) ?? "noname"} ({statusCounts.GetValueOrDefault(status, 0)})",
 				new ListTitlesWithStatusData(status)));
 
-	public async Task<InlineKeyboardMarkup> TitleAsync(TitleDto title) =>
-		new(await RowAsync([
+	public Task<InlineKeyboardMarkup> TitleAsync(TitleDto title) =>
+		RowAsync([
 			("Show details", new TitleDetailsData(title.Id)),
 			("Set status ...", new TitleSetStatusShowMenuData(title.Id, title.Name, title.Status))
-		]));
+		]);
 
-	public async Task<InlineKeyboardMarkup> TitleDetailsMenuAsync(TitleDto title)
+	public Task<InlineKeyboardMarkup> TitleDetailsMenuAsync(TitleDto title)
 	{
 		List<(string, ReplyData)> buttons =
 			[("Rename ...", new TitleRenameData(title.Id, title.Name, title.MainSourceLink))];
@@ -46,28 +43,25 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 		if (title.ExternalIds?.State == ResolutionState.Provisional)
 			buttons.Add(("Approve ids", new ApproveExternalIdsData(title.Id)));
 
-		return new InlineKeyboardMarkup(await RowAsync(buttons));
+		return RowAsync(buttons);
 	}
 
-	private async Task<InlineKeyboardMarkup> ColumnAsync<T>(
+	private Task<InlineKeyboardMarkup> ColumnAsync<T>(
 		IEnumerable<T> values,
-		Func<T, (string Text, ReplyData Data)> button)
-	{
-		var rows = new List<List<InlineKeyboardButton>>();
+		Func<T, (string Text, ReplyData Data)> button) =>
+		SaveAsync([.. values.Select(value => (List<InlineKeyboardButton>)[Button(button(value))])]);
 
-		foreach (var value in values)
-			rows.Add([.. await RowAsync([button(value)])]);
+	private Task<InlineKeyboardMarkup> RowAsync(List<(string Text, ReplyData Data)> buttons) =>
+		SaveAsync([[.. buttons.Select(Button)]]);
+
+	private InlineKeyboardButton Button((string Text, ReplyData Data) button) =>
+		InlineKeyboardButton.WithCallbackData(button.Text, ReplyDataCodec.Encode(button.Data, dbContext));
+
+	private async Task<InlineKeyboardMarkup> SaveAsync(List<List<InlineKeyboardButton>> rows)
+	{
+		// One write for the whole keyboard; a no-op when every button fitted inline.
+		await dbContext.SaveChangesAsync();
 
 		return new InlineKeyboardMarkup(rows);
-	}
-
-	private async Task<List<InlineKeyboardButton>> RowAsync(List<(string Text, ReplyData Data)> buttons)
-	{
-		var row = new List<InlineKeyboardButton>();
-
-		foreach (var (text, data) in buttons)
-			row.Add(InlineKeyboardButton.WithCallbackData(text, await ReplyDataCodec.EncodeAsync(data, dbContext)));
-
-		return row;
 	}
 }

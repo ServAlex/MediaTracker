@@ -29,25 +29,23 @@ public static class ReplyDataCodec
     }
 
     /// <summary>
-    /// Encodes a ReplyData into valid Telegram callback_data. Encodes inline
-    /// when it fits in 64 bytes; otherwise persists to CallbackDataCache and
-    /// returns a short reference instead.
+    /// Encodes a ReplyData into valid Telegram callback_data. Encodes inline when it fits
+    /// in 64 bytes; otherwise queues a CallbackDataCache row and returns a short reference
+    /// to it. The caller saves, so a whole keyboard costs one round trip.
     /// </summary>
-    public static async Task<string> EncodeAsync(ReplyData data, BotContext db)
+    public static string Encode(ReplyData data, BotContext db)
     {
         var inline = TryEncodeInline(data);
         if (inline is not null)
             return inline;
 
-        var json = JsonSerializer.Serialize(data, JsonOptions);
         var entry = new CallbackDataCache
         {
             Id = Guid.NewGuid(),
-            Payload = json,
+            Payload = JsonSerializer.Serialize(data, JsonOptions),
             ExpiresAt = DateTime.UtcNow.AddDays(2) // callback buttons don't live forever
         };
         db.CallbackDataCache.Add(entry);
-        await db.SaveChangesAsync();
 
         return $"{RefPrefix}{Separator}{entry.Id:N}";
     }
