@@ -1,0 +1,525 @@
+{
+  "capturedAt": "2026-09-24T22:36:02.0100637+00:00",
+  "update": {
+    "update_id": 634678588,
+    "message": {
+      "message_id": 922,
+      "from": {
+        "id": 100000001,
+        "first_name": "Test",
+        "last_name": "User",
+        "username": "testuser",
+        "language_code": "en"
+      },
+      "date": 1790289361,
+      "chat": {
+        "id": -1000000001,
+        "type": "group",
+        "title": "Test Chat"
+      },
+      "text": "/listAll@sample_media_tracker_bot",
+      "entities": [
+        {
+          "type": "bot_command",
+          "offset": 0,
+          "length": 33
+        }
+      ]
+    }
+  },
+  "botDbBefore": {
+    "chatConfigs": [
+      {
+        "ChatId": -1000000001,
+        "Role": 2,
+        "ChatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": [
+      {
+        "Id": "26a8dbf5-de00-4c49-8b6c-4ac2304c206a",
+        "Payload": "{\"t\":\"tr\",\"Id\":\"80b28c1c-f2df-4620-a51e-af6daf6268ae\",\"Name\":\"\\u041D\\u0435\\u0432\\u043B\\u043E\\u0432\\u0438\\u043C\\u0438\\u0439 \\u0441\\u0430\\u043C\\u0443\\u0440\\u0430\\u0439, 2 \\u0441\\u0435\\u0437\\u043E\\u043D\",\"Link\":\"https://t.me/ck_video_anime/6184\"}",
+        "ExpiresAt": "2026-09-26T00:13:16.994796Z"
+      },
+      {
+        "Id": "693d9bf8-e8a8-456e-b5ab-2258c40f632d",
+        "Payload": "{\"t\":\"tr\",\"Id\":\"084ad7b7-b74a-43db-8e35-1ec11fbbb871\",\"Name\":\"\\u041A\\u043B\\u0435\\u0432\\u0430\\u0442\\u0435\\u0441\\u0441: \\u043B\\u0435\\u0433\\u0435\\u043D\\u0434\\u0430 \\u043F\\u0440\\u043E \\u0432\\u043E\\u043B\\u043E\\u0434\\u0430\\u0440\\u044F \\u0434\\u0435\\u043C\\u043E\\u043D\\u0456\\u0432 \\u0456 \\u0444\\u0430\\u043B\\u044C\\u0448\\u0438\\u0432\\u0443 \\u0433\\u0435\\u0440\\u043E\\u0457\\u043D\\u044E, 2 \\u0441\\u0435\\u0437\\u043E\\u043D\",\"Link\":\"https://t.me/shiwa_anime/677\"}",
+        "ExpiresAt": "2026-09-26T22:35:05.036463Z"
+      }
+    ]
+  },
+  "parserCalls": [],
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/titles",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "Title number 1",
+          "status": "ToWatch",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "Title number 2",
+          "status": "Watching",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "name": "Title number 3",
+          "status": "NotDecided",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000004",
+          "name": "Title number 4",
+          "status": "ToWatch",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000005",
+          "name": "Title number 5",
+          "status": "Watching",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000006",
+          "name": "Title number 6",
+          "status": "NotDecided",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "name": "Title number 7",
+          "status": "ToWatch",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000008",
+          "name": "Title number 8",
+          "status": "Watching",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000009",
+          "name": "Title number 9",
+          "status": "NotDecided",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000a",
+          "name": "Title number 10",
+          "status": "ToWatch",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000b",
+          "name": "Title number 11",
+          "status": "Watching",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000c",
+          "name": "Title number 12",
+          "status": "NotDecided",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000d",
+          "name": "Title number 13",
+          "status": "ToWatch",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "name": "Title number 14",
+          "status": "Watching",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000f",
+          "name": "Title number 15",
+          "status": "NotDecided",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000010",
+          "name": "Title number 16",
+          "status": "ToWatch",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000011",
+          "name": "Title number 17",
+          "status": "Watching",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000012",
+          "name": "Title number 18",
+          "status": "NotDecided",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000013",
+          "name": "Title number 19",
+          "status": "ToWatch",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000014",
+          "name": "Title number 20",
+          "status": "Watching",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000015",
+          "name": "Title number 21",
+          "status": "NotDecided",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000016",
+          "name": "Title number 22",
+          "status": "ToWatch",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000017",
+          "name": "Title number 23",
+          "status": "Watching",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        }
+      ]
+    }
+  ],
+  "outboundTelegram": [
+    {
+      "method": "sendMessage",
+      "payload": {
+        "chat_id": -1000000001,
+        "text": "Клеватесс: легенда про володаря демонів і фальшиву героїню, 2 сезон (Watching)\nShiwa — Аніме українською\nhttps://t.me/shiwa_anime/677",
+        "link_preview_options": {
+          "is_disabled": true
+        },
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "Show details",
+                "callback_data": "td:084ad7b7b74a43db8e351ec11fbbb871"
+              },
+              {
+                "text": "Set status ...",
+                "callback_data": "tssm:084ad7b7b74a43db8e351ec11fbbb871"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "sendMessage",
+      "payload": {
+        "chat_id": -1000000001,
+        "text": "Невловимий самурай, 2 сезон (ToWatch)\nCK | Аніме | Відео\nhttps://t.me/ck_video_anime/6184",
+        "link_preview_options": {
+          "is_disabled": true
+        },
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "Show details",
+                "callback_data": "td:80b28c1cf2df4620a51eaf6daf6268ae"
+              },
+              {
+                "text": "Set status ...",
+                "callback_data": "tssm:80b28c1cf2df4620a51eaf6daf6268ae"
+              }
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "botDbAfter": {
+    "chatConfigs": [
+      {
+        "ChatId": -1000000001,
+        "Role": 2,
+        "ChatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": [
+      {
+        "Id": "26a8dbf5-de00-4c49-8b6c-4ac2304c206a",
+        "Payload": "{\"t\":\"tr\",\"Id\":\"80b28c1c-f2df-4620-a51e-af6daf6268ae\",\"Name\":\"\\u041D\\u0435\\u0432\\u043B\\u043E\\u0432\\u0438\\u043C\\u0438\\u0439 \\u0441\\u0430\\u043C\\u0443\\u0440\\u0430\\u0439, 2 \\u0441\\u0435\\u0437\\u043E\\u043D\",\"Link\":\"https://t.me/ck_video_anime/6184\"}",
+        "ExpiresAt": "2026-09-26T00:13:16.994796Z"
+      },
+      {
+        "Id": "693d9bf8-e8a8-456e-b5ab-2258c40f632d",
+        "Payload": "{\"t\":\"tr\",\"Id\":\"084ad7b7-b74a-43db-8e35-1ec11fbbb871\",\"Name\":\"\\u041A\\u043B\\u0435\\u0432\\u0430\\u0442\\u0435\\u0441\\u0441: \\u043B\\u0435\\u0433\\u0435\\u043D\\u0434\\u0430 \\u043F\\u0440\\u043E \\u0432\\u043E\\u043B\\u043E\\u0434\\u0430\\u0440\\u044F \\u0434\\u0435\\u043C\\u043E\\u043D\\u0456\\u0432 \\u0456 \\u0444\\u0430\\u043B\\u044C\\u0448\\u0438\\u0432\\u0443 \\u0433\\u0435\\u0440\\u043E\\u0457\\u043D\\u044E, 2 \\u0441\\u0435\\u0437\\u043E\\u043D\",\"Link\":\"https://t.me/shiwa_anime/677\"}",
+        "ExpiresAt": "2026-09-26T22:35:05.036463Z"
+      }
+    ]
+  },
+  "exception": null
+}

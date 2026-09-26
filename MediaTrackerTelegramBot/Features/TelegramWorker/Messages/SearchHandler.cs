@@ -1,9 +1,9 @@
-using MediaTrackerContracts;
 using Telegram.Bot;
+using Telegram.Bot.Types.Enums;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 
-public sealed class SearchHandler(ICoreApi api, TitleMessageSender titleMessages) : CommandHandler("/search")
+public sealed class SearchHandler(TitleListPresenter presenter) : CommandHandler("/search")
 {
 	public override async Task HandleAsync(MessageContext context, CancellationToken ct)
 	{
@@ -12,16 +12,13 @@ public sealed class SearchHandler(ICoreApi api, TitleMessageSender titleMessages
 		// too short to be worth a round trip, and silently so
 		if (query.Length < 3) return;
 
-		var titles = await api.GetTitles(query: query);
+		var (text, keyboard) = await presenter.RenderAsync(query, status: null, page: 0);
 
-		foreach (var title in titles)
-		{
-			await titleMessages.SendAsync(context.Bot, context.ChatId, title, ct);
-		}
-
-		if (titles.Count == 0)
-		{
-			await context.Bot.SendMessage(context.ChatId, "No titles found", cancellationToken: ct);
-		}
+		await context.Bot.SendMessage(
+			context.ChatId,
+			text,
+			parseMode: ParseMode.Html,
+			replyMarkup: keyboard,
+			cancellationToken: ct);
 	}
 }

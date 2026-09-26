@@ -46,6 +46,9 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 		return RowAsync(buttons);
 	}
 
+	public Task<InlineKeyboardMarkup> KeyboardAsync(List<List<(string Text, ReplyData Data)>> rows) =>
+		SaveAsync([.. rows.Select(row => (List<InlineKeyboardButton>)[.. row.Select(Button)])]);
+
 	private Task<InlineKeyboardMarkup> ColumnAsync<T>(
 		IEnumerable<T> values,
 		Func<T, (string Text, ReplyData Data)> button) =>

@@ -1,24 +1,21 @@
-using MediaTrackerContracts;
 using Telegram.Bot;
+using Telegram.Bot.Types.Enums;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 
-public sealed class ListTitlesWithStatusHandler(ICoreApi api, TitleMessageSender titleMessages)
+public sealed class ListTitlesWithStatusHandler(TitleListPresenter presenter)
 	: CallbackHandler<ListTitlesWithStatusData>
 {
 	protected override async Task HandleAsync(
 		ListTitlesWithStatusData data, CallbackContext context, CancellationToken ct)
 	{
-		var titles = await api.GetTitles(status: data.S);
+		var (text, keyboard) = await presenter.RenderAsync(query: null, status: data.S, page: 0);
 
-		foreach (var title in titles)
-		{
-			await titleMessages.SendAsync(context.Bot, context.ChatId, title, ct);
-		}
-
-		if (titles.Count == 0)
-		{
-			await context.Bot.SendMessage(context.ChatId, "No titles found", cancellationToken: ct);
-		}
+		await context.Bot.SendMessage(
+			context.ChatId,
+			text,
+			parseMode: ParseMode.Html,
+			replyMarkup: keyboard,
+			cancellationToken: ct);
 	}
 }

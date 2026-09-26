@@ -16,6 +16,7 @@ public static class TelegramWorkerDiExtension
 		servicecollection.AddScoped<TelegramWorkerUpdateHandler>();
 		servicecollection.AddScoped<ReplyMarkupFactory>();
 		servicecollection.AddScoped<TitleMessageSender>();
+		servicecollection.AddScoped<TitleListPresenter>();
 		servicecollection.AddScoped<CallbackDispatcher>();
 		servicecollection.AddScoped<MessageDispatcher>();
 		servicecollection.AddScoped<ForwardedReleaseHandler>();

@@ -1,6 +1,5 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Text.Json.Nodes;
 using MediaTracker.Ai.ReleaseParsing;
 using MediaTrackerContracts;
 using MediaTrackerTelegramBot.DB;
@@ -48,6 +47,7 @@ public static class ReplayHost
 		services.AddScoped<TelegramWorkerUpdateHandler>();
 		services.AddScoped<ReplyMarkupFactory>();
 		services.AddScoped<TitleMessageSender>();
+		services.AddScoped<TitleListPresenter>();
 		services.AddScoped<CallbackDispatcher>();
 		services.AddScoped<MessageDispatcher>();
 		services.AddScoped<ForwardedReleaseHandler>();

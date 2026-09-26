@@ -1,22 +1,19 @@
-using MediaTrackerContracts;
 using Telegram.Bot;
+using Telegram.Bot.Types.Enums;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 
-public sealed class ListAllHandler(ICoreApi api, TitleMessageSender titleMessages) : CommandHandler("/listAll")
+public sealed class ListAllHandler(TitleListPresenter presenter) : CommandHandler("/listAll")
 {
 	public override async Task HandleAsync(MessageContext context, CancellationToken ct)
 	{
-		var titles = await api.GetTitles();
+		var (text, keyboard) = await presenter.RenderAsync(query: null, status: null, page: 0);
 
-		foreach (var title in titles)
-		{
-			await titleMessages.SendAsync(context.Bot, context.ChatId, title, ct);
-		}
-
-		if (titles.Count == 0)
-		{
-			await context.Bot.SendMessage(context.ChatId, "No titles found", cancellationToken: ct);
-		}
+		await context.Bot.SendMessage(
+			context.ChatId,
+			text,
+			parseMode: ParseMode.Html,
+			replyMarkup: keyboard,
+			cancellationToken: ct);
 	}
 }

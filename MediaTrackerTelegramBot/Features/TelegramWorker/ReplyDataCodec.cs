@@ -81,7 +81,7 @@ public static class ReplyDataCodec
             ctor
                 .GetParameters()
                 .Select(param => type.GetProperty(param.Name!, BindingFlags.Public | BindingFlags.Instance)!)
-                .Select(prop => FormatValue(prop.GetValue(data)!)));
+                .Select(prop => FormatValue(prop.GetValue(data))));
 
         // A value containing the separator would come back as two parts, so it goes to the
         // cache instead, where the payload is JSON.
@@ -104,7 +104,7 @@ public static class ReplyDataCodec
 
         try
         {
-            var args = new object[ctorParams.Length];
+            var args = new object?[ctorParams.Length];
             for (var i = 0; i < ctorParams.Length; i++)
                 args[i] = ParseValue(parts[i + 1], ctorParams[i].ParameterType);
 
@@ -117,15 +117,20 @@ public static class ReplyDataCodec
         }
     }
 
-    private static string FormatValue(object value) => value switch
+    private static string FormatValue(object? value) => value switch
     {
+        null => "",
         Guid g => g.ToString("N"), // 32 chars, no dashes
         Enum e => e.ToString(),
         _ => Convert.ToString(value, CultureInfo.InvariantCulture)!
     };
 
-    private static object ParseValue(string raw, Type targetType)
+    private static object? ParseValue(string raw, Type targetType)
     {
+        // An absent value formats as empty, which is how a nullable comes back as null.
+        if (Nullable.GetUnderlyingType(targetType) is { } underlying)
+            return raw.Length == 0 ? null : ParseValue(raw, underlying);
+
         if (targetType.IsEnum) return Enum.Parse(targetType, raw);
         if (targetType == typeof(Guid)) return Guid.ParseExact(raw, "N");
         return Convert.ChangeType(raw, targetType, CultureInfo.InvariantCulture);
