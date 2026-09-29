@@ -16,10 +16,10 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 	public Task<InlineKeyboardMarkup> SetChatRoleAsync() =>
 		ColumnAsync(Enum.GetValues<ChatRole>(), role => (Enum.GetName(role) ?? "noname", new SetRoleData(role)));
 
-	public Task<InlineKeyboardMarkup> SetStatusMenuAsync(Guid id, string name, TitleStatus was) =>
+	public Task<InlineKeyboardMarkup> SetStatusMenuAsync(Guid id) =>
 		ColumnAsync(
 			Enum.GetValues<TitleStatus>(),
-			status => (Enum.GetName(status) ?? "noname", new TitleSetStatusData(id, status, was, name)));
+			status => (Enum.GetName(status) ?? "noname", new TitleSetStatusData(id, status)));
 
 	public Task<InlineKeyboardMarkup> ListWithStatusAsync(Dictionary<TitleStatus, int> statusCounts) =>
 		ColumnAsync(
@@ -31,13 +31,13 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 	public Task<InlineKeyboardMarkup> TitleAsync(TitleDto title) =>
 		RowAsync([
 			("Show details", new TitleDetailsData(title.Id)),
-			("Set status ...", new TitleSetStatusShowMenuData(title.Id, title.Name, title.Status))
+			("Set status ...", new TitleSetStatusShowMenuData(title.Id))
 		]);
 
 	public Task<InlineKeyboardMarkup> TitleDetailsMenuAsync(TitleDto title)
 	{
 		List<(string, ReplyData)> buttons =
-			[("Rename ...", new TitleRenameData(title.Id, title.Name, title.MainSourceLink))];
+			[("Rename ...", new TitleRenameData(title.Id))];
 
 		// Nothing to approve unless the resolver guessed and no one has confirmed it yet.
 		if (title.ExternalIds?.State == ResolutionState.Provisional)

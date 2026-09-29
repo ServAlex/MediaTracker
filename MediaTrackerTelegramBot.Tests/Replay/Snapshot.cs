@@ -61,6 +61,7 @@ public static partial class Snapshot
 	private static string ScrubRefs(string value, HashSet<string> seeded) =>
 		CacheRef().Replace(value, m => seeded.Contains(m.Groups[1].Value) ? m.Value : "r:{new}");
 
-	[GeneratedRegex("r:([0-9a-f]{32})")]
+	// anchored: "tr:<guid>" ends in something that looks like a reference but is not one
+	[GeneratedRegex("^r:([0-9a-f]{32})$")]
 	private static partial Regex CacheRef();
 }

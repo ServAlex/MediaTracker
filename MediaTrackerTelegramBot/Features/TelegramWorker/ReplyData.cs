@@ -19,10 +19,10 @@ public abstract record ReplyData;
 
 public record SetRoleData(ChatRole Role) : ReplyData;
 public record TitleDetailsData(Guid Id) : ReplyData;
-public record TitleSetStatusShowMenuData(Guid Id, string Name, TitleStatus Status) : ReplyData;
-public record TitleSetStatusData(Guid Id, TitleStatus S, TitleStatus Was, string Name) : ReplyData;
+public record TitleSetStatusShowMenuData(Guid Id) : ReplyData;
+public record TitleSetStatusData(Guid Id, TitleStatus S) : ReplyData;
 public record ListTitlesWithStatusData(TitleStatus S): ReplyData;
-public record TitleRenameData(Guid Id, string Name, string? Link) : ReplyData;
+public record TitleRenameData(Guid Id) : ReplyData;
 public record ApproveExternalIdsData(Guid Id) : ReplyData;
 
 /// <summary>A page of the title list. The filter is the same pair GetTitles takes.</summary>
