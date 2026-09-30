@@ -1,0 +1,96 @@
+﻿{
+  "outbound": [
+    {
+      "method": "editMessageText",
+      "payload": {
+        "chat_id": -1000000001,
+        "message_id": 913,
+        "text": "List by \u003Cb\u003EToWatch\u003C/b\u003E:\n\n6. \u003Cb\u003ETitle 6\u003C/b\u003E\n7. \u003Cb\u003ETitle 7\u003C/b\u003E",
+        "parse_mode": "Html",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "6",
+                "callback_data": "tc:0000000000000000000000000000006a"
+              },
+              {
+                "text": "7",
+                "callback_data": "tc:0000000000000000000000000000006b"
+              },
+              {
+                "text": "\u2800",
+                "callback_data": "x"
+              },
+              {
+                "text": "\u2800",
+                "callback_data": "x"
+              },
+              {
+                "text": "\u2800",
+                "callback_data": "x"
+              }
+            ],
+            [
+              {
+                "text": "|\u003C",
+                "callback_data": "tlp:0:ToWatch:"
+              },
+              {
+                "text": "\u003C",
+                "callback_data": "tlp:0:ToWatch:"
+              },
+              {
+                "text": "2/2",
+                "callback_data": "x"
+              },
+              {
+                "text": "\u2800",
+                "callback_data": "x"
+              },
+              {
+                "text": "\u2800",
+                "callback_data": "x"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "payload": {
+        "callback_query_id": "1810287046373658322"
+      }
+    }
+  ],
+  "coreCalls": [
+    {
+      "call": "GET /titles?status=ToWatch",
+      "body": null
+    }
+  ],
+  "parserCalls": [],
+  "botDbAfter": {
+    "chatConfigs": [
+      {
+        "chatId": -1000000001,
+        "role": "NotDecided",
+        "chatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": [
+      {
+        "id": "693d9bf8e8a8456eb5ab2258c40f632d",
+        "payload": "{\u0022t\u0022: \u0022tr\u0022, \u0022Id\u0022: \u0022084ad7b7-b74a-43db-8e35-1ec11fbbb871\u0022}",
+        "expiresAt": "2099-01-01T00:00:00.0000000Z"
+      },
+      {
+        "id": "26a8dbf5de004c498b6c4ac2304c206a",
+        "payload": "{\u0022t\u0022: \u0022tr\u0022, \u0022Id\u0022: \u002280b28c1c-f2df-4620-a51e-af6daf6268ae\u0022}",
+        "expiresAt": "2099-01-01T00:00:00.0000000Z"
+      }
+    ]
+  },
+  "exception": null
+}

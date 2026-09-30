@@ -1,9 +1,16 @@
+using System.Linq.Expressions;
 using System.Text.Json.Serialization;
 using MediaTrackerContracts.Titles;
 using MediaTrackerTelegramBot.DB.Enums;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 
+/// <summary>
+/// What a button carries. Each variant writes its own values and reads them back, so the
+/// codec never inspects a type. The polymorphic JSON is the other half: it is what goes to
+/// <see cref="DB.Entities.CallbackDataCache"/> when a payload will not fit inline, and it
+/// is also where the tags come from.
+/// </summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "t")]
 [JsonDerivedType(typeof(SetRoleData), typeDiscriminator: "setRole")]
 [JsonDerivedType(typeof(TitleDetailsData), typeDiscriminator: "td")]
@@ -15,20 +22,106 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 [JsonDerivedType(typeof(TitleListPageData), typeDiscriminator: "tlp")]
 [JsonDerivedType(typeof(TitleCardData), typeDiscriminator: "tc")]
 [JsonDerivedType(typeof(NoopData), typeDiscriminator: "x")]
-public abstract record ReplyData;
+public abstract record ReplyData
+{
+	public string Tag => ReplyDataFormat.TagOf(GetType());
 
-public record SetRoleData(ChatRole Role) : ReplyData;
-public record TitleDetailsData(Guid Id) : ReplyData;
-public record TitleSetStatusShowMenuData(Guid Id) : ReplyData;
-public record TitleSetStatusData(Guid Id, TitleStatus S) : ReplyData;
-public record ListTitlesWithStatusData(TitleStatus S): ReplyData;
-public record TitleRenameData(Guid Id) : ReplyData;
-public record ApproveExternalIdsData(Guid Id) : ReplyData;
+	public abstract string[] Values { get; }
+}
+
+/// <summary>
+/// A button that acts on one title and carries nothing else. Reading it back is the same
+/// work every time, so it is written here and the variant only names itself.
+/// </summary>
+public abstract record TitleIdReplyData<TSelf>(Guid Id) : ReplyData
+	where TSelf : TitleIdReplyData<TSelf>
+{
+	// C# has no constructor constraint with arguments, so the primary constructor is
+	// compiled to a delegate once per closed type instead.
+	private static readonly Func<Guid, TSelf> New = Compile();
+
+	public override string[] Values => [Id.ToString("N")];
+
+	public static ReplyData? Parse(string rest) => Value.Id(rest) is { } id ? New(id) : null;
+
+	private static Func<Guid, TSelf> Compile()
+	{
+		var id = Expression.Parameter(typeof(Guid));
+		var constructor = typeof(TSelf).GetConstructor([typeof(Guid)])
+			?? throw new InvalidOperationException($"{typeof(TSelf).Name} needs a (Guid) constructor");
+
+		return Expression.Lambda<Func<Guid, TSelf>>(Expression.New(constructor, id), id).Compile();
+	}
+}
+
+public record TitleDetailsData(Guid Id) : TitleIdReplyData<TitleDetailsData>(Id);
+
+public record TitleCardData(Guid Id) : TitleIdReplyData<TitleCardData>(Id);
+
+public record TitleRenameData(Guid Id) : TitleIdReplyData<TitleRenameData>(Id);
+
+public record ApproveExternalIdsData(Guid Id) : TitleIdReplyData<ApproveExternalIdsData>(Id);
+
+public record TitleSetStatusShowMenuData(Guid Id) : TitleIdReplyData<TitleSetStatusShowMenuData>(Id);
+
+public record TitleSetStatusData(Guid Id, TitleStatus S) : ReplyData
+{
+	public override string[] Values => [Id.ToString("N"), S.ToString()];
+
+	public static ReplyData? Parse(string rest) =>
+		rest.Split(':', 2) is [var id, var status]
+		&& (Value.Id(id), Value.Enum<TitleStatus>(status)) is ({ } titleId, { } parsed)
+			? new TitleSetStatusData(titleId, parsed)
+			: null;
+}
+
+public record SetRoleData(ChatRole Role) : ReplyData
+{
+	public override string[] Values => [Role.ToString()];
+
+	public static ReplyData? Parse(string rest) =>
+		Value.Enum<ChatRole>(rest) is { } role ? new SetRoleData(role) : null;
+}
+
+public record ListTitlesWithStatusData(TitleStatus S) : ReplyData
+{
+	public override string[] Values => [S.ToString()];
+
+	public static ReplyData? Parse(string rest) =>
+		Value.Enum<TitleStatus>(rest) is { } status ? new ListTitlesWithStatusData(status) : null;
+}
 
 /// <summary>A page of the title list. The filter is the same pair GetTitles takes.</summary>
-public record TitleListPageData(int Page, string? Query, TitleStatus? Status) : ReplyData;
+public record TitleListPageData(int Page, string? Query, TitleStatus? Status) : ReplyData
+{
+	// Query is the only value anywhere holding text a user typed, so it goes last and the
+	// split stops before it: it may contain the separator and needs no escaping.
+	public override string[] Values => [Page.ToString(), Status?.ToString() ?? "", Query ?? ""];
 
-public record TitleCardData(Guid Id) : ReplyData;
+	public static ReplyData? Parse(string rest) =>
+		rest.Split(':', 3) is [var page, var status, var query]
+		&& int.TryParse(page, out var number)
+		&& Value.OptionalEnum<TitleStatus>(status) is (true, var parsed)
+			? new TitleListPageData(number, query.Length == 0 ? null : query, parsed)
+			: null;
+}
 
 /// <summary>A button that only holds its place in the row, or shows the page count.</summary>
-public record NoopData : ReplyData;
+public record NoopData : ReplyData
+{
+	public override string[] Values => [];
+
+	public static ReplyData? Parse(string rest) => new NoopData();
+}
+
+internal static class Value
+{
+	public static Guid? Id(string raw) => Guid.TryParseExact(raw, "N", out var id) ? id : null;
+
+	// TryParse alone accepts any number, so a tampered "999" would become a status
+	public static T? Enum<T>(string raw) where T : struct, System.Enum =>
+		System.Enum.TryParse<T>(raw, out var value) && System.Enum.IsDefined(value) ? value : null;
+
+	public static (bool Ok, T? Value) OptionalEnum<T>(string raw) where T : struct, System.Enum =>
+		raw.Length == 0 ? (true, null) : (Enum<T>(raw) is not null, Enum<T>(raw));
+}

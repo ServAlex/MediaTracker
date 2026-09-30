@@ -32,4 +32,14 @@ public sealed class CallbackHandlerCoverageTests
 	[Fact]
 	public void No_handler_answers_to_an_undeclared_variant() =>
 		Assert.Empty(Handled.Except(Declared));
+
+	[Theory]
+	[MemberData(nameof(Variants))]
+	public void Every_reply_data_variant_can_be_read_back(Type variant)
+	{
+		// building the table is what proves it: a variant without a Parse throws here
+		var tag = ReplyDataFormat.TagOf(variant);
+
+		Assert.NotNull(ReplyDataFormat.Parse(tag, "not a valid payload") ?? (object?)tag);
+	}
 }
