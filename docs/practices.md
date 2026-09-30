@@ -46,6 +46,23 @@ Message handler order only matters between handlers that could match the same me
 command prefixes are mutually exclusive and share the default `Order`; `RenameReplyHandler`
 matches any reply whatever its text, so it sits last.
 
+## Reflection: once at startup, never per call
+
+Avoid reflection. Where it earns its place is removing a second place to edit — a table that
+would otherwise be maintained by hand and drift — and then it runs once, at startup, not on
+every call.
+
+`ReplyDataFormat` is the example. Its static constructor reads the `JsonDerivedType`
+attributes, which already name every variant, and builds tag and reader tables from them, so
+adding a variant is still just adding a record. A variant with no `Parse` throws while that
+table is built, rather than when someone presses the button. `TitleIdReplyData<TSelf>` does
+the same for construction: C# has no constructor constraint with arguments, so the primary
+constructor is compiled to a delegate once per closed type.
+
+Neither the encode nor the decode path touches reflection. Each variant writes its own values
+and reads its own remainder, which is also what lets the last value hold free text unescaped —
+the split stops before it.
+
 ## Two invariants that the tests cannot defend
 
 - **`ITelegramBotClient` travels in the context, never from DI.** Capture and the tests both
@@ -69,6 +86,15 @@ and expired after two days. Every payload is now inline, the largest 47 bytes.
 Changing a variant's shape breaks every button already sitting in chat history; they decode to
 nothing and answer "button expired, regenerate". That is acceptable in development and is worth
 a moment's thought before release.
+
+## A handler refreshes only the message it owns
+
+A press rewrites the message its own button sits on, and nothing else. Approving ids rewrites
+that details message; picking a status rewrites that menu. Title cards elsewhere in the chat
+keep showing what they showed when they were sent, and are left alone.
+
+The alternative — hunting down every message that mentions a title — means tracking message
+ids per title indefinitely, for a chat history the bot does not own.
 
 ## Constraints Telegram imposes
 
@@ -107,12 +133,6 @@ in neither image, and left in they cost a full rebuild every time a snapshot cha
 
 ## Open questions
 
-- **The callback codec.** `ReplyDataCodec` reflects over each record's primary constructor to
-  encode `disc:value:value` inline. It works and nothing overflows it any more, but the design
-  is unsettled — an abstract `Parse`/`Serialize` per variant, or polymorphic JSON for both paths,
-  would both remove the reflection.
 - **`CallbackDataCache` is unused in practice.** Nothing overflows into it now. It is kept for
   payloads not yet invented; if none appear, the table, the sweeper and the `r:` decode branch
   can go.
-- **Nothing refreshes a message in place except the button that was pressed.** Approving ids
-  rewrites its own message, but a title card elsewhere in the chat still shows the old state.
