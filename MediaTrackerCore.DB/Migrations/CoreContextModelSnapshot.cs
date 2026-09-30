@@ -339,6 +339,9 @@ namespace MediaTrackerCore.DB.Migrations
                     b.Property<int>("ParsedSeason")
                         .HasColumnType("integer");
 
+                    b.Property<string>("PostText")
+                        .HasColumnType("text");
+
                     b.Property<DateTime>("RegisteredDate")
                         .HasColumnType("timestamp with time zone");
 

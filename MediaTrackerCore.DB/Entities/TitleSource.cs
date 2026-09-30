@@ -32,6 +32,12 @@ public class TitleSource
     public int? Year { get; set; }
 
     public string? Link { get; set; }
+
+    /// <summary>
+    /// The forwarded post's text or caption, as the parser read it. With <see cref="ReleaserName"/>
+    /// it is the parser's whole input, so a source can be re-derived after a bad merge.
+    /// </summary>
+    public string? PostText { get; set; }
     public string? ReleaserName { get; set; }
     public string? ChannelId { get; set; }
 

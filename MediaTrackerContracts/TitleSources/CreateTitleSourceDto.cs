@@ -9,5 +9,6 @@ public record CreateTitleSourceDto(
 	DateTime? OriginalDate,
 	List<string> Names,
 	List<string>? Links,
-	List<string>? Tags
+	List<string>? Tags,
+	string? PostText
 );

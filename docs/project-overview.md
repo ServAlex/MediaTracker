@@ -101,6 +101,7 @@ public class TitleSource
 	public int ParsedSeason { get; set; } = 1;        // 1 means UNSPECIFIED
 	public int? Year { get; set; }
 	public string? Link { get; set; }
+	public string? PostText { get; set; }             // the forwarded post's text, as parsed
 	public string? ReleaserName { get; set; }
 	public string? ChannelId { get; set; }
 	public DateTime RegisteredDate { get; set; }
@@ -138,7 +139,7 @@ Titles arriving from different release teams may share no characters (`Пихк�
 - Resolution is **provisional** until approved, and that state is scoring evidence: matching IDs are decisive only when both sides are approved.
 - Three separate season fields: `AiringSeason`/`AiringYear` (display), `SequelDepth` (matching), `TitleSource.ParsedSeason` (matching, seeds the display name). `ParsedSeason == 1` means *unspecified* and is scored as near-neutral.
 - Detection produces a **score plus an evidence list**, banded into tiers. Only `Certain` (approved IDs agree) merges without review.
-- Original post text is retained as `RawChannelPost`, so a bad merge is recoverable by reprocessing rather than by re-forwarding messages by hand.
+- Original post text is retained as `TitleSource.PostText`, so a bad merge is recoverable by reprocessing rather than by re-forwarding messages by hand.
 
 Full rationale, scoring weights and phase plan: **`duplicate-detection.md`**.
 

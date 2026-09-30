@@ -115,7 +115,8 @@ public static class TitleEndpoints
 				ReleaserName = source.ReleaserName,
 				ChannelId = source.ChannelId,
 				RegisteredDate = DateTime.UtcNow,
-				OriginalDate = source.OriginalDate
+				OriginalDate = source.OriginalDate,
+				PostText = source.PostText
 			});
 		}
 		

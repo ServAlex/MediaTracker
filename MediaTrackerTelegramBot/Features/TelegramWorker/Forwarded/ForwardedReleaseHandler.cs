@@ -40,7 +40,7 @@ public sealed class ForwardedReleaseHandler(
 		var chatRecord = dbContext.ChatConfigs.FirstOrDefault(c => c.ChatId == message.Chat.Id);
 		if (chatRecord is not null && chatRecord.Role != ChatRole.Default)
 		{
-			await RegisterAsync(botClient, message, model, parsed, ct);
+			await RegisterAsync(botClient, message, text, model, parsed, ct);
 		}
 		else
 		{
@@ -51,6 +51,7 @@ public sealed class ForwardedReleaseHandler(
 	private async Task RegisterAsync(
 		ITelegramBotClient botClient,
 		Message message,
+		string? text,
 		ReleaseFromTelegram model,
 		ParsedRelease? parsed,
 		CancellationToken ct)
@@ -82,7 +83,8 @@ public sealed class ForwardedReleaseHandler(
 						model.OriginalDate,
 						parsed?.Names.ToList() ?? [],
 						model.Links,
-						model.Tags)		
+						model.Tags,
+						text)
 				}
 			)
 		);

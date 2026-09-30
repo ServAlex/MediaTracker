@@ -140,11 +140,13 @@ This is the **only** place a season marker is stored in text. Names used for mat
 
 ## Raw post retention
 
-**Decision: the original post text is stored as its own entity, referenced by `TitleSource`.**
+**Decision: the original post text is stored on the source itself, as `TitleSource.PostText`.**
 
-`RawChannelPost`: `ChannelName`, `Text`, `Link`, `MessageId`, `ReceivedAt`. `ChannelName` is an input to `ParseAsync`, so it must be retained or a reprocess produces different results. The releaser/group name is captured as part of the text.
+`ParseAsync` takes the channel name and the text. The channel name is already `TitleSource.ReleaserName`, as are the link, channel id and dates, so the text is the only part of the parser's input that was not kept. Storing it once, on the source, avoids a second copy of fields the source already holds.
 
-Normal flow registers **one post per source per season** — a source is forwarded once to record which team's release is being tracked, not once per episode. So a source usually has one raw post, though the relationship allows several.
+Normal flow registers **one post per source per season** — a source is forwarded once to record which team's release is being tracked, not once per episode — so one text per source is enough.
+
+Titles registered before `PostText` existed have none.
 
 **Reprocessing does not reproduce the prior parse.** The LLM is non-deterministic and the model and prompt will have changed. The raw record supports human recovery and re-deriving something reasonable; `TitleSource.Names` stays materialized as the record of what was actually decided.
 
@@ -327,8 +329,8 @@ Containment is deliberately capped below the "close" similarity band: a prefix m
 
 ### Entities
 
-- `RawChannelPost` — `ChannelName`, `Text`, `Link`, `MessageId`, `ReceivedAt`
-- `TitleSource` — gains `Names`, `ParsedSeason`, `Year`, and a collection of `RawChannelPost`
+- `RawChannelPost` — `ChannelName`, `Text`, `Link`, `MessageId`, `ReceivedAt`. Never written; superseded by `TitleSource.PostText`
+- `TitleSource` — gains `Names`, `ParsedSeason`, `Year`, `PostText`, and a collection of `RawChannelPost`
 - `Title` — keeps `Name` and `AlternativeNames` (new semantics); gains external IDs with `ResolutionState`, `ResolutionCandidates`, `AiringSeason`, `AiringYear`, `SequelDepth`; `Tags` stays user-curated
 - `TitleMatchCandidate` — ordered pair, score, evidence, state
 - `TitleMatchVerdict` — ordered pair, verdict, score at decision
@@ -361,7 +363,7 @@ Ten real pairs beat fifty invented ones. The valuable ones are the near-misses t
 
 - **`ParsedSeason` conflates "season 1" with "not stated".** A release text that explicitly says season 1 is indistinguishable from one that says nothing, so the explicit statement is discarded. Making `Season` nullable through the parser, contracts and entity would separate them and let an explicit 1 score as a confirmed match. Ripples through `MediaTracker.Ai`, the eval set, `MediaTrackerContracts` and a migration.
 - **Bare trailing digits are not read as seasons by the parser.** `Оші но ко 3` parses as season 1. A prompt rule is risky in general — `Steins;Gate 0` and `Mob Psycho 100` end in numbers that belong to the title — so this needs an eval case before a rule.
-- **Reparse a source from its retained post.** A parse that drops a name — observed with `#Jidou_Hanbaiki_MVO`, where the romaji name reached `Names` on one attempt and not the next — leaves resolution with an impoverished corpus and no way to recover short of deleting and re-adding the title. `RawChannelPost` already holds everything `ParseAsync` needs, so this is an endpoint over data already stored. Note the reparse will not reproduce the original output: the model is non-deterministic and the prompt will have moved on.
+- **Reparse a source from its retained post.** A parse that drops a name — observed with `#Jidou_Hanbaiki_MVO`, where the romaji name reached `Names` on one attempt and not the next — leaves resolution with an impoverished corpus and no way to recover short of deleting and re-adding the title. `TitleSource.PostText` and `ReleaserName` hold everything `ParseAsync` needs, so this is an endpoint over data already stored. Note the reparse will not reproduce the original output: the model is non-deterministic and the prompt will have moved on.
 - **A title with no candidates is indistinguishable from one never resolved.** `ResolutionState.NoMatch` with an empty candidate list is the correct outcome when the only name is Ukrainian — AniList holds none — but it looks identical to a job that failed silently. Worth surfacing in the approval UI as "searched, found nothing" versus "not yet attempted".
 - **Manual override for external IDs.** Some franchises cannot be resolved by any rule: *Attack on Titan Final Season* is numbered "season 4" by release teams while its prequel chain gives 5, and its fourth special is "part 4". Entering an AniList id or URL by hand is the escape hatch.
 
