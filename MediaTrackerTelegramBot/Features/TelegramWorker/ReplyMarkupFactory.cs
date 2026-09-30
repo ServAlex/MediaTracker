@@ -1,4 +1,5 @@
 using MediaTrackerContracts.Titles;
+using MediaTrackerContracts.TitleSources;
 using MediaTrackerTelegramBot.DB;
 using MediaTrackerTelegramBot.DB.Enums;
 using Telegram.Bot.Types.ReplyMarkups;
@@ -34,7 +35,7 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 			("Set status ...", new TitleSetStatusShowMenuData(title.Id))
 		]);
 
-	public Task<InlineKeyboardMarkup> TitleDetailsMenuAsync(TitleDto title)
+	public Task<InlineKeyboardMarkup> TitleDetailsMenuAsync(TitleDto title, List<TitleSourceDto> sources)
 	{
 		List<(string, ReplyData)> buttons =
 			[("Rename ...", new TitleRenameData(title.Id))];
@@ -43,8 +44,21 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 		if (title.ExternalIds?.State == ResolutionState.Provisional)
 			buttons.Add(("Approve ids", new ApproveExternalIdsData(title.Id)));
 
-		return RowAsync(buttons);
+		List<List<(string, ReplyData)>> rows = [buttons];
+
+		if (sources.Count > 1)
+			rows.Add([("Select primary source", new PrimarySourceMenuData(title.Id))]);
+
+		return KeyboardAsync(rows);
 	}
+
+	/// <summary>Labels are numbered to match the message's list, since groups can repeat.</summary>
+	public Task<InlineKeyboardMarkup> PrimarySourceMenuAsync(List<TitleSourceDto> sources) =>
+		ColumnAsync(
+			sources.Select((source, i) => (source, i)),
+			entry => (
+				$"{entry.i + 1}. {SourceName.Of(entry.source)}{(entry.source.IsPrimary ? " ★" : "")}",
+				new SetPrimarySourceData(entry.source.Id)));
 
 	public Task<InlineKeyboardMarkup> KeyboardAsync(List<List<(string Text, ReplyData Data)>> rows) =>
 		SaveAsync([.. rows.Select(row => (List<InlineKeyboardButton>)[.. row.Select(Button)])]);

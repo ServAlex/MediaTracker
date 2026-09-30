@@ -1,0 +1,49 @@
+﻿{
+  "outbound": [
+    {
+      "method": "editMessageText",
+      "payload": {
+        "chat_id": -1000000001,
+        "message_id": 923,
+        "text": "\u003Cb\u003Eclevatess 2\u003C/b\u003E\nprimary source: Shiwa \u2014 \u0410\u043D\u0456\u043C\u0435 \u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u043E\u044E -\u003E \u003Cb\u003ESecond Releaser\u003C/b\u003E",
+        "parse_mode": "Html"
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "payload": {
+        "callback_query_id": "1810287047277154074"
+      }
+    }
+  ],
+  "coreCalls": [
+    {
+      "call": "GET /title-sources/02b0d58e-285e-7f72-8958-909f42ef8622",
+      "body": null
+    },
+    {
+      "call": "GET /titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+      "body": null
+    },
+    {
+      "call": "GET /titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871/sources",
+      "body": null
+    },
+    {
+      "call": "POST /title-sources/02b0d58e-285e-7f72-8958-909f42ef8622/promote",
+      "body": null
+    }
+  ],
+  "parserCalls": [],
+  "botDbAfter": {
+    "chatConfigs": [
+      {
+        "chatId": -1000000001,
+        "role": "ToWatch",
+        "chatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": []
+  },
+  "exception": null
+}

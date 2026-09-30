@@ -15,7 +15,7 @@ public sealed class TitleDetailsHandler(ICoreApi api, ReplyMarkupFactory markup)
 			context.ChatId,
 			TitleDetailsText.Render(title, sources),
 			parseMode: ParseMode.Html,
-			replyMarkup: await markup.TitleDetailsMenuAsync(title),
+			replyMarkup: await markup.TitleDetailsMenuAsync(title, sources),
 			cancellationToken: ct);
 	}
 }

@@ -22,7 +22,7 @@ public sealed class ApproveExternalIdsHandler(ICoreApi api, ReplyMarkupFactory m
 			context.MessageId,
 			TitleDetailsText.Render(title, sources),
 			parseMode: ParseMode.Html,
-			replyMarkup: await markup.TitleDetailsMenuAsync(title),
+			replyMarkup: await markup.TitleDetailsMenuAsync(title, sources),
 			cancellationToken: ct);
 	}
 }

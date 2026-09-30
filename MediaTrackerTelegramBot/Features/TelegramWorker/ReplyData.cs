@@ -21,6 +21,8 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 [JsonDerivedType(typeof(ApproveExternalIdsData), typeDiscriminator: "aei")]
 [JsonDerivedType(typeof(TitleListPageData), typeDiscriminator: "tlp")]
 [JsonDerivedType(typeof(TitleCardData), typeDiscriminator: "tc")]
+[JsonDerivedType(typeof(PrimarySourceMenuData), typeDiscriminator: "psm")]
+[JsonDerivedType(typeof(SetPrimarySourceData), typeDiscriminator: "psp")]
 [JsonDerivedType(typeof(NoopData), typeDiscriminator: "x")]
 public abstract record ReplyData
 {
@@ -63,6 +65,17 @@ public record TitleRenameData(Guid Id) : TitleIdReplyData<TitleRenameData>(Id);
 public record ApproveExternalIdsData(Guid Id) : TitleIdReplyData<ApproveExternalIdsData>(Id);
 
 public record TitleSetStatusShowMenuData(Guid Id) : TitleIdReplyData<TitleSetStatusShowMenuData>(Id);
+
+public record PrimarySourceMenuData(Guid Id) : TitleIdReplyData<PrimarySourceMenuData>(Id);
+
+/// <summary>Carries the source alone: its title id as well would not fit in 64 bytes.</summary>
+public record SetPrimarySourceData(Guid SourceId) : ReplyData
+{
+	public override string[] Values => [SourceId.ToString("N")];
+
+	public static ReplyData? Parse(string rest) =>
+		Value.Id(rest) is { } id ? new SetPrimarySourceData(id) : null;
+}
 
 public record TitleSetStatusData(Guid Id, TitleStatus S) : ReplyData
 {

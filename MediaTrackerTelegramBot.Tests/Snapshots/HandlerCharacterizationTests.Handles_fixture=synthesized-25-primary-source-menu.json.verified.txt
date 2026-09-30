@@ -1,0 +1,65 @@
+﻿{
+  "outbound": [
+    {
+      "method": "sendMessage",
+      "payload": {
+        "chat_id": -1000000001,
+        "text": "Select primary source for\n\u003Cb\u003Eclevatess 2\u003C/b\u003E\n\n1. \u003Ca href=\u0022https://t.me/shiwa_anime/677\u0022\u003EShiwa \u2014 \u0410\u043D\u0456\u043C\u0435 \u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u043E\u044E\u003C/a\u003E \u2605\n2. \u003Ca href=\u0022https://t.me/second_releaser/1\u0022\u003ESecond Releaser\u003C/a\u003E\n3. Fish \u0026amp; \u0026lt;Chips\u0026gt;\n",
+        "parse_mode": "Html",
+        "link_preview_options": {
+          "is_disabled": true
+        },
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "1. Shiwa \u2014 \u0410\u043D\u0456\u043C\u0435 \u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u043E\u044E \u2605",
+                "callback_data": "psp:01a0d58e285e7f728958909f42ef8621"
+              }
+            ],
+            [
+              {
+                "text": "2. Second Releaser",
+                "callback_data": "psp:02b0d58e285e7f728958909f42ef8622"
+              }
+            ],
+            [
+              {
+                "text": "3. Fish \u0026 \u003CChips\u003E",
+                "callback_data": "psp:03c0d58e285e7f728958909f42ef8623"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "payload": {
+        "callback_query_id": "1810287047277154073"
+      }
+    }
+  ],
+  "coreCalls": [
+    {
+      "call": "GET /titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+      "body": null
+    },
+    {
+      "call": "GET /titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871/sources",
+      "body": null
+    }
+  ],
+  "parserCalls": [],
+  "botDbAfter": {
+    "chatConfigs": [
+      {
+        "chatId": -1000000001,
+        "role": "ToWatch",
+        "chatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": []
+  },
+  "exception": null
+}
