@@ -150,7 +150,7 @@ press, something deliberately ignored, or unknown — and unknown still throws.
 
 | Kind | Goes to |
 |---|---|
-| Forwarded post | `Forwarded/ForwardedReleaseHandler`, which registers the title or only reports on it depending on the chat's `ChatRole` |
+| Forwarded post | `Forwarded/ForwardedReleaseHandler`, which registers the title or only reports on it depending on the chat's `ChatRole`. Registering first looks for the same release (see `duplicate-detection.md`, *Ingest-time check*) and adds a source to it instead of creating a title |
 | Message | `Messages/MessageDispatcher` → the first `IMessageHandler` whose `Matches` holds |
 | Button press | `Callbacks/CallbackDispatcher` → the `ICallbackHandler` registered for the decoded `ReplyData` type |
 
@@ -209,7 +209,7 @@ Built with .NET Minimal APIs (route groups, static classes, static handler metho
 
 | Method | Route | Purpose |
 |---|---|---|
-| `GET` | `/titles?query=&status=` | list titles; both params optional. `query` matches (case-insensitive) against title name, title tags, or any of its sources' tags. `status` filters by exact `TitleStatus`. Combined filters are AND'd. |
+| `GET` | `/titles?query=&status=` | list titles; both params optional. `query` matches (case-insensitive, substring) against title name, alternative names, any source's names, title tags, or any source's tags. `status` filters by exact `TitleStatus`. Combined filters are AND'd. |
 | `GET` | `/titles/{id}` | get one title |
 | `POST` | `/titles` | create a title, optionally with its first sources nested. The first source is primary. Enqueues external-ID resolution after commit — nesting exists so the job cannot read a title that has no sources yet |
 | `PUT` | `/titles/{id}` | update a title |

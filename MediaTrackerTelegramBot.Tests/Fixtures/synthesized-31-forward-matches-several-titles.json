@@ -1,0 +1,530 @@
+{
+  "capturedAt": "2026-09-24T22:34:17.0110600+00:00",
+  "update": {
+    "update_id": 634679104,
+    "message": {
+      "message_id": 912,
+      "from": {
+        "id": 100000001,
+        "first_name": "Test",
+        "last_name": "User",
+        "username": "testuser",
+        "language_code": "en"
+      },
+      "date": 1790289256,
+      "chat": {
+        "id": -1000000001,
+        "type": "group",
+        "title": "Test Chat"
+      },
+      "forward_origin": {
+        "type": "channel",
+        "chat": {
+          "id": -1002441241310,
+          "type": "channel",
+          "title": "Shiwa — Аніме українською",
+          "username": "shiwa_anime"
+        },
+        "message_id": 677,
+        "date": 1784097290
+      },
+      "photo": [
+        {
+          "width": 64,
+          "height": 90,
+          "file_id": "AgACAgIAAxkBAAIDkGq1pWj3ahWvGtwrkGtJdheL3xebAAKNG2sbbBO4SsK9oym3SFWoAQADAgADcwADPQQ",
+          "file_unique_id": "AQADjRtrG2wTuEp4",
+          "file_size": 2248
+        },
+        {
+          "width": 227,
+          "height": 320,
+          "file_id": "AgACAgIAAxkBAAIDkGq1pWj3ahWvGtwrkGtJdheL3xebAAKNG2sbbBO4SsK9oym3SFWoAQADAgADbQADPQQ",
+          "file_unique_id": "AQADjRtrG2wTuEpy",
+          "file_size": 37068
+        },
+        {
+          "width": 567,
+          "height": 800,
+          "file_id": "AgACAgIAAxkBAAIDkGq1pWj3ahWvGtwrkGtJdheL3xebAAKNG2sbbBO4SsK9oym3SFWoAQADAgADeAADPQQ",
+          "file_unique_id": "AQADjRtrG2wTuEp9",
+          "file_size": 166660
+        },
+        {
+          "width": 908,
+          "height": 1280,
+          "file_id": "AgACAgIAAxkBAAIDkGq1pWj3ahWvGtwrkGtJdheL3xebAAKNG2sbbBO4SsK9oym3SFWoAQADAgADeQADPQQ",
+          "file_unique_id": "AQADjRtrG2wTuEp-",
+          "file_size": 311663
+        }
+      ],
+      "caption": "🎁Аніме озвучується спільно з командою \"майже студія Line'O\"🎁\n\n📧Аніме: \"Клеватесс: легенда про володаря демонів і фальшиву героїню\"\n\n🗯Серія 01: Магічна Школа Солсейн\n\n\n💙 Підтримати 💛\n• Моно-банка • Crypto •\n\n🎙Серію озвучили: dasia.myr, DeT, Vaitov, MacMac, Dementor, Dorime\n📝Переклад: Anzya\n🖋Локалізація постера: P1RSTI\n\n📂Переглянути серію:\n➡️Озвучення\n➡️Міні\n➡️Торент (згодом)\n\nS02 E01 #клеватесс #clevatess",
+      "caption_entities": [
+        {
+          "type": "bold",
+          "offset": 0,
+          "length": 2
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 0,
+          "length": 2,
+          "custom_emoji_id": "5327780924937478179"
+        },
+        {
+          "type": "bold",
+          "offset": 2,
+          "length": 38
+        },
+        {
+          "type": "text_link",
+          "offset": 40,
+          "length": 19,
+          "url": "https://t.me/lineoteam"
+        },
+        {
+          "type": "bold",
+          "offset": 40,
+          "length": 19
+        },
+        {
+          "type": "bold",
+          "offset": 59,
+          "length": 1
+        },
+        {
+          "type": "bold",
+          "offset": 60,
+          "length": 2
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 60,
+          "length": 2,
+          "custom_emoji_id": "5327780924937478179"
+        },
+        {
+          "type": "bold",
+          "offset": 64,
+          "length": 2
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 64,
+          "length": 2,
+          "custom_emoji_id": "5256100953014152571"
+        },
+        {
+          "type": "bold",
+          "offset": 66,
+          "length": 69
+        },
+        {
+          "type": "bold",
+          "offset": 135,
+          "length": 2
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 135,
+          "length": 2,
+          "custom_emoji_id": "5256160369591723706"
+        },
+        {
+          "type": "bold",
+          "offset": 137,
+          "length": 32
+        },
+        {
+          "type": "bold",
+          "offset": 171,
+          "length": 16
+        },
+        {
+          "type": "bold",
+          "offset": 188,
+          "length": 2
+        },
+        {
+          "type": "text_link",
+          "offset": 190,
+          "length": 10,
+          "url": "https://send.monobank.ua/jar/3ubuL1yB9H"
+        },
+        {
+          "type": "bold",
+          "offset": 190,
+          "length": 10
+        },
+        {
+          "type": "bold",
+          "offset": 201,
+          "length": 2
+        },
+        {
+          "type": "text_link",
+          "offset": 203,
+          "length": 6,
+          "url": "https://t.me/shiwa_donate"
+        },
+        {
+          "type": "bold",
+          "offset": 203,
+          "length": 6
+        },
+        {
+          "type": "bold",
+          "offset": 210,
+          "length": 1
+        },
+        {
+          "type": "bold",
+          "offset": 213,
+          "length": 2
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 213,
+          "length": 2,
+          "custom_emoji_id": "5256054356913957552"
+        },
+        {
+          "type": "bold",
+          "offset": 215,
+          "length": 15
+        },
+        {
+          "type": "text_link",
+          "offset": 231,
+          "length": 9,
+          "url": "https://t.me/fluffydiarydasiamyr"
+        },
+        {
+          "type": "text_link",
+          "offset": 242,
+          "length": 3,
+          "url": "https://t.me/pidpilne_deta"
+        },
+        {
+          "type": "text_link",
+          "offset": 247,
+          "length": 6,
+          "url": "https://t.me/vaitov_anesty"
+        },
+        {
+          "type": "bold",
+          "offset": 280,
+          "length": 2
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 280,
+          "length": 2,
+          "custom_emoji_id": "5253775593295588000"
+        },
+        {
+          "type": "bold",
+          "offset": 282,
+          "length": 9
+        },
+        {
+          "type": "text_link",
+          "offset": 292,
+          "length": 5,
+          "url": "https://t.me/opivnichnyposudenyky"
+        },
+        {
+          "type": "bold",
+          "offset": 298,
+          "length": 2
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 298,
+          "length": 2,
+          "custom_emoji_id": "5974239538107649980"
+        },
+        {
+          "type": "bold",
+          "offset": 300,
+          "length": 21
+        },
+        {
+          "type": "text_link",
+          "offset": 321,
+          "length": 6,
+          "url": "https://t.me/P1RSTIOFF"
+        },
+        {
+          "type": "bold",
+          "offset": 329,
+          "length": 2
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 329,
+          "length": 2,
+          "custom_emoji_id": "5253526631221307799"
+        },
+        {
+          "type": "bold",
+          "offset": 331,
+          "length": 19
+        },
+        {
+          "type": "bold",
+          "offset": 350,
+          "length": 2
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 350,
+          "length": 2,
+          "custom_emoji_id": "5974121443686878290"
+        },
+        {
+          "type": "text_link",
+          "offset": 352,
+          "length": 9,
+          "url": "https://t.me/shiwa_video/504"
+        },
+        {
+          "type": "bold",
+          "offset": 352,
+          "length": 9
+        },
+        {
+          "type": "bold",
+          "offset": 361,
+          "length": 1
+        },
+        {
+          "type": "bold",
+          "offset": 362,
+          "length": 2
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 362,
+          "length": 2,
+          "custom_emoji_id": "5974121443686878290"
+        },
+        {
+          "type": "text_link",
+          "offset": 364,
+          "length": 4,
+          "url": "https://t.me/shiwa_video_mini/248"
+        },
+        {
+          "type": "bold",
+          "offset": 364,
+          "length": 4
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 369,
+          "length": 2,
+          "custom_emoji_id": "5974121443686878290"
+        },
+        {
+          "type": "bold",
+          "offset": 371,
+          "length": 6
+        },
+        {
+          "type": "hashtag",
+          "offset": 396,
+          "length": 10
+        },
+        {
+          "type": "hashtag",
+          "offset": 407,
+          "length": 10
+        }
+      ]
+    }
+  },
+  "botDbBefore": {
+    "chatConfigs": [
+      {
+        "ChatId": -1000000001,
+        "Role": 1,
+        "ChatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": [
+      {
+        "Id": "26a8dbf5-de00-4c49-8b6c-4ac2304c206a",
+        "Payload": "{\"t\":\"tr\",\"Id\":\"80b28c1c-f2df-4620-a51e-af6daf6268ae\",\"Name\":\"\\u041D\\u0435\\u0432\\u043B\\u043E\\u0432\\u0438\\u043C\\u0438\\u0439 \\u0441\\u0430\\u043C\\u0443\\u0440\\u0430\\u0439, 2 \\u0441\\u0435\\u0437\\u043E\\u043D\",\"Link\":\"https://t.me/ck_video_anime/6184\"}",
+        "ExpiresAt": "2099-01-01T00:00:00Z"
+      }
+    ]
+  },
+  "parserCalls": [
+    {
+      "channelName": "Shiwa — Аніме українською",
+      "text": "🎁Аніме озвучується спільно з командою \"майже студія Line'O\"🎁\n\n📧Аніме: \"Клеватесс: легенда про володаря демонів і фальшиву героїню\"\n\n🗯Серія 01: Магічна Школа Солсейн\n\n\n💙 Підтримати 💛\n• Моно-банка • Crypto •\n\n🎙Серію озвучили: dasia.myr, DeT, Vaitov, MacMac, Dementor, Dorime\n📝Переклад: Anzya\n🖋Локалізація постера: P1RSTI\n\n📂Переглянути серію:\n➡️Озвучення\n➡️Міні\n➡️Торент (згодом)\n\nS02 E01 #клеватесс #clevatess",
+      "result": {
+        "Names": [
+          "Клеватесс: легенда про володаря демонів і фальшиву героїню",
+          "Clevatess"
+        ],
+        "Season": 2,
+        "Year": null,
+        "Tags": [
+          "#клеватесс",
+          "#clevatess"
+        ],
+        "PrimaryName": "Клеватесс: легенда про володаря демонів і фальшиву героїню"
+      }
+    }
+  ],
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/titles?query=%D0%9A%D0%BB%D0%B5%D0%B2%D0%B0%D1%82%D0%B5%D1%81%D1%81%3A%20%D0%BB%D0%B5%D0%B3%D0%B5%D0%BD%D0%B4%D0%B0%20%D0%BF%D1%80%D0%BE%20%D0%B2%D0%BE%D0%BB%D0%BE%D0%B4%D0%B0%D1%80%D1%8F%20%D0%B4%D0%B5%D0%BC%D0%BE%D0%BD%D1%96%D0%B2%20%D1%96%20%D1%84%D0%B0%D0%BB%D1%8C%D1%88%D0%B8%D0%B2%D1%83%20%D0%B3%D0%B5%D1%80%D0%BE%D1%97%D0%BD%D1%8E",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": [
+        {
+          "id": "5e1f0000-0000-4000-8000-000000000001",
+          "name": "Клеватесс, 2 сезон",
+          "status": "NotDecided",
+          "alternativeNames": [],
+          "aggregatedNames": [
+            "Clevatess II",
+            "Клеватесс: легенда про володаря демонів і фальшиву героїню",
+            "Clevatess"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "5e1f0000-0000-4000-8000-000000000002",
+          "name": "Clevatess, другий переклад",
+          "status": "NotDecided",
+          "alternativeNames": [],
+          "aggregatedNames": [
+            "Clevatess II",
+            "Клеватесс: легенда про володаря демонів і фальшиву героїню",
+            "Clevatess"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/titles?query=Clevatess",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": [
+        {
+          "id": "5e1f0000-0000-4000-8000-000000000001",
+          "name": "Клеватесс, 2 сезон",
+          "status": "NotDecided",
+          "alternativeNames": [],
+          "aggregatedNames": [
+            "Clevatess II",
+            "Клеватесс: легенда про володаря демонів і фальшиву героїню",
+            "Clevatess"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        },
+        {
+          "id": "5e1f0000-0000-4000-8000-000000000002",
+          "name": "Clevatess, другий переклад",
+          "status": "NotDecided",
+          "alternativeNames": [],
+          "aggregatedNames": [
+            "Clevatess II",
+            "Клеватесс: легенда про володаря демонів і фальшиву героїню",
+            "Clevatess"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/titles/5e1f0000-0000-4000-8000-000000000001/sources",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": [
+        {
+          "id": "5e1f0000-0000-4000-8000-0000000000a1",
+          "titleId": "5e1f0000-0000-4000-8000-000000000001",
+          "isPrimary": true,
+          "link": "https://t.me/other_team/1",
+          "releaserName": "other_team",
+          "channelId": "other_team",
+          "parsedSeason": 2,
+          "year": null,
+          "registeredDate": "2026-09-20T10:00:00Z",
+          "originalDate": null,
+          "names": [
+            "Клеватесс: легенда про володаря демонів і фальшиву героїню",
+            "Clevatess"
+          ],
+          "links": [],
+          "tags": []
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/titles/5e1f0000-0000-4000-8000-000000000002/sources",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": [
+        {
+          "id": "5e1f0000-0000-4000-8000-0000000000a1",
+          "titleId": "5e1f0000-0000-4000-8000-000000000002",
+          "isPrimary": true,
+          "link": "https://t.me/third_team/1",
+          "releaserName": "third_team",
+          "channelId": "third_team",
+          "parsedSeason": 2,
+          "year": null,
+          "registeredDate": "2026-09-20T10:00:00Z",
+          "originalDate": null,
+          "names": [
+            "Клеватесс: легенда про володаря демонів і фальшиву героїню",
+            "Clevatess"
+          ],
+          "links": [],
+          "tags": []
+        }
+      ]
+    }
+  ],
+  "botDbAfter": null,
+  "exception": null
+}

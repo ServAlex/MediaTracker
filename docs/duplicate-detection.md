@@ -172,6 +172,12 @@ candidate generation → scoring → evidence + score + tier → review → merg
 
 AniList's own search tolerates fuzziness poorly on long strings — `Futsutsuka na Akujo dewa Gozaimasu ga: …` returns nothing because AniList writes `… de wa …`, and one space suppresses the whole entry. Resolution therefore retries with progressively shorter forms of the name: the full string, then the part before a colon or dash, then the first three words. Scoring still runs on the full name, so a loose query widens what gets considered without letting it produce a confident wrong answer.
 
+### Ingest-time check
+
+A coarse pre-check in the bot, not part of the pipeline. Before registering a forward, it searches each parsed name and treats a title as the same release when one of its `AggregatedNames` equals that name (case-insensitive) **and** its highest source `ParsedSeason` equals the parsed season — names carry no season, so without that a sequel's post would join the first season. One match gets the post as a new source (or "title already exists" if that channel is already a source); several are reported and nothing is registered; none creates a title.
+
+It catches only teams that publish an identical name, typically the romaji one. Differently translated names still become separate titles for the pipeline below to find.
+
 ### Candidate generation
 
 All-pairs. At a few thousand titles this is millions of short-string comparisons — milliseconds. Blocking keys are an optimization to add when the cost is felt; premature blocking silently loses recall.

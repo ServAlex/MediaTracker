@@ -56,41 +56,78 @@ public sealed class ForwardedReleaseHandler(
 		ParsedRelease? parsed,
 		CancellationToken ct)
 	{
-		// todo: make more thorough check
-		var titles = await api.GetTitles(query: model.Title);
-		if (titles.Count > 0)
+		var source = new CreateTitleSourceDto(
+			model.PostLink,
+			model.ChannelName,
+			model.ChannelId,
+			parsed?.Season ?? 1,
+			parsed?.Year,
+			model.OriginalDate,
+			parsed?.Names.ToList() ?? [],
+			model.Links,
+			model.Tags,
+			text);
+
+		var matches = await SameReleaseAsync(parsed?.Names.Count > 0 ? parsed.Names : [model.Title], source.ParsedSeason);
+
+		if (matches.Count > 1)
 		{
-			await botClient.SendMessage(message.Chat.Id, "title already exists", cancellationToken: ct);
+			await botClient.SendMessage(
+				message.Chat.Id,
+				$"matches several titles, not registered:\n{string.Join("\n", matches.Select(m => m.Title.Name))}",
+				cancellationToken: ct);
 			return;
 		}
 
-		var titleResult = await api.CreateTitle(
-			new CreateTitleDto(
-				model.Title,
-				TitleStatus.NotDecided,
-				null,// model.AlternativeNames,
-				model.Tags,
-				null,
-				null,
-				new List<CreateTitleSourceDto>
-				{
-					new(
-						model.PostLink,
-						model.ChannelName,
-						model.ChannelId,
-						parsed?.Season ?? 1,
-						parsed?.Year,
-						model.OriginalDate,
-						parsed?.Names.ToList() ?? [],
-						model.Links,
-						model.Tags,
-						text)
-				}
-			)
-		);
+		Guid titleId;
+		if (matches is [var (existing, sources)])
+		{
+			if (sources.Any(s => s.ChannelId == model.ChannelId))
+			{
+				await botClient.SendMessage(message.Chat.Id, "title already exists", cancellationToken: ct);
+				return;
+			}
 
-		var title = await api.GetTitle(titleResult.Id);
+			await api.CreateSource(existing.Id, source);
+			await botClient.SendMessage(message.Chat.Id, "added as a source to an existing title", cancellationToken: ct);
+			titleId = existing.Id;
+		}
+		else
+		{
+			var created = await api.CreateTitle(
+				new CreateTitleDto(model.Title, TitleStatus.NotDecided, null, model.Tags, null, null, [source]));
+			titleId = created.Id;
+		}
+
+		var title = await api.GetTitle(titleId);
 		await titleMessages.SendAsync(botClient, message.Chat.Id, title, ct);
+	}
+
+	/// <summary>
+	/// Titles that already carry one of these names and the same season. Coarse: an exact name
+	/// match only, so differently translated names still end up as separate titles.
+	/// </summary>
+	private async Task<List<(TitleDto Title, List<TitleSourceDto> Sources)>> SameReleaseAsync(
+		IReadOnlyList<string> names,
+		int season)
+	{
+		var candidates = new Dictionary<Guid, TitleDto>();
+		foreach (var name in names)
+		foreach (var title in await api.GetTitles(query: name))
+			if (title.AggregatedNames.Contains(name, StringComparer.OrdinalIgnoreCase))
+				candidates.TryAdd(title.Id, title);
+
+		var matches = new List<(TitleDto, List<TitleSourceDto>)>();
+		foreach (var title in candidates.Values)
+		{
+			var sources = await api.GetSourcesForTitle(title.Id);
+
+			// Names never carry a season, so a sequel shares its names with the first season.
+			if (sources.Select(s => s.ParsedSeason).DefaultIfEmpty(1).Max() == season)
+				matches.Add((title, sources));
+		}
+
+		return matches;
 	}
 
 	private async Task ReportAsync(

@@ -49,6 +49,8 @@ public static class TitleEndpoints
 		{
 			titlesQuery = titlesQuery.Where(t =>
 				EF.Functions.ILike(t.Name, $"%{query}%") ||
+				t.AlternativeNames.Any(name => EF.Functions.ILike(name, $"%{query}%")) ||
+				t.Sources.Any(s => s.Names.Any(name => EF.Functions.ILike(name, $"%{query}%"))) ||
 				t.Tags.Any(tag => EF.Functions.ILike(tag, $"%{query}%")) ||
 				t.Sources.Any(s => s.Tags.Any(tag => EF.Functions.ILike(tag, $"%{query}%"))));
 		}
