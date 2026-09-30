@@ -45,7 +45,7 @@ The top-scoring AniList candidate is written immediately with `ResolutionState =
 
 `ResolutionState` is **load-bearing evidence**, not metadata. Matching ID is decisive only when *both* sides are `Approved`. If either is provisional, the same ID is strong evidence that still goes to review — otherwise two titles resolved to the same wrong entry would auto-merge silently, which is the one failure that is expensive to undo.
 
-Approving a provisional ID re-enqueues duplicate detection for that title. Behind a config flag initially, until the cost is measured in practice.
+Approving a provisional ID re-enqueues duplicate detection for that title. Behind `ExternalIds:DetectDuplicatesOnApproval` (on by default), until the cost is measured in practice.
 
 ---
 
@@ -374,7 +374,7 @@ Ten real pairs beat fifty invented ones. The valuable ones are the near-misses t
 - **Manual override for external IDs.** Some franchises cannot be resolved by any rule: *Attack on Titan Final Season* is numbered "season 4" by release teams while its prequel chain gives 5, and its fourth special is "part 4". Entering an AniList id or URL by hand is the escape hatch.
 
 - **Job re-entrancy.** Approval triggers recalculation; merge changes titles, which is also a reason to recalculate. Not believed to be a problem at current scale — revisit if odd behaviour appears. Likely fixes if so: dedupe pending `DetectDuplicates` per title on enqueue, and enqueue only for the merge winner.
-- Cost of recalculation on ID approval — config flag until measured.
+- Cost of recalculation on ID approval — `ExternalIds:DetectDuplicatesOnApproval` until measured.
 - Value of *N* for the notification threshold.
 - Review workflow shape: one-at-a-time versus paginated list.
 - Whether `Title` keeps a denormalized column of `AggregatedNames` for search indexing, or computes the union on read. Computed is fine at current scale but cannot be indexed.

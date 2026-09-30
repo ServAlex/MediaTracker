@@ -67,4 +67,10 @@ public sealed class ExternalIdOptions
     /// a prequel chain and would otherwise each re-walk it.
     /// </remarks>
     public TimeSpan MediaCacheDuration { get; set; } = TimeSpan.FromHours(12);
+
+    /// <summary>
+    /// Re-run duplicate detection when a human approves an id, since an approved match is what
+    /// makes the Certain tier possible. A switch until its cost has been measured.
+    /// </summary>
+    public bool DetectDuplicatesOnApproval { get; set; } = true;
 }

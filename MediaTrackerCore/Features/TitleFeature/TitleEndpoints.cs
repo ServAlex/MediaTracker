@@ -1,9 +1,11 @@
 using MediaTrackerContracts.Titles;
 using MediaTrackerCore.DB;
 using MediaTrackerCore.DB.Entities;
+using MediaTrackerCore.Features.ExternalIds;
 using MediaTrackerCore.Infrastructure.BackgroundJobs;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace MediaTrackerCore.Features.TitleFeature;
 
@@ -224,6 +226,8 @@ public static class TitleEndpoints
 		Guid id,
 		ApproveExternalIdsDto dto,
 		CoreContext context,
+		IBackgroundJobQueue queue,
+		IOptions<ExternalIdOptions> options,
 		CancellationToken ct)
 	{
 		var title = await context
@@ -241,6 +245,9 @@ public static class TitleEndpoints
 		title.ExternalIds.State = ResolutionState.Approved;
 		title.ExternalIds.ApprovedBy = dto.ApprovedBy;
 		await context.SaveChangesAsync(ct);
+
+		if (options.Value.DetectDuplicatesOnApproval)
+			await queue.EnqueueAsync(BackgroundJobKind.DetectDuplicates, id, ct);
 
 		return TypedResults.NoContent();
 	}
