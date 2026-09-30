@@ -10,6 +10,8 @@ This file is the map. Detailed decisions live alongside it:
 | Document | Covers |
 |---|---|
 | `ai-decisions.md` | The `MediaTracker.Ai` module — LLM client choice, structured output, model selection, release-parsing rules and the deterministic pre/post-processing pipeline |
+| `working-rules.md` | How multi-step work is planned — steps, acceptance criteria, ordering, and keeping the solution runnable at every step |
+| `practices.md` | How the work is done — commit discipline, the snapshot workflow, what adding a command or button takes, the constraints Telegram imposes and the measurements behind several decisions |
 | `duplicate-detection.md` | External-ID resolution (AniList + arm-server), the three season fields, duplicate scoring and tiers, merge semantics, raw-post retention, notifications and background jobs |
 
 ## Components
