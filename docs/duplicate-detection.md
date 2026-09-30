@@ -126,7 +126,7 @@ Keeping the existing `Name` and `AlternativeNames` names makes this an additive 
 
 **`AlternativeNames` is append-only from machine writers.** External-ID resolution adds AniList names to it and must never replace the list, or a re-resolve discards user-entered names and names rescued during a merge. `PUT /titles/{id}` needs the same care — a wholesale overwrite from the frontend would drop machine-added entries.
 
-`AggregatedNames` is computed in the endpoint after mapping, the same pattern already used for `MainSourceName`/`MainSourceLink`. If the user never edits `Name`, that name also appears in the union via its source — accepted, not worth de-duplicating.
+`AggregatedNames` is a `[NotMapped]` property on the `Title` entity, so the resolver's search corpus and `TitleDto` (mapped by name) share one definition. It is only complete when `Sources` is loaded unfiltered. If the user never edits `Name`, that name also appears in the union via its source — accepted, not worth de-duplicating.
 
 **`Title.Tags` stays curated.** Tags were introduced to replace `RelatedTitles` for franchise grouping and are user-authored. Recomputing them from sources would wipe that on every import. Source tags remain on `TitleSource.Tags` — Core's title search already queries both separately.
 

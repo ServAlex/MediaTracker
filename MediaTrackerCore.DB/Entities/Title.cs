@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using MediaTrackerContracts.Titles;
 
 namespace MediaTrackerCore.DB.Entities;
@@ -30,12 +31,22 @@ public class Title
     /// never replace it, or a re-resolve would discard user-entered names and names rescued during
     /// a merge. The same applies to a full-object update from the API.
     /// <para>
-    /// This is not the whole matching corpus — see <c>AggregatedNames</c> on the DTO, which unions
-    /// this with every <see cref="TitleSource.Names"/> and is computed rather than stored. That
-    /// derivation is what makes a merge mostly just relinking sources.
+    /// This is not the whole matching corpus — see <see cref="AggregatedNames"/>.
     /// </para>
     /// </remarks>
     public List<string> AlternativeNames { get; set; } = [];
+
+    /// <summary>
+    /// <see cref="AlternativeNames"/> and every source's <see cref="TitleSource.Names"/>: both the
+    /// display list and the matching corpus. Computed, so a merge is mostly just relinking sources.
+    /// </summary>
+    /// <remarks>Complete only when <see cref="Sources"/> is loaded unfiltered.</remarks>
+    [NotMapped]
+    public List<string> AggregatedNames => AlternativeNames
+        .Concat(Sources.SelectMany(s => s.Names))
+        .Where(n => !string.IsNullOrWhiteSpace(n))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .ToList();
 
     public TitleStatus Status { get; set; }
 

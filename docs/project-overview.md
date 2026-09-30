@@ -69,6 +69,7 @@ public class Title
 	public Guid Id { get; set; }
 	public required string Name { get; set; }              // display name; seeded at creation, editable
 	public List<string> AlternativeNames { get; set; } = []; // AniList names + rescued Names; APPEND-ONLY
+	[NotMapped] public List<string> AggregatedNames => ...;  // AlternativeNames ∪ every source's Names
 	public TitleStatus Status { get; set; }
 	public List<string> Tags { get; set; } = [];      // USER-CURATED, never derived from sources
 	public List<string> ExternalLinks { get; set; } = [];
@@ -85,7 +86,7 @@ public class Title
 
 - `Name` is the **only** field storing a season marker in text (`"Пихкиця, 2 сезон"`), composed at creation and editable afterwards.
 - `AlternativeNames` keeps its column but changes meaning: it now holds AniList names plus `Name`s rescued during a merge. Machine writers **append, never replace** — a re-resolve must not discard user-entered or rescued names.
-- `AggregatedNames` is new and **not stored**: the union of `AlternativeNames` and every `TitleSource.Names`, computed in the endpoint like `MainSourceName`. It is both the display list and the matching corpus, and it is what makes a merge mostly just relinking sources.
+- `AggregatedNames` is new and **not stored**: the union of `AlternativeNames` and every `TitleSource.Names`, computed by a `[NotMapped]` property on `Title`. It is both the display list and the matching corpus, and it is what makes a merge mostly just relinking sources.
 - `RelatedTitles` was dropped in favour of `Tags` for franchise grouping.
 
 ### Entity: `TitleSource`
@@ -216,7 +217,7 @@ Built with .NET Minimal APIs (route groups, static classes, static handler metho
 | `POST` | `/titles/{id}/approve-external-id-resolution` | confirm the resolver's provisional match, via `ApproveExternalIdsDto { ApprovedBy }`. Idempotent when already approved; conflicts when there is no provisional match to confirm |
 | `GET` | `/titles/status-counts` | returns `TitleStatusCountDto { Status, Count }` for every `TitleStatus` value (zero-filled for statuses with no titles) |
 
-`TitleDto` also includes read-only `MainSourceName` and `MainSourceLink` (both nullable), populated from the title's primary `TitleSource` (via a filtered `Include`) and not present on the entity — set manually in the endpoint after mapping, ignored by Mapperly. `AggregatedNames` is populated the same way, as the union of `Title.AlternativeNames` and every source's `Names`.
+`TitleDto` also includes read-only `MainSourceName` and `MainSourceLink` (both nullable), populated from the title's primary `TitleSource` and not present on the entity — set manually in the endpoint after mapping, ignored by Mapperly. `AggregatedNames` comes from the entity's computed property, so the endpoints `Include` every source, not just the primary.
 
 `TitleDto.ExternalIds` carries the resolved AniList/MAL/AniDB ids and their `ResolutionState`. Ids, not URLs: the link shape is a display concern, and the bot composes it in `ExternalIdLinks`. It is nullable on the DTO so the bot still reads a Core that predates the field, although Core always sends it.
 

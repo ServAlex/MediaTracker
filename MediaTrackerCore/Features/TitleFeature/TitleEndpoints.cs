@@ -37,7 +37,7 @@ public static class TitleEndpoints
 	{
 		var titlesQuery = db.Titles
 			.AsNoTracking()
-			.Include(t => t.Sources.Where(s => s.IsPrimary))
+			.Include(t => t.Sources)
 			.AsQueryable();
 
 		if (status is not null)
@@ -53,7 +53,7 @@ public static class TitleEndpoints
 				t.Sources.Any(s => s.Tags.Any(tag => EF.Functions.ILike(tag, $"%{query}%"))));
 		}
 
-		var titles = await titlesQuery.Include(q => q.Sources).ToListAsync(ct);
+		var titles = await titlesQuery.ToListAsync(ct);
 		return TypedResults.Ok(titles.Select(t =>
 		{
 			var primary = t.Sources.FirstOrDefault(s => s.IsPrimary);
@@ -73,7 +73,8 @@ public static class TitleEndpoints
 	{
 		var title = await dbContext
 			.Titles
-			.Include(t => t.Sources.Where(s => s.IsPrimary))
+			// All sources, not just the primary: AggregatedNames is built from every one.
+			.Include(t => t.Sources)
 			.AsNoTracking()
 			.FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
 		

@@ -5,6 +5,7 @@ public record TitleDto(
 	string Name,
 	TitleStatus Status,
 	List<string> AlternativeNames,
+	List<string> AggregatedNames,
 	List<string> Tags,
 	List<string> ExternalLinks,
 	DateTime? AiringStartDate,

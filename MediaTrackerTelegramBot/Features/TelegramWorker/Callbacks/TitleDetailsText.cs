@@ -21,6 +21,13 @@ public static class TitleDetailsText
 		sb.AppendLine();
 		sb.AppendLine("tags:");
 		sb.AppendLine(Escape(string.Join(", ", title.Tags)));
+		if (title.AggregatedNames.Count > 0)
+		{
+			sb.AppendLine();
+			sb.AppendLine("alternative names:");
+			sb.AppendLine(Escape(string.Join("\n", title.AggregatedNames)));
+		}
+
 		if (title.ExternalLinks.Count > 0)
 		{
 			sb.AppendLine();

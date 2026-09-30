@@ -82,12 +82,9 @@ public sealed class ExternalIdResolver(
         // a season suffix ("Пихкиця, 2 сезон") — NameNormalizer strips that before comparison,
         // and AniList's own fuzzy search tolerates it in the query string.
         //
-        // The rest is the aggregate corpus: names the user or AniList put on the title, plus
-        // everything every source called it.
+        // The rest is the aggregate corpus.
         Names = new[] { title.Name }
-            .Concat(title.AlternativeNames)
-            .Concat(title.Sources.SelectMany(s => s.Names))
-            .Where(n => !string.IsNullOrWhiteSpace(n))
+            .Concat(title.AggregatedNames)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList(),
 
