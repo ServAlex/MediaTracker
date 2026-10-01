@@ -1,5 +1,7 @@
 using MediaTrackerContracts.Duplicates;
 using MediaTrackerCore.DB;
+using MediaTrackerCore.DB.Entities;
+using MediaTrackerCore.Infrastructure.BackgroundJobs;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,6 +12,7 @@ public static class DuplicateEndpoints
     public static RouteGroupBuilder MapDuplicateEndpoints(this RouteGroupBuilder group)
     {
         group.MapGet("/", GetCandidates);
+        group.MapPost("/sweep", Sweep);
         return group;
     }
 
@@ -38,5 +41,24 @@ public static class DuplicateEndpoints
             .ToListAsync(ct);
 
         return TypedResults.Ok(candidates);
+    }
+
+    /// <summary>
+    /// Detection for every title, for when it has not run or the scorer changed. A title that
+    /// already has a job waiting keeps that one.
+    /// </summary>
+    private static async Task<Ok<SweepResultDto>> Sweep(
+        CoreContext db,
+        IBackgroundJobQueue queue,
+        CancellationToken ct)
+    {
+        var titleIds = await db.Titles.Select(t => t.Id).ToListAsync(ct);
+
+        var queued = 0;
+        foreach (var titleId in titleIds)
+            if (await queue.EnqueueAsync(BackgroundJobKind.DetectDuplicates, titleId, ct) is not null)
+                queued++;
+
+        return TypedResults.Ok(new SweepResultDto(titleIds.Count, queued));
     }
 }

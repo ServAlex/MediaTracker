@@ -2,7 +2,9 @@ using System.Net.Http.Json;
 using MediaTrackerContracts.Duplicates;
 using MediaTrackerCore.DB.Entities;
 using MediaTrackerCore.Features.DuplicateDetection;
+using MediaTrackerCore.Infrastructure.BackgroundJobs;
 using MediaTrackerCore.Tests.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 
 namespace MediaTrackerCore.Tests;
 
@@ -35,6 +37,33 @@ public sealed class DuplicateEndpointTests(CoreFixture core)
 
 		Assert.Contains(listed!, c => c.Id == resolved.Id);
 		Assert.DoesNotContain(listed!, c => c.Id == pending.Id);
+	}
+
+	[Fact]
+	public async Task Sweep_queues_detection_for_every_title_once()
+	{
+		await AddCandidateAsync(MatchCandidateState.Pending);
+
+		var first = await SweepAsync();
+
+		await using var db = core.NewContext();
+		var titles = await db.Titles.Select(t => t.Id).ToListAsync();
+		var waiting = await db.BackgroundJobs
+			.Where(j => j.Kind == BackgroundJobKind.DetectDuplicates && j.State == BackgroundJobState.Pending)
+			.Select(j => j.TargetId!.Value)
+			.ToListAsync();
+		Assert.Equal(titles.Count, first.Titles);
+		Assert.Subset(waiting.ToHashSet(), titles.ToHashSet());
+
+		// Jobs never run here, so every title still has one waiting.
+		Assert.Equal(new SweepResultDto(titles.Count, 0), await SweepAsync());
+	}
+
+	private async Task<SweepResultDto> SweepAsync()
+	{
+		var response = await core.Client.PostAsync("/duplicates/sweep", null);
+		response.EnsureSuccessStatusCode();
+		return (await response.Content.ReadFromJsonAsync<SweepResultDto>(CoreFixture.Json))!;
 	}
 
 	private async Task<TitleMatchCandidate> AddCandidateAsync(MatchCandidateState state)

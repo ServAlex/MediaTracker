@@ -36,7 +36,7 @@ This file is the map. Detailed decisions live alongside it:
 
 ### 4. Shared Contracts — `MediaTrackerContracts`
 - Class library referenced by both `Core` and the Telegram Bot.
-- Contains the API DTOs (`TitleDto`, `CreateTitleDto`, `UpdateTitleDto`, `SetTitleStatusDto`, `MergeTitlesDto`, `ApproveExternalIdsResultDto`, `TitleStatusCountDto`, `TitleSourceDto`, `CreateTitleSourceDto`, `UpdateTitleSourceDto`) the duplicate-review shapes (`DuplicateCandidateDto`, `TitleRefDto`, `MatchEvidenceDto`), and the `TitleStatus`, `ResolutionState`, `MatchTier` and `MatchCandidateState` enums — the single source of truth for both sides of the API contract, avoiding duplicated/drifting shapes.
+- Contains the API DTOs (`TitleDto`, `CreateTitleDto`, `UpdateTitleDto`, `SetTitleStatusDto`, `MergeTitlesDto`, `ApproveExternalIdsResultDto`, `TitleStatusCountDto`, `TitleSourceDto`, `CreateTitleSourceDto`, `UpdateTitleSourceDto`) the duplicate-review shapes (`DuplicateCandidateDto`, `TitleRefDto`, `MatchEvidenceDto`, `SweepResultDto`), and the `TitleStatus`, `ResolutionState`, `MatchTier` and `MatchCandidateState` enums — the single source of truth for both sides of the API contract, avoiding duplicated/drifting shapes.
 - Contains `ICoreApi`, a Refit interface describing every `Core` endpoint; consumed by the bot via `AddRefitGeneratedClient<ICoreApi>()` (Refit's source-generator-based client, no reflection at runtime).
 - References the `Refit` package (needed for the Refit attributes on `ICoreApi`); mapping code (Mapperly mappers) stays in `Core`, not here — this project only describes shapes, not behavior.
 
@@ -210,7 +210,7 @@ This document reflects only what has been explicitly defined so far. Areas not y
 
 ## API
 
-Built with .NET Minimal APIs (route groups, static classes, static handler methods, method/parameter-level DI — not controllers). DTOs are C# records, separate from EF entities. Mapping between entities and DTOs via Mapperly. OpenAPI via the built-in `AddOpenApi()`/`MapOpenApi()`, with Scalar as the UI. No authentication yet.
+Built with .NET Minimal APIs (route groups, static classes, static handler methods, method/parameter-level DI — not controllers). DTOs are C# records, separate from EF entities. Mapping between entities and DTOs via Mapperly. OpenAPI via the built-in `AddOpenApi()`/`MapOpenApi()`, served at `/openapi/v1.json` in Development only. No UI is installed yet (Scalar was intended, but the package was never added). No authentication yet.
 
 ### `Titles`
 
@@ -249,6 +249,7 @@ Sources are listed/created under their parent title, but read/updated/deleted as
 | Method | Route | Purpose |
 |---|---|---|
 | `GET` | `/duplicates?state=` | proposed duplicate pairs in one `MatchCandidateState` (default `Pending`), likeliest first: `DuplicateCandidateDto` with both titles' id and name, score, `MatchTier`, state, the evidence lines (code, detail, weight) and when it was detected |
+| `POST` | `/duplicates/sweep` | queue `DetectDuplicates` for every title — a one-off admin action for when detection has not run or the scorer changed. Returns `SweepResultDto { Titles, Queued }`; a title with a detection job already waiting keeps that one |
 
 ### `DevTools`
 

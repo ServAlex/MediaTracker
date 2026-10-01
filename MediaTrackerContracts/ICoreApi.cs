@@ -64,6 +64,9 @@ public interface ICoreApi
 	[Get("/duplicates")]
 	Task<List<DuplicateCandidateDto>> GetDuplicates([Query] MatchCandidateState? state = null);
 
+	[Post("/duplicates/sweep")]
+	Task<SweepResultDto> SweepDuplicates();
+
 	// DevTools
 	[Post("/dev/reset")]
 	Task ResetDatabase();
