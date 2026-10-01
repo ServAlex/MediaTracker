@@ -59,3 +59,4 @@ app.MapGroup("/dev").WithTags("DevTools").MapDevToolsEndpoints();
 app.MapHealthChecks("/health");
 
 app.Run();
+public partial class Program;

@@ -12,6 +12,7 @@
   <Project Path="MediaTrackerContracts/MediaTrackerContracts.csproj" />
   <Project Path="MediaTrackerCore.DB/MediaTrackerCore.DB.csproj" />
   <Project Path="MediaTrackerCore/MediaTrackerCore.csproj" />
+  <Project Path="MediaTrackerCore.Tests/MediaTrackerCore.Tests.csproj" />
   <Project Path="MediaTrackerTelegramBot.DB/MediaTrackerTelegramBot.DB.csproj" />
   <Project Path="MediaTrackerTelegramBot/MediaTrackerTelegramBot.csproj" />
   <Project Path="MediaTrackerTelegramBot.Tests/MediaTrackerTelegramBot.Tests.csproj" />

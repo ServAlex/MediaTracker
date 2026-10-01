@@ -28,6 +28,7 @@ README.md
 # not needed to build either image; without these, editing a test snapshot or a doc
 # invalidates COPY . . and costs a full 25s rebuild
 MediaTrackerTelegramBot.Tests
+MediaTrackerCore.Tests
 docs
 frontend
 .claude

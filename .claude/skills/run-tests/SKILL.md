@@ -1,15 +1,17 @@
 ---
 name: run-tests
-description: Run the characterization test suite and report the result. Use when asked to run tests, check they pass, or verify a change did not alter behaviour.
+description: Run the bot's characterization suite and Core's tests and report the result. Use when asked to run tests, check they pass, or verify a change did not alter behaviour.
 ---
 
 # Run the tests
 
 ```bash
-dotnet test MediaTrackerTelegramBot.Tests --nologo -v q 2>&1 | grep -E "^Failed!|^Passed!|error CS"
+dotnet test MediaTracker.slnx --nologo -v q 2>&1 | grep -E "^Failed!|^Passed!|error CS"
 ```
 
-Report the pass/fail line as it comes. The suite needs Docker — it starts its own Postgres.
+Two lines come back, one per project: `MediaTrackerTelegramBot.Tests` (characterization
+snapshots) and `MediaTrackerCore.Tests` (Core in-process against Postgres). Report both as
+they come. Both need Docker — each starts its own Postgres.
 
 ## When a snapshot fails
 

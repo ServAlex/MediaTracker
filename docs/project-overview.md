@@ -194,6 +194,13 @@ Two things the suite depends on: the tests pin `InvariantCulture`, because the D
 interpolates a `DateTime` straight into text, and Core's plain-text endpoints (`/dev/db-info`,
 `/dev/migrations`) are recorded as JSON strings and unwrapped on replay.
 
+`MediaTrackerCore.Tests` covers Core. It hosts the real app in-process with `WebApplicationFactory`
+against its own Postgres container, so startup migrations, partial indexes and transactions are the
+real ones; tests call the HTTP endpoints and read the database through a fresh `CoreContext`. The
+background job processor is switched off there (`BackgroundJobs:Enabled=false`), so a test sees
+exactly what was enqueued and nothing reaches AniList. `Data/` holds titles exported from a real
+database by `tools/export_core_titles.py`, the raw material for labelled matching cases.
+
 Four fixtures are hand-built from recorded ones, for states the bot cannot easily be driven into: an
 expired callback button, the parser returning `null`, the parser returning no names (which throws),
 and a title with no primary source.
