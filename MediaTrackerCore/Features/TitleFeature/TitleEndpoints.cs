@@ -60,15 +60,7 @@ public static class TitleEndpoints
 		}
 
 		var titles = await titlesQuery.ToListAsync(ct);
-		return TypedResults.Ok(titles.Select(t =>
-		{
-			var primary = t.Sources.FirstOrDefault(s => s.IsPrimary);
-			return mapper.ToDto(t) with
-			{
-				MainSourceName = primary?.ReleaserName,
-				MainSourceLink = primary?.Link
-			};
-		}).ToList());
+		return TypedResults.Ok(titles.Select(mapper.ToDtoWithSources).ToList());
 	}
 
 	private static async Task<Results<Ok<TitleDto>, NotFound>> GetById(
@@ -86,14 +78,7 @@ public static class TitleEndpoints
 		
 		if (title is null) return TypedResults.NotFound();
 		
-		var primary = title.Sources.FirstOrDefault(s => s.IsPrimary);
-		var dto = mapper.ToDto(title) with
-		{
-			MainSourceName = primary?.ReleaserName,
-			MainSourceLink = primary?.Link
-		};
-		
-		return TypedResults.Ok(dto);
+		return TypedResults.Ok(mapper.ToDtoWithSources(title));
 	}
 
 	/// <summary>
@@ -122,15 +107,7 @@ public static class TitleEndpoints
 			.Where(t => t.AggregatedNames.Any(n => wanted.Contains(NameNormalizer.NormalizeCompact(n))))
 			// Names never carry a season, so a sequel shares its names with the first season.
 			.Where(t => t.Sources.Select(s => s.ParsedSeason).DefaultIfEmpty(1).Max() == season)
-			.Select(t =>
-			{
-				var primary = t.Sources.FirstOrDefault(s => s.IsPrimary);
-				return mapper.ToDto(t) with
-				{
-					MainSourceName = primary?.ReleaserName,
-					MainSourceLink = primary?.Link
-				};
-			})
+			.Select(mapper.ToDtoWithSources)
 			.ToList());
 	}
 

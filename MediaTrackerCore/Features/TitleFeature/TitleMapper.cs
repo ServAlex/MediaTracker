@@ -14,6 +14,17 @@ public partial class TitleMapper
 	[MapperIgnoreTarget(nameof(TitleDto.MainSourceLink))]
 	public partial TitleDto ToDto(Title entity);
 
+	/// <summary>The DTO with what only the sources know. Expects <see cref="Title.Sources"/> loaded unfiltered.</summary>
+	public TitleDto ToDtoWithSources(Title entity)
+	{
+		var primary = entity.Sources.FirstOrDefault(s => s.IsPrimary);
+		return ToDto(entity) with
+		{
+			MainSourceName = primary?.ReleaserName,
+			MainSourceLink = primary?.Link
+		};
+	}
+
 	// the entity's *Url properties are composed from these ids, so they are not carried over
 	[MapperIgnoreSource(nameof(ExternalIdsEntity.AniListUrl))]
 	[MapperIgnoreSource(nameof(ExternalIdsEntity.MalUrl))]
