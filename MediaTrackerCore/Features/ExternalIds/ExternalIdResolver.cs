@@ -229,24 +229,8 @@ public sealed class ExternalIdResolver(
 
     private async Task ApplyWinnerAsync(Title title, ExternalIdCandidate winner, CancellationToken cancellationToken)
     {
-        // The partial unique index on AniListId will reject a second title claiming the same entry.
-        // Checking first turns a SaveChanges exception into a recorded outcome, and the duplicate
-        // is exactly what phase 4 should be looking at anyway.
-        var taken = await context.Titles
-            .AnyAsync(t => t.Id != title.Id && t.ExternalIds.AniListId == winner.AniListId, cancellationToken);
-
-        if (taken)
-        {
-            title.ExternalIds.State = ResolutionState.NoMatch;
-            title.ExternalIds.ResolvedAt = DateTime.UtcNow;
-
-            logger.LogInformation(
-                "AniList id {AniListId} is already held by another title; leaving {TitleId} unresolved for duplicate detection.",
-                winner.AniListId, title.Id);
-
-            return;
-        }
-
+        // Written even when another title holds the same id: only approved ids are unique, and a
+        // shared provisional id is the strongest duplicate evidence there is.
         title.ExternalIds.AniListId = winner.AniListId;
         title.ExternalIds.State = ResolutionState.Provisional;
         title.ExternalIds.ResolvedAt = DateTime.UtcNow;

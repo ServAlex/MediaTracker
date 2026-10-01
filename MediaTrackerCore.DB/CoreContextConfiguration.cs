@@ -18,11 +18,12 @@ internal static class CoreContextConfiguration
             {
                 ids.Property(i => i.State).HasConversion<string>();
 
-                // Partial unique index: two titles must not share an AniList id. Enforcing this
-                // is what makes the Certain tier's auto-merge safe to run unattended.
+                // Any number of titles may hold an id provisionally, one approved. Two approved
+                // holders would be one title, so approving the second merges it instead
+                // (ExternalIdApproval); this index is what stops that from being skipped.
                 ids.HasIndex(i => i.AniListId)
                     .IsUnique()
-                    .HasFilter("\"ExternalIds_AniListId\" IS NOT NULL");
+                    .HasFilter("\"ExternalIds_AniListId\" IS NOT NULL AND \"ExternalIds_State\" = 'Approved'");
             });
 
             // Candidate set is read whole or not at all, so JSON beats a side table.

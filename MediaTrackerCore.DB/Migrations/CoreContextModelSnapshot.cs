@@ -449,7 +449,7 @@ namespace MediaTrackerCore.DB.Migrations
 
                             b1.HasIndex("AniListId")
                                 .IsUnique()
-                                .HasFilter("\"ExternalIds_AniListId\" IS NOT NULL");
+                                .HasFilter("\"ExternalIds_AniListId\" IS NOT NULL AND \"ExternalIds_State\" = 'Approved'");
 
                             b1.ToTable("Titles");
 
