@@ -209,11 +209,13 @@ Starter weights, **to be tuned against the labelled set**:
 | Name similarity ≥ 0.75 | +12 |
 | `SequelDepth` equal (both known) | +10 |
 | `SequelDepth` differs (both known) | −20 |
+| One side's `SequelDepth` equals the other's `ParsedSeason` > 1 (depths not both known) | +10 |
+| One side's `SequelDepth` differs from the other's `ParsedSeason` > 1 (depths not both known) | −20 |
 | `ParsedSeason` equal, both > 1 | +10 |
 | `ParsedSeason` differs, both > 1 | −20 |
 | `ParsedSeason` 1 on either side | 0 |
-| `AiringYear` equal | +10 |
-| `AiringYear` differs by more than 1 | −15 |
+| Year equal (`AiringYear`, else the earliest source `Year`) | +10 |
+| Year differs by more than 1 | −15 |
 | Source tag overlap after normalization | +5 |
 
 Tiers as bands over the score:
@@ -224,6 +226,8 @@ Tiers as bands over the score:
 | `Probable` | 40–69. Review |
 | `Weak` | 20–39. Surfaced, mostly rejections expected |
 | — | < 20. Discarded, not stored |
+
+The depth-against-stated-season rows are the resolver's comparison applied between titles. Without them a resolved season 1 and an unresolved season 4 of the same show share an exact name and nothing else, and land in review. `DuplicateScorer` implements the table; the score is clamped to 0–100.
 
 Detection never produces `Certain`: two approved matching ids cannot coexist, because approving the second one merges it (see *Resolution state*). The tier is that merge, made at approval time.
 
@@ -350,7 +354,7 @@ Merge moved ahead of scoring: once approving a shared id merges, merge is the fi
 2. **Done.** **Merge in Core** — a service plus `POST /titles/{id}/merge-into/{targetId}`, implementing *Merge* above. *Check:* integration tests per rule: winner keeps its primary, loser's sources arrive non-primary, names and tags unioned, status rule, merge record written, `DetectDuplicates` enqueued for the winner; merging into itself is 400, a missing id 404, a failure part-way leaves both titles untouched.
 3. **Done.** **Approve returns a result** `{ TitleId, MergedInto? }`, always `null` from Core for now; the bot rewrites the details message either as today or, when merged, as the surviving title's details with a merged-into line. *Check:* both projects build; existing approval fixtures unchanged; a new fixture pins the merged case.
 4. **Done.** **Provisional ids shared, approved ids unique** — index filtered to `Approved`, resolver always writes its winner, approving a held id merges via step 2. *Check:* integration tests for approve with and without an approved holder, and for the lost race; re-forwarding two titles with one AniList entry gives both a provisional id, and approving both leaves one title with both sources.
-5. **`DuplicateScorer`**, pure, per *Scoring* above, never producing `Certain`. *Check:* unit tests over the labelled pairs (see *Evaluation*) land in their expected tiers.
+5. **Done.** **`DuplicateScorer`**, pure, per *Scoring* above, never producing `Certain`. *Check:* unit tests over the labelled pairs (see *Evaluation*) land in their expected tiers.
 6. **`DetectDuplicates` handler** writing `TitleMatchCandidate` rows. *Check:* `DetectDuplicates` jobs reach `Succeeded`; integration tests: one row per pair, ordered `A < B` the way Postgres orders uuids, re-running is idempotent, pairs with a verdict are skipped, a pending candidate falling below the floor is removed.
 7. **`GET /duplicates?state=`** — candidates with both names, score, tier, evidence. *Check:* in Scalar; returns a known pair; the state filter holds.
 8. **`POST /duplicates/sweep`** — enqueues `DetectDuplicates` for every title. *Check:* returns the count enqueued, that many jobs succeed, a second call while they are pending enqueues none.
@@ -375,6 +379,10 @@ The parser eval set proved its worth; the same discipline applies. Before tuning
 `Year` is an `int?` throughout the domain. It is a nullable *string* only in the model's wire schema, where a string stops the model inventing `0` for an absent year; `ParsedReleaseValidator` converts and range-checks it on the way out.
 
 Ten real pairs beat fifty invented ones. The valuable ones are the near-misses that required thought, not the obvious matches.
+
+The labelled set lives in `MediaTrackerCore.Tests/Data/`: titles exported by `tools/export_core_titles.py`, and a pairs file labelling two of them — or two sources of one title, standing alone as they did before the ingest check joined them — as duplicate or not. `DuplicateScorerTests` requires every duplicate to reach `Probable` (review) and everything else to stay below it.
+
+First run, 2026-10-01 (13 pairs): duplicates score 60 (two titles of one season) and 40 (three split sources — no resolution data, so the name alone; resolved, they would share a provisional id and score 85); non-duplicates score 0, except a resolved season 1 against an unresolved season 4 at 20, held down only by depth against the stated season.
 
 ---
 

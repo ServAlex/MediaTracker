@@ -1,0 +1,15 @@
+[
+  { "a": "title:b35f1d23-8294-46d6-b449-1f23d31a05f1", "b": "title:dffcb70b-bae5-444f-aa5f-9963484aef6a", "duplicate": true, "note": "Iruma S4, FanVoxUA vs Рідний Голос; punctuation differs in the romaji" },
+  { "a": "title:a1155294-be2e-4032-a399-18141b322243", "b": "title:0d39aabe-d7b8-432c-998b-3651700ceaa4", "duplicate": true, "note": "100 Girlfriends S3, Рідний Голос vs Inari; 100-nin vs 100 nin" },
+  { "a": "source:01a0f4cb-1c5c-701c-b7a3-620ed334dce0", "b": "source:499edfd1-b938-4a6b-9cce-6cd1a2dc351c", "duplicate": true, "note": "Kimi ga Shinu made Koi wo Shitai, two Ukrainian translations" },
+  { "a": "source:01a0f4d2-2ffe-74cf-a462-c9a6800fa1c7", "b": "source:76bb8dfa-8163-4a50-b95d-65e46e0ef42a", "duplicate": true, "note": "Neko to Ryuu: Кіт і Дракон vs Котодракон" },
+  { "a": "source:01a0f4da-8bbe-792b-be68-a2491fbec31e", "b": "source:5654a4b8-14b2-466d-9bd7-06188ab38250", "duplicate": true, "note": "Yani Neko: Дзиґар киця vs Кішка-куряга" },
+  { "a": "title:0ac8de5e-5e0f-49bc-9060-406d629b3d54", "b": "title:ec9cf7e8-ad2c-4f16-bdee-c1a072e77509", "duplicate": false, "note": "Iruma S1 vs S2, both resolved" },
+  { "a": "title:d73026f2-a212-4cd7-a8c5-39ef7bad4f0a", "b": "title:b35f1d23-8294-46d6-b449-1f23d31a05f1", "duplicate": false, "note": "Iruma S3 vs S4, both resolved" },
+  { "a": "title:0ac8de5e-5e0f-49bc-9060-406d629b3d54", "b": "title:dffcb70b-bae5-444f-aa5f-9963484aef6a", "duplicate": false, "note": "Iruma S1 vs an unresolved S4: only depth against the stated season tells them apart" },
+  { "a": "title:81f0106e-d83e-4b8e-aa1f-fa187831befa", "b": "title:e92829cd-67df-4ed0-a934-bd81546d5e8a", "duplicate": false, "note": "Classroom of the Elite S1 vs S2" },
+  { "a": "title:23ea2ff3-f914-4e27-afbe-9318d1d9828e", "b": "title:81f0106e-d83e-4b8e-aa1f-fa187831befa", "duplicate": false, "note": "Вітаємо в ЯСХ vs Вітаємо в класі еліти: shared Ukrainian opening" },
+  { "a": "title:d8b235a1-5f8b-4c01-84d3-793141e5c9a9", "b": "title:0ac8de5e-5e0f-49bc-9060-406d629b3d54", "duplicate": false, "note": "Вітаємо в ресторані… vs Вітаємо в пеклі, Ірумо" },
+  { "a": "title:0d39aabe-d7b8-432c-998b-3651700ceaa4", "b": "title:dffcb70b-bae5-444f-aa5f-9963484aef6a", "duplicate": false, "note": "two unresolved S3/S4 of different shows" },
+  { "a": "title:98e24de6-a1d6-4162-b6dc-239c70095b1c", "b": "title:82bd453f-2e3d-4f62-8f5f-1f4839f6a4d9", "duplicate": false, "note": "Grand Blue S3 vs Clevatess S2" }
+]

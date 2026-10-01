@@ -1,0 +1,64 @@
+using System.Text.Json;
+using MediaTrackerContracts.Titles;
+using MediaTrackerCore.DB.Entities;
+using MediaTrackerCore.Features.DuplicateDetection;
+using MediaTrackerCore.Tests.Infrastructure;
+
+namespace MediaTrackerCore.Tests;
+
+public sealed class DuplicateScorerTests
+{
+	private static readonly ExportedTitles Data = ExportedTitles.Load("Data/titles-2026-10-01.json");
+
+	public static TheoryData<LabelledPair> Pairs() => [.. LabelledPair.Load("Data/pairs-2026-10-01.json")];
+
+	/// <summary>Review starts at Probable, so a duplicate must reach it and anything else stay below.</summary>
+	[Theory]
+	[MemberData(nameof(Pairs))]
+	public void Labelled_pair_lands_on_the_right_side_of_review(LabelledPair pair)
+	{
+		var score = DuplicateScorer.Score(Data.Subject(pair.A), Data.Subject(pair.B));
+
+		var evidence = string.Join("; ", score.Evidence.Select(e => $"{e.Weight:+#;-#;0} {e.Detail}"));
+		if (pair.Duplicate)
+			Assert.True(score.Score >= 40, $"{pair.Note}: {score.Score} ({score.Tier}) — {evidence}");
+		else
+			Assert.True(score.Score < 40, $"{pair.Note}: {score.Score} ({score.Tier}) — {evidence}");
+	}
+
+	[Theory]
+	[InlineData(ResolutionState.Provisional, ResolutionState.Provisional, 7, 7, 45)]
+	[InlineData(ResolutionState.Approved, ResolutionState.Provisional, 7, 7, 45)]
+	[InlineData(ResolutionState.Approved, ResolutionState.Approved, 7, 8, -40)]
+	[InlineData(ResolutionState.Approved, ResolutionState.Provisional, 7, 8, -15)]
+	public void Weighs_ids_by_how_far_they_are_confirmed(
+		ResolutionState leftState, ResolutionState rightState, int leftId, int rightId, int weight)
+	{
+		var score = DuplicateScorer.Score(Subject(leftId, leftState), Subject(rightId, rightState));
+
+		Assert.Equal(weight, Assert.Single(score.Evidence).Weight);
+	}
+
+	[Fact]
+	public void Never_proposes_certain()
+	{
+		var score = DuplicateScorer.Score(
+			Subject(7, ResolutionState.Approved, "Same name"),
+			Subject(7, ResolutionState.Approved, "Same name"));
+
+		Assert.Equal(MatchTier.Strong, score.Tier);
+	}
+
+	private static MatchSubject Subject(int aniListId, ResolutionState state, string? name = null) =>
+		new(name is null ? [] : [name], aniListId, state, null, 1, null, []);
+}
+
+/// <param name="A">"title:&lt;id&gt;" for a whole exported title, "source:&lt;id&gt;" for one of its
+/// sources standing alone, as it would have before the ingest check joined it.</param>
+public sealed record LabelledPair(string A, string B, bool Duplicate, string Note)
+{
+	public static List<LabelledPair> Load(string path) =>
+		JsonSerializer.Deserialize<List<LabelledPair>>(File.ReadAllText(path), CoreFixture.Json)!;
+
+	public override string ToString() => Note;
+}

@@ -1,0 +1,130 @@
+using MediaTrackerContracts.Titles;
+using MediaTrackerCore.DB.Entities;
+using MediaTrackerCore.Infrastructure.Matching;
+
+namespace MediaTrackerCore.Features.DuplicateDetection;
+
+public sealed record MatchScore(int Score, MatchTier Tier, List<MatchEvidence> Evidence);
+
+/// <summary>
+/// How likely two titles are one: a score and the facts behind it. Weights and tiers are the
+/// starter table in duplicate-detection.md, to be tuned against the labelled pairs.
+/// </summary>
+/// <remarks>
+/// Never produces <see cref="MatchTier.Certain"/>: two approved holders of one id cannot coexist,
+/// because approving the second merges it.
+/// </remarks>
+public static class DuplicateScorer
+{
+    public static MatchScore Score(MatchSubject a, MatchSubject b)
+    {
+        var evidence = new List<MatchEvidence>();
+
+        ScoreIds(a, b, evidence);
+        ScoreNames(a, b, evidence);
+        ScoreSeasons(a, b, evidence);
+        ScoreYears(a, b, evidence);
+        ScoreTags(a, b, evidence);
+
+        var score = Math.Clamp(evidence.Sum(e => e.Weight), 0, 100);
+        return new MatchScore(score, TierOf(score), evidence);
+    }
+
+    public static MatchTier TierOf(int score) => score switch
+    {
+        >= 70 => MatchTier.Strong,
+        >= 40 => MatchTier.Probable,
+        >= 20 => MatchTier.Weak,
+        _ => MatchTier.Discarded
+    };
+
+    private static void ScoreIds(MatchSubject a, MatchSubject b, List<MatchEvidence> evidence)
+    {
+        if (a.AniListId is not { } left || b.AniListId is not { } right) return;
+
+        var bothApproved = a.IdState == ResolutionState.Approved && b.IdState == ResolutionState.Approved;
+        var states = $"{a.IdState} / {b.IdState}";
+
+        if (left == right)
+            Add(evidence, "IdMatch", $"Same AniList id {left} ({states}).", 45);
+        else if (bothApproved)
+            Add(evidence, "IdConflict", $"AniList ids differ, both approved: {left} vs {right}.", -40);
+        else
+            Add(evidence, "IdConflict", $"AniList ids differ: {left} vs {right} ({states}).", -15);
+    }
+
+    private static void ScoreNames(MatchSubject a, MatchSubject b, List<MatchEvidence> evidence)
+    {
+        var match = NameSimilarity.BestMatch(a.Names, b.Names);
+
+        var (weight, label) = match.Similarity switch
+        {
+            >= 0.999 => (40, "exact"),
+            >= 0.92 => (32, "near-exact"),
+            >= 0.85 => (24, "close"),
+            >= 0.75 => (12, "loose"),
+            _ => (0, null)
+        };
+
+        if (label is not null)
+            Add(evidence, "Name", $"Name {label} ({match.Similarity:P0}): '{match.Left}' vs '{match.Right}'.", weight);
+    }
+
+    /// <remarks>
+    /// Depth against depth when both are known; otherwise one side's depth against the other's
+    /// stated season, the comparison the resolver makes too. Never both, so the same fact is not
+    /// counted twice. A stated season of 1 is "unspecified" and says nothing.
+    /// </remarks>
+    private static void ScoreSeasons(MatchSubject a, MatchSubject b, List<MatchEvidence> evidence)
+    {
+        if (a.SequelDepth is { } leftDepth && b.SequelDepth is { } rightDepth)
+        {
+            if (leftDepth == rightDepth)
+                Add(evidence, "SequelDepth", $"Sequel depth {leftDepth} on both.", 10);
+            else
+                Add(evidence, "SequelDepth", $"Sequel depth differs: {leftDepth} vs {rightDepth}.", -20);
+        }
+        else if (a.SequelDepth is { } depth && b.ParsedSeason > 1)
+            ScoreDepthAgainstStated(depth, b.ParsedSeason, evidence);
+        else if (b.SequelDepth is { } otherDepth && a.ParsedSeason > 1)
+            ScoreDepthAgainstStated(otherDepth, a.ParsedSeason, evidence);
+
+        if (a.ParsedSeason > 1 && b.ParsedSeason > 1)
+        {
+            if (a.ParsedSeason == b.ParsedSeason)
+                Add(evidence, "ParsedSeason", $"Both posts state season {a.ParsedSeason}.", 10);
+            else
+                Add(evidence, "ParsedSeason", $"Posts state different seasons: {a.ParsedSeason} vs {b.ParsedSeason}.", -20);
+        }
+    }
+
+    private static void ScoreDepthAgainstStated(int depth, int stated, List<MatchEvidence> evidence)
+    {
+        if (depth == stated)
+            Add(evidence, "DepthVsStatedSeason", $"Sequel depth {depth} matches the other post's season {stated}.", 10);
+        else
+            Add(evidence, "DepthVsStatedSeason", $"Sequel depth {depth} differs from the other post's season {stated}.", -20);
+    }
+
+    private static void ScoreYears(MatchSubject a, MatchSubject b, List<MatchEvidence> evidence)
+    {
+        if (a.Year is not { } left || b.Year is not { } right) return;
+
+        if (left == right)
+            Add(evidence, "Year", $"Same year {left}.", 10);
+        else if (Math.Abs(left - right) > 1)
+            Add(evidence, "Year", $"Years differ: {left} vs {right}.", -15);
+    }
+
+    private static void ScoreTags(MatchSubject a, MatchSubject b, List<MatchEvidence> evidence)
+    {
+        var left = a.SourceTags.Select(NameNormalizer.NormalizeCompact).Where(t => t.Length > 0).ToHashSet();
+        var shared = b.SourceTags.Where(t => left.Contains(NameNormalizer.NormalizeCompact(t))).ToList();
+
+        if (shared.Count > 0)
+            Add(evidence, "TagOverlap", $"Shared source tags: {string.Join(", ", shared.Distinct())}.", 5);
+    }
+
+    private static void Add(List<MatchEvidence> evidence, string code, string detail, int weight) =>
+        evidence.Add(new MatchEvidence { Code = code, Detail = detail, Weight = weight });
+}
