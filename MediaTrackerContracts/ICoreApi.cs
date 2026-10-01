@@ -1,4 +1,5 @@
 using MediaTrackerContracts.Duplicates;
+using MediaTrackerContracts.Notifications;
 using MediaTrackerContracts.Titles;
 using MediaTrackerContracts.TitleSources;
 using Refit;
@@ -66,6 +67,16 @@ public interface ICoreApi
 
 	[Post("/duplicates/sweep")]
 	Task<SweepResultDto> SweepDuplicates();
+
+	// Notifications
+	[Get("/notifications")]
+	Task<List<NotificationDto>> GetNotifications();
+
+	[Get("/notifications/count")]
+	Task<NotificationCountDto> GetNotificationCount();
+
+	[Post("/notifications/{id}/dismiss")]
+	Task DismissNotification(Guid id);
 
 	// DevTools
 	[Post("/dev/reset")]

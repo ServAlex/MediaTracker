@@ -36,7 +36,7 @@ This file is the map. Detailed decisions live alongside it:
 
 ### 4. Shared Contracts — `MediaTrackerContracts`
 - Class library referenced by both `Core` and the Telegram Bot.
-- Contains the API DTOs (`TitleDto`, `CreateTitleDto`, `UpdateTitleDto`, `SetTitleStatusDto`, `MergeTitlesDto`, `ApproveExternalIdsResultDto`, `TitleStatusCountDto`, `TitleSourceDto`, `CreateTitleSourceDto`, `UpdateTitleSourceDto`) the duplicate-review shapes (`DuplicateCandidateDto`, `TitleRefDto`, `MatchEvidenceDto`, `SweepResultDto`), and the `TitleStatus`, `ResolutionState`, `MatchTier` and `MatchCandidateState` enums — the single source of truth for both sides of the API contract, avoiding duplicated/drifting shapes.
+- Contains the API DTOs (`TitleDto`, `CreateTitleDto`, `UpdateTitleDto`, `SetTitleStatusDto`, `MergeTitlesDto`, `ApproveExternalIdsResultDto`, `TitleStatusCountDto`, `TitleSourceDto`, `CreateTitleSourceDto`, `UpdateTitleSourceDto`) the duplicate-review shapes (`DuplicateCandidateDto`, `TitleRefDto`, `MatchEvidenceDto`, `SweepResultDto`), the notification shapes (`NotificationDto`, `NotificationCountDto`), and the `TitleStatus`, `ResolutionState`, `MatchTier`, `MatchCandidateState` and `NotificationKind` enums — the single source of truth for both sides of the API contract, avoiding duplicated/drifting shapes.
 - Contains `ICoreApi`, a Refit interface describing every `Core` endpoint; consumed by the bot via `AddRefitGeneratedClient<ICoreApi>()` (Refit's source-generator-based client, no reflection at runtime).
 - References the `Refit` package (needed for the Refit attributes on `ICoreApi`); mapping code (Mapperly mappers) stays in `Core`, not here — this project only describes shapes, not behavior.
 
@@ -250,6 +250,14 @@ Sources are listed/created under their parent title, but read/updated/deleted as
 |---|---|---|
 | `GET` | `/duplicates?state=` | proposed duplicate pairs in one `MatchCandidateState` (default `Pending`), likeliest first: `DuplicateCandidateDto` with both titles' id and name, score, `MatchTier`, state, the evidence lines (code, detail, weight) and when it was detected |
 | `POST` | `/duplicates/sweep` | queue `DetectDuplicates` for every title — a one-off admin action for when detection has not run or the scorer changed. Returns `SweepResultDto { Titles, Queued }`; a title with a detection job already waiting keeps that one |
+
+### `Notifications`
+
+| Method | Route | Purpose |
+|---|---|---|
+| `GET` | `/notifications` | notifications not dismissed, newest first: `NotificationDto { Id, Kind, Summary, Payload, CreatedAt }` |
+| `GET` | `/notifications/count` | how many are not dismissed: `NotificationCountDto { Count }` |
+| `POST` | `/notifications/{id}/dismiss` | dismiss one; it is no longer listed or counted. Idempotent; 404 for an unknown id |
 
 ### `DevTools`
 

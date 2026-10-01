@@ -1,4 +1,6 @@
+using System.Text.Json;
 using MediaTrackerContracts.Duplicates;
+using MediaTrackerContracts.Notifications;
 using MediaTrackerContracts.Titles;
 using MediaTrackerCore.DB.Entities;
 using MediaTrackerCore.Features.DuplicateDetection;
@@ -91,6 +93,65 @@ public sealed class DetectDuplicatesTests(CoreFixture core)
 	}
 
 	[Fact]
+	public async Task Notifies_when_a_new_pair_is_strong()
+	{
+		var show = NewShow();
+		var aniListId = Random.Shared.Next(100_000, int.MaxValue);
+		var left = await AddTitleAsync(show, aniListId);
+		var right = await AddTitleAsync(show, aniListId);
+
+		await DetectAsync(left.Id);
+
+		var candidate = Assert.Single(await CandidatesAsync(left.Id, right.Id));
+		var notification = Assert.Single(await NotificationsForAsync(candidate.Id));
+		Assert.Contains(show, notification.Summary);
+	}
+
+	[Fact]
+	public async Task Notifies_when_a_pair_is_lifted_to_strong()
+	{
+		var show = NewShow();
+		var aniListId = Random.Shared.Next(100_000, int.MaxValue);
+		var left = await AddTitleAsync(show, aniListId);
+		var right = await AddTitleAsync(show, aniListId);
+		var weak = Candidate(left.Id, right.Id, MatchCandidateState.Pending, MatchTier.Weak, 20);
+		await AddAsync(weak);
+
+		await DetectAsync(left.Id);
+
+		Assert.Single(await NotificationsForAsync(weak.Id));
+	}
+
+	[Fact]
+	public async Task Does_not_notify_again_while_a_pair_stays_strong()
+	{
+		var show = NewShow();
+		var aniListId = Random.Shared.Next(100_000, int.MaxValue);
+		var left = await AddTitleAsync(show, aniListId);
+		var right = await AddTitleAsync(show, aniListId);
+
+		await DetectAsync(left.Id);
+		await DetectAsync(right.Id);
+
+		var candidate = Assert.Single(await CandidatesAsync(left.Id, right.Id));
+		Assert.Single(await NotificationsForAsync(candidate.Id));
+	}
+
+	[Fact]
+	public async Task Does_not_notify_below_strong()
+	{
+		var show = NewShow();
+		var left = await AddTitleAsync(show);
+		var right = await AddTitleAsync(show);
+
+		await DetectAsync(left.Id);
+
+		var candidate = Assert.Single(await CandidatesAsync(left.Id, right.Id));
+		Assert.Equal(MatchTier.Probable, candidate.Tier);
+		Assert.Empty(await NotificationsForAsync(candidate.Id));
+	}
+
+	[Fact]
 	public async Task Does_nothing_for_a_title_that_is_gone()
 	{
 		await DetectAsync(Guid.NewGuid());
@@ -131,12 +192,22 @@ public sealed class DetectDuplicatesTests(CoreFixture core)
 		return await db.TitleMatchCandidates.Where(c => c.TitleAId == a && c.TitleBId == b).ToListAsync();
 	}
 
-	private static TitleMatchCandidate Candidate(Guid x, Guid y, MatchCandidateState state)
+	private async Task<List<Notification>> NotificationsForAsync(Guid candidateId)
+	{
+		await using var db = core.NewContext();
+		var notifications = await db.Notifications.Where(n => n.Kind == NotificationKind.DuplicatesDetected).ToListAsync();
+		// Other tests seed notifications of their own, without a candidate.
+		return [.. notifications.Where(n =>
+			JsonDocument.Parse(n.Payload!).RootElement.TryGetProperty("candidateId", out var id) && id.GetGuid() == candidateId)];
+	}
+
+	private static TitleMatchCandidate Candidate(
+		Guid x, Guid y, MatchCandidateState state, MatchTier tier = MatchTier.Strong, int score = 90)
 	{
 		var (a, b) = PairOrder.Of(x, y);
 		return new TitleMatchCandidate
 		{
-			Id = Guid.NewGuid(), TitleAId = a, TitleBId = b, Score = 90, Tier = MatchTier.Strong,
+			Id = Guid.NewGuid(), TitleAId = a, TitleBId = b, Score = score, Tier = tier,
 			State = state, DetectedAt = DateTime.UtcNow,
 			Evidence = [new MatchEvidence { Code = "Name", Detail = "seeded", Weight = 90 }]
 		};

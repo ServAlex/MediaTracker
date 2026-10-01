@@ -87,15 +87,15 @@ namespace MediaTrackerCore.DB.Migrations
                     b.Property<DateTime?>("DeliveredToTelegramAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("DismissedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Kind")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Payload")
                         .HasColumnType("jsonb");
-
-                    b.Property<DateTime?>("ReadAt")
-                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Summary")
                         .IsRequired()

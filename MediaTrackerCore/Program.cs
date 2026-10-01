@@ -4,6 +4,7 @@ using MediaTrackerCore.Features.DevToolsFeature;
 using MediaTrackerCore.Features.DuplicateDetection;
 using MediaTrackerCore.Features.ExternalIds;
 using MediaTrackerCore.Features.MergeFeature;
+using MediaTrackerCore.Features.NotificationFeature;
 using MediaTrackerCore.Features.TitleFeature;
 using MediaTrackerCore.Features.TitleSourceFeature;
 using MediaTrackerCore.Infrastructure;
@@ -60,6 +61,7 @@ app.MapGroup("/titles/{titleId:guid}/sources").WithTags("TitleSources").MapTitle
 app.MapGroup("/title-sources").WithTags("TitleSources").MapTitleSourceItemEndpoints();
 
 app.MapGroup("/duplicates").WithTags("Duplicates").MapDuplicateEndpoints();
+app.MapGroup("/notifications").WithTags("Notifications").MapNotificationEndpoints();
 
 app.MapGroup("/dev").WithTags("DevTools").MapDevToolsEndpoints();
 

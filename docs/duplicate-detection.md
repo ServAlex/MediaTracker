@@ -266,9 +266,15 @@ Because `AggregatedNames` is computed from sources, most of the merge is just st
 
 ## Notifications
 
-`Notification` lives in `core_db` and is exposed via the API. The web UI lists them; the bot polls for undelivered ones and marks them sent.
+`Notification` lives in `core_db` and is exposed via the API. What the user wants from notifications is not settled — they matter once there is a web frontend — so this is the minimum, to be refined:
 
-**Threshold rule:** below *N* detected duplicates the Telegram message carries the details. At or above *N* it carries only "detected N duplicates" plus a reply-keyboard button into the review flow, so a large sweep doesn't flood the chat.
+- **Raised** by duplicate detection when a pending pair first reaches `Strong`: created at that score, or lifted to it by a re-run. A re-run that leaves it `Strong` raises nothing. Kind `DuplicatesDetected`; the payload carries the candidate id, both title ids and the score.
+- **Dismissed** by `POST /notifications/{id}/dismiss`, which stamps `DismissedAt`. A dismissed notification is neither listed nor counted. Dismissing is the only state a notification has.
+- **Not tied to the candidate.** A pair later merged or rejected leaves its notification until someone dismisses it.
+
+Not built yet: the bot polling for undelivered notifications (`DeliveredToTelegramAt` is unused), and the rule below.
+
+**Threshold rule (planned):** below *N* detected duplicates the Telegram message carries the details. At or above *N* it carries only "detected N duplicates" plus a reply-keyboard button into the review flow, so a large sweep doesn't flood the chat.
 
 ### Review UI
 
@@ -347,7 +353,7 @@ Containment is deliberately capped below the "close" similarity band: a prefix m
 | 2 | AniList resolution + arm-server cross-mapping; external links and airing season | Done |
 | 3 | Provisional-ID approval flow | Done |
 | 4 | Core test project, merge, approval-merge, duplicate scoring | Planned, below |
-| 5 | Notifications | — |
+| 5 | Notifications | Started: raised for pairs reaching `Strong`; list, count and dismiss endpoints. Delivery to Telegram not built |
 | 6 | Merge from the Telegram review (uses phase 4's merge) | — |
 | 7 | Telegram review workflow | — |
 

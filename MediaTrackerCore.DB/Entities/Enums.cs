@@ -14,10 +14,3 @@ public enum MatchVerdict
     Duplicate,
     NotDuplicate
 }
-
-public enum NotificationKind
-{
-    DuplicatesDetected,
-    ExternalIdNeedsApproval,
-    TitlesMerged
-}

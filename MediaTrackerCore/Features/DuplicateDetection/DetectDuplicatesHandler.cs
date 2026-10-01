@@ -1,4 +1,6 @@
+using System.Text.Json;
 using MediaTrackerContracts.Duplicates;
+using MediaTrackerContracts.Notifications;
 using MediaTrackerCore.DB;
 using MediaTrackerCore.DB.Entities;
 using MediaTrackerCore.Infrastructure.BackgroundJobs;
@@ -11,9 +13,13 @@ namespace MediaTrackerCore.Features.DuplicateDetection;
 /// pair worth a look. Idempotent: a re-run rewrites the same rows.
 /// </summary>
 /// <remarks>
+/// A pair reaching <see cref="MatchTier.Strong"/> — new, or lifted from a lower tier — raises a
+/// notification; a re-run that leaves it there does not raise another.
+/// <para>
 /// All-pairs on purpose — at a few thousand titles it is milliseconds, and blocking keys would
 /// quietly lose recall. A pair with a verdict is never re-proposed, and a decided candidate is
 /// left as it was decided.
+/// </para>
 /// </remarks>
 public sealed class DetectDuplicatesHandler(
     CoreContext context,
@@ -52,7 +58,7 @@ public sealed class DetectDuplicatesHandler(
 
         var subject = MatchSubject.From(target);
         var now = DateTime.UtcNow;
-        int written = 0, removed = 0;
+        int written = 0, removed = 0, notified = 0;
 
         foreach (var other in titles.Where(t => t.Id != titleId))
         {
@@ -73,6 +79,8 @@ public sealed class DetectDuplicatesHandler(
                 continue;
             }
 
+            var wasStrong = candidate?.Tier == MatchTier.Strong;
+
             if (candidate is null)
             {
                 candidate = new TitleMatchCandidate { Id = Guid.NewGuid(), TitleAId = pair.A, TitleBId = pair.B };
@@ -84,12 +92,30 @@ public sealed class DetectDuplicatesHandler(
             candidate.Evidence = score.Evidence;
             candidate.DetectedAt = now;
             written++;
+
+            if (score.Tier == MatchTier.Strong && !wasStrong)
+            {
+                context.Notifications.Add(Notify(candidate, target, other, now));
+                notified++;
+            }
         }
 
         await context.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation(
-            "Detected duplicates for title {TitleId}: {Written} candidate(s) kept, {Removed} dropped below the floor.",
-            titleId, written, removed);
+            "Detected duplicates for title {TitleId}: {Written} candidate(s) kept, {Removed} dropped below the floor, {Notified} notified.",
+            titleId, written, removed, notified);
     }
+
+    private static Notification Notify(TitleMatchCandidate candidate, Title target, Title other, DateTime now) => new()
+    {
+        Id = Guid.NewGuid(),
+        Kind = NotificationKind.DuplicatesDetected,
+        Summary = Truncate($"Possible duplicate: {target.Name} ↔ {other.Name} ({candidate.Score})", 500),
+        Payload = JsonSerializer.Serialize(
+            new { candidateId = candidate.Id, titleAId = candidate.TitleAId, titleBId = candidate.TitleBId, score = candidate.Score }),
+        CreatedAt = now
+    };
+
+    private static string Truncate(string text, int length) => text.Length <= length ? text : text[..(length - 1)] + "…";
 }

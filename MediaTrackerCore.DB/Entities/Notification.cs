@@ -1,10 +1,11 @@
 using System.ComponentModel.DataAnnotations;
+using MediaTrackerContracts.Notifications;
 
 namespace MediaTrackerCore.DB.Entities;
 
 /// <summary>
-/// A user-facing notification. Listed in the web UI and delivered to Telegram by the bot, which
-/// polls for undelivered rows and stamps <see cref="DeliveredToTelegramAt"/>.
+/// A user-facing notification, listed until someone dismisses it. Meant for the web UI; the bot
+/// may later poll for undelivered rows and stamp <see cref="DeliveredToTelegramAt"/>.
 /// </summary>
 public class Notification
 {
@@ -21,7 +22,8 @@ public class Notification
 
     public DateTime CreatedAt { get; set; }
 
-    public DateTime? ReadAt { get; set; }
+    /// <summary>Set when dismissed; a dismissed notification is no longer listed or counted.</summary>
+    public DateTime? DismissedAt { get; set; }
 
     public DateTime? DeliveredToTelegramAt { get; set; }
 }
