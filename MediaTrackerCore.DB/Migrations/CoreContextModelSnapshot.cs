@@ -295,7 +295,7 @@ namespace MediaTrackerCore.DB.Migrations
                     b.Property<string>("MergedBy")
                         .HasColumnType("text");
 
-                    b.Property<int>("ScoreAtMerge")
+                    b.Property<int?>("ScoreAtMerge")
                         .HasColumnType("integer");
 
                     b.Property<Guid>("WinnerTitleId")

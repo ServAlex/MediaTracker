@@ -34,6 +34,9 @@ public interface ICoreApi
 	[Post("/titles/{id}/retry-external-id-resolution")]
 	Task RetryTitleExternalIdResolution(Guid id);
 
+	[Post("/titles/{id}/merge-into/{targetId}")]
+	Task<TitleDto> MergeTitle(Guid id, Guid targetId, [Body] MergeTitlesDto dto);
+
 	[Post("/titles/{id}/approve-external-id-resolution")]
 	Task ApproveTitleExternalIdResolution(Guid id, [Body] ApproveExternalIdsDto dto);
 	

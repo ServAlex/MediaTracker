@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using MediaTrackerCore.DB;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -20,6 +22,14 @@ public sealed class CoreFixture : IAsyncLifetime
 	private WebApplicationFactory<Program>? factory;
 
 	public HttpClient Client { get; private set; } = null!;
+
+	public string ConnectionString => container.GetConnectionString();
+
+	/// <summary>What Core writes: web defaults, enums as names.</summary>
+	public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+	{
+		Converters = { new JsonStringEnumConverter() }
+	};
 
 	public IServiceProvider Services => factory!.Services;
 

@@ -20,7 +20,7 @@ public sealed class StartupTests(CoreFixture core)
 	[Fact]
 	public async Task Serves_titles()
 	{
-		var titles = await core.Client.GetFromJsonAsync<List<TitleDto>>("/titles");
+		var titles = await core.Client.GetFromJsonAsync<List<TitleDto>>("/titles", CoreFixture.Json);
 
 		Assert.NotNull(titles);
 	}

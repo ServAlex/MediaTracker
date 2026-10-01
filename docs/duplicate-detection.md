@@ -239,18 +239,18 @@ Detection never produces `Certain`: two approved matching ids cannot coexist, be
 
 Sources stay separate and relink to the surviving title:
 
-0. **Demote the loser's primary source** (`IsPrimary = false`) *before* relinking. `TitleSources` carries `UNIQUE (TitleId) WHERE IsPrimary = true`, so repointing a second primary at the winner violates it. Postgres unique indexes are not deferrable, so this cannot be fixed up later in the same transaction — the order is forced.
+0. **Demote the loser's primary source** (`IsPrimary = false`) no later than relinking. `TitleSources` carries `UNIQUE (TitleId) WHERE IsPrimary = true`, so repointing a second primary at the winner violates it. Postgres unique indexes are not deferrable, so this cannot be fixed up later in the same transaction. `TitleMerger` does 0 and 1 in **one `UPDATE`**: each row leaves the partial index as it moves.
 1. Loser's `TitleSource` rows repoint to the winner (`TitleId`).
 2. Winner's `AlternativeNames` gains the loser's `AlternativeNames` and the loser's `Name`, de-duplicated case-insensitively. Whether `Name` was edited is not tracked and does not need to be: an unedited one only adds its season-suffixed form, which normalization folds anyway.
-3. `Title.Tags` (curated) are unioned.
-4. `Status` — winner's, unless the winner is `NotDecided` and the loser is not.
-5. `TitleMergeRecord` written with a pre-merge snapshot.
-6. Loser deleted.
+3. `Title.Tags` (curated) and `Title.ExternalLinks` are unioned.
+4. `Status` — winner's, unless the winner is `NotDecided` and the loser is not. **External ids** — winner's, unless the loser's are `Approved` and the winner's are not: then the winner takes the loser's ids, approval, airing season and year and sequel depth. A merge says the two are one title and an approval says someone checked the id, so a checked id survives whichever side it was on. Two different approved ids cannot both be right; the winner's stays, the loser's is in the snapshot.
+5. `TitleMergeRecord` written with a pre-merge snapshot: the loser's own fields, its external ids and approval, and which sources were its. `ScoreAtMerge` is null unless detection proposed the merge.
+6. Loser deleted — before the winner is saved, since an adopted id would otherwise collide with the loser still holding it.
 7. `DetectDuplicates` enqueued for the winner — its names changed.
 
 Two entry points: approving an id another title already has approved (automatic, see *Resolution state*), and `POST /titles/{id}/merge-into/{targetId}`, which review will use.
 
-The whole sequence runs in one transaction. Step 0 and step 1 are both set-based (`ExecuteUpdateAsync`); the winner keeps whichever source was already its primary.
+The whole sequence runs in one transaction; step 7 runs after the commit, because the job queue saves through the same context and a swallowed duplicate-enqueue would abort the transaction. The winner keeps whichever source was already its primary.
 
 Because `AggregatedNames` is computed from sources, most of the merge is just step 1.
 
@@ -346,8 +346,8 @@ Merge moved ahead of scoring: once approving a shared id merges, merge is the fi
 
 ### Phase 4 plan
 
-1. **Add `MediaTrackerCore.Tests`** with a Postgres fixture running Core's real migrations (the bot's `BotDatabaseFixture` pattern). *Check:* a smoke test — migrations apply, `GET /titles` answers — passes; the bot suite still passes.
-2. **Merge in Core** — a service plus `POST /titles/{id}/merge-into/{targetId}`, implementing *Merge* above. *Check:* integration tests per rule: winner keeps its primary, loser's sources arrive non-primary, names and tags unioned, status rule, merge record written, `DetectDuplicates` enqueued for the winner; merging into itself is 400, a missing id 404, a failure part-way leaves both titles untouched.
+1. **Done.** **Add `MediaTrackerCore.Tests`** with a Postgres fixture running Core's real migrations (the bot's `BotDatabaseFixture` pattern). *Check:* a smoke test — migrations apply, `GET /titles` answers — passes; the bot suite still passes.
+2. **Done.** **Merge in Core** — a service plus `POST /titles/{id}/merge-into/{targetId}`, implementing *Merge* above. *Check:* integration tests per rule: winner keeps its primary, loser's sources arrive non-primary, names and tags unioned, status rule, merge record written, `DetectDuplicates` enqueued for the winner; merging into itself is 400, a missing id 404, a failure part-way leaves both titles untouched.
 3. **Approve returns a result** `{ TitleId, MergedInto? }`, always `null` from Core for now; the bot rewrites the details message either as today or, when merged, as the surviving title's details with a merged-into line. *Check:* both projects build; existing approval fixtures unchanged; a new fixture pins the merged case.
 4. **Provisional ids shared, approved ids unique** — index filtered to `Approved`, resolver always writes its winner, approving a held id merges via step 2. *Check:* integration tests for approve with and without an approved holder, and for the lost race; re-forwarding two titles with one AniList entry gives both a provisional id, and approving both leaves one title with both sources.
 5. **`DuplicateScorer`**, pure, per *Scoring* above, never producing `Certain`. *Check:* unit tests over the labelled pairs (see *Evaluation*) land in their expected tiers.

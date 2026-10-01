@@ -2,12 +2,11 @@ namespace MediaTrackerCore.DB.Entities;
 
 /// <summary>
 /// Forensic record of a merge. Not an undo log — recovery from a bad merge is a reprocess over
-/// retained <see cref="RawChannelPost"/> data.
+/// each source's retained <see cref="TitleSource.PostText"/>.
 /// </summary>
 /// <remarks>
 /// What a bad merge destroys, and this snapshot is the only trace of: the loser's
-/// <c>Status</c>, its edited <c>CustomName</c>, and its user-curated <c>Tags</c>. Everything else
-/// re-derives from the raw posts.
+/// <c>Status</c>, its <c>Name</c>, its external ids and their approval, and which sources were its.
 /// </remarks>
 public class TitleMergeRecord
 {
@@ -22,7 +21,8 @@ public class TitleMergeRecord
     /// <summary>JSON snapshot of the loser as it was immediately before the merge.</summary>
     public required string LoserSnapshot { get; set; }
 
-    public int ScoreAtMerge { get; set; }
+    /// <summary>The detection score that proposed it; null when it was not proposed by detection.</summary>
+    public int? ScoreAtMerge { get; set; }
 
     public DateTime MergedAt { get; set; }
 

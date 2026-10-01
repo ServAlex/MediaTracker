@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using MediaTrackerCore.DB;
 using MediaTrackerCore.Features.DevToolsFeature;
 using MediaTrackerCore.Features.ExternalIds;
+using MediaTrackerCore.Features.MergeFeature;
 using MediaTrackerCore.Features.TitleFeature;
 using MediaTrackerCore.Features.TitleSourceFeature;
 using MediaTrackerCore.Infrastructure;
@@ -29,6 +30,7 @@ builder.Services.ConfigureHttpJsonOptions(opts =>
 
 builder.Services.AddTitleServices();
 builder.Services.AddTitleSourceServices();
+builder.Services.AddMergeServices();
 
 builder.Services.AddBackgroundJobs(builder.Configuration.GetSection(BackgroundJobOptions.SectionName));
 builder.Services.AddExternalIds(builder.Configuration.GetSection(ExternalIdOptions.SectionName));
@@ -50,6 +52,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.MapGroup("/titles").WithTags("Titles").MapTitleEndpoints();
+app.MapGroup("/titles").WithTags("Merge").MapMergeEndpoints();
 
 app.MapGroup("/titles/{titleId:guid}/sources").WithTags("TitleSources").MapTitleSourceListEndpoints();
 app.MapGroup("/title-sources").WithTags("TitleSources").MapTitleSourceItemEndpoints();
