@@ -292,16 +292,19 @@ Retries keep the job in `Pending` with `NextAttemptAt` pushed forward, so backof
 
 Job kinds: `ResolveExternalIds`, `DetectDuplicates`.
 
-**`ResolveExternalIds` is enqueued whenever the matching corpus changes and no human has approved a resolution yet.** Four triggers, all the same rule:
+**When the matching corpus changes, `ResolveExternalIds` is enqueued if no human has approved a resolution yet, and `DetectDuplicates` directly if one has** (`MatchingInputChanged`). Resolution queues detection when it completes, so either way detection runs on the changed data.
 
 | Trigger | Condition |
 |---|---|
-| Title created | always |
-| Title updated | `Name` or `AlternativeNames` changed, and state is not `Approved` |
-| Source added to a title | state is not `Approved` |
-| Manual retry endpoint | state is not `Approved` |
+| Title created | always (resolution — a new title is never approved) |
+| Title updated | `Name` or `AlternativeNames` changed |
+| Source added to a title | always |
+| Source updated | its `Tags` changed — the only field of the update that matching reads |
+| Manual retry endpoint | resolution only, and only when state is not `Approved` |
 
-A hand-corrected `Name` is often exactly what an earlier failed resolution needed, so editing it is a first-class trigger — and `Name` therefore leads the search corpus, ahead of machine-derived names. `Approved` short-circuits all of them: a human decision outranks anything re-resolution could infer, and re-running would either confirm it or silently overwrite it.
+Promoting a source changes nothing matching reads and queues nothing. Deleting one queues nothing either, by choice: a pending candidate that rested on its names stays until the title's next detection run.
+
+A hand-corrected `Name` is often exactly what an earlier failed resolution needed, so editing it is a first-class trigger — and `Name` therefore leads the search corpus, ahead of machine-derived names. `Approved` short-circuits resolution in all of them: a human decision outranks anything re-resolution could infer, and re-running would either confirm it or silently overwrite it. Detection still runs, since the pairs a title forms change with its names whether or not its id is settled.
 
 Rapid successive edits collapse via the enqueue-dedupe index rather than queuing a job each. Deduping against a **`Pending`** job is free — it has not read anything yet. Deduping against a **`Running`** job is not: that run loaded its data at claim time and cannot see the change, so the enqueue sets `RequeueRequested` and the processor returns the job to `Pending` on completion instead of marking it `Succeeded`.
 
@@ -406,6 +409,8 @@ First run, 2026-10-01 (13 pairs): duplicates score 60 (two titles of one season)
 - **Manual override for external IDs.** Some franchises cannot be resolved by any rule: *Attack on Titan Final Season* is numbered "season 4" by release teams while its prequel chain gives 5, and its fourth special is "part 4". Entering an AniList id or URL by hand is the escape hatch.
 
 - **ONA-first franchises resolve to the sequel.** *Neko to Ryuu* season 1 is an ONA, its announced season 2 a TV entry. The depth walk counts only TV entries, so season 1 gets no depth (and no first-season bonus) while season 2 counts itself as depth 1 and gets it; and the normalizer folds "…Season 2" to a trailing digit, so "The Cat and the Dragon" vs "The Cat and the Dragon Season 2" scores 95 %, near-exact. Season 2 won, 60 to 55. Candidate fixes: count ONA/TV_SHORT in the depth walk; do not treat a trailing season number as a one-character typo; penalise entries that are `NOT_YET_RELEASED` or start after the source's `OriginalDate` — a team cannot have finished releasing a season that has not aired. Case kept in `MediaTrackerCore.Tests/Data/titles-2026-10-01.json`.
+- **Year should outweigh season.** A stated year is precise and does not trip on how a franchise's prequel chain is numbered, so it should count for more than `SequelDepth`/`ParsedSeason` — today they are ±10/−15 against ±10/−20. Retune with the labelled set. When the year becomes editable, an edit should queue both external-id resolution and detection.
+- **Undoing a mistaken "not duplicate".** A `NotDuplicate` verdict is final by design: new sources or edits never re-open it. The one way back is a person saying the verdict was a mistake — review (phase 7) needs an action that deletes the verdict and re-runs detection for the pair.
 - **Job re-entrancy.** Approval triggers recalculation; merge changes titles, which is also a reason to recalculate. Not believed to be a problem at current scale — revisit if odd behaviour appears. Likely fixes if so: dedupe pending `DetectDuplicates` per title on enqueue, and enqueue only for the merge winner.
 - Cost of recalculation on ID approval — `ExternalIds:DetectDuplicatesOnApproval` until measured.
 - Value of *N* for the notification threshold.

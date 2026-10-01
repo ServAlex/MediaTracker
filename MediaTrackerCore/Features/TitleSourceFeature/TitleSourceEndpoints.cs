@@ -1,3 +1,4 @@
+using MediaTrackerCore.Features.DuplicateDetection;
 using MediaTrackerContracts.Titles;
 using MediaTrackerContracts.TitleSources;
 using MediaTrackerCore.DB;
@@ -85,13 +86,7 @@ public static class TitleSourceEndpoints
         db.TitleSources.Add(entity);
         await db.SaveChangesAsync(ct);
         
-        var state = await db.Titles
-            .Where(t => t.Id == titleId)
-            .Select(t => t.ExternalIds.State)
-            .FirstOrDefaultAsync(ct);
-
-        if (state != ResolutionState.Approved)
-            await queue.EnqueueAsync(BackgroundJobKind.ResolveExternalIds, titleId, ct);
+        await MatchingInputChanged.FollowUpAsync(db, queue, titleId, ct);
 
         return TypedResults.Created($"/title-sources/{entity.Id}", mapper.ToDto(entity));
     }
@@ -101,13 +96,19 @@ public static class TitleSourceEndpoints
         UpdateTitleSourceDto dto, 
         CoreContext db, 
         TitleSourceMapper mapper, 
+        IBackgroundJobQueue queue,
         CancellationToken ct)
     {
         var entity = await db.TitleSources.FirstOrDefaultAsync(s => s.Id == sourceId, ct);
         if (entity is null) return TypedResults.NotFound();
 
+        List<string> tagsBefore = [.. entity.Tags];
         mapper.UpdateEntity(dto, entity);
         await db.SaveChangesAsync(ct);
+
+        // Tags are the only field here that matching reads.
+        if (!tagsBefore.SequenceEqual(entity.Tags, StringComparer.Ordinal))
+            await MatchingInputChanged.FollowUpAsync(db, queue, entity.TitleId, ct);
 
         return TypedResults.NoContent();
     }
@@ -123,17 +124,19 @@ public static class TitleSourceEndpoints
         db.TitleSources.Remove(entity);
         await db.SaveChangesAsync(ct);
 
-        if (!entity.IsPrimary) return TypedResults.NoContent();
-        
-        var nextPrimary = await db.TitleSources
-            .Where(s => s.TitleId == entity.TitleId)
-            .OrderBy(s => s.RegisteredDate)
-            .FirstOrDefaultAsync(ct);
+        if (entity.IsPrimary)
+        {
+            var nextPrimary = await db.TitleSources
+                .Where(s => s.TitleId == entity.TitleId)
+                .OrderBy(s => s.RegisteredDate)
+                .FirstOrDefaultAsync(ct);
 
-        if (nextPrimary is null) return TypedResults.NoContent();
-        
-        nextPrimary.IsPrimary = true;
-        await db.SaveChangesAsync(ct);
+            if (nextPrimary is not null)
+            {
+                nextPrimary.IsPrimary = true;
+                await db.SaveChangesAsync(ct);
+            }
+        }
 
         return TypedResults.NoContent();
     }

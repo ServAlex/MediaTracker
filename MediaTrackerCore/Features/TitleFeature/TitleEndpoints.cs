@@ -1,6 +1,7 @@
 using MediaTrackerContracts.Titles;
 using MediaTrackerCore.DB;
 using MediaTrackerCore.DB.Entities;
+using MediaTrackerCore.Features.DuplicateDetection;
 using MediaTrackerCore.Features.ExternalIds;
 using MediaTrackerCore.Infrastructure.BackgroundJobs;
 using MediaTrackerCore.Infrastructure.Matching;
@@ -169,8 +170,8 @@ public static class TitleEndpoints
 		mapper.UpdateEntity(dto, entity);
 		await dbContext.SaveChangesAsync(ct);
 		
-		if (namesChanged && entity.ExternalIds.State != ResolutionState.Approved)
-			await queue.EnqueueAsync(BackgroundJobKind.ResolveExternalIds, entity.Id, ct);	
+		if (namesChanged)
+			await MatchingInputChanged.FollowUpAsync(dbContext, queue, entity.Id, ct);
 		
 		return TypedResults.NoContent();
 	}
