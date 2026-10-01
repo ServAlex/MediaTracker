@@ -1,3 +1,4 @@
+using MediaTrackerContracts.Duplicates;
 using MediaTrackerCore.DB;
 using MediaTrackerCore.DB.Entities;
 using MediaTrackerCore.Infrastructure.BackgroundJobs;

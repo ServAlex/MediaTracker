@@ -59,6 +59,8 @@ app.MapGroup("/titles").WithTags("Merge").MapMergeEndpoints();
 app.MapGroup("/titles/{titleId:guid}/sources").WithTags("TitleSources").MapTitleSourceListEndpoints();
 app.MapGroup("/title-sources").WithTags("TitleSources").MapTitleSourceItemEndpoints();
 
+app.MapGroup("/duplicates").WithTags("Duplicates").MapDuplicateEndpoints();
+
 app.MapGroup("/dev").WithTags("DevTools").MapDevToolsEndpoints();
 
 app.MapHealthChecks("/health");

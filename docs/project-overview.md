@@ -36,7 +36,7 @@ This file is the map. Detailed decisions live alongside it:
 
 ### 4. Shared Contracts — `MediaTrackerContracts`
 - Class library referenced by both `Core` and the Telegram Bot.
-- Contains the API DTOs (`TitleDto`, `CreateTitleDto`, `UpdateTitleDto`, `SetTitleStatusDto`, `MergeTitlesDto`, `ApproveExternalIdsResultDto`, `TitleStatusCountDto`, `TitleSourceDto`, `CreateTitleSourceDto`, `UpdateTitleSourceDto`) and the `TitleStatus` and `ResolutionState` enums — the single source of truth for both sides of the API contract, avoiding duplicated/drifting shapes.
+- Contains the API DTOs (`TitleDto`, `CreateTitleDto`, `UpdateTitleDto`, `SetTitleStatusDto`, `MergeTitlesDto`, `ApproveExternalIdsResultDto`, `TitleStatusCountDto`, `TitleSourceDto`, `CreateTitleSourceDto`, `UpdateTitleSourceDto`) the duplicate-review shapes (`DuplicateCandidateDto`, `TitleRefDto`, `MatchEvidenceDto`), and the `TitleStatus`, `ResolutionState`, `MatchTier` and `MatchCandidateState` enums — the single source of truth for both sides of the API contract, avoiding duplicated/drifting shapes.
 - Contains `ICoreApi`, a Refit interface describing every `Core` endpoint; consumed by the bot via `AddRefitGeneratedClient<ICoreApi>()` (Refit's source-generator-based client, no reflection at runtime).
 - References the `Refit` package (needed for the Refit attributes on `ICoreApi`); mapping code (Mapperly mappers) stays in `Core`, not here — this project only describes shapes, not behavior.
 
@@ -243,6 +243,12 @@ Sources are listed/created under their parent title, but read/updated/deleted as
 | `PUT` | `/title-sources/{sourceId}` | update a source's data fields (does not touch `IsPrimary`) |
 | `DELETE` | `/title-sources/{sourceId}` | delete a source (if it was primary, the oldest remaining source is auto-promoted) |
 | `POST` | `/title-sources/{sourceId}/promote` | make this source primary, demoting the current primary; idempotent |
+
+### `Duplicates`
+
+| Method | Route | Purpose |
+|---|---|---|
+| `GET` | `/duplicates?state=` | proposed duplicate pairs in one `MatchCandidateState` (default `Pending`), likeliest first: `DuplicateCandidateDto` with both titles' id and name, score, `MatchTier`, state, the evidence lines (code, detail, weight) and when it was detected |
 
 ### `DevTools`
 

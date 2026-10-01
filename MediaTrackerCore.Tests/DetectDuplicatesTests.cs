@@ -1,3 +1,4 @@
+using MediaTrackerContracts.Duplicates;
 using MediaTrackerContracts.Titles;
 using MediaTrackerCore.DB.Entities;
 using MediaTrackerCore.Features.DuplicateDetection;

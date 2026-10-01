@@ -1,3 +1,4 @@
+using MediaTrackerContracts.Duplicates;
 using System.ComponentModel.DataAnnotations;
 
 namespace MediaTrackerCore.DB.Entities;

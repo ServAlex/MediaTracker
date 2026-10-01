@@ -1,3 +1,4 @@
+using MediaTrackerContracts.Duplicates;
 using MediaTrackerContracts.Titles;
 using MediaTrackerContracts.TitleSources;
 using Refit;
@@ -59,6 +60,10 @@ public interface ICoreApi
 	[Post("/title-sources/{sourceId}/promote")]
 	Task<TitleSourceDto> PromoteSource(Guid sourceId);
 	
+	// Duplicates
+	[Get("/duplicates")]
+	Task<List<DuplicateCandidateDto>> GetDuplicates([Query] MatchCandidateState? state = null);
+
 	// DevTools
 	[Post("/dev/reset")]
 	Task ResetDatabase();
