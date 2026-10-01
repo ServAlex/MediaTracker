@@ -138,7 +138,7 @@ Titles arriving from different release teams may share no characters (`Пихк�
 - **AniList GraphQL** resolves names to IDs; **arm-server** (Fribb's anime-lists, self-hosted via Docker) supplies MAL and AniDB IDs by local join. AniDB's own API is never called — its rate limits make it unusable as a resolver.
 - Resolution is **provisional** until approved, and that state is scoring evidence: matching IDs are decisive only when both sides are approved.
 - Three separate season fields: `AiringSeason`/`AiringYear` (display), `SequelDepth` (matching), `TitleSource.ParsedSeason` (matching, seeds the display name). `ParsedSeason == 1` means *unspecified* and is scored as near-neutral.
-- Detection produces a **score plus an evidence list**, banded into tiers. Only `Certain` (approved IDs agree) merges without review.
+- Detection produces a **score plus an evidence list**, banded into tiers, and every proposed merge is reviewed. The one automatic merge is approving an AniList id another title already has approved: an id can be held provisionally by many titles but approved by one.
 - Original post text is retained as `TitleSource.PostText`, so a bad merge is recoverable by reprocessing rather than by re-forwarding messages by hand.
 
 Full rationale, scoring weights and phase plan: **`duplicate-detection.md`**.

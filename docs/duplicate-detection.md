@@ -45,6 +45,12 @@ The top-scoring AniList candidate is written immediately with `ResolutionState =
 
 `ResolutionState` is **load-bearing evidence**, not metadata. Matching ID is decisive only when *both* sides are `Approved`. If either is provisional, the same ID is strong evidence that still goes to review — otherwise two titles resolved to the same wrong entry would auto-merge silently, which is the one failure that is expensive to undo.
 
+**Decision: an AniList id may be held by any number of titles provisionally, but approved by only one.** The partial unique index covers `AniListId` only where `State = 'Approved'`. The resolver therefore always writes its winner, even when another title already holds that id, so both titles show the entry and detection sees the shared id as evidence.
+
+**Approving an id that another title already has approved merges into that title.** Two approved holders of one id are by definition the same title — one AniList entry is one title here, per season like the entries themselves — so the approval is the confirmation, and the index guarantees the state never persists unmerged. The title approved first wins; the approve response says which title survived. A concurrent approval that loses the race on the index is retried as a merge, not surfaced as an error.
+
+This replaces the earlier rule that a second title backed off to `NoMatch` when its winner was taken: that made the shared id — the strongest evidence there is — invisible to both the user and detection.
+
 Approving a provisional ID re-enqueues duplicate detection for that title. Behind `ExternalIds:DetectDuplicatesOnApproval` (on by default), until the cost is measured in practice.
 
 ---
@@ -194,7 +200,6 @@ Starter weights, **to be tuned against the labelled set**:
 
 | Evidence | Weight |
 |---|---|
-| External ID match, both `Approved` | decisive → `Certain` |
 | External ID match, either `Provisional` | +45 |
 | External ID conflict, both `Approved` | −40 |
 | External ID conflict, either `Provisional` | −15 |
@@ -215,11 +220,12 @@ Tiers as bands over the score:
 
 | Tier | Meaning |
 |---|---|
-| `Certain` | Approved IDs match. Auto-merge, no review |
 | `Strong` | ≥ 70. Review, pre-selected for approval |
 | `Probable` | 40–69. Review |
 | `Weak` | 20–39. Surfaced, mostly rejections expected |
 | — | < 20. Discarded, not stored |
+
+Detection never produces `Certain`: two approved matching ids cannot coexist, because approving the second one merges it (see *Resolution state*). The tier is that merge, made at approval time.
 
 **No signal is a veto.** ID conflict in particular is a penalty, not an exclusion: with fuzzy resolution a wrong ID on either side would otherwise permanently block a correct merge, invisibly.
 
@@ -235,11 +241,14 @@ Sources stay separate and relink to the surviving title:
 
 0. **Demote the loser's primary source** (`IsPrimary = false`) *before* relinking. `TitleSources` carries `UNIQUE (TitleId) WHERE IsPrimary = true`, so repointing a second primary at the winner violates it. Postgres unique indexes are not deferrable, so this cannot be fixed up later in the same transaction — the order is forced.
 1. Loser's `TitleSource` rows repoint to the winner (`TitleId`).
-2. Winner's `AlternativeNames` gains the loser's `AlternativeNames`, plus the loser's `Name` if edited and not already present.
+2. Winner's `AlternativeNames` gains the loser's `AlternativeNames` and the loser's `Name`, de-duplicated case-insensitively. Whether `Name` was edited is not tracked and does not need to be: an unedited one only adds its season-suffixed form, which normalization folds anyway.
 3. `Title.Tags` (curated) are unioned.
 4. `Status` — winner's, unless the winner is `NotDecided` and the loser is not.
 5. `TitleMergeRecord` written with a pre-merge snapshot.
 6. Loser deleted.
+7. `DetectDuplicates` enqueued for the winner — its names changed.
+
+Two entry points: approving an id another title already has approved (automatic, see *Resolution state*), and `POST /titles/{id}/merge-into/{targetId}`, which review will use.
 
 The whole sequence runs in one transaction. Step 0 and step 1 are both set-based (`ExecuteUpdateAsync`); the winner keeps whichever source was already its primary.
 
@@ -322,16 +331,29 @@ Containment is deliberately capped below the "close" similarity band: a prefix m
 
 ## Phases
 
-| Phase | Contents |
-|---|---|
-| 0 | Entity groundwork — no behaviour |
-| 1 | Background job infrastructure |
-| 2 | AniList resolution + arm-server cross-mapping; external links and airing season |
-| 3 | Provisional-ID approval flow |
-| 4 | Duplicate scoring |
-| 5 | Notifications |
-| 6 | Merge |
-| 7 | Telegram review workflow |
+| Phase | Contents | Status |
+|---|---|---|
+| 0 | Entity groundwork — no behaviour | Done |
+| 1 | Background job infrastructure | Done |
+| 2 | AniList resolution + arm-server cross-mapping; external links and airing season | Done |
+| 3 | Provisional-ID approval flow | Done |
+| 4 | Core test project, merge, approval-merge, duplicate scoring | Planned, below |
+| 5 | Notifications | — |
+| 6 | Merge from the Telegram review (uses phase 4's merge) | — |
+| 7 | Telegram review workflow | — |
+
+Merge moved ahead of scoring: once approving a shared id merges, merge is the first thing approval needs, and building it first means no interim behaviour for the approval path.
+
+### Phase 4 plan
+
+1. **Add `MediaTrackerCore.Tests`** with a Postgres fixture running Core's real migrations (the bot's `BotDatabaseFixture` pattern). *Check:* a smoke test — migrations apply, `GET /titles` answers — passes; the bot suite still passes.
+2. **Merge in Core** — a service plus `POST /titles/{id}/merge-into/{targetId}`, implementing *Merge* above. *Check:* integration tests per rule: winner keeps its primary, loser's sources arrive non-primary, names and tags unioned, status rule, merge record written, `DetectDuplicates` enqueued for the winner; merging into itself is 400, a missing id 404, a failure part-way leaves both titles untouched.
+3. **Approve returns a result** `{ TitleId, MergedInto? }`, always `null` from Core for now; the bot rewrites the details message either as today or, when merged, as the surviving title's details with a merged-into line. *Check:* both projects build; existing approval fixtures unchanged; a new fixture pins the merged case.
+4. **Provisional ids shared, approved ids unique** — index filtered to `Approved`, resolver always writes its winner, approving a held id merges via step 2. *Check:* integration tests for approve with and without an approved holder, and for the lost race; re-forwarding two titles with one AniList entry gives both a provisional id, and approving both leaves one title with both sources.
+5. **`DuplicateScorer`**, pure, per *Scoring* above, never producing `Certain`. *Check:* unit tests over the labelled pairs (see *Evaluation*) land in their expected tiers.
+6. **`DetectDuplicates` handler** writing `TitleMatchCandidate` rows. *Check:* `DetectDuplicates` jobs reach `Succeeded`; integration tests: one row per pair, ordered `A < B` the way Postgres orders uuids, re-running is idempotent, pairs with a verdict are skipped, a pending candidate falling below the floor is removed.
+7. **`GET /duplicates?state=`** — candidates with both names, score, tier, evidence. *Check:* in Scalar; returns a known pair; the state filter holds.
+8. **`POST /duplicates/sweep`** — enqueues `DetectDuplicates` for every title. *Check:* returns the count enqueued, that many jobs succeed, a second call while they are pending enqueues none.
 
 ### Entities
 
