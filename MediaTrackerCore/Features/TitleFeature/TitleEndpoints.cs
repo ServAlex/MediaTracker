@@ -6,7 +6,6 @@ using MediaTrackerCore.Infrastructure.BackgroundJobs;
 using MediaTrackerCore.Infrastructure.Matching;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 
 namespace MediaTrackerCore.Features.TitleFeature;
 
@@ -237,35 +236,20 @@ public static class TitleEndpoints
 		return TypedResults.Accepted($"/titles/{id}");
 	}
 
-	// The resolver writes its top candidate as Provisional; approval is a human saying it is
-	// right, which is what lets a matching id be decisive during duplicate detection.
 	private static async Task<Results<Ok<ApproveExternalIdsResultDto>, NotFound, Conflict<string>>> ApproveExternalIdResolution(
 		Guid id,
 		ApproveExternalIdsDto dto,
-		CoreContext context,
-		IBackgroundJobQueue queue,
-		IOptions<ExternalIdOptions> options,
+		ExternalIdApproval approval,
 		CancellationToken ct)
 	{
-		var title = await context
-			.Titles
-			.Include(title => title.ExternalIds)
-			.FirstOrDefaultAsync(t => t.Id == id, ct);
-		if (title is null) return TypedResults.NotFound();
+		var result = await approval.ApproveAsync(id, dto.ApprovedBy, ct);
 
-		// Approving twice is the same as approving once, so a repeated press is not an error.
-		if (title.ExternalIds.State == ResolutionState.Approved) return TypedResults.Ok(new ApproveExternalIdsResultDto(id, null));
-
-		if (title.ExternalIds.State != ResolutionState.Provisional)
-			return TypedResults.Conflict($"Title has no provisional external id to approve (state: {title.ExternalIds.State}).");
-
-		title.ExternalIds.State = ResolutionState.Approved;
-		title.ExternalIds.ApprovedBy = dto.ApprovedBy;
-		await context.SaveChangesAsync(ct);
-
-		if (options.Value.DetectDuplicatesOnApproval)
-			await queue.EnqueueAsync(BackgroundJobKind.DetectDuplicates, id, ct);
-
-		return TypedResults.Ok(new ApproveExternalIdsResultDto(id, null));
+		return result.Outcome switch
+		{
+			ApprovalOutcome.NotFound => TypedResults.NotFound(),
+			ApprovalOutcome.NothingToApprove => TypedResults.Conflict(
+				$"Title has no provisional external id to approve (state: {result.State})."),
+			_ => TypedResults.Ok(new ApproveExternalIdsResultDto(id, result.MergedInto))
+		};
 	}
 }

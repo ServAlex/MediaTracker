@@ -44,6 +44,7 @@ public static class ExternalIdsDiExtensions
             });
 
         services.AddScoped<IExternalIdResolver, ExternalIdResolver>();
+        services.AddScoped<ExternalIdApproval>();
 
         // The slice registers its own handler, so this folder is self-contained and the
         // BackgroundJobs infrastructure never references a feature.
