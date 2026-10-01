@@ -188,6 +188,8 @@ It catches only teams that publish the same name up to punctuation and spacing, 
 
 All-pairs. At a few thousand titles this is millions of short-string comparisons — milliseconds. Blocking keys are an optimization to add when the cost is felt; premature blocking silently loses recall.
 
+`DetectDuplicatesHandler` scores its title against every other and keeps one `TitleMatchCandidate` per pair that clears the floor, ordered by `PairOrder` (uuid byte order, as Postgres compares them). A re-run rewrites the same row; a pending candidate that falls below the floor is removed; a pair with a verdict is skipped, and a candidate already reviewed is left as reviewed. A merged-away title's candidates are deleted with it by the foreign key, so `MatchCandidateState.Stale` is not used.
+
 ### Scoring
 
 Evidence is a **list of facts**, and the score is derived from it. A reviewer needs to see why:
@@ -355,7 +357,7 @@ Merge moved ahead of scoring: once approving a shared id merges, merge is the fi
 3. **Done.** **Approve returns a result** `{ TitleId, MergedInto? }`, always `null` from Core for now; the bot rewrites the details message either as today or, when merged, as the surviving title's details with a merged-into line. *Check:* both projects build; existing approval fixtures unchanged; a new fixture pins the merged case.
 4. **Done.** **Provisional ids shared, approved ids unique** — index filtered to `Approved`, resolver always writes its winner, approving a held id merges via step 2. *Check:* integration tests for approve with and without an approved holder, and for the lost race; re-forwarding two titles with one AniList entry gives both a provisional id, and approving both leaves one title with both sources.
 5. **Done.** **`DuplicateScorer`**, pure, per *Scoring* above, never producing `Certain`. *Check:* unit tests over the labelled pairs (see *Evaluation*) land in their expected tiers.
-6. **`DetectDuplicates` handler** writing `TitleMatchCandidate` rows. *Check:* `DetectDuplicates` jobs reach `Succeeded`; integration tests: one row per pair, ordered `A < B` the way Postgres orders uuids, re-running is idempotent, pairs with a verdict are skipped, a pending candidate falling below the floor is removed.
+6. **Done.** **`DetectDuplicates` handler** writing `TitleMatchCandidate` rows. *Check:* `DetectDuplicates` jobs reach `Succeeded`; integration tests: one row per pair, ordered `A < B` the way Postgres orders uuids, re-running is idempotent, pairs with a verdict are skipped, a pending candidate falling below the floor is removed.
 7. **`GET /duplicates?state=`** — candidates with both names, score, tier, evidence. *Check:* in Scalar; returns a known pair; the state filter holds.
 8. **`POST /duplicates/sweep`** — enqueues `DetectDuplicates` for every title. *Check:* returns the count enqueued, that many jobs succeed, a second call while they are pending enqueues none.
 

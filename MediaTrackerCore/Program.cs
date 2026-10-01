@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using MediaTrackerCore.DB;
 using MediaTrackerCore.Features.DevToolsFeature;
+using MediaTrackerCore.Features.DuplicateDetection;
 using MediaTrackerCore.Features.ExternalIds;
 using MediaTrackerCore.Features.MergeFeature;
 using MediaTrackerCore.Features.TitleFeature;
@@ -34,6 +35,7 @@ builder.Services.AddMergeServices();
 
 builder.Services.AddBackgroundJobs(builder.Configuration.GetSection(BackgroundJobOptions.SectionName));
 builder.Services.AddExternalIds(builder.Configuration.GetSection(ExternalIdOptions.SectionName));
+builder.Services.AddDuplicateDetection();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
