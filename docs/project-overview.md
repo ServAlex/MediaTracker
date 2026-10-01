@@ -36,7 +36,7 @@ This file is the map. Detailed decisions live alongside it:
 
 ### 4. Shared Contracts — `MediaTrackerContracts`
 - Class library referenced by both `Core` and the Telegram Bot.
-- Contains the API DTOs (`TitleDto`, `CreateTitleDto`, `UpdateTitleDto`, `SetTitleStatusDto`, `MergeTitlesDto`, `TitleStatusCountDto`, `TitleSourceDto`, `CreateTitleSourceDto`, `UpdateTitleSourceDto`) and the `TitleStatus` and `ResolutionState` enums — the single source of truth for both sides of the API contract, avoiding duplicated/drifting shapes.
+- Contains the API DTOs (`TitleDto`, `CreateTitleDto`, `UpdateTitleDto`, `SetTitleStatusDto`, `MergeTitlesDto`, `ApproveExternalIdsResultDto`, `TitleStatusCountDto`, `TitleSourceDto`, `CreateTitleSourceDto`, `UpdateTitleSourceDto`) and the `TitleStatus` and `ResolutionState` enums — the single source of truth for both sides of the API contract, avoiding duplicated/drifting shapes.
 - Contains `ICoreApi`, a Refit interface describing every `Core` endpoint; consumed by the bot via `AddRefitGeneratedClient<ICoreApi>()` (Refit's source-generator-based client, no reflection at runtime).
 - References the `Refit` package (needed for the Refit attributes on `ICoreApi`); mapping code (Mapperly mappers) stays in `Core`, not here — this project only describes shapes, not behavior.
 
@@ -223,7 +223,7 @@ Built with .NET Minimal APIs (route groups, static classes, static handler metho
 | `PUT` | `/titles/{id}` | update a title |
 | `DELETE` | `/titles/{id}` | delete a title |
 | `POST` | `/titles/{id}/status` | set a title's status only, via `SetTitleStatusDto { Status }`; dedicated action endpoint for a frequent single-field change, same pattern as `TitleSources` promote |
-| `POST` | `/titles/{id}/approve-external-id-resolution` | confirm the resolver's provisional match, via `ApproveExternalIdsDto { ApprovedBy }`. Idempotent when already approved; conflicts when there is no provisional match to confirm. A real approval enqueues `DetectDuplicates` for the title unless `ExternalIds:DetectDuplicatesOnApproval` is off |
+| `POST` | `/titles/{id}/approve-external-id-resolution` | confirm the resolver's provisional match, via `ApproveExternalIdsDto { ApprovedBy }`. Returns `ApproveExternalIdsResultDto { TitleId, MergedInto }`; `MergedInto` names the surviving title when the approval merged this one away (see `duplicate-detection.md`, *Resolution state*). Idempotent when already approved; conflicts when there is no provisional match to confirm. A real approval enqueues `DetectDuplicates` for the title unless `ExternalIds:DetectDuplicatesOnApproval` is off |
 | `POST` | `/titles/{id}/merge-into/{targetId}` | merge title `id` into `targetId`, via `MergeTitlesDto { MergedBy }`: sources move, names/tags/links are kept, a `TitleMergeRecord` is written, `id` is deleted, and `DetectDuplicates` is queued for the winner. Returns the winner. 400 when the ids are equal, 404 when either is missing |
 | `GET` | `/titles/status-counts` | returns `TitleStatusCountDto { Status, Count }` for every `TitleStatus` value (zero-filled for statuses with no titles) |
 

@@ -84,8 +84,11 @@
       "requestBody": {
         "approvedBy": "telegram:100000001"
       },
-      "statusCode": 204,
-      "responseBody": null
+      "statusCode": 200,
+      "responseBody": {
+        "titleId": "084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+        "mergedInto": null
+      }
     },
     {
       "method": "GET",

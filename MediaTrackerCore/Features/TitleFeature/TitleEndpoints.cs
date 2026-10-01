@@ -239,7 +239,7 @@ public static class TitleEndpoints
 
 	// The resolver writes its top candidate as Provisional; approval is a human saying it is
 	// right, which is what lets a matching id be decisive during duplicate detection.
-	private static async Task<Results<NoContent, NotFound, Conflict<string>>> ApproveExternalIdResolution(
+	private static async Task<Results<Ok<ApproveExternalIdsResultDto>, NotFound, Conflict<string>>> ApproveExternalIdResolution(
 		Guid id,
 		ApproveExternalIdsDto dto,
 		CoreContext context,
@@ -254,7 +254,7 @@ public static class TitleEndpoints
 		if (title is null) return TypedResults.NotFound();
 
 		// Approving twice is the same as approving once, so a repeated press is not an error.
-		if (title.ExternalIds.State == ResolutionState.Approved) return TypedResults.NoContent();
+		if (title.ExternalIds.State == ResolutionState.Approved) return TypedResults.Ok(new ApproveExternalIdsResultDto(id, null));
 
 		if (title.ExternalIds.State != ResolutionState.Provisional)
 			return TypedResults.Conflict($"Title has no provisional external id to approve (state: {title.ExternalIds.State}).");
@@ -266,6 +266,6 @@ public static class TitleEndpoints
 		if (options.Value.DetectDuplicatesOnApproval)
 			await queue.EnqueueAsync(BackgroundJobKind.DetectDuplicates, id, ct);
 
-		return TypedResults.NoContent();
+		return TypedResults.Ok(new ApproveExternalIdsResultDto(id, null));
 	}
 }
