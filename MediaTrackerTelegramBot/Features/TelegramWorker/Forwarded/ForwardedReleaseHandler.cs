@@ -68,20 +68,21 @@ public sealed class ForwardedReleaseHandler(
 			model.Tags,
 			text);
 
-		var matches = await SameReleaseAsync(parsed?.Names.Count > 0 ? parsed.Names : [model.Title], source.ParsedSeason);
+		var matches = await api.FindSameRelease(parsed?.Names.Count > 0 ? parsed.Names : [model.Title], source.ParsedSeason);
 
 		if (matches.Count > 1)
 		{
 			await botClient.SendMessage(
 				message.Chat.Id,
-				$"matches several titles, not registered:\n{string.Join("\n", matches.Select(m => m.Title.Name))}",
+				$"matches several titles, not registered:\n{string.Join("\n", matches.Select(m => m.Name))}",
 				cancellationToken: ct);
 			return;
 		}
 
 		Guid titleId;
-		if (matches is [var (existing, sources)])
+		if (matches is [var existing])
 		{
+			var sources = await api.GetSourcesForTitle(existing.Id);
 			if (sources.Any(s => s.ChannelId == model.ChannelId))
 			{
 				await botClient.SendMessage(message.Chat.Id, "title already exists", cancellationToken: ct);
@@ -101,33 +102,6 @@ public sealed class ForwardedReleaseHandler(
 
 		var title = await api.GetTitle(titleId);
 		await titleMessages.SendAsync(botClient, message.Chat.Id, title, ct);
-	}
-
-	/// <summary>
-	/// Titles that already carry one of these names and the same season. Coarse: an exact name
-	/// match only, so differently translated names still end up as separate titles.
-	/// </summary>
-	private async Task<List<(TitleDto Title, List<TitleSourceDto> Sources)>> SameReleaseAsync(
-		IReadOnlyList<string> names,
-		int season)
-	{
-		var candidates = new Dictionary<Guid, TitleDto>();
-		foreach (var name in names)
-		foreach (var title in await api.GetTitles(query: name))
-			if (title.AggregatedNames.Contains(name, StringComparer.OrdinalIgnoreCase))
-				candidates.TryAdd(title.Id, title);
-
-		var matches = new List<(TitleDto, List<TitleSourceDto>)>();
-		foreach (var title in candidates.Values)
-		{
-			var sources = await api.GetSourcesForTitle(title.Id);
-
-			// Names never carry a season, so a sequel shares its names with the first season.
-			if (sources.Select(s => s.ParsedSeason).DefaultIfEmpty(1).Max() == season)
-				matches.Add((title, sources));
-		}
-
-		return matches;
 	}
 
 	private async Task ReportAsync(

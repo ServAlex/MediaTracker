@@ -145,37 +145,7 @@
   "coreCalls": [
     {
       "method": "GET",
-      "path": "/titles?query=%D0%9D%D0%B5%D0%B2%D0%BB%D0%BE%D0%B2%D0%B8%D0%BC%D0%B8%D0%B9%20%D1%81%D0%B0%D0%BC%D1%83%D1%80%D0%B0%D0%B9",
-      "requestBody": null,
-      "statusCode": 200,
-      "responseBody": [
-        {
-          "id": "80b28c1c-f2df-4620-a51e-af6daf6268ae",
-          "name": "Невловимий самурай, 2 сезон",
-          "status": "ToWatch",
-          "alternativeNames": [
-            "Nige Jouzu no Wakagimi 2nd Season",
-            "The Elusive Samurai Season 2"
-          ],
-          "aggregatedNames": [
-            "Nige Jouzu no Wakagimi 2nd Season",
-            "The Elusive Samurai Season 2",
-            "Невловимий самурай",
-            "Nige Jouzu no Wakagimi"
-          ],
-          "tags": [
-            "#Невловимий_самурай"
-          ],
-          "externalLinks": [],
-          "airingStartDate": null,
-          "mainSourceName": "CK | Аніме | Відео",
-          "mainSourceLink": "https://t.me/ck_video_anime/6184"
-        }
-      ]
-    },
-    {
-      "method": "GET",
-      "path": "/titles?query=Nige%20Jouzu%20no%20Wakagimi",
+      "path": "/titles/same-release?names=%D0%9D%D0%B5%D0%B2%D0%BB%D0%BE%D0%B2%D0%B8%D0%BC%D0%B8%D0%B9%20%D1%81%D0%B0%D0%BC%D1%83%D1%80%D0%B0%D0%B9&names=Nige%20Jouzu%20no%20Wakagimi&season=2",
       "requestBody": null,
       "statusCode": 200,
       "responseBody": [

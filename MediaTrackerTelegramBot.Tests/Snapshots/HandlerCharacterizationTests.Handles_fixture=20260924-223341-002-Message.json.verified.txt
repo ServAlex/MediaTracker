@@ -10,11 +10,7 @@
   ],
   "coreCalls": [
     {
-      "call": "GET /titles?query=%D0%9D%D0%B5%D0%B2%D0%BB%D0%BE%D0%B2%D0%B8%D0%BC%D0%B8%D0%B9%20%D1%81%D0%B0%D0%BC%D1%83%D1%80%D0%B0%D0%B9",
-      "body": null
-    },
-    {
-      "call": "GET /titles?query=Nige%20Jouzu%20no%20Wakagimi",
+      "call": "GET /titles/same-release?names=%D0%9D%D0%B5%D0%B2%D0%BB%D0%BE%D0%B2%D0%B8%D0%BC%D0%B8%D0%B9%20%D1%81%D0%B0%D0%BC%D1%83%D1%80%D0%B0%D0%B9\u0026names=Nige%20Jouzu%20no%20Wakagimi\u0026season=2",
       "body": null
     },
     {

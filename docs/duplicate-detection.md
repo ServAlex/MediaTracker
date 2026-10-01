@@ -180,9 +180,9 @@ AniList's own search tolerates fuzziness poorly on long strings — `Futsutsuka 
 
 ### Ingest-time check
 
-A coarse pre-check in the bot, not part of the pipeline. Before registering a forward, it searches each parsed name and treats a title as the same release when one of its `AggregatedNames` equals that name (case-insensitive) **and** its highest source `ParsedSeason` equals the parsed season — names carry no season, so without that a sequel's post would join the first season. One match gets the post as a new source (or "title already exists" if that channel is already a source); several are reported and nothing is registered; none creates a title.
+A coarse pre-check, not part of the pipeline. Before registering a forward, the bot asks `GET /titles/same-release` with the parsed names and season. Core treats a title as the same release when one of its `AggregatedNames` equals a parsed name after `NameNormalizer.NormalizeCompact` — so `Mairimashita! Iruma-kun` meets `Mairimashita Iruma kun`, and `Dai Dai Dai Daisuki` meets `Daidaidaisuki` — **and** its highest source `ParsedSeason` equals the parsed season — names carry no season, so without that a sequel's post would join the first season. One match gets the post as a new source (or "title already exists" if that channel is already a source); several are reported and nothing is registered; none creates a title.
 
-It catches only teams that publish an identical name, typically the romaji one. Differently translated names still become separate titles for the pipeline below to find.
+It catches only teams that publish the same name up to punctuation and spacing, typically the romaji one. Differently translated names still become separate titles for the pipeline below to find.
 
 ### Candidate generation
 

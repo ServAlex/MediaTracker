@@ -211,6 +211,7 @@ Built with .NET Minimal APIs (route groups, static classes, static handler metho
 |---|---|---|
 | `GET` | `/titles?query=&status=` | list titles; both params optional. `query` matches (case-insensitive, substring) against title name, alternative names, any source's names, title tags, or any source's tags. `status` filters by exact `TitleStatus`. Combined filters are AND'd. |
 | `GET` | `/titles/{id}` | get one title |
+| `GET` | `/titles/same-release?names=&names=&season=` | titles a forwarded release already belongs to: a name equal after normalization, and the same highest source season. The bot's ingest-time check |
 | `POST` | `/titles` | create a title, optionally with its first sources nested. The first source is primary. Enqueues external-ID resolution after commit — nesting exists so the job cannot read a title that has no sources yet |
 | `PUT` | `/titles/{id}` | update a title |
 | `DELETE` | `/titles/{id}` | delete a title |

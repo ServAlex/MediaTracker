@@ -3,6 +3,7 @@ using MediaTrackerCore.DB;
 using MediaTrackerCore.DB.Entities;
 using MediaTrackerCore.Features.ExternalIds;
 using MediaTrackerCore.Infrastructure.BackgroundJobs;
+using MediaTrackerCore.Infrastructure.Matching;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -18,6 +19,7 @@ public static class TitleEndpoints
 		group.MapPost("/", Create);
 		group.MapPut("/{id:guid}", Update);
 		group.MapGet("/status-counts", GetStatusCounts);
+		group.MapGet("/same-release", FindSameRelease);
 		group.MapPost("/{id:guid}/status", SetStatus);
 		group.MapDelete("/{id:guid}", Delete);
 		group.MapPost("/{id:guid}/retry-external-id-resolution", RetryExternalIdResolution);
@@ -92,6 +94,44 @@ public static class TitleEndpoints
 		};
 		
 		return TypedResults.Ok(dto);
+	}
+
+	/// <summary>
+	/// Titles a forwarded release already belongs to: one of its names on the title after
+	/// normalization, and the same season. Coarse — differently translated names do not meet here.
+	/// </summary>
+	private static async Task<Ok<List<TitleDto>>> FindSameRelease(
+		string[] names,
+		int season,
+		CoreContext db,
+		TitleMapper mapper,
+		CancellationToken ct)
+	{
+		var wanted = names
+			.Select(NameNormalizer.NormalizeCompact)
+			.Where(n => n.Length > 0)
+			.ToHashSet();
+
+		// In memory: normalization cannot run in SQL, and the whole table is small.
+		var titles = await db.Titles
+			.AsNoTracking()
+			.Include(t => t.Sources)
+			.ToListAsync(ct);
+
+		return TypedResults.Ok(titles
+			.Where(t => t.AggregatedNames.Any(n => wanted.Contains(NameNormalizer.NormalizeCompact(n))))
+			// Names never carry a season, so a sequel shares its names with the first season.
+			.Where(t => t.Sources.Select(s => s.ParsedSeason).DefaultIfEmpty(1).Max() == season)
+			.Select(t =>
+			{
+				var primary = t.Sources.FirstOrDefault(s => s.IsPrimary);
+				return mapper.ToDto(t) with
+				{
+					MainSourceName = primary?.ReleaserName,
+					MainSourceLink = primary?.Link
+				};
+			})
+			.ToList());
 	}
 
 	private static async Task<Created<TitleDto>> Create(

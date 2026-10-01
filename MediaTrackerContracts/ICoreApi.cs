@@ -19,6 +19,9 @@ public interface ICoreApi
 	[Put("/titles/{id}")]
 	Task UpdateTitle(Guid id, [Body] UpdateTitleDto dto);
 	
+	[Get("/titles/same-release")]
+	Task<List<TitleDto>> FindSameRelease([Query(CollectionFormat.Multi)] IEnumerable<string> names, int season);
+
 	[Get("/titles/status-counts")]
 	Task<List<TitleStatusCountDto>> GetTitleStatusCounts();
 	
