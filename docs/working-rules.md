@@ -73,7 +73,7 @@ A starting point, not a template to paste unread.
 | Step type | Usual criteria |
 |---|---|
 | Entities / migration | Builds; migration generated; applies on container start; listed in `/dev/migrations`; existing rows survive |
-| API endpoint | Appears in Scalar; happy path returns the expected shape; the one interesting failure case returns the intended status; existing endpoints unchanged |
+| API endpoint | Integration test in `MediaTrackerCore.Tests`: happy path returns the expected shape; the one interesting failure case returns the intended status; existing endpoints unchanged |
 | Contracts change | Both `Core` and the bot build against the shared library; the Refit client still compiles |
 | Bot handler | Reachable end-to-end in a real chat; callback data round-trips through `ReplyDataCodec`, including the overflow path |
 | Background job | Enqueues; claimed exactly once; retries with backoff; parks as `Failed` after `MaxAttempts`; duplicate enqueue is rejected by the partial index |

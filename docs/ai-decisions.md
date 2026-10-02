@@ -29,26 +29,7 @@ Prompts, JSON schema, model slug, retry policy, and post-validation all live ins
 
 ### Internal layout
 
-One folder per operation, so operation #2 doesn't require a framework:
-
-```
-MediaTracker.Ai/
-  ServiceCollectionExtensions.cs      // AddAiModule()
-  AiModuleOptions.cs
-  Infrastructure/
-    AiModuleKeys.cs                   // keyed-service keys
-    OpenRouterHeaderPolicy.cs         // HTTP-Referer / X-Title
-    PromptLoader.cs                   // embedded-resource reader, cached
-    RequestThrottle.cs                // shared per-minute gate
-  Prompts/
-    ReleaseParsing.md                 // embedded resource
-  ReleaseParsing/
-    IReleaseParser.cs                 // the only public surface callers touch
-    ParsedRelease.cs                  // result + structured-output target
-    LlmReleaseParser.cs
-    TagExtractor.cs                   // deterministic, pre-LLM
-    ParsedReleaseValidator.cs         // deterministic, post-LLM
-```
+One folder per operation, so operation #2 doesn't require a framework. `ReleaseParsing/` holds the operation: `IReleaseParser` (the only surface callers touch), the result type, the LLM-backed parser and the deterministic stages either side of the model (`TagExtractor` before, `ParsedReleaseValidator` after). `Infrastructure/` holds what any operation shares — the OpenRouter HTTP policies, the per-minute throttle, the prompt loader. Prompts live in `Prompts/`; registration is `AiModuleDiExtensions.AddAiModule()`.
 
 **Prompts are embedded resources, not content files.** Consumers need no MSBuild plumbing and a
 prompt can never go missing at runtime; the cost is that editing one requires a rebuild, which is
@@ -253,6 +234,5 @@ A tests/eval project for `MediaTracker.Ai` itself is deferred. `InternalsVisible
 
 - Tests and an in-solution evaluation routine for `MediaTracker.Ai`.
 - Whether `Core` will consume `MediaTracker.Ai` directly or via the bot.
-- Whether parsed output feeds `Title` creation automatically or goes through a bot confirmation step first.
 - Cost/rate-limit ceiling before moving off `:free` slugs; a paid slug would also let `RequireStructuredOutputProvider` be turned on.
 - Whether to expose validator repairs to callers (currently `Debug` logs only) if the bot ever needs to flag low-confidence parses to the user.

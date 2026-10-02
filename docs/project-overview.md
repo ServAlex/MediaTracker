@@ -12,7 +12,7 @@ This file is the map. Detailed decisions live alongside it:
 | `ai-decisions.md` | The `MediaTracker.Ai` module — LLM client choice, structured output, model selection, release-parsing rules and the deterministic pre/post-processing pipeline |
 | `working-rules.md` | How multi-step work is planned — steps, acceptance criteria, ordering, and keeping the solution runnable at every step |
 | `practices.md` | How the work is done — commit discipline, the snapshot workflow, what adding a command or button takes, the constraints Telegram imposes and the measurements behind several decisions |
-| `duplicate-detection.md` | External-ID resolution (AniList + arm-server), the three season fields, duplicate scoring and tiers, merge semantics, raw-post retention, notifications and background jobs |
+| `duplicate-detection.md` | External-ID resolution (AniList + arm-server), the three season fields, duplicate scoring and tiers, merge semantics, post-text retention, review in Telegram, notifications and background jobs |
 
 ## Components
 
@@ -36,7 +36,7 @@ This file is the map. Detailed decisions live alongside it:
 
 ### 4. Shared Contracts — `MediaTrackerContracts`
 - Class library referenced by both `Core` and the Telegram Bot.
-- Contains the API DTOs (`TitleDto`, `CreateTitleDto`, `UpdateTitleDto`, `SetTitleStatusDto`, `MergeTitlesDto`, `ApproveExternalIdsResultDto`, `TitleStatusCountDto`, `TitleSourceDto`, `CreateTitleSourceDto`, `UpdateTitleSourceDto`) the duplicate-review shapes (`DuplicateCandidateDto`, `TitleRefDto`, `MatchEvidenceDto`, `SweepResultDto`, `MergeCandidateDto`, `NotDuplicateDto`, `VerdictDto`), the notification shapes (`NotificationDto`, `NotificationCountDto`), and the `TitleStatus`, `ResolutionState`, `MatchTier`, `MatchCandidateState` and `NotificationKind` enums — the single source of truth for both sides of the API contract, avoiding duplicated/drifting shapes.
+- Contains the API DTOs and the enums they carry, one folder per area (`Titles`, `TitleSources`, `Duplicates`, `Notifications`) — the single source of truth for both sides of the API contract, avoiding duplicated/drifting shapes.
 - Contains `ICoreApi`, a Refit interface describing every `Core` endpoint; consumed by the bot via `AddRefitGeneratedClient<ICoreApi>()` (Refit's source-generator-based client, no reflection at runtime).
 - References the `Refit` package (needed for the Refit attributes on `ICoreApi`); mapping code (Mapperly mappers) stays in `Core`, not here — this project only describes shapes, not behavior.
 
@@ -68,7 +68,7 @@ public class Title
 {
 	public Guid Id { get; set; }
 	public required string Name { get; set; }              // display name; seeded at creation, editable
-	public List<string> AlternativeNames { get; set; } = []; // AniList names + rescued Names; APPEND-ONLY
+	public List<string> AlternativeNames { get; set; } = []; // AniList names + merged-away titles' names; APPEND-ONLY
 	[NotMapped] public List<string> AggregatedNames => ...;  // AlternativeNames ∪ every source's Names
 	public TitleStatus Status { get; set; }
 	public List<string> Tags { get; set; } = [];      // USER-CURATED, never derived from sources
@@ -80,14 +80,13 @@ public class Title
 	public int? AiringYear { get; set; }
 	public int? SequelDepth { get; set; }
 	public DateTime? AiringStartDate { get; set; }
-	public DateTime CreatedAt { get; set; }
+	public DateTime CreatedAt { get; set; }               // set on create; titles before 2026-10-02 have none
 }
 ```
 
 - `Name` is the **only** field storing a season marker in text (`"Пихкиця, 2 сезон"`), composed at creation and editable afterwards.
-- `AlternativeNames` keeps its column but changes meaning: it now holds AniList names plus `Name`s rescued during a merge. Machine writers **append, never replace** — a re-resolve must not discard user-entered or rescued names.
-- `AggregatedNames` is new and **not stored**: the union of `AlternativeNames` and every `TitleSource.Names`, computed by a `[NotMapped]` property on `Title`. It is both the display list and the matching corpus, and it is what makes a merge mostly just relinking sources.
-- `RelatedTitles` was dropped in favour of `Tags` for franchise grouping.
+- `AlternativeNames` holds AniList names plus the names of titles merged into this one. Machine writers **append, never replace** — a re-resolve must not discard user-entered or merged names.
+- `AggregatedNames` is **not stored**: the union of `AlternativeNames` and every `TitleSource.Names`, computed by a `[NotMapped]` property on `Title`. It is both the display list and the matching corpus, and it is what makes a merge mostly just relinking sources.
 
 ### Entity: `TitleSource`
 ```csharp
@@ -135,12 +134,13 @@ public enum TitleStatus
 Titles arriving from different release teams may share no characters (`Пихкиця` and `Кішка-куряга` are two Ukrainian translations of one series), so detection rests on external IDs and structured evidence rather than string similarity. Every merge is proposed and manually approved.
 
 - **AniList GraphQL** resolves names to IDs; **arm-server** (Fribb's anime-lists, self-hosted via Docker) supplies MAL and AniDB IDs by local join. AniDB's own API is never called — its rate limits make it unusable as a resolver.
-- Resolution is **provisional** until approved, and that state is scoring evidence: matching IDs are decisive only when both sides are approved.
+- Resolution is **provisional** until approved. Many titles may hold one id provisionally — strong evidence, still reviewed — but only one may hold it approved.
 - Three separate season fields: `AiringSeason`/`AiringYear` (display), `SequelDepth` (matching), `TitleSource.ParsedSeason` (matching, seeds the display name). `ParsedSeason == 1` means *unspecified* and is scored as near-neutral.
 - Detection produces a **score plus an evidence list**, banded into tiers, and every proposed merge is reviewed. The one automatic merge is approving an AniList id another title already has approved: an id can be held provisionally by many titles but approved by one.
 - Original post text is retained as `TitleSource.PostText`, so a bad merge is recoverable by reprocessing rather than by re-forwarding messages by hand.
+- Review happens in the bot: `/duplicates [text]` steps through pending pairs, one message at a time, with merge either way and "not a duplicate"; title details links to that title's pairs and verdicts.
 
-Full rationale, scoring weights and phase plan: **`duplicate-detection.md`**.
+Full rationale, scoring weights and the review flow: **`duplicate-detection.md`**.
 
 ## Telegram update handling
 
@@ -184,7 +184,8 @@ files land in `./captures`. `tools/scrub_captures.py` remaps real ids before fix
 
 On replay, Core is faked *below* Refit via `ConfigurePrimaryHttpMessageHandler`, so the real
 `ICoreApi` and the DTO contract stay under test; the bot DB is a real Postgres container running the
-real migrations. The snapshot holds the outbound calls, the Core call sequence, the resulting DB rows
+real migrations, and services come from the bot's own `AddTelegramWorkerFeature`, so a new one cannot
+be missing from the tests. The snapshot holds the outbound calls, the Core call sequence, the resulting DB rows
 and any exception. Values that cannot repeat — the `CallbackDataCache` Guid and expiry the handler
 writes when a payload overflows Telegram's 64-byte `callback_data` limit — are replaced with
 placeholders; everything else is compared verbatim.
@@ -200,12 +201,12 @@ background job processor is switched off there (`BackgroundJobs:Enabled=false`),
 exactly what was enqueued and nothing reaches AniList. `Data/` holds titles exported from a real
 database by `tools/export_core_titles.py`, the raw material for labelled matching cases.
 
-Four fixtures are hand-built from recorded ones, for states the bot cannot easily be driven into: an
-expired callback button, the parser returning `null`, the parser returning no names (which throws),
-and a title with no primary source.
+Fixtures named `synthesized-*` are hand-built from recorded ones: states the bot cannot easily be
+driven into (an expired button, the parser returning nothing), and features added since the last
+capture session, whose Core answers are written rather than recorded.
 
 ## Open Items
-This document reflects only what has been explicitly defined so far. Areas not yet covered (e.g. authentication, bot command set, frontend structure, CI/CD, k8s manifests, wiring `ParsedRelease` into `Title`/`TitleSource` creation) are to be filled in as decisions are made.
+This document reflects only what has been explicitly defined so far. Not yet covered: authentication, frontend structure, CI/CD, k8s manifests.
 
 ## API
 
@@ -222,6 +223,7 @@ Built with .NET Minimal APIs (route groups, static classes, static handler metho
 | `PUT` | `/titles/{id}` | update a title |
 | `DELETE` | `/titles/{id}` | delete a title |
 | `POST` | `/titles/{id}/status` | set a title's status only, via `SetTitleStatusDto { Status }`; dedicated action endpoint for a frequent single-field change, same pattern as `TitleSources` promote |
+| `POST` | `/titles/{id}/retry-external-id-resolution` | queue external-ID resolution again, e.g. for a title stuck at `NoMatch`. 202; 409 when the id is already approved; 404 for an unknown title |
 | `POST` | `/titles/{id}/approve-external-id-resolution` | confirm the resolver's provisional match, via `ApproveExternalIdsDto { ApprovedBy }`. Returns `ApproveExternalIdsResultDto { TitleId, MergedInto }`; `MergedInto` names the surviving title when the approval merged this one away (see `duplicate-detection.md`, *Resolution state*). Idempotent when already approved; conflicts when there is no provisional match to confirm. A real approval enqueues `DetectDuplicates` for the title unless `ExternalIds:DetectDuplicatesOnApproval` is off |
 | `POST` | `/titles/{id}/merge-into/{targetId}` | merge title `id` into `targetId`, via `MergeTitlesDto { MergedBy }`: sources move, names/tags/links are kept, a `TitleMergeRecord` is written, `id` is deleted, and `DetectDuplicates` is queued for the winner. Returns the winner. 400 when the ids are equal, 404 when either is missing |
 | `GET` | `/titles/status-counts` | returns `TitleStatusCountDto { Status, Count }` for every `TitleStatus` value (zero-filled for statuses with no titles) |

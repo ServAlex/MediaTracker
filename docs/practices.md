@@ -131,8 +131,9 @@ factor in a design. The last means readiness is waited for by polling the log, n
 and that `.dockerignore` earns its keep: the test project and docs sit in the build context but
 in neither image, and left in they cost a full rebuild every time a snapshot changed.
 
-## Open questions
+## `CallbackDataCache` stays
 
-- **`CallbackDataCache` is unused in practice.** Nothing overflows into it now. It is kept for
-  payloads not yet invented; if none appear, the table, the sweeper and the `r:` decode branch
-  can go.
+Ids never overflow it: a button that needs two of them writes each in 22 characters (`ShortId`)
+instead of 32 hex. What still overflows is free text — a long `/search` or `/duplicates` filter,
+carried by every page and action button of that message — so the table, its sweeper and the `r:`
+decode branch stay, and such buttons expire after two days.

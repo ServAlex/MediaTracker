@@ -6,12 +6,7 @@ Companion to `project-overview.md` and `ai-decisions.md`. Covers external-ID enr
 
 The same series arrives from several release teams under names that may share no characters. `Пихкиця` and `Кішка-куряга` are two Ukrainian fan translations of one show. Detection must therefore rest on evidence other than string similarity, and because no evidence is conclusive, every merge is **proposed** and manually approved.
 
-Two entry points, one mechanism:
-
-1. A title is created with a source → resolution and detection run in the background.
-2. The user triggers a sweep over the whole database.
-
-Both enqueue the same jobs. There is no separate "batch" implementation.
+Detection runs in the background whenever what a title matches on changes (see *Background jobs*), and on demand over the whole database (`POST /duplicates/sweep`). Both queue the same job; there is no separate batch implementation.
 
 ---
 
@@ -43,13 +38,11 @@ Resolution therefore costs **one AniList query**; every other ID is a local look
 
 The top-scoring AniList candidate is written immediately with `ResolutionState = Provisional`; the full candidate set is retained. An unresolved title contributes nothing to detection, whereas a wrong-but-flagged ID is visible and recoverable.
 
-`ResolutionState` is **load-bearing evidence**, not metadata. Matching ID is decisive only when *both* sides are `Approved`. If either is provisional, the same ID is strong evidence that still goes to review — otherwise two titles resolved to the same wrong entry would auto-merge silently, which is the one failure that is expensive to undo.
+`ResolutionState` is **load-bearing evidence**, not metadata. A shared provisional id is strong evidence that still goes to review — otherwise two titles resolved to the same wrong entry would merge silently, which is the one failure that is expensive to undo.
 
 **Decision: an AniList id may be held by any number of titles provisionally, but approved by only one.** The partial unique index covers `AniListId` only where `State = 'Approved'`. The resolver therefore always writes its winner, even when another title already holds that id, so both titles show the entry and detection sees the shared id as evidence.
 
 **Approving an id that another title already has approved merges into that title.** Two approved holders of one id are by definition the same title — one AniList entry is one title here, per season like the entries themselves — so the approval is the confirmation, and the index guarantees the state never persists unmerged. The title approved first wins; the approve response says which title survived. A concurrent approval that loses the race on the index is retried as a merge, not surfaced as an error.
-
-This replaces the earlier rule that a second title backed off to `NoMatch` when its winner was taken: that made the shared id — the strongest evidence there is — invisible to both the user and detection.
 
 Approving a provisional ID re-enqueues duplicate detection for that title. Behind `ExternalIds:DetectDuplicatesOnApproval` (on by default), until the cost is measured in practice.
 
@@ -123,18 +116,16 @@ Four fields, each with one job:
 | Field | Stored? | Contents |
 |---|---|---|
 | `Title.Name` | yes | Display name. Seeded at creation from the first source name; user-editable |
-| `Title.AlternativeNames` | yes | Names from the external source (AniList), plus edited `Name`s rescued during merge |
+| `Title.AlternativeNames` | yes | Names from the external source (AniList), plus every merged-away title's names |
 | `TitleSource.Names` | yes | Priority-ordered names as parsed from that source's post |
 | `AggregatedNames` | **no — computed** | Union of `Title.AlternativeNames` and every `TitleSource.Names`. The matching corpus and the display list |
 | `Title.Tags` | yes | **User-curated.** Franchise grouping. Never derived |
-
-Keeping the existing `Name` and `AlternativeNames` names makes this an additive change: no column renames, no DTO breakage. Only what *writes* to `AlternativeNames` changes.
 
 **`AlternativeNames` is append-only from machine writers.** External-ID resolution adds AniList names to it and must never replace the list, or a re-resolve discards user-entered names and names rescued during a merge. `PUT /titles/{id}` needs the same care — a wholesale overwrite from the frontend would drop machine-added entries.
 
 `AggregatedNames` is a `[NotMapped]` property on the `Title` entity, so the resolver's search corpus and `TitleDto` (mapped by name) share one definition. It is only complete when `Sources` is loaded unfiltered. If the user never edits `Name`, that name also appears in the union via its source — accepted, not worth de-duplicating.
 
-**`Title.Tags` stays curated.** Tags were introduced to replace `RelatedTitles` for franchise grouping and are user-authored. Recomputing them from sources would wipe that on every import. Source tags remain on `TitleSource.Tags` — Core's title search already queries both separately.
+**`Title.Tags` stays curated.** They are user-authored franchise grouping; recomputing them from sources would wipe that on every import. Source tags remain on `TitleSource.Tags` — Core's title search already queries both separately.
 
 ### Display name
 
@@ -158,13 +149,9 @@ Titles registered before `PostText` existed have none.
 
 Secondary benefit: every imported post becomes a candidate case for the parser eval set, which currently holds 16 hand-copied examples.
 
-### What a catastrophic merge costs
+### What a bad merge costs
 
-This supersedes the earlier recovery plan (delete everything, manually re-forward messages from private groups). With raw posts retained, recovery is a reprocess over data already held — no forwarding, no manual navigation.
-
-Unrecoverable on a bad merge: **`Status`, an edited `Name`, and user-defined `Tags`.** Everything else re-derives. This is accepted, and it lowers the risk calculus on merges generally.
-
-`Name` gets one specific protection: on merge, if the loser's `Name` is not already in the union, it is appended to the winner's `AlternativeNames`. An unedited `Name` survives anyway via its source's names; an edited one exists nowhere else.
+Sources survive a merge intact, each with its post text, so a wrongly merged title can be rebuilt by moving its sources back and re-deriving from them — no re-forwarding. What only the loser held — its `Status`, `Name`, curated `Tags`, external ids and their approval, and which sources were its — is in the `TitleMergeRecord` snapshot. Undoing a merge is not built; the snapshot is what it would read.
 
 ---
 
@@ -239,7 +226,7 @@ Detection never produces `Certain`: two approved matching ids cannot coexist, be
 
 `TitleMatchVerdict(TitleAId, TitleBId, Verdict, ScoreAtDecision, DecidedAt)`, ordered by ID so `(A,B)` and `(B,A)` cannot both exist.
 
-`NotDuplicate` suppresses the pair permanently. Without this the sweep re-surfaces every rejected pair on every run and the queue becomes noise. `ScoreAtDecision` is kept so that if the scorer later becomes far more confident about a rejected pair, it can be re-asked deliberately.
+`NotDuplicate` is **final**: new sources and edits never re-open the pair, or every sweep would re-surface every rejected pair and the queue would become noise. The one way back is a person invalidating the verdict as a mistake, which deletes it and re-runs detection for both titles.
 
 ### Merge
 
@@ -255,7 +242,7 @@ Sources stay separate and relink to the surviving title:
 7. Loser deleted, last. If the winner takes the loser's approved id, the loser first gives up its approval, since only one title may hold an id approved; the snapshot still records it as approved.
 8. `DetectDuplicates` enqueued for the winner — its names changed.
 
-Two entry points: approving an id another title already has approved (automatic, see *Resolution state*), and `POST /titles/{id}/merge-into/{targetId}`, which review will use.
+Entry points: approving an id another title already has approved (automatic, see *Resolution state*), the review buttons in the bot (`POST /duplicates/{id}/merge`), and `POST /titles/{id}/merge-into/{targetId}`.
 
 The whole sequence runs in one transaction; step 8 runs after the commit, because the job queue saves through the same context and a swallowed duplicate-enqueue would abort the transaction. The winner keeps whichever source was already its primary.
 
@@ -277,9 +264,21 @@ Not built yet: the bot polling for undelivered notifications (`DeliveredToTelegr
 
 **Threshold rule (planned):** below *N* detected duplicates the Telegram message carries the details. At or above *N* it carries only "detected N duplicates" plus a reply-keyboard button into the review flow, so a large sweep doesn't flood the chat.
 
-### Review UI
+---
 
-**Telegram first.** Bulk review over a reply keyboard is awkward, and the fix is workflow design (one-at-a-time, or paginated) rather than a different surface. Web review comes later.
+## Review in Telegram
+
+Telegram first; web review comes later.
+
+**Candidates.** `/duplicates [text]` sends one message describing one pending pair — both titles, ordered alphabetically and numbered 1 and 2, the tier and score, the evidence lines. Buttons: `Merge 1 ← 2`, `Merge 1 → 2` (the arrow points at the survivor); `Not a duplicate`; `First title details`, `Second title details`; and `|<`, `<`, `i/n`, `>`, `>|` to step through the list. The optional text narrows the list to pairs where either title matches it, as `/search` matches. Title details offers `Review duplicate candidates (n)`, the same message narrowed to that title, when n > 0.
+
+**Verdicts.** Title details offers `Not-duplicate verdicts (n)` when n > 0: the same kind of message stepping through that title's verdicts, with the details buttons and one action, `Invalidate verdict`. There is deliberately no merge there.
+
+**After an action** the message reloads at the same position with the count updated; which pair now sits there does not matter. An action button carries the id of the pair (or verdict) it was drawn for, never just a position, so it acts on what the user is looking at — a pair already resolved elsewhere answers 404 and the message just reloads. An empty list says so and drops its buttons.
+
+**Button data.** Action buttons carry an item id, the position and the list's filter (a title id or the search text); a merge button names the survivor by its side of the pair as Core stores it (`a`/`b`), not by a second id. Ids in these buttons are written in 22 characters (`ShortId`) instead of 32 hex, which keeps them inside Telegram's 64 bytes; only a long search text spills into `CallbackDataCache`.
+
+The message design is a first draft, to be refined.
 
 ---
 
@@ -353,58 +352,15 @@ Containment is deliberately capped below the "close" similarity band: a prefix m
 | 1 | Background job infrastructure | Done |
 | 2 | AniList resolution + arm-server cross-mapping; external links and airing season | Done |
 | 3 | Provisional-ID approval flow | Done |
-| 4 | Core test project, merge, approval-merge, duplicate scoring | Planned, below |
+| 4 | Core test project, merge, approval-merge, duplicate scoring, sweep | Done |
 | 5 | Notifications | Started: raised for pairs reaching `Strong`; list, count and dismiss endpoints. Delivery to Telegram not built |
-| 6–7 | Review in Telegram: candidates and verdicts, merging and rejecting from the bot | Done; the message design is to be refined |
-
-Merge moved ahead of scoring: once approving a shared id merges, merge is the first thing approval needs, and building it first means no interim behaviour for the approval path.
-
-### Phase 4 plan
-
-1. **Done.** **Add `MediaTrackerCore.Tests`** with a Postgres fixture running Core's real migrations (the bot's `BotDatabaseFixture` pattern). *Check:* a smoke test — migrations apply, `GET /titles` answers — passes; the bot suite still passes.
-2. **Done.** **Merge in Core** — a service plus `POST /titles/{id}/merge-into/{targetId}`, implementing *Merge* above. *Check:* integration tests per rule: winner keeps its primary, loser's sources arrive non-primary, names and tags unioned, status rule, merge record written, `DetectDuplicates` enqueued for the winner; merging into itself is 400, a missing id 404, a failure part-way leaves both titles untouched.
-3. **Done.** **Approve returns a result** `{ TitleId, MergedInto? }`, always `null` from Core for now; the bot rewrites the details message either as today or, when merged, as the surviving title's details with a merged-into line. *Check:* both projects build; existing approval fixtures unchanged; a new fixture pins the merged case.
-4. **Done.** **Provisional ids shared, approved ids unique** — index filtered to `Approved`, resolver always writes its winner, approving a held id merges via step 2. *Check:* integration tests for approve with and without an approved holder, and for the lost race; re-forwarding two titles with one AniList entry gives both a provisional id, and approving both leaves one title with both sources.
-5. **Done.** **`DuplicateScorer`**, pure, per *Scoring* above, never producing `Certain`. *Check:* unit tests over the labelled pairs (see *Evaluation*) land in their expected tiers.
-6. **Done.** **`DetectDuplicates` handler** writing `TitleMatchCandidate` rows. *Check:* `DetectDuplicates` jobs reach `Succeeded`; integration tests: one row per pair, ordered `A < B` the way Postgres orders uuids, re-running is idempotent, pairs with a verdict are skipped, a pending candidate falling below the floor is removed.
-7. **Done.** **`GET /duplicates?state=`** — candidates with both names, score, tier, evidence. *Check:* in Scalar; returns a known pair; the state filter holds.
-8. **Done.** **`POST /duplicates/sweep`** — enqueues `DetectDuplicates` for every title. *Check:* returns the count enqueued, that many jobs succeed, a second call while they are pending enqueues none.
-
-### Phase 6–7 plan — review in Telegram
-
-**Candidates.** `/duplicates [text]` sends one message describing one pending pair — both titles, ordered alphabetically and numbered 1 and 2, the tier and score, the evidence lines. Buttons: `Merge 1 ← 2`, `Merge 1 → 2` (the arrow points at the survivor); `Not a duplicate`; `First title details`, `Second title details`; and `|<`, `<`, `i/n`, `>`, `>|` to step through the list. The optional text narrows the list to pairs where either title matches it, as `/search` matches. Title details offers `Review duplicate candidates (n)`, the same message narrowed to that title, when n > 0.
-
-**Verdicts.** Title details offers `Not-duplicate verdicts (n)` when n > 0: the same kind of message stepping through that title's verdicts, with the details buttons and one action, `Invalidate verdict`. There is deliberately no merge there. Invalidating deletes the verdict and queues detection for both titles, so the pair is proposed again by the normal route if it still scores.
-
-**After an action** the message reloads at the same position with the count updated; which pair now sits there does not matter. An action button carries the id of the pair (or verdict) it was drawn for, never just a position, so it acts on what the user is looking at — a pair already resolved elsewhere answers 404 and the message just reloads. An empty list says so and drops its buttons.
-
-**Button data.** Action buttons carry an item id, the position and the list's filter (a title id or the search text); a merge button names the survivor by its side of the pair as Core stores it (`a`/`b`), not by a second id. Ids in these buttons are written in a 22-character form instead of 32 hex characters, which keeps them inside Telegram's 64 bytes; only a long search text spills into `CallbackDataCache`.
-
-1. **Done.** Core: `GET /duplicates` filters by `titleId` and `query`; `POST /duplicates/{id}/merge` (reviewer picks the survivor) and `/not-duplicate`. Merge copies the loser's verdicts to the winner (see *Merge*).
-2. **Done.** Core: `GET /duplicates/verdicts?titleId=` lists `NotDuplicate` verdicts whose titles both exist; `DELETE /duplicates/verdicts/{id}` invalidates one and queues detection for both titles. *Check:* integration tests.
-3. **Done.** Bot: the short id form for button data (`ShortId`) — groundwork, every snapshot unchanged; the longest new payload fits in 64 bytes.
-4. **Done.** Bot: `/duplicates [text]` with navigation and the details buttons, read-only. *Check:* fixtures for first, middle, last and empty.
-5. **Done.** Bot: the two merge buttons and `Not a duplicate`, reloading in place. *Check:* fixtures per action, acting on the last pair, emptying the list.
-6. **Done.** Bot: the two counted buttons in title details. *Check:* details snapshots change only by those rows.
-7. **Done.** Bot: the verdict list with `Invalidate verdict`. *Check:* fixtures for invalidating and emptying.
-
-### Entities
-
-- `TitleSource` — gains `Names`, `ParsedSeason`, `Year` and `PostText`
-- `Title` — keeps `Name` and `AlternativeNames` (new semantics); gains external IDs with `ResolutionState`, `ResolutionCandidates`, `AiringSeason`, `AiringYear`, `SequelDepth`; `Tags` stays user-curated
-- `TitleMatchCandidate` — ordered pair, score, evidence, state
-- `TitleMatchVerdict` — ordered pair, verdict, score at decision
-- `TitleMergeRecord` — winner, loser, pre-merge snapshot
-- `Notification` — kind, payload, created-at, delivered flag
-- `BackgroundJob` — kind, target id, state, attempts
+| 6–7 | Review in Telegram | Done |
 
 ---
 
 ## Evaluation
 
-The parser eval set proved its worth; the same discipline applies. Before tuning any weight, label real title pairs as duplicate / not-duplicate. Each record needs only `Names`, `Year`, `ParsedSeason` for both sides plus the verdict.
-
-`Year` is an `int?` throughout the domain. It is a nullable *string* only in the model's wire schema, where a string stops the model inventing `0` for an absent year; `ParsedReleaseValidator` converts and range-checks it on the way out.
+The parser eval set proved its worth; the same discipline applies. Before tuning any weight, label real title pairs as duplicate / not-duplicate.
 
 Ten real pairs beat fifty invented ones. The valuable ones are the near-misses that required thought, not the obvious matches.
 
@@ -420,7 +376,6 @@ First run, 2026-10-01 (13 pairs): duplicates score 60 (two titles of one season)
 - **`pg_trgm` + GIN** for fuzzy lexical matching at scale.
 - **LLM tiebreaker** on the `Probable` tier only — constrained to weighing supplied evidence, never generating justifications, never generating candidates. A natural operation #2 for `MediaTracker.Ai`.
 - **Blocking keys** for candidate generation, when all-pairs becomes slow.
-- **Bounded depth walks.** Scoring only asks whether depth equals the parsed season, never what the depth is, so a walk could stop after counting `parsedSeason + 1` TV entries. Sound, but low-yield: it only helps candidates *deeper* than the parsed season, and the stored depth becomes a lower bound — unusable for phase 4, which compares depths between two titles, so the winner would need a complete walk anyway.
 - **Format detection in the parser.** `ParsedRelease` says nothing about whether a post is a series or a film, so `format` is scored from AniList's side only. TV, TV_SHORT and MOVIE are all treated as first-class; only SPECIAL and MUSIC are penalised.
 
 ## Open items
@@ -430,13 +385,10 @@ First run, 2026-10-01 (13 pairs): duplicates score 60 (two titles of one season)
 - **Reparse a source from its retained post.** A parse that drops a name — observed with `#Jidou_Hanbaiki_MVO`, where the romaji name reached `Names` on one attempt and not the next — leaves resolution with an impoverished corpus and no way to recover short of deleting and re-adding the title. `TitleSource.PostText` and `ReleaserName` hold everything `ParseAsync` needs, so this is an endpoint over data already stored. Note the reparse will not reproduce the original output: the model is non-deterministic and the prompt will have moved on.
 - **A title with no candidates is indistinguishable from one never resolved.** `ResolutionState.NoMatch` with an empty candidate list is the correct outcome when the only name is Ukrainian — AniList holds none — but it looks identical to a job that failed silently. Worth surfacing in the approval UI as "searched, found nothing" versus "not yet attempted".
 - **Manual override for external IDs.** Some franchises cannot be resolved by any rule: *Attack on Titan Final Season* is numbered "season 4" by release teams while its prequel chain gives 5, and its fourth special is "part 4". Entering an AniList id or URL by hand is the escape hatch.
-
 - **ONA-first franchises resolve to the sequel.** *Neko to Ryuu* season 1 is an ONA, its announced season 2 a TV entry. The depth walk counts only TV entries, so season 1 gets no depth (and no first-season bonus) while season 2 counts itself as depth 1 and gets it; and the normalizer folds "…Season 2" to a trailing digit, so "The Cat and the Dragon" vs "The Cat and the Dragon Season 2" scores 95 %, near-exact. Season 2 won, 60 to 55. Candidate fixes: count ONA/TV_SHORT in the depth walk; do not treat a trailing season number as a one-character typo; penalise entries that are `NOT_YET_RELEASED` or start after the source's `OriginalDate` — a team cannot have finished releasing a season that has not aired. Case kept in `MediaTrackerCore.Tests/Data/titles-2026-10-01.json`.
 - **Supporting evidence alone proposes unrelated pairs.** Season, year and tag agreement add weight even when names and ids say nothing, so two unrelated titles that share only a season land in `Weak`. Seen on the first sweep (2026-10-01): an unresolved season 3 whose post gave no romaji name was proposed against every other season-3 title at 20 — +10 depth against stated season, +10 both posts state season 3. Possible fix: let those signals count *for* a pair only when names match at least loosely or the AniList ids match, while still counting *against* it always. Left as is to see whether it causes real trouble; the case is in the 2026-10-01 export (vending machine S3 against Grand Blue S3).
 - **Year should outweigh season.** A stated year is precise and does not trip on how a franchise's prequel chain is numbered, so it should count for more than `SequelDepth`/`ParsedSeason` — today they are ±10/−15 against ±10/−20. Retune with the labelled set. When the year becomes editable, an edit should queue both external-id resolution and detection.
-- **Undoing a mistaken "not duplicate".** A `NotDuplicate` verdict is final by design: new sources or edits never re-open it. The one way back is a person saying the verdict was a mistake — review (phase 7) needs an action that deletes the verdict and re-runs detection for the pair.
 - **Job re-entrancy.** Approval triggers recalculation; merge changes titles, which is also a reason to recalculate. Not believed to be a problem at current scale — revisit if odd behaviour appears. Likely fixes if so: dedupe pending `DetectDuplicates` per title on enqueue, and enqueue only for the merge winner.
 - Cost of recalculation on ID approval — `ExternalIds:DetectDuplicatesOnApproval` until measured.
 - Value of *N* for the notification threshold.
-- Review workflow shape: one-at-a-time versus paginated list.
 - Whether `Title` keeps a denormalized column of `AggregatedNames` for search indexing, or computes the union on read. Computed is fine at current scale but cannot be indexed.
