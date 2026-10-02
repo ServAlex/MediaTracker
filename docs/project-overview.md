@@ -208,6 +208,9 @@ capture session, whose Core answers are written rather than recorded.
 ## Open Items
 This document reflects only what has been explicitly defined so far. Not yet covered: authentication, frontend structure, CI/CD, k8s manifests.
 
+To do:
+- **Add and remove a title's own tags from the bot.** Titles start without tags (a forward's tags stay on its source), and nothing can set them yet, so `Title.Tags` only fills through merges. Core already accepts them on `PUT /titles/{id}`, but that replaces the whole title from what the caller read — the same race `RenameReplyHandler` has with resolution appending names — so add and remove operations on Core are the safer shape.
+
 ## API
 
 Built with .NET Minimal APIs (route groups, static classes, static handler methods, method/parameter-level DI — not controllers). DTOs are C# records, separate from EF entities. Mapping between entities and DTOs via Mapperly. OpenAPI via the built-in `AddOpenApi()`/`MapOpenApi()`, served at `/openapi/v1.json` in Development only. No UI is installed yet (Scalar was intended, but the package was never added). No authentication yet.
