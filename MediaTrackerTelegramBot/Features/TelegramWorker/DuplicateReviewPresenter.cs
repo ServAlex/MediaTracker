@@ -1,7 +1,6 @@
 using System.Text;
 using MediaTrackerContracts;
 using MediaTrackerContracts.Duplicates;
-using MediaTrackerContracts.Titles;
 using Telegram.Bot.Types.ReplyMarkups;
 using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
 
@@ -22,19 +21,13 @@ public sealed class DuplicateReviewPresenter(ICoreApi api, ReplyMarkupFactory ma
 		at = Math.Clamp(at, 0, candidates.Count - 1);
 		var candidate = candidates[at];
 
-		var titles = new[] { await api.GetTitle(candidate.TitleA.Id), await api.GetTitle(candidate.TitleB.Id) }
-			.OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
-			.ToList();
+		var pair = await TitlePair.LoadAsync(api, candidate.TitleA.Id, candidate.TitleB.Id);
 
 		var text = new StringBuilder();
 		text.AppendLine($"<b>Duplicate candidate {at + 1} of {candidates.Count}</b> · {candidate.Tier} ({candidate.Score})");
 		if (scope.Query is { } query) text.AppendLine($"Matching “{Escape(query)}”");
 		text.AppendLine();
-		foreach (var (title, number) in titles.Select((t, i) => (t, i + 1)))
-		{
-			text.AppendLine($"{number}. <b>{Escape(title.Name)}</b>");
-			text.AppendLine($"    {Escape(Describe(title))}");
-		}
+		pair.AppendTo(text);
 
 		text.AppendLine();
 		text.AppendLine("Why:");
@@ -42,7 +35,7 @@ public sealed class DuplicateReviewPresenter(ICoreApi api, ReplyMarkupFactory ma
 			text.AppendLine($"{evidence.Weight:+#;-#;0} {Escape(evidence.Detail)}");
 
 		// Arrows point at the survivor; the button names it by its side of the stored pair.
-		var firstIsA = titles[0].Id == candidate.TitleA.Id;
+		var firstIsA = pair.First.Id == candidate.TitleA.Id;
 
 		List<List<(string Text, ReplyData Data)>> rows =
 		[
@@ -51,22 +44,10 @@ public sealed class DuplicateReviewPresenter(ICoreApi api, ReplyMarkupFactory ma
 				("Merge 1 → 2", new DuplicateMergeData(candidate.Id, KeepTitleA: !firstIsA, at, scope))
 			],
 			[("Not a duplicate", new NotDuplicateData(candidate.Id, at, scope))],
-			[
-				("First title details", new TitleDetailsData(titles[0].Id)),
-				("Second title details", new TitleDetailsData(titles[1].Id))
-			],
+			pair.DetailsRow(),
 			Pager.Row(at, candidates.Count, position => new DuplicatePageData(position, scope))
 		];
 
 		return (text.ToString(), await markup.KeyboardAsync(rows));
-	}
-
-	private static string Describe(TitleDto title)
-	{
-		var id = title.ExternalIds is { AniListId: { } aniListId, State: var state }
-			? $"AniList {aniListId} ({state})"
-			: "no AniList id";
-
-		return title.MainSourceName is { } source ? $"{id} · {source}" : id;
 	}
 }

@@ -1,0 +1,42 @@
+using System.Text;
+using MediaTrackerContracts;
+using MediaTrackerContracts.Titles;
+using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
+
+namespace MediaTrackerTelegramBot.Features.TelegramWorker;
+
+/// <summary>Two titles shown side by side in a review message, numbered 1 and 2 alphabetically.</summary>
+public sealed record TitlePair(TitleDto First, TitleDto Second)
+{
+	public static async Task<TitlePair> LoadAsync(ICoreApi api, Guid a, Guid b)
+	{
+		var titles = new[] { await api.GetTitle(a), await api.GetTitle(b) }
+			.OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
+			.ToList();
+		return new TitlePair(titles[0], titles[1]);
+	}
+
+	public void AppendTo(StringBuilder text)
+	{
+		foreach (var (title, number) in new[] { (First, 1), (Second, 2) })
+		{
+			text.AppendLine($"{number}. <b>{Escape(title.Name)}</b>");
+			text.AppendLine($"    {Escape(Describe(title))}");
+		}
+	}
+
+	public List<(string Text, ReplyData Data)> DetailsRow() =>
+	[
+		("First title details", new TitleDetailsData(First.Id)),
+		("Second title details", new TitleDetailsData(Second.Id))
+	];
+
+	private static string Describe(TitleDto title)
+	{
+		var id = title.ExternalIds is { AniListId: { } aniListId, State: var state }
+			? $"AniList {aniListId} ({state})"
+			: "no AniList id";
+
+		return title.MainSourceName is { } source ? $"{id} · {source}" : id;
+	}
+}
