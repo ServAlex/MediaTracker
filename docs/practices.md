@@ -96,6 +96,14 @@ keep showing what they showed when they were sent, and are left alone.
 The alternative — hunting down every message that mentions a title — means tracking message
 ids per title indefinitely, for a chat history the bot does not own.
 
+## Lists of names and tags are shown in Ukrainian alphabetical order
+
+Every displayed list of title names or tags goes through `Alphabetical.Comparer`: `uk-UA`
+collation, case ignored, numbers by value. Ordinal order puts ґ, є, і, ї after я; the invariant
+culture misplaces ґ and ї; without numeric ordering "10 сезон" sorts before "2 сезон". Cyrillic
+comes before Latin. The order is a display concern, so the bot applies it, not Core. Relies on ICU,
+which the `dotnet/runtime` image ships.
+
 ## Constraints Telegram imposes
 
 | | |

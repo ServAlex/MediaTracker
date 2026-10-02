@@ -11,7 +11,7 @@ public sealed record TitlePair(TitleDto First, TitleDto Second)
 	public static async Task<TitlePair> LoadAsync(ICoreApi api, Guid a, Guid b)
 	{
 		var titles = new[] { await api.GetTitle(a), await api.GetTitle(b) }
-			.OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
+			.OrderBy(t => t.Name, Alphabetical.Comparer)
 			.ToList();
 		return new TitlePair(titles[0], titles[1]);
 	}

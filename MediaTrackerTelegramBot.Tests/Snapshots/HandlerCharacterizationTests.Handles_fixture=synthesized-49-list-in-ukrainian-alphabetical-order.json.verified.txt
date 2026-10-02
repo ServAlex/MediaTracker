@@ -1,0 +1,78 @@
+﻿{
+  "outbound": [
+    {
+      "method": "sendMessage",
+      "payload": {
+        "chat_id": -1000000001,
+        "text": "1. \u003Cb\u003E\u0413\u043E\u0440\u0430\u003C/b\u003E (\u003Cb\u003ENotDecided\u003C/b\u003E)\n2. \u003Cb\u003E\u0490\u0430\u043D\u043E\u043A\u003C/b\u003E (\u003Cb\u003ENotDecided\u003C/b\u003E)\n3. \u003Cb\u003E\u0404\u0432\u0430\u003C/b\u003E (\u003Cb\u003ENotDecided\u003C/b\u003E)\n4. \u003Cb\u003E\u0406\u0440\u0443\u043C\u043E, 2 \u0441\u0435\u0437\u043E\u043D\u003C/b\u003E (\u003Cb\u003ENotDecided\u003C/b\u003E)\n5. \u003Cb\u003E\u0406\u0440\u0443\u043C\u043E, 10 \u0441\u0435\u0437\u043E\u043D\u003C/b\u003E (\u003Cb\u003ENotDecided\u003C/b\u003E)",
+        "parse_mode": "Html",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "1",
+                "callback_data": "tc:e1000000000040008000000000000005"
+              },
+              {
+                "text": "2",
+                "callback_data": "tc:e1000000000040008000000000000003"
+              },
+              {
+                "text": "3",
+                "callback_data": "tc:e1000000000040008000000000000006"
+              },
+              {
+                "text": "4",
+                "callback_data": "tc:e1000000000040008000000000000004"
+              },
+              {
+                "text": "5",
+                "callback_data": "tc:e1000000000040008000000000000001"
+              }
+            ],
+            [
+              {
+                "text": "\u2800",
+                "callback_data": "x"
+              },
+              {
+                "text": "\u2800",
+                "callback_data": "x"
+              },
+              {
+                "text": "1/2",
+                "callback_data": "x"
+              },
+              {
+                "text": "\u003E",
+                "callback_data": "tlp:1::"
+              },
+              {
+                "text": "\u003E|",
+                "callback_data": "tlp:1::"
+              }
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "coreCalls": [
+    {
+      "call": "GET /titles",
+      "body": null
+    }
+  ],
+  "parserCalls": [],
+  "botDbAfter": {
+    "chatConfigs": [
+      {
+        "chatId": -1000000001,
+        "role": "ToWatch",
+        "chatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": []
+  },
+  "exception": null
+}

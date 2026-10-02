@@ -74,7 +74,7 @@ public sealed class ForwardedReleaseHandler(
 		{
 			await botClient.SendMessage(
 				message.Chat.Id,
-				$"matches several titles, not registered:\n{string.Join("\n", matches.Select(m => m.Name))}",
+				$"matches several titles, not registered:\n{string.Join("\n", matches.Select(m => m.Name).Sorted())}",
 				cancellationToken: ct);
 			return;
 		}
@@ -122,7 +122,7 @@ public sealed class ForwardedReleaseHandler(
 			$"channelName: {model.ChannelName}\n" +
 			$"forwardedDate: {model.ForwardedDate}\n" +
 			$"originalDate: {model.OriginalDate}\n" +
-			$"tags: \n{string.Join("\n", model.Tags)}\n" +
+			$"tags: \n{string.Join("\n", model.Tags.Sorted())}\n" +
 			$"links: \n{string.Join("\n", model.Links)}\n" +
 			$"status: \n{status}",
 			cancellationToken: ct);

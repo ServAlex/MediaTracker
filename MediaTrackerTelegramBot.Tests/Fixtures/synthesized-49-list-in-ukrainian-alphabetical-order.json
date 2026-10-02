@@ -1,0 +1,207 @@
+{
+  "capturedAt": "2026-09-24T22:36:34.5466091+00:00",
+  "update": {
+    "update_id": 634679601,
+    "message": {
+      "message_id": 925,
+      "from": {
+        "id": 100000001,
+        "first_name": "Test",
+        "last_name": "User",
+        "username": "testuser",
+        "language_code": "en"
+      },
+      "date": 1790289394,
+      "chat": {
+        "id": -1000000001,
+        "type": "group",
+        "title": "Test Chat"
+      },
+      "text": "/listAll",
+      "entities": [
+        {
+          "type": "bot_command",
+          "offset": 0,
+          "length": 8
+        }
+      ]
+    }
+  },
+  "botDbBefore": {
+    "chatConfigs": [
+      {
+        "ChatId": -1000000001,
+        "Role": 2,
+        "ChatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": []
+  },
+  "parserCalls": [],
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/titles",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": [
+        {
+          "id": "e1000000-0000-4000-8000-000000000000",
+          "name": "Їжак",
+          "status": "NotDecided",
+          "alternativeNames": [],
+          "aggregatedNames": [
+            "Їжак"
+          ],
+          "tags": [],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": null,
+          "mainSourceLink": null,
+          "externalIds": {
+            "aniListId": null,
+            "malId": null,
+            "aniDbId": null,
+            "state": "Unresolved",
+            "resolvedAt": null,
+            "approvedBy": null
+          }
+        },
+        {
+          "id": "e1000000-0000-4000-8000-000000000001",
+          "name": "Ірумо, 10 сезон",
+          "status": "NotDecided",
+          "alternativeNames": [],
+          "aggregatedNames": [
+            "Ірумо, 10 сезон"
+          ],
+          "tags": [],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": null,
+          "mainSourceLink": null,
+          "externalIds": {
+            "aniListId": null,
+            "malId": null,
+            "aniDbId": null,
+            "state": "Unresolved",
+            "resolvedAt": null,
+            "approvedBy": null
+          }
+        },
+        {
+          "id": "e1000000-0000-4000-8000-000000000002",
+          "name": "Apple",
+          "status": "NotDecided",
+          "alternativeNames": [],
+          "aggregatedNames": [
+            "Apple"
+          ],
+          "tags": [],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": null,
+          "mainSourceLink": null,
+          "externalIds": {
+            "aniListId": null,
+            "malId": null,
+            "aniDbId": null,
+            "state": "Unresolved",
+            "resolvedAt": null,
+            "approvedBy": null
+          }
+        },
+        {
+          "id": "e1000000-0000-4000-8000-000000000003",
+          "name": "Ґанок",
+          "status": "NotDecided",
+          "alternativeNames": [],
+          "aggregatedNames": [
+            "Ґанок"
+          ],
+          "tags": [],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": null,
+          "mainSourceLink": null,
+          "externalIds": {
+            "aniListId": null,
+            "malId": null,
+            "aniDbId": null,
+            "state": "Unresolved",
+            "resolvedAt": null,
+            "approvedBy": null
+          }
+        },
+        {
+          "id": "e1000000-0000-4000-8000-000000000004",
+          "name": "Ірумо, 2 сезон",
+          "status": "NotDecided",
+          "alternativeNames": [],
+          "aggregatedNames": [
+            "Ірумо, 2 сезон"
+          ],
+          "tags": [],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": null,
+          "mainSourceLink": null,
+          "externalIds": {
+            "aniListId": null,
+            "malId": null,
+            "aniDbId": null,
+            "state": "Unresolved",
+            "resolvedAt": null,
+            "approvedBy": null
+          }
+        },
+        {
+          "id": "e1000000-0000-4000-8000-000000000005",
+          "name": "Гора",
+          "status": "NotDecided",
+          "alternativeNames": [],
+          "aggregatedNames": [
+            "Гора"
+          ],
+          "tags": [],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": null,
+          "mainSourceLink": null,
+          "externalIds": {
+            "aniListId": null,
+            "malId": null,
+            "aniDbId": null,
+            "state": "Unresolved",
+            "resolvedAt": null,
+            "approvedBy": null
+          }
+        },
+        {
+          "id": "e1000000-0000-4000-8000-000000000006",
+          "name": "Єва",
+          "status": "NotDecided",
+          "alternativeNames": [],
+          "aggregatedNames": [
+            "Єва"
+          ],
+          "tags": [],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": null,
+          "mainSourceLink": null,
+          "externalIds": {
+            "aniListId": null,
+            "malId": null,
+            "aniDbId": null,
+            "state": "Unresolved",
+            "resolvedAt": null,
+            "approvedBy": null
+          }
+        }
+      ]
+    }
+  ],
+  "botDbAfter": null,
+  "exception": null
+}

@@ -20,12 +20,12 @@ public static class TitleDetailsText
 		sb.AppendLine($"status: <b>{title.Status}</b>");
 		sb.AppendLine();
 		sb.AppendLine("tags:");
-		sb.AppendLine(Escape(string.Join(", ", title.Tags)));
+		sb.AppendLine(Escape(string.Join(", ", title.Tags.Sorted())));
 		if (title.AggregatedNames.Count > 0)
 		{
 			sb.AppendLine();
 			sb.AppendLine("alternative names:");
-			sb.AppendLine(Escape(string.Join("\n", title.AggregatedNames)));
+			sb.AppendLine(Escape(string.Join("\n", title.AggregatedNames.Sorted())));
 		}
 
 		if (title.ExternalLinks.Count > 0)
@@ -49,7 +49,7 @@ public static class TitleDetailsText
 			sb.AppendLine($"main source: {Escape(primarySource.ReleaserName)}");
 			sb.AppendLine(Escape(primarySource.Link));
 			sb.AppendLine();
-			sb.AppendLine(Escape(string.Join(", ", primarySource.Tags)));
+			sb.AppendLine(Escape(string.Join(", ", primarySource.Tags.Sorted())));
 		}
 
 		if (sources.Any(s => !s.IsPrimary))

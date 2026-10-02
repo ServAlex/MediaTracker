@@ -25,7 +25,7 @@ public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup)
 		// null as "no filter".
 		query = string.IsNullOrWhiteSpace(query) ? null : query;
 
-		var titles = await api.GetTitles(query, status);
+		var titles = (await api.GetTitles(query, status)).OrderBy(t => t.Name, Alphabetical.Comparer).ToList();
 		if (titles.Count == 0) return ("No titles found", null);
 
 		var pageCount = (titles.Count + PageSize - 1) / PageSize;
