@@ -115,6 +115,7 @@ public static class TitleEndpoints
 	{
 		var entity = mapper.ToEntity(dto);
 		entity.Id = Guid.NewGuid();
+		entity.CreatedAt = DateTime.UtcNow;
 		
 		for (var i = 0; i < dto.Sources.Count; i++)
 		{

@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 QUERY = """
--- CreatedAt is never set by POST /titles, so the first source's registration orders them
+-- Ordered by the first source: titles created before 2026-10-02 have no CreatedAt
 select coalesce(jsonb_agg(t order by t->'sources'->0->>'registeredDate'), '[]'::jsonb) from (
   select jsonb_build_object(
     'id', t."Id",
@@ -26,6 +26,7 @@ select coalesce(jsonb_agg(t order by t->'sources'->0->>'registeredDate'), '[]'::
     'airingYear', t."AiringYear",
     'sequelDepth', t."SequelDepth",
     'resolutionCandidates', t."ResolutionCandidates",
+    'createdAt', nullif(t."CreatedAt", '-infinity'),
     'sources', (
       select coalesce(jsonb_agg(jsonb_build_object(
         'id', s."Id",
