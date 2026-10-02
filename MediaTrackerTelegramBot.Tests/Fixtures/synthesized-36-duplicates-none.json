@@ -1,0 +1,52 @@
+{
+  "capturedAt": "2026-09-24T22:36:34.5466091+00:00",
+  "update": {
+    "update_id": 634679204,
+    "message": {
+      "message_id": 925,
+      "from": {
+        "id": 100000001,
+        "first_name": "Test",
+        "last_name": "User",
+        "username": "testuser",
+        "language_code": "en"
+      },
+      "date": 1790289394,
+      "chat": {
+        "id": -1000000001,
+        "type": "group",
+        "title": "Test Chat"
+      },
+      "text": "/duplicates",
+      "entities": [
+        {
+          "type": "bot_command",
+          "offset": 0,
+          "length": 11
+        }
+      ]
+    }
+  },
+  "botDbBefore": {
+    "chatConfigs": [
+      {
+        "ChatId": -1000000001,
+        "Role": 2,
+        "ChatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": []
+  },
+  "parserCalls": [],
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/duplicates",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": []
+    }
+  ],
+  "botDbAfter": null,
+  "exception": null
+}

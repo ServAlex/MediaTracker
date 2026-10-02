@@ -11,6 +11,8 @@ public sealed class HelpHandler() : CommandHandler("/help")
 
 	                                /search name
 
+	                                /duplicates [name]
+
 	                                /setChatRole
 
 	                                /getChatRole

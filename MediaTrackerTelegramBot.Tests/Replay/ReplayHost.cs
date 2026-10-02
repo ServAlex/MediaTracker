@@ -48,6 +48,7 @@ public static class ReplayHost
 		services.AddScoped<ReplyMarkupFactory>();
 		services.AddScoped<TitleMessageSender>();
 		services.AddScoped<TitleListPresenter>();
+		services.AddScoped<DuplicateReviewPresenter>();
 		services.AddScoped<CallbackDispatcher>();
 		services.AddScoped<MessageDispatcher>();
 		services.AddScoped<ForwardedReleaseHandler>();

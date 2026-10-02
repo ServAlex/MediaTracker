@@ -378,13 +378,13 @@ Merge moved ahead of scoring: once approving a shared id merges, merge is the fi
 
 **After an action** the message reloads at the same position with the count updated; which pair now sits there does not matter. An action button carries the id of the pair (or verdict) it was drawn for, never just a position, so it acts on what the user is looking at — a pair already resolved elsewhere answers 404 and the message just reloads. An empty list says so and drops its buttons.
 
-**Button data.** Action buttons carry an item id, the position and the list's filter (a title id or the search text). Ids in these buttons are written in a 22-character form instead of 32 hex characters, which keeps them inside Telegram's 64 bytes; only a long search text spills into `CallbackDataCache`.
+**Button data.** Action buttons carry an item id, the position and the list's filter (a title id or the search text); a merge button names the survivor by its side of the pair as Core stores it (`a`/`b`), not by a second id. Ids in these buttons are written in a 22-character form instead of 32 hex characters, which keeps them inside Telegram's 64 bytes; only a long search text spills into `CallbackDataCache`.
 
 1. **Done.** Core: `GET /duplicates` filters by `titleId` and `query`; `POST /duplicates/{id}/merge` (reviewer picks the survivor) and `/not-duplicate`. Merge copies the loser's verdicts to the winner (see *Merge*).
 2. **Done.** Core: `GET /duplicates/verdicts?titleId=` lists `NotDuplicate` verdicts whose titles both exist; `DELETE /duplicates/verdicts/{id}` invalidates one and queues detection for both titles. *Check:* integration tests.
 3. **Done.** Bot: the short id form for button data (`ShortId`) — groundwork, every snapshot unchanged; the longest new payload fits in 64 bytes.
-4. Bot: `/duplicates [text]` with navigation and the details buttons, read-only. *Check:* fixtures for first, middle, last and empty.
-5. Bot: the two merge buttons and `Not a duplicate`, reloading in place. *Check:* fixtures per action, acting on the last pair, emptying the list.
+4. **Done.** Bot: `/duplicates [text]` with navigation and the details buttons, read-only. *Check:* fixtures for first, middle, last and empty.
+5. **Done.** Bot: the two merge buttons and `Not a duplicate`, reloading in place. *Check:* fixtures per action, acting on the last pair, emptying the list.
 6. Bot: the two counted buttons in title details. *Check:* details snapshots change only by those rows.
 7. Bot: the verdict list with `Invalidate verdict`. *Check:* fixtures for invalidating and emptying.
 

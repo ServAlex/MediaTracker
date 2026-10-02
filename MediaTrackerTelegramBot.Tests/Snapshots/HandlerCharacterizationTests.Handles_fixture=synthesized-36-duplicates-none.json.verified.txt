@@ -1,0 +1,30 @@
+﻿{
+  "outbound": [
+    {
+      "method": "sendMessage",
+      "payload": {
+        "chat_id": -1000000001,
+        "text": "No duplicate candidates left.",
+        "parse_mode": "Html"
+      }
+    }
+  ],
+  "coreCalls": [
+    {
+      "call": "GET /duplicates",
+      "body": null
+    }
+  ],
+  "parserCalls": [],
+  "botDbAfter": {
+    "chatConfigs": [
+      {
+        "chatId": -1000000001,
+        "role": "ToWatch",
+        "chatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": []
+  },
+  "exception": null
+}

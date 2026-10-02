@@ -1,0 +1,103 @@
+﻿{
+  "outbound": [
+    {
+      "method": "editMessageText",
+      "payload": {
+        "chat_id": -1000000001,
+        "message_id": 913,
+        "text": "\u003Cb\u003EDuplicate candidate 2 of 2\u003C/b\u003E \u00B7 Probable (60)\n\n1. \u003Cb\u003E100 \u0434\u0456\u0432\u0447\u0430\u0442, \u044F\u043A\u0456 \u0434\u0443\u0436\u0435, \u0434\u0443\u0436\u0435, \u0434\u0443\u0436\u0435, \u0434\u0443\u0436\u0435, \u0434\u0443\u0436\u0435 \u0442\u0435\u0431\u0435 \u043A\u043E\u0445\u0430\u044E\u0442\u044C, 3 \u0441\u0435\u0437\u043E\u043D\u003C/b\u003E\n    no AniList id \u00B7 Inari\n2. \u003Cb\u003E\u0421\u0442\u043E \u0434\u0456\u0432\u0447\u0430\u0442, \u044F\u043A\u0456 \u0434\u0443\u0436\u0435-\u0434\u0443\u0436\u0435-\u0434\u0443\u0436\u0435 \u043C\u0435\u043D\u0435 \u043A\u043E\u0445\u0430\u044E\u0442\u044C, 3 \u0441\u0435\u0437\u043E\u043D\u003C/b\u003E\n    AniList 200637 (Approved) \u00B7 \u0420\u0456\u0434\u043D\u0438\u0439 \u0413\u043E\u043B\u043E\u0441\n\nWhy:\n\u002B40 Name exact (100 %): \u0027Kimi no Koto ga Daidaidaidaidaisuki na 100 nin no Kanojo\u0027 vs \u0027Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo\u0027.\n\u002B10 Sequel depth 3 matches the other post\u0027s season 3.\n\u002B10 Both posts state season 3.\n",
+        "parse_mode": "Html",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "Merge 1 \u2190 2",
+                "callback_data": "dm:AAAAwQAAAECAAAAAAAAAAg:b:1::"
+              },
+              {
+                "text": "Merge 1 \u2192 2",
+                "callback_data": "dm:AAAAwQAAAECAAAAAAAAAAg:a:1::"
+              }
+            ],
+            [
+              {
+                "text": "Not a duplicate",
+                "callback_data": "dn:AAAAwQAAAECAAAAAAAAAAg:1::"
+              }
+            ],
+            [
+              {
+                "text": "First title details",
+                "callback_data": "td:0d39aabed7b8432c998b3651700ceaa4"
+              },
+              {
+                "text": "Second title details",
+                "callback_data": "td:a1155294be2e4032a39918141b322243"
+              }
+            ],
+            [
+              {
+                "text": "|\u003C",
+                "callback_data": "dp:0::"
+              },
+              {
+                "text": "\u003C",
+                "callback_data": "dp:0::"
+              },
+              {
+                "text": "2/2",
+                "callback_data": "x"
+              },
+              {
+                "text": "\u2800",
+                "callback_data": "x"
+              },
+              {
+                "text": "\u2800",
+                "callback_data": "x"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "payload": {
+        "callback_query_id": "1810287046373779303"
+      }
+    }
+  ],
+  "coreCalls": [
+    {
+      "call": "POST /duplicates/c1000000-0000-4000-8000-000000000003/not-duplicate",
+      "body": {
+        "decidedBy": "telegram:100000001"
+      }
+    },
+    {
+      "call": "GET /duplicates",
+      "body": null
+    },
+    {
+      "call": "GET /titles/a1155294-be2e-4032-a399-18141b322243",
+      "body": null
+    },
+    {
+      "call": "GET /titles/0d39aabe-d7b8-432c-998b-3651700ceaa4",
+      "body": null
+    }
+  ],
+  "parserCalls": [],
+  "botDbAfter": {
+    "chatConfigs": [
+      {
+        "chatId": -1000000001,
+        "role": "NotDecided",
+        "chatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": []
+  },
+  "exception": null
+}

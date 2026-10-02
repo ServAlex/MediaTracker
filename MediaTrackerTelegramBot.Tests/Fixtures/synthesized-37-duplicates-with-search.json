@@ -1,0 +1,146 @@
+{
+  "capturedAt": "2026-09-24T22:36:34.5466091+00:00",
+  "update": {
+    "update_id": 634679205,
+    "message": {
+      "message_id": 925,
+      "from": {
+        "id": 100000001,
+        "first_name": "Test",
+        "last_name": "User",
+        "username": "testuser",
+        "language_code": "en"
+      },
+      "date": 1790289394,
+      "chat": {
+        "id": -1000000001,
+        "type": "group",
+        "title": "Test Chat"
+      },
+      "text": "/duplicates Iruma",
+      "entities": [
+        {
+          "type": "bot_command",
+          "offset": 0,
+          "length": 11
+        }
+      ]
+    }
+  },
+  "botDbBefore": {
+    "chatConfigs": [
+      {
+        "ChatId": -1000000001,
+        "Role": 2,
+        "ChatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": []
+  },
+  "parserCalls": [],
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/duplicates?query=Iruma",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": [
+        {
+          "id": "c1000000-0000-4000-8000-000000000001",
+          "titleA": {
+            "id": "b35f1d23-8294-46d6-b449-1f23d31a05f1",
+            "name": "Вітаємо в пеклі, Ірумо, 4 сезон"
+          },
+          "titleB": {
+            "id": "dffcb70b-bae5-444f-aa5f-9963484aef6a",
+            "name": "Ласкаво просимо до школи демонів Ірумо, 4 сезон"
+          },
+          "score": 100,
+          "tier": "Strong",
+          "state": "Pending",
+          "evidence": [
+            {
+              "code": "IdMatch",
+              "detail": "Same AniList id 184492 (Provisional / Provisional).",
+              "weight": 45
+            },
+            {
+              "code": "Name",
+              "detail": "Name exact (100 %): 'Mairimashita! Iruma-kun' vs 'Mairimashita Iruma kun'.",
+              "weight": 40
+            },
+            {
+              "code": "ParsedSeason",
+              "detail": "Both posts state season 4.",
+              "weight": 10
+            },
+            {
+              "code": "SequelDepth",
+              "detail": "Sequel depth 4 on both.",
+              "weight": 10
+            }
+          ],
+          "detectedAt": "2026-10-01T12:00:00Z"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/titles/b35f1d23-8294-46d6-b449-1f23d31a05f1",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": {
+        "id": "b35f1d23-8294-46d6-b449-1f23d31a05f1",
+        "name": "Вітаємо в пеклі, Ірумо, 4 сезон",
+        "status": "NotDecided",
+        "alternativeNames": [],
+        "aggregatedNames": [
+          "Вітаємо в пеклі, Ірумо, 4 сезон"
+        ],
+        "tags": [],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "mainSourceName": "FanVoxUA",
+        "mainSourceLink": null,
+        "externalIds": {
+          "aniListId": 184492,
+          "malId": null,
+          "aniDbId": null,
+          "state": "Provisional",
+          "resolvedAt": null,
+          "approvedBy": null
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/titles/dffcb70b-bae5-444f-aa5f-9963484aef6a",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": {
+        "id": "dffcb70b-bae5-444f-aa5f-9963484aef6a",
+        "name": "Ласкаво просимо до школи демонів Ірумо, 4 сезон",
+        "status": "NotDecided",
+        "alternativeNames": [],
+        "aggregatedNames": [
+          "Ласкаво просимо до школи демонів Ірумо, 4 сезон"
+        ],
+        "tags": [],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "mainSourceName": "Рідний Голос",
+        "mainSourceLink": null,
+        "externalIds": {
+          "aniListId": 184492,
+          "malId": null,
+          "aniDbId": null,
+          "state": "Provisional",
+          "resolvedAt": null,
+          "approvedBy": null
+        }
+      }
+    }
+  ],
+  "botDbAfter": null,
+  "exception": null
+}

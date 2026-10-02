@@ -1,0 +1,43 @@
+﻿{
+  "outbound": [
+    {
+      "method": "editMessageText",
+      "payload": {
+        "chat_id": -1000000001,
+        "message_id": 913,
+        "text": "No duplicate candidates left.",
+        "parse_mode": "Html"
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "payload": {
+        "callback_query_id": "1810287046373779304"
+      }
+    }
+  ],
+  "coreCalls": [
+    {
+      "call": "POST /duplicates/c1000000-0000-4000-8000-000000000001/not-duplicate",
+      "body": {
+        "decidedBy": "telegram:100000001"
+      }
+    },
+    {
+      "call": "GET /duplicates?query=Iruma",
+      "body": null
+    }
+  ],
+  "parserCalls": [],
+  "botDbAfter": {
+    "chatConfigs": [
+      {
+        "chatId": -1000000001,
+        "role": "NotDecided",
+        "chatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": []
+  },
+  "exception": null
+}

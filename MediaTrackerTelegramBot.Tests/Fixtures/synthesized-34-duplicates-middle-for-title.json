@@ -1,0 +1,212 @@
+{
+  "capturedAt": "2026-09-24T22:35:13.9066013+00:00",
+  "update": {
+    "update_id": 634679202,
+    "callback_query": {
+      "id": "1810287046373779202",
+      "from": {
+        "id": 100000001,
+        "first_name": "Test",
+        "last_name": "User",
+        "username": "testuser",
+        "language_code": "en"
+      },
+      "message": {
+        "message_id": 913,
+        "from": {
+          "id": 7000000001,
+          "is_bot": true,
+          "first_name": "Personal Media Tracker",
+          "username": "sample_media_tracker_bot"
+        },
+        "date": 1790289258,
+        "chat": {
+          "id": -1000000001,
+          "type": "group",
+          "title": "Test Chat"
+        },
+        "text": "review",
+        "link_preview_options": {
+          "is_disabled": true
+        }
+      },
+      "chat_instance": "-3466859342716728763",
+      "data": "dp:1:lFIVoS6-MkCjmRgUGzIiQw:"
+    }
+  },
+  "botDbBefore": {
+    "chatConfigs": [
+      {
+        "ChatId": -1000000001,
+        "Role": 1,
+        "ChatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": []
+  },
+  "parserCalls": [],
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/duplicates?titleId=a1155294-be2e-4032-a399-18141b322243",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": [
+        {
+          "id": "c1000000-0000-4000-8000-000000000001",
+          "titleA": {
+            "id": "b35f1d23-8294-46d6-b449-1f23d31a05f1",
+            "name": "Вітаємо в пеклі, Ірумо, 4 сезон"
+          },
+          "titleB": {
+            "id": "dffcb70b-bae5-444f-aa5f-9963484aef6a",
+            "name": "Ласкаво просимо до школи демонів Ірумо, 4 сезон"
+          },
+          "score": 100,
+          "tier": "Strong",
+          "state": "Pending",
+          "evidence": [
+            {
+              "code": "IdMatch",
+              "detail": "Same AniList id 184492 (Provisional / Provisional).",
+              "weight": 45
+            },
+            {
+              "code": "Name",
+              "detail": "Name exact (100 %): 'Mairimashita! Iruma-kun' vs 'Mairimashita Iruma kun'.",
+              "weight": 40
+            },
+            {
+              "code": "ParsedSeason",
+              "detail": "Both posts state season 4.",
+              "weight": 10
+            },
+            {
+              "code": "SequelDepth",
+              "detail": "Sequel depth 4 on both.",
+              "weight": 10
+            }
+          ],
+          "detectedAt": "2026-10-01T12:00:00Z"
+        },
+        {
+          "id": "c1000000-0000-4000-8000-000000000002",
+          "titleA": {
+            "id": "a1155294-be2e-4032-a399-18141b322243",
+            "name": "Сто дівчат, які дуже-дуже-дуже мене кохають, 3 сезон"
+          },
+          "titleB": {
+            "id": "0d39aabe-d7b8-432c-998b-3651700ceaa4",
+            "name": "100 дівчат, які дуже, дуже, дуже, дуже, дуже тебе кохають, 3 сезон"
+          },
+          "score": 60,
+          "tier": "Probable",
+          "state": "Pending",
+          "evidence": [
+            {
+              "code": "Name",
+              "detail": "Name exact (100 %): 'Kimi no Koto ga Daidaidaidaidaisuki na 100 nin no Kanojo' vs 'Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo'.",
+              "weight": 40
+            },
+            {
+              "code": "DepthVsStatedSeason",
+              "detail": "Sequel depth 3 matches the other post's season 3.",
+              "weight": 10
+            },
+            {
+              "code": "ParsedSeason",
+              "detail": "Both posts state season 3.",
+              "weight": 10
+            }
+          ],
+          "detectedAt": "2026-10-01T12:00:00Z"
+        },
+        {
+          "id": "c1000000-0000-4000-8000-000000000003",
+          "titleA": {
+            "id": "2b09ad9d-c4be-49b6-bcd7-f020c5572050",
+            "name": "Я переродився в торговий автомат і тепер блукаю підземеллям, 3 сезон"
+          },
+          "titleB": {
+            "id": "98e24de6-a1d6-4162-b6dc-239c70095b1c",
+            "name": "Неосяжна блакить, 3 сезон"
+          },
+          "score": 20,
+          "tier": "Weak",
+          "state": "Pending",
+          "evidence": [
+            {
+              "code": "DepthVsStatedSeason",
+              "detail": "Sequel depth 3 matches the other post's season 3.",
+              "weight": 10
+            },
+            {
+              "code": "ParsedSeason",
+              "detail": "Both posts state season 3.",
+              "weight": 10
+            }
+          ],
+          "detectedAt": "2026-10-01T12:00:00Z"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/titles/a1155294-be2e-4032-a399-18141b322243",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": {
+        "id": "a1155294-be2e-4032-a399-18141b322243",
+        "name": "Сто дівчат, які дуже-дуже-дуже мене кохають, 3 сезон",
+        "status": "NotDecided",
+        "alternativeNames": [],
+        "aggregatedNames": [
+          "Сто дівчат, які дуже-дуже-дуже мене кохають, 3 сезон"
+        ],
+        "tags": [],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "mainSourceName": "Рідний Голос",
+        "mainSourceLink": null,
+        "externalIds": {
+          "aniListId": 200637,
+          "malId": null,
+          "aniDbId": null,
+          "state": "Approved",
+          "resolvedAt": null,
+          "approvedBy": null
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/titles/0d39aabe-d7b8-432c-998b-3651700ceaa4",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": {
+        "id": "0d39aabe-d7b8-432c-998b-3651700ceaa4",
+        "name": "100 дівчат, які дуже, дуже, дуже, дуже, дуже тебе кохають, 3 сезон",
+        "status": "NotDecided",
+        "alternativeNames": [],
+        "aggregatedNames": [
+          "100 дівчат, які дуже, дуже, дуже, дуже, дуже тебе кохають, 3 сезон"
+        ],
+        "tags": [],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "mainSourceName": "Inari",
+        "mainSourceLink": null,
+        "externalIds": {
+          "aniListId": null,
+          "malId": null,
+          "aniDbId": null,
+          "state": "NoMatch",
+          "resolvedAt": null,
+          "approvedBy": null
+        }
+      }
+    }
+  ],
+  "botDbAfter": null,
+  "exception": null
+}
