@@ -1,0 +1,41 @@
+﻿{
+  "outbound": [
+    {
+      "method": "editMessageText",
+      "payload": {
+        "chat_id": -1000000001,
+        "message_id": 913,
+        "text": "No verdicts left.",
+        "parse_mode": "Html"
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "payload": {
+        "callback_query_id": "1810287046373779403"
+      }
+    }
+  ],
+  "coreCalls": [
+    {
+      "call": "DELETE /duplicates/verdicts/d1000000-0000-4000-8000-000000000001",
+      "body": null
+    },
+    {
+      "call": "GET /duplicates/verdicts?titleId=2b09ad9d-c4be-49b6-bcd7-f020c5572050",
+      "body": null
+    }
+  ],
+  "parserCalls": [],
+  "botDbAfter": {
+    "chatConfigs": [
+      {
+        "chatId": -1000000001,
+        "role": "NotDecided",
+        "chatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": []
+  },
+  "exception": null
+}

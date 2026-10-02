@@ -18,6 +18,7 @@ public static class TelegramWorkerDiExtension
 		servicecollection.AddScoped<TitleMessageSender>();
 		servicecollection.AddScoped<TitleListPresenter>();
 		servicecollection.AddScoped<DuplicateReviewPresenter>();
+		servicecollection.AddScoped<VerdictReviewPresenter>();
 		servicecollection.AddScoped<CallbackDispatcher>();
 		servicecollection.AddScoped<MessageDispatcher>();
 		servicecollection.AddScoped<ForwardedReleaseHandler>();

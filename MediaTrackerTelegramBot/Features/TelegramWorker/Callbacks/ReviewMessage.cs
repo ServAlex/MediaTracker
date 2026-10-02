@@ -1,5 +1,6 @@
 using Telegram.Bot;
 using Telegram.Bot.Types.Enums;
+using Telegram.Bot.Types.ReplyMarkups;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 
@@ -10,13 +11,15 @@ public static class ReviewMessage
 		DuplicateReviewPresenter presenter, int at, ReviewScope scope, CallbackContext context, CancellationToken ct)
 	{
 		var (text, keyboard) = await presenter.RenderAsync(at, scope);
+		await EditAsync(text, keyboard, context, ct);
+	}
 
-		await context.Bot.EditMessageText(
+	public static Task EditAsync(string text, InlineKeyboardMarkup? keyboard, CallbackContext context, CancellationToken ct) =>
+		context.Bot.EditMessageText(
 			context.ChatId,
 			context.MessageId,
 			text,
 			parseMode: ParseMode.Html,
 			replyMarkup: keyboard,
 			cancellationToken: ct);
-	}
 }
