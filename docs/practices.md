@@ -45,8 +45,12 @@ handler — the closed hierarchy makes exhaustiveness checkable, which the old `
 only discover when someone pressed the button.
 
 Message handler order only matters between handlers that could match the same message. The
-command prefixes are mutually exclusive and share the default `Order`; `RenameReplyHandler`
-matches any reply whatever its text, so it sits last.
+command prefixes are mutually exclusive and share the default `Order`; a reply to a prompt
+matches whatever its text, so `PromptReplyHandler` sits after them.
+
+A prompt asking for a reply about a title is a `ReplyPrompt`: its first line opens with its own
+words and carries the title id in a spoiler, and its handler derives from `PromptReplyHandler`.
+The openings differ, so replies to different prompts can never be confused.
 
 ## Reflection: once at startup, never per call
 

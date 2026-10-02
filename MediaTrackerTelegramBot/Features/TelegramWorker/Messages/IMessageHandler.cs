@@ -9,9 +9,9 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 public interface IMessageHandler
 {
 	/// <summary>
-	/// Ordering only matters against a handler that could match the same message.
-	/// <see cref="RenameReplyHandler"/> matches any reply whatever its text, so it sits
-	/// last; the commands are mutually exclusive and share the default.
+	/// Ordering only matters against a handler that could match the same message. A
+	/// <see cref="PromptReplyHandler"/> matches a reply whatever its text, so it sits after
+	/// the commands; the commands are mutually exclusive and share the default.
 	/// </summary>
 	int Order => 0;
 

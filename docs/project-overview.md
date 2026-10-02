@@ -164,8 +164,8 @@ Two rules the structure depends on:
   substituting the client that arrives from the update loop; resolving it from the container would
   leave both silently observing nothing, still passing.
 - **Message handler order only matters against a handler that could match the same message.** The
-  command prefixes are mutually exclusive, so they share the default `Order`. `RenameReplyHandler`
-  matches any reply whatever its text, so it sits last.
+  command prefixes are mutually exclusive, so they share the default `Order`. A reply to a prompt
+  (`PromptReplyHandler`) matches whatever its text, so it sits after them.
 
 ## Testing
 
