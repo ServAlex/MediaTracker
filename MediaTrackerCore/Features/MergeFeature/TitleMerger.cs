@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using MediaTrackerContracts.Titles;
+using MediaTrackerCore.Features.DuplicateDetection;
 using MediaTrackerCore.DB;
 using MediaTrackerCore.DB.Entities;
 using MediaTrackerCore.Infrastructure.BackgroundJobs;
@@ -68,11 +69,16 @@ public sealed class TitleMerger(CoreContext db, IBackgroundJobQueue queue)
             // checked id survives whichever side it was on. Two different approved ids cannot both
             // be right; the winner's stays and the loser's is in the snapshot.
             if (loser.ExternalIds.State == ResolutionState.Approved && winner.ExternalIds.State != ResolutionState.Approved)
+            {
+                // Only one title may hold an id approved, so the loser lets go of it first; the
+                // snapshot below still records it as approved.
+                await db.Titles
+                    .Where(t => t.Id == loserId)
+                    .ExecuteUpdateAsync(set => set.SetProperty(t => t.ExternalIds.State, ResolutionState.Provisional), ct);
                 AdoptResolution(winner, loser);
+            }
 
-            // Before the winner is saved: until approved ids alone are unique, an adopted id would
-            // collide with the loser still holding it. Its sources have moved, so nothing cascades.
-            await db.Titles.Where(t => t.Id == loserId).ExecuteDeleteAsync(ct);
+            await CopyVerdictsAsync(loserId, winnerId, ct);
 
             db.TitleMergeRecords.Add(new TitleMergeRecord
             {
@@ -84,6 +90,9 @@ public sealed class TitleMerger(CoreContext db, IBackgroundJobQueue queue)
             });
             await db.SaveChangesAsync(ct);
 
+            // Last: its sources have moved, so nothing cascades but its own candidates.
+            await db.Titles.Where(t => t.Id == loserId).ExecuteDeleteAsync(ct);
+
             await transaction.CommitAsync(ct);
         }
 
@@ -92,6 +101,48 @@ public sealed class TitleMerger(CoreContext db, IBackgroundJobQueue queue)
         await queue.EnqueueAsync(BackgroundJobKind.DetectDuplicates, winnerId, ct);
 
         return MergeOutcome.Merged;
+    }
+
+    /// <summary>
+    /// "Not a duplicate" of X, said about the loser, holds for the winner too — they are one title.
+    /// Copied rather than moved, so the original decision stays on record.
+    /// </summary>
+    private async Task CopyVerdictsAsync(Guid loserId, Guid winnerId, CancellationToken ct)
+    {
+        var loserVerdicts = await db.TitleMatchVerdicts
+            .AsNoTracking()
+            .Where(v => v.Verdict == MatchVerdict.NotDuplicate && (v.TitleAId == loserId || v.TitleBId == loserId))
+            .ToListAsync(ct);
+        if (loserVerdicts.Count == 0) return;
+
+        var decided = (await db.TitleMatchVerdicts
+                .Where(v => v.TitleAId == winnerId || v.TitleBId == winnerId)
+                .Select(v => new { v.TitleAId, v.TitleBId })
+                .ToListAsync(ct))
+            .Select(v => (v.TitleAId, v.TitleBId))
+            .ToHashSet();
+
+        foreach (var verdict in loserVerdicts)
+        {
+            var other = verdict.TitleAId == loserId ? verdict.TitleBId : verdict.TitleAId;
+
+            // Merging a pair once judged distinct overrules that verdict rather than inheriting it.
+            if (other == winnerId) continue;
+
+            var pair = PairOrder.Of(winnerId, other);
+            if (!decided.Add(pair)) continue;
+
+            db.TitleMatchVerdicts.Add(new TitleMatchVerdict
+            {
+                Id = Guid.NewGuid(),
+                TitleAId = pair.A,
+                TitleBId = pair.B,
+                Verdict = MatchVerdict.NotDuplicate,
+                ScoreAtDecision = verdict.ScoreAtDecision,
+                DecidedAt = verdict.DecidedAt,
+                DecidedBy = verdict.DecidedBy
+            });
+        }
     }
 
     /// <summary>The ids and what was read from that AniList entry, which belong together.</summary>

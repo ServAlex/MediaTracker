@@ -69,6 +69,25 @@ public sealed class DetectDuplicatesTests(CoreFixture core)
 	}
 
 	[Fact]
+	public async Task Drops_a_pending_candidate_once_the_pair_has_a_verdict()
+	{
+		var show = NewShow();
+		var left = await AddTitleAsync(show);
+		var right = await AddTitleAsync(show);
+		await DetectAsync(left.Id);
+		var pair = PairOrder.Of(left.Id, right.Id);
+		await AddAsync(new TitleMatchVerdict
+		{
+			Id = Guid.NewGuid(), TitleAId = pair.A, TitleBId = pair.B,
+			Verdict = MatchVerdict.NotDuplicate, DecidedAt = DateTime.UtcNow
+		});
+
+		await DetectAsync(left.Id);
+
+		Assert.Empty(await CandidatesAsync(left.Id, right.Id));
+	}
+
+	[Fact]
 	public async Task Drops_a_pending_candidate_that_no_longer_scores()
 	{
 		var left = await AddTitleAsync(NewShow());

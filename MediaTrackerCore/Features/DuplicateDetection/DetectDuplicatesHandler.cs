@@ -63,10 +63,20 @@ public sealed class DetectDuplicatesHandler(
         foreach (var other in titles.Where(t => t.Id != titleId))
         {
             var pair = PairOrder.Of(titleId, other.Id);
-            if (decided.Contains(pair)) continue;
+            existing.TryGetValue(pair, out var candidate);
+
+            if (decided.Contains(pair))
+            {
+                // Decided since it was proposed — a verdict copied by a merge, for one.
+                if (candidate?.State == MatchCandidateState.Pending)
+                {
+                    context.TitleMatchCandidates.Remove(candidate);
+                    removed++;
+                }
+                continue;
+            }
 
             var score = DuplicateScorer.Score(subject, MatchSubject.From(other));
-            existing.TryGetValue(pair, out var candidate);
 
             // Only pending proposals move; one already reviewed stays as it was reviewed.
             if (candidate is not null && candidate.State != MatchCandidateState.Pending) continue;

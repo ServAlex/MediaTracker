@@ -251,12 +251,13 @@ Sources stay separate and relink to the surviving title:
 3. `Title.Tags` (curated) and `Title.ExternalLinks` are unioned.
 4. `Status` — winner's, unless the winner is `NotDecided` and the loser is not. **External ids** — winner's, unless the loser's are `Approved` and the winner's are not: then the winner takes the loser's ids, approval, airing season and year and sequel depth. A merge says the two are one title and an approval says someone checked the id, so a checked id survives whichever side it was on. Two different approved ids cannot both be right; the winner's stays, the loser's is in the snapshot.
 5. `TitleMergeRecord` written with a pre-merge snapshot: the loser's own fields, its external ids and approval, and which sources were its. `ScoreAtMerge` is null unless detection proposed the merge.
-6. Loser deleted — before the winner is saved, since an adopted id would otherwise collide with the loser still holding it.
-7. `DetectDuplicates` enqueued for the winner — its names changed.
+6. The loser's `NotDuplicate` verdicts are copied to the winner — "not a duplicate of X" said of the loser holds for the winner, since they are one title. Copied, not moved, so the original stays on record. Skipped when the pair already has a verdict, and when X is the winner itself: merging a pair once judged distinct overrules that verdict. Detection removes a pending candidate whose pair has since gained a verdict.
+7. Loser deleted, last. If the winner takes the loser's approved id, the loser first gives up its approval, since only one title may hold an id approved; the snapshot still records it as approved.
+8. `DetectDuplicates` enqueued for the winner — its names changed.
 
 Two entry points: approving an id another title already has approved (automatic, see *Resolution state*), and `POST /titles/{id}/merge-into/{targetId}`, which review will use.
 
-The whole sequence runs in one transaction; step 7 runs after the commit, because the job queue saves through the same context and a swallowed duplicate-enqueue would abort the transaction. The winner keeps whichever source was already its primary.
+The whole sequence runs in one transaction; step 8 runs after the commit, because the job queue saves through the same context and a swallowed duplicate-enqueue would abort the transaction. The winner keeps whichever source was already its primary.
 
 Because `AggregatedNames` is computed from sources, most of the merge is just step 1.
 

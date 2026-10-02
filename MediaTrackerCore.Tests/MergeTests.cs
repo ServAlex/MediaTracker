@@ -5,6 +5,7 @@ using System.Text.Json;
 using MediaTrackerContracts.Titles;
 using MediaTrackerCore.DB;
 using MediaTrackerCore.DB.Entities;
+using MediaTrackerCore.Features.DuplicateDetection;
 using MediaTrackerCore.Features.MergeFeature;
 using MediaTrackerCore.Infrastructure.BackgroundJobs;
 using MediaTrackerCore.Tests.Infrastructure;
@@ -122,6 +123,27 @@ public sealed class MergeTests(CoreFixture core)
 	}
 
 	[Fact]
+	public async Task Gives_the_winner_the_losers_not_duplicate_verdicts()
+	{
+		var winner = await AddTitleAsync("Winner");
+		var loser = await AddTitleAsync("Loser");
+		var other = await AddTitleAsync("Other");
+		var alreadyDecided = await AddTitleAsync("Decided");
+		await AddVerdictAsync(loser.Id, other.Id, score: 33);
+		await AddVerdictAsync(loser.Id, alreadyDecided.Id, score: 10);
+		await AddVerdictAsync(winner.Id, alreadyDecided.Id, score: 12);
+		await AddVerdictAsync(loser.Id, winner.Id, score: 5);
+
+		await MergeAsync(loser.Id, winner.Id);
+
+		await using var db = core.NewContext();
+		var copied = await VerdictAsync(db, winner.Id, other.Id);
+		Assert.Equal((MatchVerdict.NotDuplicate, 33), (copied!.Verdict, copied.ScoreAtDecision));
+		Assert.Equal(12, (await VerdictAsync(db, winner.Id, alreadyDecided.Id))!.ScoreAtDecision);
+		Assert.NotNull(await VerdictAsync(db, loser.Id, other.Id));
+	}
+
+	[Fact]
 	public async Task Queues_detection_for_the_winner()
 	{
 		var winner = await AddTitleAsync("Winner");
@@ -186,6 +208,24 @@ public sealed class MergeTests(CoreFixture core)
 		Assert.Equal(loser.Sources[0].Id, Assert.Single(loserSources, s => s.IsPrimary).Id);
 		Assert.Equal(["Kept"], (await db.Titles.SingleAsync(t => t.Id == winner.Id)).AlternativeNames);
 		Assert.False(await db.TitleMergeRecords.AnyAsync(r => r.LoserTitleId == loser.Id));
+	}
+
+	private async Task AddVerdictAsync(Guid x, Guid y, int score)
+	{
+		var (a, b) = PairOrder.Of(x, y);
+		await using var db = core.NewContext();
+		db.TitleMatchVerdicts.Add(new TitleMatchVerdict
+		{
+			Id = Guid.NewGuid(), TitleAId = a, TitleBId = b, Verdict = MatchVerdict.NotDuplicate,
+			ScoreAtDecision = score, DecidedAt = DateTime.UtcNow, DecidedBy = "test"
+		});
+		await db.SaveChangesAsync();
+	}
+
+	private static Task<TitleMatchVerdict?> VerdictAsync(CoreContext db, Guid x, Guid y)
+	{
+		var (a, b) = PairOrder.Of(x, y);
+		return db.TitleMatchVerdicts.SingleOrDefaultAsync(v => v.TitleAId == a && v.TitleBId == b);
 	}
 
 	private Task<HttpResponseMessage> MergeAsync(Guid loserId, Guid winnerId) =>
