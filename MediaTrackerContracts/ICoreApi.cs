@@ -74,6 +74,12 @@ public interface ICoreApi
 	[Post("/duplicates/{id}/not-duplicate")]
 	Task MarkNotDuplicate(Guid id, [Body] NotDuplicateDto dto);
 
+	[Get("/duplicates/verdicts")]
+	Task<List<VerdictDto>> GetVerdicts([Query] Guid? titleId = null);
+
+	[Delete("/duplicates/verdicts/{id}")]
+	Task InvalidateVerdict(Guid id);
+
 	[Post("/duplicates/sweep")]
 	Task<SweepResultDto> SweepDuplicates();
 

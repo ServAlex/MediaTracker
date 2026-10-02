@@ -17,6 +17,8 @@ public static class DuplicateEndpoints
         group.MapPost("/sweep", Sweep);
         group.MapPost("/{id:guid}/merge", Merge);
         group.MapPost("/{id:guid}/not-duplicate", NotDuplicate);
+        group.MapGet("/verdicts", GetVerdicts);
+        group.MapDelete("/verdicts/{id:guid}", InvalidateVerdict);
         return group;
     }
 
@@ -139,6 +141,63 @@ public static class DuplicateEndpoints
 
         candidate.State = MatchCandidateState.Resolved;
         await db.SaveChangesAsync(ct);
+
+        return TypedResults.NoContent();
+    }
+
+    /// <summary>
+    /// "Not a duplicate" decisions, newest first, in a total order. Only those whose titles both
+    /// still exist: a merge leaves the loser's verdicts behind, copied to the winner.
+    /// </summary>
+    private static async Task<Ok<List<VerdictDto>>> GetVerdicts(
+        Guid? titleId,
+        CoreContext db,
+        CancellationToken ct)
+    {
+        var verdicts = db.TitleMatchVerdicts.AsNoTracking().Where(v => v.Verdict == MatchVerdict.NotDuplicate);
+
+        if (titleId is { } id)
+            verdicts = verdicts.Where(v => v.TitleAId == id || v.TitleBId == id);
+
+        var listed = await (
+                from v in verdicts
+                join a in db.Titles on v.TitleAId equals a.Id
+                join b in db.Titles on v.TitleBId equals b.Id
+                orderby v.DecidedAt descending, v.Id
+                select new VerdictDto(
+                    v.Id,
+                    new TitleRefDto(a.Id, a.Name),
+                    new TitleRefDto(b.Id, b.Name),
+                    v.ScoreAtDecision,
+                    v.DecidedAt,
+                    v.DecidedBy))
+            .ToListAsync(ct);
+
+        return TypedResults.Ok(listed);
+    }
+
+    /// <summary>
+    /// Undoes a verdict given by mistake. Detection runs again for both titles, so the pair is
+    /// proposed by the normal route if it still scores.
+    /// </summary>
+    private static async Task<Results<NoContent, NotFound>> InvalidateVerdict(
+        Guid id,
+        CoreContext db,
+        IBackgroundJobQueue queue,
+        CancellationToken ct)
+    {
+        var verdict = await db.TitleMatchVerdicts.FirstOrDefaultAsync(v => v.Id == id, ct);
+        if (verdict is null) return TypedResults.NotFound();
+
+        db.TitleMatchVerdicts.Remove(verdict);
+        await db.SaveChangesAsync(ct);
+
+        var titles = await db.Titles
+            .Where(t => t.Id == verdict.TitleAId || t.Id == verdict.TitleBId)
+            .Select(t => t.Id)
+            .ToListAsync(ct);
+        foreach (var titleId in titles)
+            await queue.EnqueueAsync(BackgroundJobKind.DetectDuplicates, titleId, ct);
 
         return TypedResults.NoContent();
     }
