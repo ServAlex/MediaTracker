@@ -16,10 +16,6 @@ public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup)
 	// Telegram shows at most 8 buttons in a row.
 	private const int ButtonsPerRow = 5;
 
-	// Telegram rejects an empty button label and trims a space, so a disabled slot holds a
-	// braille blank to keep the row's positions.
-	private const string Blank = "⠀";
-
 	public async Task<(string Text, InlineKeyboardMarkup? Markup)> RenderAsync(
 		string? query,
 		TitleStatus? status,
@@ -49,39 +45,15 @@ public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup)
 		[
 			.. onPage.Select((title, index) => ($"{firstNumber + index}", (ReplyData)new TitleCardData(title.Id))),
 			// a short last page keeps the grid, so the rows below it do not move
-			.. Enumerable.Repeat(Empty, PageSize - onPage.Count)
+			.. Enumerable.Repeat(Pager.Empty, PageSize - onPage.Count)
 		];
 
 		List<List<(string Text, ReplyData Data)>> rows =
 		[
 			.. numbers.Chunk(ButtonsPerRow).Select(row => row.ToList()),
-			Navigation(query, status, page, pageCount)
+			Pager.Row(page, pageCount, target => new TitleListPageData(target, query, status))
 		];
 
 		return (string.Join("\n", heading.Concat(lines)), await markup.KeyboardAsync(rows));
 	}
-
-	private static List<(string Text, ReplyData Data)> Navigation(
-		string? query,
-		TitleStatus? status,
-		int page,
-		int pageCount)
-	{
-		var back = page > 0;
-		var forward = page < pageCount - 1;
-
-		return
-		[
-			Step("|<", back, new TitleListPageData(0, query, status)),
-			Step("<", back, new TitleListPageData(page - 1, query, status)),
-			($"{page + 1}/{pageCount}", new NoopData()),
-			Step(">", forward, new TitleListPageData(page + 1, query, status)),
-			Step(">|", forward, new TitleListPageData(pageCount - 1, query, status))
-		];
-	}
-
-	private static (string Text, ReplyData Data) Step(string label, bool available, ReplyData target) =>
-		available ? (label, target) : Empty;
-
-	private static (string Text, ReplyData Data) Empty => (Blank, new NoopData());
 }
