@@ -125,7 +125,7 @@ Four fields, each with one job:
 
 `AggregatedNames` is a `[NotMapped]` property on the `Title` entity, so the resolver's search corpus and `TitleDto` (mapped by name) share one definition. It is only complete when `Sources` is loaded unfiltered. If the user never edits `Name`, that name also appears in the union via its source — accepted, not worth de-duplicating.
 
-**`Title.Tags` stays curated.** They are user-authored franchise grouping; recomputing them from sources would wipe that on every import. Source tags remain on `TitleSource.Tags` — Core's title search already queries both separately.
+**`Title.Tags` stays curated.** They are user-authored franchise grouping; recomputing them from sources would wipe that on every import. A title starts with none — registering a forward does not copy the post's tags, which stay on its source — and title details leaves the section out while it is empty. There is no way to edit them in the bot yet. Source tags remain on `TitleSource.Tags` — Core's title search already queries both separately.
 
 ### Display name
 

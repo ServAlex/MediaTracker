@@ -18,9 +18,13 @@ public static class TitleDetailsText
 		var sb = new StringBuilder();
 		sb.AppendLine($"<b>{Escape(title.Name)}</b>");
 		sb.AppendLine($"status: <b>{title.Status}</b>");
-		sb.AppendLine();
-		sb.AppendLine("tags:");
-		sb.AppendLine(Escape(string.Join(", ", title.Tags.Sorted())));
+		if (title.Tags.Count > 0)
+		{
+			sb.AppendLine();
+			sb.AppendLine("tags:");
+			sb.AppendLine(Escape(string.Join(", ", title.Tags.Sorted())));
+		}
+
 		if (title.AggregatedNames.Count > 0)
 		{
 			sb.AppendLine();

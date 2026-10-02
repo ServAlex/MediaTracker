@@ -96,7 +96,7 @@ public sealed class ForwardedReleaseHandler(
 		else
 		{
 			var created = await api.CreateTitle(
-				new CreateTitleDto(model.Title, TitleStatus.NotDecided, null, model.Tags, null, null, [source]));
+				new CreateTitleDto(model.Title, TitleStatus.NotDecided, null, null, null, null, [source]));
 			titleId = created.Id;
 		}
 
