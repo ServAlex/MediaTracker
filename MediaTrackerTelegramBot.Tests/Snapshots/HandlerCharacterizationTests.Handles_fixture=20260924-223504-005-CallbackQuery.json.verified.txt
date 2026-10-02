@@ -33,6 +33,14 @@
     {
       "call": "GET /titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871/sources",
       "body": null
+    },
+    {
+      "call": "GET /duplicates?titleId=084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+      "body": null
+    },
+    {
+      "call": "GET /duplicates/verdicts?titleId=084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+      "body": null
     }
   ],
   "parserCalls": [],

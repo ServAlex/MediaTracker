@@ -46,6 +46,14 @@
     {
       "call": "GET /titles/5e1f0000-0000-4000-8000-0000000000aa/sources",
       "body": null
+    },
+    {
+      "call": "GET /duplicates?titleId=5e1f0000-0000-4000-8000-0000000000aa",
+      "body": null
+    },
+    {
+      "call": "GET /duplicates/verdicts?titleId=5e1f0000-0000-4000-8000-0000000000aa",
+      "body": null
     }
   ],
   "parserCalls": [],

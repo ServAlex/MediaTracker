@@ -14,11 +14,7 @@ public sealed class ApproveExternalIdsHandler(ICoreApi api, ReplyMarkupFactory m
 
 		// When another title already had this id approved, the two were one title and this one
 		// is gone; the survivor is what the message now describes.
-		var titleId = result.MergedInto ?? data.Id;
-		var title = await api.GetTitle(titleId);
-		var sources = await api.GetSourcesForTitle(titleId);
-
-		var text = TitleDetailsText.Render(title, sources);
+		var (_, text, menu) = await TitleDetailsView.LoadAsync(api, markup, result.MergedInto ?? data.Id);
 		if (result.MergedInto is not null)
 			text = $"<i>Merged into this title, which already had the same id approved.</i>\n\n{text}";
 
@@ -29,7 +25,7 @@ public sealed class ApproveExternalIdsHandler(ICoreApi api, ReplyMarkupFactory m
 			context.MessageId,
 			text,
 			parseMode: ParseMode.Html,
-			replyMarkup: await markup.TitleDetailsMenuAsync(title, sources),
+			replyMarkup: menu,
 			cancellationToken: ct);
 	}
 }

@@ -155,6 +155,20 @@
           ]
         }
       ]
+    },
+    {
+      "method": "GET",
+      "path": "/duplicates?titleId=084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": []
+    },
+    {
+      "method": "GET",
+      "path": "/duplicates/verdicts?titleId=084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": []
     }
   ],
   "outboundTelegram": [

@@ -8,14 +8,13 @@ public sealed class TitleDetailsHandler(ICoreApi api, ReplyMarkupFactory markup)
 {
 	protected override async Task HandleAsync(TitleDetailsData data, CallbackContext context, CancellationToken ct)
 	{
-		var title = await api.GetTitle(data.Id);
-		var sources = await api.GetSourcesForTitle(data.Id);
+		var (_, text, menu) = await TitleDetailsView.LoadAsync(api, markup, data.Id);
 
 		await context.Bot.SendMessage(
 			context.ChatId,
-			TitleDetailsText.Render(title, sources),
+			text,
 			parseMode: ParseMode.Html,
-			replyMarkup: await markup.TitleDetailsMenuAsync(title, sources),
+			replyMarkup: menu,
 			cancellationToken: ct);
 	}
 }

@@ -35,7 +35,10 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 			("Set status ...", new TitleSetStatusShowMenuData(title.Id))
 		]);
 
-	public Task<InlineKeyboardMarkup> TitleDetailsMenuAsync(TitleDto title, List<TitleSourceDto> sources)
+	/// <param name="candidates">Pending duplicate candidates involving the title.</param>
+	/// <param name="verdicts">"Not a duplicate" verdicts involving the title.</param>
+	public Task<InlineKeyboardMarkup> TitleDetailsMenuAsync(
+		TitleDto title, List<TitleSourceDto> sources, int candidates, int verdicts)
 	{
 		List<(string, ReplyData)> buttons =
 			[("Rename ...", new TitleRenameData(title.Id))];
@@ -48,6 +51,13 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 
 		if (sources.Count > 1)
 			rows.Add([("Select primary source", new PrimarySourceMenuData(title.Id))]);
+
+		if (candidates > 0)
+			rows.Add([($"Review duplicate candidates ({candidates})",
+				new DuplicatePageData(0, new ReviewScope(title.Id, null)))]);
+
+		if (verdicts > 0)
+			rows.Add([($"Not-duplicate verdicts ({verdicts})", new VerdictPageData(0, title.Id))]);
 
 		return KeyboardAsync(rows);
 	}

@@ -176,6 +176,20 @@
           ]
         }
       ]
+    },
+    {
+      "method": "GET",
+      "path": "/duplicates?titleId=5e1f0000-0000-4000-8000-0000000000aa",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": []
+    },
+    {
+      "method": "GET",
+      "path": "/duplicates/verdicts?titleId=5e1f0000-0000-4000-8000-0000000000aa",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": []
     }
   ],
   "botDbAfter": null,

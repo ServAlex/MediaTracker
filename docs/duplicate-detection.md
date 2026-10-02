@@ -355,7 +355,7 @@ Containment is deliberately capped below the "close" similarity band: a prefix m
 | 3 | Provisional-ID approval flow | Done |
 | 4 | Core test project, merge, approval-merge, duplicate scoring | Planned, below |
 | 5 | Notifications | Started: raised for pairs reaching `Strong`; list, count and dismiss endpoints. Delivery to Telegram not built |
-| 6–7 | Review in Telegram: candidates and verdicts, merging and rejecting from the bot | In progress, plan below |
+| 6–7 | Review in Telegram: candidates and verdicts, merging and rejecting from the bot | Done; the message design is to be refined |
 
 Merge moved ahead of scoring: once approving a shared id merges, merge is the first thing approval needs, and building it first means no interim behaviour for the approval path.
 
@@ -385,8 +385,8 @@ Merge moved ahead of scoring: once approving a shared id merges, merge is the fi
 3. **Done.** Bot: the short id form for button data (`ShortId`) — groundwork, every snapshot unchanged; the longest new payload fits in 64 bytes.
 4. **Done.** Bot: `/duplicates [text]` with navigation and the details buttons, read-only. *Check:* fixtures for first, middle, last and empty.
 5. **Done.** Bot: the two merge buttons and `Not a duplicate`, reloading in place. *Check:* fixtures per action, acting on the last pair, emptying the list.
-6. Bot: the two counted buttons in title details. *Check:* details snapshots change only by those rows.
-7. Bot: the verdict list with `Invalidate verdict`. *Check:* fixtures for invalidating and emptying.
+6. **Done.** Bot: the two counted buttons in title details. *Check:* details snapshots change only by those rows.
+7. **Done.** Bot: the verdict list with `Invalidate verdict`. *Check:* fixtures for invalidating and emptying.
 
 ### Entities
 
