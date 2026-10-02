@@ -382,7 +382,7 @@ Merge moved ahead of scoring: once approving a shared id merges, merge is the fi
 
 1. **Done.** Core: `GET /duplicates` filters by `titleId` and `query`; `POST /duplicates/{id}/merge` (reviewer picks the survivor) and `/not-duplicate`. Merge copies the loser's verdicts to the winner (see *Merge*).
 2. **Done.** Core: `GET /duplicates/verdicts?titleId=` lists `NotDuplicate` verdicts whose titles both exist; `DELETE /duplicates/verdicts/{id}` invalidates one and queues detection for both titles. *Check:* integration tests.
-3. Bot: the short id form for button data — groundwork, every snapshot unchanged; the longest new payload fits in 64 bytes.
+3. **Done.** Bot: the short id form for button data (`ShortId`) — groundwork, every snapshot unchanged; the longest new payload fits in 64 bytes.
 4. Bot: `/duplicates [text]` with navigation and the details buttons, read-only. *Check:* fixtures for first, middle, last and empty.
 5. Bot: the two merge buttons and `Not a duplicate`, reloading in place. *Check:* fixtures per action, acting on the last pair, emptying the list.
 6. Bot: the two counted buttons in title details. *Check:* details snapshots change only by those rows.
