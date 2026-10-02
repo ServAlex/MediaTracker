@@ -3,7 +3,7 @@ using Telegram.Bot.Types.Enums;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 
-public sealed class SearchHandler(TitleListPresenter presenter) : CommandHandler("/search")
+public sealed class SearchHandler(TitleListPresenter presenter) : CommandHandler("/search", "name")
 {
 	public override async Task HandleAsync(MessageContext context, CancellationToken ct)
 	{

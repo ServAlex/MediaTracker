@@ -6,6 +6,9 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 
 public sealed class StartHandler() : CommandHandler("/start")
 {
+	// Telegram's own entry point, sent by the client rather than typed.
+	public override bool Listed => false;
+
 	public override async Task HandleAsync(MessageContext context, CancellationToken ct)
 	{
 		await context.Bot.SetMyCommands([

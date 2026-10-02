@@ -36,7 +36,9 @@ required `/start` to gain an `else`; that fix was its own commit before the disp
 
 A new command is one class deriving from `CommandHandler`. A new button is one `ReplyData`
 variant plus one class deriving from `CallbackHandler<T>`. Both are found by assembly scanning
-in `AddTelegramWorkerFeature`, so neither the dispatchers nor the registration change.
+in `AddTelegramWorkerFeature`, so neither the dispatchers nor the registration change. `/help`
+is read from the command handlers too: it lists every one in alphabetical order, with the
+parameter hint passed to the base (`"name"`, `"[name]"`), unless it overrides `Listed`.
 
 A test walks the `JsonDerivedType` attributes on `ReplyData` and fails if a variant has no
 handler — the closed hierarchy makes exhaustiveness checkable, which the old `switch` could

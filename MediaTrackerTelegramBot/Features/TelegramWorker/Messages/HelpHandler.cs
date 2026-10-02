@@ -1,29 +1,21 @@
+using Microsoft.Extensions.DependencyInjection;
 using Telegram.Bot;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 
-public sealed class HelpHandler() : CommandHandler("/help")
+/// <summary>Lists the commands, read from the handlers themselves so a new one cannot be left out.</summary>
+public sealed class HelpHandler(IServiceProvider services) : CommandHandler("/help")
 {
-	private const string HelpText = """
-	                                /listAll
+	public override async Task HandleAsync(MessageContext context, CancellationToken ct)
+	{
+		// Resolved here rather than injected: this handler is one of them, so asking for them in
+		// the constructor would make it depend on itself.
+		var commands = services.GetServices<IMessageHandler>()
+			.OfType<CommandHandler>()
+			.Where(c => c.Listed)
+			.OrderBy(c => c.Command, Alphabetical.Comparer)
+			.Select(c => c.Usage);
 
-	                                /listWithStatus
-
-	                                /search name
-
-	                                /duplicates [name]
-
-	                                /setChatRole
-
-	                                /getChatRole
-	                                
-	                                /dbInfo
-	                                
-	                                /migrations
-
-	                                /help
-	                                """;
-
-	public override async Task HandleAsync(MessageContext context, CancellationToken ct) =>
-		await context.Bot.SendMessage(context.ChatId, HelpText, cancellationToken: ct);
+		await context.Bot.SendMessage(context.ChatId, string.Join("\n\n", commands), cancellationToken: ct);
+	}
 }
