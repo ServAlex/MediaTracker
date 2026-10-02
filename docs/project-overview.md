@@ -108,7 +108,6 @@ public class TitleSource
 	public DateTime? OriginalDate { get; set; }
 	public List<string> Links { get; set; } = [];
 	public List<string> Tags { get; set; } = [];      // as published by the release team
-	public List<RawChannelPost> RawPosts { get; set; } = [];
 }
 ```
 

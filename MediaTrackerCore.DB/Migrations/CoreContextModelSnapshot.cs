@@ -109,45 +109,6 @@ namespace MediaTrackerCore.DB.Migrations
                     b.ToTable("Notifications");
                 });
 
-            modelBuilder.Entity("MediaTrackerCore.DB.Entities.RawChannelPost", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("ChannelId")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
-
-                    b.Property<string>("ChannelName")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
-
-                    b.Property<string>("Link")
-                        .HasMaxLength(2048)
-                        .HasColumnType("character varying(2048)");
-
-                    b.Property<long?>("MessageId")
-                        .HasColumnType("bigint");
-
-                    b.Property<DateTime>("ReceivedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Text")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<Guid>("TitleSourceId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("TitleSourceId");
-
-                    b.ToTable("RawChannelPosts");
-                });
-
             modelBuilder.Entity("MediaTrackerCore.DB.Entities.Title", b =>
                 {
                     b.Property<Guid>("Id")
@@ -367,17 +328,6 @@ namespace MediaTrackerCore.DB.Migrations
                     b.ToTable("TitleSources");
                 });
 
-            modelBuilder.Entity("MediaTrackerCore.DB.Entities.RawChannelPost", b =>
-                {
-                    b.HasOne("MediaTrackerCore.DB.Entities.TitleSource", "TitleSource")
-                        .WithMany("RawPosts")
-                        .HasForeignKey("TitleSourceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("TitleSource");
-                });
-
             modelBuilder.Entity("MediaTrackerCore.DB.Entities.Title", b =>
                 {
                     b.OwnsMany("MediaTrackerCore.DB.Entities.ExternalIdCandidate", "ResolutionCandidates", b1 =>
@@ -538,11 +488,6 @@ namespace MediaTrackerCore.DB.Migrations
             modelBuilder.Entity("MediaTrackerCore.DB.Entities.Title", b =>
                 {
                     b.Navigation("Sources");
-                });
-
-            modelBuilder.Entity("MediaTrackerCore.DB.Entities.TitleSource", b =>
-                {
-                    b.Navigation("RawPosts");
                 });
 #pragma warning restore 612, 618
         }

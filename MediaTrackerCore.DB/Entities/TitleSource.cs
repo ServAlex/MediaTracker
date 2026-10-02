@@ -49,7 +49,4 @@ public class TitleSource
     /// <summary>Tags as published by this release team. Distinct from the user's curated
     /// <see cref="Title.Tags"/>; both are searched.</summary>
     public List<string> Tags { get; set; } = [];
-
-    /// <summary>The original post(s) this source was created from. Usually one.</summary>
-    public List<RawChannelPost> RawPosts { get; set; } = [];
 }

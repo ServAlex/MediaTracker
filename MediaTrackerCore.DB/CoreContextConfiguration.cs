@@ -42,11 +42,6 @@ internal static class CoreContextConfiguration
 
         modelBuilder.Entity<TitleSource>(source =>
         {
-            source.HasMany(s => s.RawPosts)
-                .WithOne(p => p.TitleSource)
-                .HasForeignKey(p => p.TitleSourceId)
-                .OnDelete(DeleteBehavior.Cascade);
-
             // Exactly one primary source per title. Do not weaken to a plain index — application
             // logic (first source is primary; promote demotes the incumbent in the same operation)
             // is the happy path, and this is what stops a concurrent promote from producing two.

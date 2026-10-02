@@ -390,8 +390,7 @@ Merge moved ahead of scoring: once approving a shared id merges, merge is the fi
 
 ### Entities
 
-- `RawChannelPost` — `ChannelName`, `Text`, `Link`, `MessageId`, `ReceivedAt`. Never written; superseded by `TitleSource.PostText`
-- `TitleSource` — gains `Names`, `ParsedSeason`, `Year`, `PostText`, and a collection of `RawChannelPost`
+- `TitleSource` — gains `Names`, `ParsedSeason`, `Year` and `PostText`
 - `Title` — keeps `Name` and `AlternativeNames` (new semantics); gains external IDs with `ResolutionState`, `ResolutionCandidates`, `AiringSeason`, `AiringYear`, `SequelDepth`; `Tags` stays user-curated
 - `TitleMatchCandidate` — ordered pair, score, evidence, state
 - `TitleMatchVerdict` — ordered pair, verdict, score at decision
