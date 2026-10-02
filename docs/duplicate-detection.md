@@ -355,8 +355,7 @@ Containment is deliberately capped below the "close" similarity band: a prefix m
 | 3 | Provisional-ID approval flow | Done |
 | 4 | Core test project, merge, approval-merge, duplicate scoring | Planned, below |
 | 5 | Notifications | Started: raised for pairs reaching `Strong`; list, count and dismiss endpoints. Delivery to Telegram not built |
-| 6 | Merge from the Telegram review (uses phase 4's merge) | — |
-| 7 | Telegram review workflow | — |
+| 6–7 | Review in Telegram: candidates and verdicts, merging and rejecting from the bot | In progress, plan below |
 
 Merge moved ahead of scoring: once approving a shared id merges, merge is the first thing approval needs, and building it first means no interim behaviour for the approval path.
 
@@ -370,6 +369,24 @@ Merge moved ahead of scoring: once approving a shared id merges, merge is the fi
 6. **Done.** **`DetectDuplicates` handler** writing `TitleMatchCandidate` rows. *Check:* `DetectDuplicates` jobs reach `Succeeded`; integration tests: one row per pair, ordered `A < B` the way Postgres orders uuids, re-running is idempotent, pairs with a verdict are skipped, a pending candidate falling below the floor is removed.
 7. **Done.** **`GET /duplicates?state=`** — candidates with both names, score, tier, evidence. *Check:* in Scalar; returns a known pair; the state filter holds.
 8. **Done.** **`POST /duplicates/sweep`** — enqueues `DetectDuplicates` for every title. *Check:* returns the count enqueued, that many jobs succeed, a second call while they are pending enqueues none.
+
+### Phase 6–7 plan — review in Telegram
+
+**Candidates.** `/duplicates [text]` sends one message describing one pending pair — both titles, ordered alphabetically and numbered 1 and 2, the tier and score, the evidence lines. Buttons: `Merge 1 ← 2`, `Merge 1 → 2` (the arrow points at the survivor); `Not a duplicate`; `First title details`, `Second title details`; and `|<`, `<`, `i/n`, `>`, `>|` to step through the list. The optional text narrows the list to pairs where either title matches it, as `/search` matches. Title details offers `Review duplicate candidates (n)`, the same message narrowed to that title, when n > 0.
+
+**Verdicts.** Title details offers `Not-duplicate verdicts (n)` when n > 0: the same kind of message stepping through that title's verdicts, with the details buttons and one action, `Invalidate verdict`. There is deliberately no merge there. Invalidating deletes the verdict and queues detection for both titles, so the pair is proposed again by the normal route if it still scores.
+
+**After an action** the message reloads at the same position with the count updated; which pair now sits there does not matter. An action button carries the id of the pair (or verdict) it was drawn for, never just a position, so it acts on what the user is looking at — a pair already resolved elsewhere answers 404 and the message just reloads. An empty list says so and drops its buttons.
+
+**Button data.** Action buttons carry an item id, the position and the list's filter (a title id or the search text). Ids in these buttons are written in a 22-character form instead of 32 hex characters, which keeps them inside Telegram's 64 bytes; only a long search text spills into `CallbackDataCache`.
+
+1. **Done.** Core: `GET /duplicates` filters by `titleId` and `query`; `POST /duplicates/{id}/merge` (reviewer picks the survivor) and `/not-duplicate`. Merge copies the loser's verdicts to the winner (see *Merge*).
+2. Core: `GET /duplicates/verdicts?titleId=` lists `NotDuplicate` verdicts whose titles both exist; `DELETE /duplicates/verdicts/{id}` invalidates one and queues detection for both titles. *Check:* integration tests.
+3. Bot: the short id form for button data — groundwork, every snapshot unchanged; the longest new payload fits in 64 bytes.
+4. Bot: `/duplicates [text]` with navigation and the details buttons, read-only. *Check:* fixtures for first, middle, last and empty.
+5. Bot: the two merge buttons and `Not a duplicate`, reloading in place. *Check:* fixtures per action, acting on the last pair, emptying the list.
+6. Bot: the two counted buttons in title details. *Check:* details snapshots change only by those rows.
+7. Bot: the verdict list with `Invalidate verdict`. *Check:* fixtures for invalidating and emptying.
 
 ### Entities
 

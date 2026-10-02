@@ -63,7 +63,16 @@ public interface ICoreApi
 	
 	// Duplicates
 	[Get("/duplicates")]
-	Task<List<DuplicateCandidateDto>> GetDuplicates([Query] MatchCandidateState? state = null);
+	Task<List<DuplicateCandidateDto>> GetDuplicates(
+		[Query] MatchCandidateState? state = null,
+		[Query] Guid? titleId = null,
+		[Query] string? query = null);
+
+	[Post("/duplicates/{id}/merge")]
+	Task MergeDuplicate(Guid id, [Body] MergeCandidateDto dto);
+
+	[Post("/duplicates/{id}/not-duplicate")]
+	Task MarkNotDuplicate(Guid id, [Body] NotDuplicateDto dto);
 
 	[Post("/duplicates/sweep")]
 	Task<SweepResultDto> SweepDuplicates();

@@ -28,7 +28,7 @@ public static class MergeEndpoints
         TitleMapper mapper,
         CancellationToken ct)
     {
-        switch (await merger.MergeAsync(id, targetId, dto.MergedBy, ct))
+        switch (await merger.MergeAsync(id, targetId, dto.MergedBy, null, ct))
         {
             case MergeOutcome.SameTitle:
                 return TypedResults.BadRequest("A title cannot be merged into itself.");

@@ -1,6 +1,8 @@
 using MediaTrackerContracts.Duplicates;
 using MediaTrackerCore.DB;
 using MediaTrackerCore.DB.Entities;
+using MediaTrackerCore.Features.MergeFeature;
+using MediaTrackerCore.Features.TitleFeature;
 using MediaTrackerCore.Infrastructure.BackgroundJobs;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -13,22 +15,39 @@ public static class DuplicateEndpoints
     {
         group.MapGet("/", GetCandidates);
         group.MapPost("/sweep", Sweep);
+        group.MapPost("/{id:guid}/merge", Merge);
+        group.MapPost("/{id:guid}/not-duplicate", NotDuplicate);
         return group;
     }
 
-    /// <summary>Proposed pairs in one state, the likeliest first. Pending when no state is given.</summary>
+    /// <summary>
+    /// Proposed pairs in one state (Pending when none is given), the likeliest first. Narrowed to
+    /// pairs involving one title, or a title matching a search the way GET /titles matches it.
+    /// </summary>
+    /// <remarks>The order is total — the bot steps through the list by position.</remarks>
     private static async Task<Ok<List<DuplicateCandidateDto>>> GetCandidates(
         MatchCandidateState? state,
+        Guid? titleId,
+        string? query,
         CoreContext db,
         CancellationToken ct)
     {
         var wanted = state ?? MatchCandidateState.Pending;
+        var candidates = db.TitleMatchCandidates.AsNoTracking().Where(c => c.State == wanted);
 
-        var candidates = await db.TitleMatchCandidates
-            .AsNoTracking()
-            .Where(c => c.State == wanted)
+        if (titleId is { } id)
+            candidates = candidates.Where(c => c.TitleAId == id || c.TitleBId == id);
+
+        if (!string.IsNullOrWhiteSpace(query))
+        {
+            var matching = db.Titles.Where(TitleSearch.Matching(query)).Select(t => t.Id);
+            candidates = candidates.Where(c => matching.Contains(c.TitleAId) || matching.Contains(c.TitleBId));
+        }
+
+        var listed = await candidates
             .OrderByDescending(c => c.Score)
             .ThenBy(c => c.DetectedAt)
+            .ThenBy(c => c.Id)
             .Select(c => new DuplicateCandidateDto(
                 c.Id,
                 new TitleRefDto(c.TitleAId, c.TitleA!.Name),
@@ -40,7 +59,7 @@ public static class DuplicateEndpoints
                 c.DetectedAt))
             .ToListAsync(ct);
 
-        return TypedResults.Ok(candidates);
+        return TypedResults.Ok(listed);
     }
 
     /// <summary>
@@ -60,5 +79,67 @@ public static class DuplicateEndpoints
                 queued++;
 
         return TypedResults.Ok(new SweepResultDto(titleIds.Count, queued));
+    }
+
+    /// <summary>Merges the pair into the title the reviewer chose. 404 once the pair is gone.</summary>
+    private static async Task<Results<NoContent, NotFound, BadRequest<string>>> Merge(
+        Guid id,
+        MergeCandidateDto dto,
+        CoreContext db,
+        TitleMerger merger,
+        CancellationToken ct)
+    {
+        var candidate = await db.TitleMatchCandidates
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == id && c.State == MatchCandidateState.Pending, ct);
+        if (candidate is null) return TypedResults.NotFound();
+
+        Guid loserId;
+        if (dto.WinnerId == candidate.TitleAId) loserId = candidate.TitleBId;
+        else if (dto.WinnerId == candidate.TitleBId) loserId = candidate.TitleAId;
+        else return TypedResults.BadRequest("The winner must be one of the pair.");
+
+        // The candidate goes with the loser, deleted by its foreign key.
+        return await merger.MergeAsync(loserId, dto.WinnerId, dto.MergedBy, candidate.Score, ct) == MergeOutcome.Merged
+            ? TypedResults.NoContent()
+            : TypedResults.NotFound();
+    }
+
+    /// <summary>
+    /// Records that the pair is two titles. Final: later edits and sources never re-propose it;
+    /// only invalidating the verdict does.
+    /// </summary>
+    private static async Task<Results<NoContent, NotFound>> NotDuplicate(
+        Guid id,
+        NotDuplicateDto dto,
+        CoreContext db,
+        CancellationToken ct)
+    {
+        var candidate = await db.TitleMatchCandidates.FirstOrDefaultAsync(c => c.Id == id, ct);
+        if (candidate is null) return TypedResults.NotFound();
+
+        // Deciding twice is the same as deciding once.
+        if (candidate.State != MatchCandidateState.Pending) return TypedResults.NoContent();
+
+        var decided = await db.TitleMatchVerdicts
+            .AnyAsync(v => v.TitleAId == candidate.TitleAId && v.TitleBId == candidate.TitleBId, ct);
+        if (!decided)
+        {
+            db.TitleMatchVerdicts.Add(new TitleMatchVerdict
+            {
+                Id = Guid.NewGuid(),
+                TitleAId = candidate.TitleAId,
+                TitleBId = candidate.TitleBId,
+                Verdict = MatchVerdict.NotDuplicate,
+                ScoreAtDecision = candidate.Score,
+                DecidedAt = DateTime.UtcNow,
+                DecidedBy = dto.DecidedBy
+            });
+        }
+
+        candidate.State = MatchCandidateState.Resolved;
+        await db.SaveChangesAsync(ct);
+
+        return TypedResults.NoContent();
     }
 }

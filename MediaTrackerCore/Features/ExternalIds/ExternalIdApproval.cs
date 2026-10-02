@@ -86,7 +86,7 @@ public sealed class ExternalIdApproval(
             .FirstOrDefaultAsync(ct);
 
     private async Task<ApprovalResult> MergeIntoAsync(Guid id, Guid holder, string approvedBy, CancellationToken ct) =>
-        await merger.MergeAsync(id, holder, approvedBy, ct) == MergeOutcome.Merged
+        await merger.MergeAsync(id, holder, approvedBy, null, ct) == MergeOutcome.Merged
             ? new ApprovalResult(ApprovalOutcome.Approved, MergedInto: holder)
             : new ApprovalResult(ApprovalOutcome.NotFound);
 }

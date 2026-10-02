@@ -36,7 +36,7 @@ This file is the map. Detailed decisions live alongside it:
 
 ### 4. Shared Contracts — `MediaTrackerContracts`
 - Class library referenced by both `Core` and the Telegram Bot.
-- Contains the API DTOs (`TitleDto`, `CreateTitleDto`, `UpdateTitleDto`, `SetTitleStatusDto`, `MergeTitlesDto`, `ApproveExternalIdsResultDto`, `TitleStatusCountDto`, `TitleSourceDto`, `CreateTitleSourceDto`, `UpdateTitleSourceDto`) the duplicate-review shapes (`DuplicateCandidateDto`, `TitleRefDto`, `MatchEvidenceDto`, `SweepResultDto`), the notification shapes (`NotificationDto`, `NotificationCountDto`), and the `TitleStatus`, `ResolutionState`, `MatchTier`, `MatchCandidateState` and `NotificationKind` enums — the single source of truth for both sides of the API contract, avoiding duplicated/drifting shapes.
+- Contains the API DTOs (`TitleDto`, `CreateTitleDto`, `UpdateTitleDto`, `SetTitleStatusDto`, `MergeTitlesDto`, `ApproveExternalIdsResultDto`, `TitleStatusCountDto`, `TitleSourceDto`, `CreateTitleSourceDto`, `UpdateTitleSourceDto`) the duplicate-review shapes (`DuplicateCandidateDto`, `TitleRefDto`, `MatchEvidenceDto`, `SweepResultDto`, `MergeCandidateDto`, `NotDuplicateDto`), the notification shapes (`NotificationDto`, `NotificationCountDto`), and the `TitleStatus`, `ResolutionState`, `MatchTier`, `MatchCandidateState` and `NotificationKind` enums — the single source of truth for both sides of the API contract, avoiding duplicated/drifting shapes.
 - Contains `ICoreApi`, a Refit interface describing every `Core` endpoint; consumed by the bot via `AddRefitGeneratedClient<ICoreApi>()` (Refit's source-generator-based client, no reflection at runtime).
 - References the `Refit` package (needed for the Refit attributes on `ICoreApi`); mapping code (Mapperly mappers) stays in `Core`, not here — this project only describes shapes, not behavior.
 
@@ -248,7 +248,9 @@ Sources are listed/created under their parent title, but read/updated/deleted as
 
 | Method | Route | Purpose |
 |---|---|---|
-| `GET` | `/duplicates?state=` | proposed duplicate pairs in one `MatchCandidateState` (default `Pending`), likeliest first: `DuplicateCandidateDto` with both titles' id and name, score, `MatchTier`, state, the evidence lines (code, detail, weight) and when it was detected |
+| `GET` | `/duplicates?state=&titleId=&query=` | proposed duplicate pairs in one `MatchCandidateState` (default `Pending`), likeliest first, in a total order (the bot steps through it by position). `titleId` narrows to pairs involving that title; `query` to pairs where either title matches it as `GET /titles` does: `DuplicateCandidateDto` with both titles' id and name, score, `MatchTier`, state, the evidence lines (code, detail, weight) and when it was detected |
+| `POST` | `/duplicates/{id}/merge` | merge a pending pair into the title the reviewer chose, via `MergeCandidateDto { WinnerId, MergedBy }`; the candidate's score goes on the merge record. 400 when the winner is not one of the pair, 404 once the pair is gone |
+| `POST` | `/duplicates/{id}/not-duplicate` | record a `NotDuplicate` verdict with the score at decision, via `NotDuplicateDto { DecidedBy }`, and resolve the candidate. Idempotent; 404 for an unknown id |
 | `POST` | `/duplicates/sweep` | queue `DetectDuplicates` for every title — a one-off admin action for when detection has not run or the scorer changed. Returns `SweepResultDto { Titles, Queued }`; a title with a detection job already waiting keeps that one |
 
 ### `Notifications`

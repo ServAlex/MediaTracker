@@ -27,7 +27,9 @@ public sealed class TitleMerger(CoreContext db, IBackgroundJobQueue queue)
         Converters = { new JsonStringEnumConverter() }
     };
 
-    public async Task<MergeOutcome> MergeAsync(Guid loserId, Guid winnerId, string? mergedBy, CancellationToken ct)
+    /// <param name="scoreAtMerge">The detection score, when detection proposed the merge.</param>
+    public async Task<MergeOutcome> MergeAsync(
+        Guid loserId, Guid winnerId, string? mergedBy, int? scoreAtMerge, CancellationToken ct)
     {
         if (loserId == winnerId) return MergeOutcome.SameTitle;
 
@@ -86,7 +88,8 @@ public sealed class TitleMerger(CoreContext db, IBackgroundJobQueue queue)
                 LoserTitleId = loserId,
                 LoserSnapshot = JsonSerializer.Serialize(Snapshot(loser), SnapshotOptions),
                 MergedAt = DateTime.UtcNow,
-                MergedBy = mergedBy
+                MergedBy = mergedBy,
+                ScoreAtMerge = scoreAtMerge
             });
             await db.SaveChangesAsync(ct);
 

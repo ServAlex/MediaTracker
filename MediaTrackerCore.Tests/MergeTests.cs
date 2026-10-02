@@ -197,7 +197,7 @@ public sealed class MergeTests(CoreFixture core)
 		{
 			var merger = new TitleMerger(failing, new NoQueue());
 			var failure = await Assert.ThrowsAsync<DbUpdateException>(() =>
-				merger.MergeAsync(loser.Id, winner.Id, "test", CancellationToken.None));
+				merger.MergeAsync(loser.Id, winner.Id, "test", null, CancellationToken.None));
 			Assert.Equal("injected failure", failure.InnerException?.Message);
 		}
 
