@@ -47,6 +47,10 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 		if (title.ExternalIds?.State == ResolutionState.Provisional)
 			buttons.Add(("Approve ids", new ApproveExternalIdsData(title.Id)));
 
+		// A wrong guess, or none at all, can be overruled until someone has approved the id.
+		if (title.ExternalIds?.State != ResolutionState.Approved)
+			buttons.Add(("Set AniList ...", new SetAniListData(title.Id)));
+
 		List<List<(string, ReplyData)>> rows = [buttons];
 
 		if (sources.Count > 1)

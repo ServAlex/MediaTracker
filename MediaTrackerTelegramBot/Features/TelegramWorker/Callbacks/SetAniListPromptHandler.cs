@@ -1,0 +1,43 @@
+using System.Text.RegularExpressions;
+using MediaTrackerContracts;
+using MediaTrackerContracts.Titles;
+using Telegram.Bot;
+using Telegram.Bot.Types;
+using Telegram.Bot.Types.Enums;
+using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
+
+namespace MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
+
+/// <summary>Asks for the AniList entry; <see cref="Messages.SetAniListReplyHandler"/> takes the reply.</summary>
+public sealed partial class SetAniListPromptHandler(ICoreApi api) : CallbackHandler<SetAniListData>
+{
+	protected override async Task HandleAsync(SetAniListData data, CallbackContext context, CancellationToken ct)
+	{
+		var title = await api.GetTitle(data.Id);
+		var search = SearchName(title);
+
+		await context.Bot.SendMessage(
+			context.ChatId,
+			$"{ReplyPrompt.SetAniList.Heading(data.Id)}\n" +
+			$"<b>{Escape(title.Name)}</b>\n" +
+			"\n" +
+			"Reply to this message with an AniList link or id to set it\n" +
+			$"<a href=\"https://anilist.co/search/anime?search={Uri.EscapeDataString(search)}\">Search AniList for “{Escape(search)}”</a>",
+			parseMode: ParseMode.Html,
+			linkPreviewOptions: new LinkPreviewOptions { IsDisabled = true },
+			cancellationToken: ct);
+	}
+
+	/// <summary>
+	/// The longest name with no Cyrillic in it: AniList holds no Ukrainian names, and the longest
+	/// romaji or English name narrows its search best. The display name when there is none.
+	/// </summary>
+	private static string SearchName(TitleDto title) =>
+		title.AggregatedNames
+			.Where(name => !Cyrillic().IsMatch(name))
+			.MaxBy(name => name.Length)
+		?? title.Name;
+
+	[GeneratedRegex(@"\p{IsCyrillic}")]
+	private static partial Regex Cyrillic();
+}

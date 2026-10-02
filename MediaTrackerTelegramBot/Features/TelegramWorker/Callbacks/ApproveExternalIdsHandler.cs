@@ -16,7 +16,7 @@ public sealed class ApproveExternalIdsHandler(ICoreApi api, ReplyMarkupFactory m
 		// is gone; the survivor is what the message now describes.
 		var (_, text, menu) = await TitleDetailsView.LoadAsync(api, markup, result.MergedInto ?? data.Id);
 		if (result.MergedInto is not null)
-			text = $"<i>Merged into this title, which already had the same id approved.</i>\n\n{text}";
+			text = $"{TitleDetailsView.MergedNote}\n\n{text}";
 
 		// The message the button came from is the answer: it now reads Approved, and the
 		// button is gone because the markup is rebuilt from the updated title.

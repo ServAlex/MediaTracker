@@ -15,6 +15,8 @@ public sealed record ReplyPrompt(string Opening)
 {
 	public static readonly ReplyPrompt Rename = new("Rename title ");
 
+	public static readonly ReplyPrompt SetAniList = new("Set AniList for title ");
+
 	/// <summary>The first line, in HTML.</summary>
 	public string Heading(Guid titleId) => $"{Opening}<tg-spoiler>{titleId}</tg-spoiler>:";
 

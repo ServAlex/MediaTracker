@@ -7,6 +7,9 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 /// <summary>A title's details message as it is right now: text and menu.</summary>
 public static class TitleDetailsView
 {
+	/// <summary>Heads the survivor's details when an id the user approved or set merged two titles.</summary>
+	public const string MergedNote = "<i>Merged into this title, which already had the same id approved.</i>";
+
 	public static async Task<(TitleDto Title, string Text, InlineKeyboardMarkup Markup)> LoadAsync(
 		ICoreApi api, ReplyMarkupFactory markup, Guid titleId)
 	{

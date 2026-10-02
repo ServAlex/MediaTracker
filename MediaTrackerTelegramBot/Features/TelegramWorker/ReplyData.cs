@@ -19,6 +19,7 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 [JsonDerivedType(typeof(ListTitlesWithStatusData), typeDiscriminator: "ls")]
 [JsonDerivedType(typeof(TitleRenameData), typeDiscriminator: "tr")]
 [JsonDerivedType(typeof(ApproveExternalIdsData), typeDiscriminator: "aei")]
+[JsonDerivedType(typeof(SetAniListData), typeDiscriminator: "sal")]
 [JsonDerivedType(typeof(TitleListPageData), typeDiscriminator: "tlp")]
 [JsonDerivedType(typeof(TitleCardData), typeDiscriminator: "tc")]
 [JsonDerivedType(typeof(PrimarySourceMenuData), typeDiscriminator: "psm")]
@@ -68,6 +69,8 @@ public record TitleCardData(Guid Id) : TitleIdReplyData<TitleCardData>(Id);
 public record TitleRenameData(Guid Id) : TitleIdReplyData<TitleRenameData>(Id);
 
 public record ApproveExternalIdsData(Guid Id) : TitleIdReplyData<ApproveExternalIdsData>(Id);
+
+public record SetAniListData(Guid Id) : TitleIdReplyData<SetAniListData>(Id);
 
 public record TitleSetStatusShowMenuData(Guid Id) : TitleIdReplyData<TitleSetStatusShowMenuData>(Id);
 
