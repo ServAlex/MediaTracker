@@ -188,7 +188,7 @@ It catches only teams that publish the same name up to punctuation and spacing, 
 
 All-pairs. At a few thousand titles this is millions of short-string comparisons — milliseconds. Blocking keys are an optimization to add when the cost is felt; premature blocking silently loses recall.
 
-`DetectDuplicatesHandler` scores its title against every other and keeps one `TitleMatchCandidate` per pair that clears the floor, ordered by `PairOrder` (uuid byte order, as Postgres compares them). A re-run rewrites the same row; a pending candidate that falls below the floor is removed; a pair with a verdict is skipped, and a candidate already reviewed is left as reviewed. A merged-away title's candidates are deleted with it by the foreign key, so `MatchCandidateState.Stale` is not used.
+`DetectDuplicatesHandler` scores its title against every other and keeps one `TitleMatchCandidate` per pair that clears the floor, ordered by `PairOrder` (uuid byte order, as Postgres compares them). A re-run rewrites the same row; a pending candidate that falls below the floor is removed; a pair with a verdict is skipped, and a candidate already reviewed is left as reviewed while its verdict stands. A reviewed candidate whose verdict is gone — invalidated as a mistake — is proposed again as if never reviewed, notification included. A merged-away title's candidates are deleted with it by the foreign key, so `MatchCandidateState.Stale` is not used.
 
 ### Scoring
 

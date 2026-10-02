@@ -17,8 +17,8 @@ namespace MediaTrackerCore.Features.DuplicateDetection;
 /// notification; a re-run that leaves it there does not raise another.
 /// <para>
 /// All-pairs on purpose — at a few thousand titles it is milliseconds, and blocking keys would
-/// quietly lose recall. A pair with a verdict is never re-proposed, and a decided candidate is
-/// left as it was decided.
+/// quietly lose recall. A pair with a verdict is never re-proposed; a reviewed candidate whose
+/// verdict has been invalidated is proposed again.
 /// </para>
 /// </remarks>
 public sealed class DetectDuplicatesHandler(
@@ -78,8 +78,10 @@ public sealed class DetectDuplicatesHandler(
 
             var score = DuplicateScorer.Score(subject, MatchSubject.From(other));
 
-            // Only pending proposals move; one already reviewed stays as it was reviewed.
-            if (candidate is not null && candidate.State != MatchCandidateState.Pending) continue;
+            // Reviewed but without a verdict: the verdict was invalidated as a mistake, so the
+            // pair is proposed afresh, as if it had never been reviewed.
+            var reopened = candidate is not null && candidate.State != MatchCandidateState.Pending;
+            if (reopened) candidate!.State = MatchCandidateState.Pending;
 
             if (score.Tier == MatchTier.Discarded)
             {
@@ -89,7 +91,7 @@ public sealed class DetectDuplicatesHandler(
                 continue;
             }
 
-            var wasStrong = candidate?.Tier == MatchTier.Strong;
+            var wasStrong = !reopened && candidate?.Tier == MatchTier.Strong;
 
             if (candidate is null)
             {

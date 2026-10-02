@@ -100,15 +100,47 @@ public sealed class DetectDuplicatesTests(CoreFixture core)
 	}
 
 	[Fact]
-	public async Task Leaves_a_reviewed_candidate_as_it_was()
+	public async Task Leaves_a_reviewed_candidate_as_it_was_while_its_verdict_stands()
 	{
 		var left = await AddTitleAsync(NewShow());
 		var right = await AddTitleAsync(NewShow());
 		await AddAsync(Candidate(left.Id, right.Id, MatchCandidateState.Resolved));
+		await AddVerdictAsync(left.Id, right.Id);
 
 		await DetectAsync(left.Id);
 
-		Assert.Equal(90, Assert.Single(await CandidatesAsync(left.Id, right.Id)).Score);
+		var candidate = Assert.Single(await CandidatesAsync(left.Id, right.Id));
+		Assert.Equal((MatchCandidateState.Resolved, 90), (candidate.State, candidate.Score));
+	}
+
+	[Fact]
+	public async Task Proposes_again_a_pair_whose_verdict_was_invalidated()
+	{
+		var show = NewShow();
+		var left = await AddTitleAsync(show);
+		var right = await AddTitleAsync(show);
+		// "Not a duplicate" resolved it, then the verdict was deleted.
+		await AddAsync(Candidate(left.Id, right.Id, MatchCandidateState.Resolved, MatchTier.Probable, 40));
+
+		await DetectAsync(right.Id);
+
+		var candidate = Assert.Single(await CandidatesAsync(left.Id, right.Id));
+		Assert.Equal((MatchCandidateState.Pending, MatchTier.Probable), (candidate.State, candidate.Tier));
+	}
+
+	[Fact]
+	public async Task Notifies_when_a_reopened_pair_is_strong()
+	{
+		var show = NewShow();
+		var aniListId = Random.Shared.Next(100_000, int.MaxValue);
+		var left = await AddTitleAsync(show, aniListId);
+		var right = await AddTitleAsync(show, aniListId);
+		var reviewed = Candidate(left.Id, right.Id, MatchCandidateState.Resolved);
+		await AddAsync(reviewed);
+
+		await DetectAsync(left.Id);
+
+		Assert.Single(await NotificationsForAsync(reviewed.Id));
 	}
 
 	[Fact]
@@ -209,6 +241,16 @@ public sealed class DetectDuplicatesTests(CoreFixture core)
 		var (a, b) = PairOrder.Of(x, y);
 		await using var db = core.NewContext();
 		return await db.TitleMatchCandidates.Where(c => c.TitleAId == a && c.TitleBId == b).ToListAsync();
+	}
+
+	private Task AddVerdictAsync(Guid x, Guid y)
+	{
+		var pair = PairOrder.Of(x, y);
+		return AddAsync(new TitleMatchVerdict
+		{
+			Id = Guid.NewGuid(), TitleAId = pair.A, TitleBId = pair.B,
+			Verdict = MatchVerdict.NotDuplicate, DecidedAt = DateTime.UtcNow
+		});
 	}
 
 	private async Task<List<Notification>> NotificationsForAsync(Guid candidateId)
