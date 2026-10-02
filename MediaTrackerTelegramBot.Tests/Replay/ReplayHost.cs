@@ -5,9 +5,6 @@ using MediaTrackerContracts;
 using MediaTrackerTelegramBot.DB;
 using MediaTrackerTelegramBot.DB.Entities;
 using MediaTrackerTelegramBot.Features.TelegramWorker;
-using MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
-using MediaTrackerTelegramBot.Features.TelegramWorker.Forwarded;
-using MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -33,7 +30,6 @@ public static class ReplayHost
 	/// <summary>The id tools/scrub_captures.py maps the real sender to.</summary>
 	private const long TestUserId = 100000001;
 
-
 	public static async Task<ReplayResult> ReplayAsync(CapturedSession session, string connectionString)
 	{
 		var core = new RecordedCoreHandler(session.CoreCalls);
@@ -44,17 +40,9 @@ public static class ReplayHost
 		services.AddLogging();
 		services.AddSingleton(new UserWhitelist([TestUserId]));
 		services.AddSingleton<IReleaseParser>(parser);
-		services.AddScoped<TelegramWorkerUpdateHandler>();
-		services.AddScoped<ReplyMarkupFactory>();
-		services.AddScoped<TitleMessageSender>();
-		services.AddScoped<TitleListPresenter>();
-		services.AddScoped<DuplicateReviewPresenter>();
-		services.AddScoped<VerdictReviewPresenter>();
-		services.AddScoped<CallbackDispatcher>();
-		services.AddScoped<MessageDispatcher>();
-		services.AddScoped<ForwardedReleaseHandler>();
-		Register<ICallbackHandler>(services);
-		Register<IMessageHandler>(services);
+		// The bot's own registration, so a new service cannot be missing here. The worker and
+		// the cache sweeper it also adds are never resolved or started without a host.
+		services.AddTelegramWorkerFeature();
 		services.AddDbContext<BotContext>(o => o.UseNpgsql(connectionString));
 		services
 			.AddRefitGeneratedClient<ICoreApi>()
@@ -82,16 +70,6 @@ public static class ReplayHost
 		}
 
 		return new ReplayResult(bot.Sent, core.Calls, parser.Calls, await ReadBackAsync(provider), exception);
-	}
-
-	// mirrors AddTelegramWorkerFeature: handlers are found, not listed
-	private static void Register<TService>(IServiceCollection services)
-	{
-		foreach (var implementation in typeof(TService).Assembly.GetTypes()
-			.Where(t => t is { IsAbstract: false, IsInterface: false } && t.IsAssignableTo(typeof(TService))))
-		{
-			services.AddScoped(typeof(TService), implementation);
-		}
 	}
 
 	private static async Task SeedAsync(IServiceProvider provider, BotDbSnapshot snapshot)
