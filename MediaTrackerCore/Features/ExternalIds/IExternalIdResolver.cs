@@ -12,4 +12,12 @@ public interface IExternalIdResolver
     /// resolution.
     /// </summary>
     Task ResolveAsync(Guid titleId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Applies an AniList entry a person chose, the way resolution applies its own winner: ids
+    /// cross-mapped, airing season, sequel depth and names read from the entry. Written as
+    /// <see cref="ResolutionState.Provisional"/>; approving it is the caller's next step.
+    /// </summary>
+    /// <returns>False when AniList has no such entry, or the title does not exist.</returns>
+    Task<bool> SetAsync(Guid titleId, int aniListId, CancellationToken cancellationToken = default);
 }

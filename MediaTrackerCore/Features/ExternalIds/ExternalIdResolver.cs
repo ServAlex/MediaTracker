@@ -75,6 +75,32 @@ public sealed class ExternalIdResolver(
         await context.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task<bool> SetAsync(Guid titleId, int aniListId, CancellationToken cancellationToken = default)
+    {
+        var title = await context.Titles
+            .Include(t => t.ExternalIds)
+            .FirstOrDefaultAsync(t => t.Id == titleId, cancellationToken);
+        if (title is null) return false;
+
+        var media = await aniList.GetWithRelationsAsync(aniListId, cancellationToken);
+        if (media is null) return false;
+
+        await ApplyWinnerAsync(title, new ExternalIdCandidate
+        {
+            AniListId = media.Id,
+            RomajiTitle = media.Title?.Romaji,
+            EnglishTitle = media.Title?.English,
+            SeasonYear = media.SeasonYear ?? media.StartDate?.Year,
+            Season = ParseSeason(media.Season),
+            Episodes = media.Episodes,
+            Score = 100,
+            Evidence = ["Chosen by hand."]
+        }, cancellationToken);
+
+        await context.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
     private static ResolutionInput BuildInput(Title title) => new()
     {
         // Name leads: it is what a human last asserted this title is, so a hand-corrected name
@@ -232,6 +258,9 @@ public sealed class ExternalIdResolver(
         // Written even when another title holds the same id: only approved ids are unique, and a
         // shared provisional id is the strongest duplicate evidence there is.
         title.ExternalIds.AniListId = winner.AniListId;
+        // Belonged to whatever entry was there before; cross-mapping fills them for this one.
+        title.ExternalIds.MalId = null;
+        title.ExternalIds.AniDbId = null;
         title.ExternalIds.State = ResolutionState.Provisional;
         title.ExternalIds.ResolvedAt = DateTime.UtcNow;
 

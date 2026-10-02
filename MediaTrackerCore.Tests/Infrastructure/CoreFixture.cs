@@ -3,6 +3,9 @@ using System.Text.Json.Serialization;
 using MediaTrackerCore.DB;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using MediaTrackerCore.Features.ExternalIds.AniList;
+using MediaTrackerCore.Features.ExternalIds.ArmServer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.PostgreSql;
@@ -25,6 +28,10 @@ public sealed class CoreFixture : IAsyncLifetime
 
 	public string ConnectionString => container.GetConnectionString();
 
+	public FakeAniList AniList { get; } = new();
+
+	public FakeArmServer ArmServer { get; } = new();
+
 	/// <summary>What Core writes: web defaults, enums as names.</summary>
 	public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
 	{
@@ -40,7 +47,12 @@ public sealed class CoreFixture : IAsyncLifetime
 		factory = new WebApplicationFactory<Program>().WithWebHostBuilder(host => host
 			.UseSetting("ConnectionStrings:CoreContext", container.GetConnectionString())
 			// Jobs stay queued: a test asserts what was enqueued, and nothing may call AniList.
-			.UseSetting("BackgroundJobs:Enabled", "false"));
+			.UseSetting("BackgroundJobs:Enabled", "false")
+			.ConfigureTestServices(services =>
+			{
+				services.AddSingleton<IAniListClient>(AniList);
+				services.AddSingleton<IArmServerApi>(ArmServer);
+			}));
 
 		Client = factory.CreateClient();
 	}

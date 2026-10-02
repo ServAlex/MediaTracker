@@ -24,6 +24,7 @@ public static class TitleEndpoints
 		group.MapDelete("/{id:guid}", Delete);
 		group.MapPost("/{id:guid}/retry-external-id-resolution", RetryExternalIdResolution);
 		group.MapPost("/{id:guid}/approve-external-id-resolution", ApproveExternalIdResolution);
+		group.MapPost("/{id:guid}/anilist-id", SetAniListId);
 		return group;
 	}
 
@@ -248,5 +249,34 @@ public static class TitleEndpoints
 				$"Title has no provisional external id to approve (state: {result.State})."),
 			_ => TypedResults.Ok(new ApproveExternalIdsResultDto(id, result.MergedInto))
 		};
+	}
+
+	/// <summary>
+	/// Sets the AniList entry a person chose, for when resolution guessed wrong or found nothing.
+	/// Approved at once — a typed id is a checked one — so an id another title already has
+	/// approved merges the two, as approving does.
+	/// </summary>
+	private static async Task<Results<Ok<ApproveExternalIdsResultDto>, NotFound, Conflict<string>, BadRequest<string>>> SetAniListId(
+		Guid id,
+		SetAniListIdDto dto,
+		CoreContext db,
+		IExternalIdResolver resolver,
+		ExternalIdApproval approval,
+		CancellationToken ct)
+	{
+		var state = await db.Titles
+			.Where(t => t.Id == id)
+			.Select(t => (ResolutionState?)t.ExternalIds.State)
+			.FirstOrDefaultAsync(ct);
+		if (state is null) return TypedResults.NotFound();
+		if (state == ResolutionState.Approved) return TypedResults.Conflict("The title's AniList id is already approved.");
+
+		if (!await resolver.SetAsync(id, dto.AniListId, ct))
+			return TypedResults.BadRequest($"AniList has no entry {dto.AniListId}.");
+
+		var result = await approval.ApproveAsync(id, dto.SetBy, ct);
+		return result.Outcome == ApprovalOutcome.NotFound
+			? TypedResults.NotFound()
+			: TypedResults.Ok(new ApproveExternalIdsResultDto(id, result.MergedInto));
 	}
 }

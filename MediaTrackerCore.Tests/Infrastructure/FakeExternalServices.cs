@@ -1,0 +1,29 @@
+using MediaTrackerCore.Features.ExternalIds;
+using MediaTrackerCore.Features.ExternalIds.AniList;
+using MediaTrackerCore.Features.ExternalIds.ArmServer;
+
+namespace MediaTrackerCore.Tests.Infrastructure;
+
+/// <summary>AniList as a dictionary: nothing in the tests may reach the real service.</summary>
+public sealed class FakeAniList : IAniListClient
+{
+	public Dictionary<int, AniListMedia> Entries { get; } = [];
+
+	public Task<IReadOnlyList<AniListMedia>> SearchAsync(string search, CancellationToken cancellationToken = default) =>
+		Task.FromResult<IReadOnlyList<AniListMedia>>([]);
+
+	public Task<AniListMedia?> GetWithRelationsAsync(int id, CancellationToken cancellationToken = default) =>
+		Task.FromResult(Entries.GetValueOrDefault(id));
+
+	public Task<SequelDepth?> GetSequelDepthAsync(int id, int? countCap = null, CancellationToken cancellationToken = default) =>
+		Task.FromResult<SequelDepth?>(Entries.ContainsKey(id) ? new SequelDepth(1, IsExact: true) : null);
+}
+
+/// <summary>arm-server as a dictionary; null for an id it has no mapping for, as the real one answers.</summary>
+public sealed class FakeArmServer : IArmServerApi
+{
+	public Dictionary<int, ArmIds> Mappings { get; } = [];
+
+	public Task<ArmIds?> GetIdsAsync(string source, int id, CancellationToken cancellationToken = default) =>
+		Task.FromResult(Mappings.GetValueOrDefault(id));
+}
