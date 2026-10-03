@@ -17,12 +17,14 @@ configuration failures only appear at startup.
 `telegram_bot` pulls in `core`, `bot_db`, `core_db` and `arm-server` through `depends_on`,
 so starting it brings up the whole stack; the script names `core` too so Core is rebuilt.
 
-## Why wait for the log rather than sleep
+## How it decides the stack is up
 
-`compose up -d` returns when the container is started, about a second before the app is
-ready. Polling for the line takes ~3s; a fixed sleep either wastes time or is too short
-when migrations run against a cold database. `--since` matters: logs persist across
-restarts, so an unscoped grep matches a previous run's line.
+`compose up -d` returns when containers start, before the apps are ready, so the script uses
+`--wait`: it holds until every healthcheck passes — `core_db`, `bot_db`, `arm-server`, and Core's
+`/health`, which also checks Core's database. The bot has no healthcheck (it serves no HTTP), so
+its readiness is its `Application started` line, read from when Docker says the container last
+started. Never use a `--since` timestamp of your own without a zone: Compose reads it as local
+time, and on this machine (CEST) that opened the window two hours early and matched old lines.
 
 ## Notes
 

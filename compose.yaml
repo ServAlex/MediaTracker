@@ -12,8 +12,12 @@
     volumes:
       - ./captures:/captures
     depends_on:
-      - bot_db
-      - core
+      # Healthy, not just started: the bot migrates its database on startup and gives up
+      # after about a second, and it calls Core on the first update.
+      bot_db:
+        condition: service_healthy
+      core:
+        condition: service_healthy
 
   bot_db:
     image: postgres:18.4-alpine
@@ -24,6 +28,11 @@
       - POSTGRES_PASSWORD=postgres
     ports:
       - '5432:5432'
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     volumes:
       - ./dbdata/bot:/var/lib/postgresql
   
@@ -45,6 +54,14 @@
         # First boot downloads and imports the mapping dataset, so give it a start_period rather
         # than letting Core come up against an empty database and record null mappings.
         condition: service_healthy
+    healthcheck:
+      # /health checks Core's database too, and answers only once migrations have run.
+      test: [ "CMD", "curl", "-fsS", "http://localhost:8080/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+      start_interval: 1s
 
   core_db:
     image: postgres:18.4-alpine

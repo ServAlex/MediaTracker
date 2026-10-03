@@ -141,7 +141,7 @@ so the same debate does not recur.
 | `compose up -d` returns / app actually ready | 0.9 s / 2.0 s |
 
 The first four mean local work — an extra Core read, or a cache write — cannot be the deciding
-factor in a design. The last means readiness is waited for by polling the log, not by sleeping,
+factor in a design. The last means readiness is waited for, not slept on — Compose healthchecks with `up --wait` for Core and the databases, the bot's `Application started` line for the bot, which serves no HTTP —
 and that `.dockerignore` earns its keep: the test project and docs sit in the build context but
 in neither image, and left in they cost a full rebuild every time a snapshot changed.
 
