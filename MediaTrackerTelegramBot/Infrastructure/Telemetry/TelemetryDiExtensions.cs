@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using OpenTelemetry;
+using OpenTelemetry.Instrumentation.Http;
 using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
@@ -24,7 +25,7 @@ public static class TelemetryDiExtensions
 			.WithTracing(tracing => tracing
 				.SetSampler(new ParentBasedSampler(new NoLoneClientCalls()))
 				.AddSource(UpdateTelemetry.ActivitySourceName)
-				.AddHttpClientInstrumentation()
+				.AddHttpClientInstrumentation(RedactTelegramToken)
 				.AddNpgsql())
 			.WithMetrics(metrics => metrics
 				.AddHttpClientInstrumentation()
@@ -34,4 +35,12 @@ public static class TelemetryDiExtensions
 		if (!string.IsNullOrWhiteSpace(configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
 			telemetry.UseOtlpExporter();
 	}
+
+	/// <summary>The token is in the path of every Telegram call; the recorded URL must not carry it.</summary>
+	public static void RedactTelegramToken(HttpClientTraceInstrumentationOptions options) =>
+		options.EnrichWithHttpRequestMessage = (activity, request) =>
+		{
+			if (request.RequestUri?.Host == "api.telegram.org")
+				activity.SetTag("url.full", TelegramUrl.Redact(request.RequestUri.ToString()));
+		};
 }
