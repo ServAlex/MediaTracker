@@ -1,7 +1,8 @@
 #!/bin/bash
 # Rebuilds Core and the bot and starts them; Compose brings up the databases and arm-server too.
 # --wait holds until every healthcheck passes. The bot has none — it serves no HTTP — so its
-# readiness is its "Application started" line; then the startup lines and any errors are printed,
+# readiness is its "Application started" line; then the startup lines and any error-level log
+# lines (fail:, crit:) or exceptions are printed,
 # since DI and configuration failures only show at startup, not at build.
 set -e
 cd "$(dirname "$0")"
@@ -23,4 +24,4 @@ fi
 {
 	docker compose logs --since "$(started core)" core
 	docker compose logs --since "$bot_started" telegram_bot
-} | grep -iE "error|exception|Application started"
+} | grep -E "fail:|crit:|[Ee]xception|Application started"
