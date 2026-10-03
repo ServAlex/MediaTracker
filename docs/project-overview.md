@@ -209,6 +209,7 @@ capture session, whose Core answers are written rather than recorded.
 This document reflects only what has been explicitly defined so far. Not yet covered: authentication, frontend structure, CI/CD, k8s manifests.
 
 To do:
+- **Kubernetes manifests for the bot.** Exactly one replica with the `Recreate` strategy: Telegram allows a single long-polling consumer, and two pods — even briefly during a rolling update — get conflicts and lose updates. No readiness or startup probe is needed (it takes no traffic, starts in ~2 s). For liveness, have the worker touch a file after every successful poll and use an exec probe on its age (`test $(($(date +%s) - $(stat -c %Y /tmp/alive))) -lt 120`): polling errors go to `HandleErrorAsync` and polling carries on, so a revoked token or a stuck call leaves the process running and idle, which only a probe notices. An HTTP endpoint is only worth adding if the bot moves to webhooks.
 - **Add and remove a title's own tags from the bot.** Titles start without tags (a forward's tags stay on its source), and nothing can set them yet, so `Title.Tags` only fills through merges. Core already accepts them on `PUT /titles/{id}`, but that replaces the whole title from what the caller read — the same race `RenameReplyHandler` has with resolution appending names — so add and remove operations on Core are the safer shape.
 
 ## API
