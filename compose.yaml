@@ -96,6 +96,17 @@
       retries: 5
       start_period: 30s
     
+  dashboard:
+    # Traces, structured logs and metrics from Core and the bot, over OTLP. Development only:
+    # it keeps everything in memory, so a restart starts it empty. UI on http://localhost:18888.
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:latest
+    container_name: mediatracker-dashboard
+    restart: unless-stopped
+    environment:
+      - DOTNET_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS=true
+    ports:
+      - "18888:18888"
+
   python_api:
     build: ./api
     restart: unless-stopped
