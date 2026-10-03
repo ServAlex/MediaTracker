@@ -9,6 +9,7 @@
       # CAPTURE=true records each handled update as a replayable fixture in ./captures
       - Capture__Enabled=${CAPTURE:-false}
       - Capture__OutputDirectory=/captures
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://dashboard:18889
     volumes:
       - ./captures:/captures
     depends_on:

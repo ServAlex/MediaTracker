@@ -9,6 +9,7 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 public sealed class TelegramWorker(
 	TelegramBotClient bot,
 	IServiceScopeFactory scopeFactory,
+	UpdateTelemetry telemetry,
 	UpdateCaptureCoordinator? capture = null) : BackgroundService
 {
 	protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -25,13 +26,14 @@ public sealed class TelegramWorker(
 
 	// One scope per update: the handler and its BotContext live exactly as long as the
 	// update being handled.
-	private async Task HandleUpdateAsync(ITelegramBotClient client, Update update, CancellationToken ct)
-	{
-		await using var scope = scopeFactory.CreateAsyncScope();
-		await scope.ServiceProvider
-			.GetRequiredService<TelegramWorkerUpdateHandler>()
-			.HandleUpdateAsync(client, update, ct);
-	}
+	private Task HandleUpdateAsync(ITelegramBotClient client, Update update, CancellationToken ct) =>
+		telemetry.TrackAsync(update, async () =>
+		{
+			await using var scope = scopeFactory.CreateAsyncScope();
+			await scope.ServiceProvider
+				.GetRequiredService<TelegramWorkerUpdateHandler>()
+				.HandleUpdateAsync(client, update, ct);
+		});
 
 	private async Task HandleErrorAsync(ITelegramBotClient client, Exception exception, CancellationToken ct)
 	{

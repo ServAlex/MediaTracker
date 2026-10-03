@@ -69,6 +69,11 @@ caused as its steps, and a bot update's calls to Core continue the same trace â€
 press shows which step was slow. Nothing is sent unless `OTEL_EXPORTER_OTLP_ENDPOINT` is set (Compose
 sets it), so tests and a bare `dotnet run` export nothing.
 
+A bot update's span is named for what it was, coarsely enough to group by and never with text a
+user typed: `callback tlp` (a button, by its `ReplyData` tag), `command /search`, `forward`,
+`reply`. An update taking longer than a second also logs `Slow update: <name> took <ms> ms`, which
+needs no dashboard to be seen.
+
 An outgoing SQL or HTTP call that would start a trace on its own is dropped (`NoLoneClientCalls`):
 alone it is idle polling â€” the job processor's checks for due work, the bot's long polls to
 Telegram. `/health` is not traced either. The same data can later go to the cluster's Prometheus and

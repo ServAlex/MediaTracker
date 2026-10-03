@@ -12,6 +12,9 @@ public static class TelegramWorkerDiExtension
 	{
 		servicecollection.AddSingleton<TelegramWorker>();
 		servicecollection.AddHostedService<CallbackDataCacheSweeper>();
+		servicecollection.AddSingleton(sp => new UpdateTelemetry(
+			sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<UpdateTelemetry>>(),
+			UpdateTelemetry.DefaultSlowThreshold));
 		// scoped: one handler, and one BotContext, per update
 		servicecollection.AddScoped<TelegramWorkerUpdateHandler>();
 		servicecollection.AddScoped<ReplyMarkupFactory>();

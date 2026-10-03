@@ -4,6 +4,7 @@ using MediaTrackerTelegramBot.DB;
 using MediaTrackerTelegramBot.Features.TelegramWorker;
 using MediaTrackerTelegramBot.Infrastructure;
 using MediaTrackerTelegramBot.Infrastructure.Capture;
+using MediaTrackerTelegramBot.Infrastructure.Telemetry;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -55,6 +56,8 @@ serviceCollection.AddAiModule(builder.Configuration.GetSection(AiModuleOptions.S
 
 // add features
 serviceCollection.AddTelegramWorkerFeature();
+
+serviceCollection.AddTelemetry(builder.Configuration);
 
 // records real sessions as replayable fixtures; no-op unless Capture:Enabled
 serviceCollection.AddCapture(builder.Configuration, coreApiBuilder);
