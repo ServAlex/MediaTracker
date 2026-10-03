@@ -41,6 +41,35 @@ public sealed class DuplicateScorerTests
 	}
 
 	[Fact]
+	public void Surfaces_a_translation_that_is_the_start_of_another()
+	{
+		// Seen 2026-10-02: Далі Буде's post gave only this name, so it never resolved; the other
+		// teams' titles had resolved to one AniList entry and found each other.
+		var alone = new MatchSubject(["Перекур за супермаркетом"], null, ResolutionState.NoMatch, null, 1, null, []);
+		var other = new MatchSubject(
+			["Перекур за супермаркетом з тобою", "Super no Ura de Yani Suu Futari"], 196187, ResolutionState.Approved, 1, 1, 2026, []);
+
+		var score = DuplicateScorer.Score(alone, other);
+		var reversed = DuplicateScorer.Score(other, alone);
+
+		Assert.Equal(MatchTier.Weak, score.Tier);
+		var evidence = Assert.Single(score.Evidence);
+		Assert.Equal("NameContained", evidence.Code);
+		Assert.Contains("'Перекур за супермаркетом' in 'Перекур за супермаркетом з тобою'", evidence.Detail);
+		Assert.Equal(evidence.Detail, Assert.Single(reversed.Evidence).Detail);
+	}
+
+	[Fact]
+	public void Takes_the_stronger_of_similarity_and_containment_not_both()
+	{
+		var score = DuplicateScorer.Score(
+			new MatchSubject(["Clevatess"], null, ResolutionState.NoMatch, null, 1, null, []),
+			new MatchSubject(["Clevatess"], null, ResolutionState.NoMatch, null, 1, null, []));
+
+		Assert.Equal(40, Assert.Single(score.Evidence).Weight);
+	}
+
+	[Fact]
 	public void Never_proposes_certain()
 	{
 		var score = DuplicateScorer.Score(

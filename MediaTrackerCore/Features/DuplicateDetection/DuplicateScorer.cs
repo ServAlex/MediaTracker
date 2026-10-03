@@ -67,7 +67,33 @@ public static class DuplicateScorer
             _ => (0, null)
         };
 
-        if (label is not null)
+        // A name that is the start of the other: one team's "Перекур за супермаркетом" against
+        // another's "Перекур за супермаркетом з тобою", or a hashtag shortening a long romaji
+        // title. Edit distance undervalues it because the lengths differ. The resolver's bands,
+        // scaled to this table and kept below "close" for the same reason: a prefix matches every
+        // season of a show alike, so it lifts a pair into view and leaves the rest to other evidence.
+        var (containment, containmentLabel) = (match.Containment, match.IsPrefix) switch
+        {
+            ( >= 0.60, true) => (22, "truncated"),
+            ( >= 0.60, false) => (17, "contained"),
+            ( >= 0.35, true) => (16, "truncated"),
+            ( >= 0.35, false) => (12, "contained"),
+            ( >= 0.20, true) => (13, "truncated"),
+            ( >= 0.20, false) => (7, "contained"),
+            _ => (0, null)
+        };
+
+        if (containment > weight)
+        {
+            // The match pairs names by side; the sentence wants the shorter one first.
+            var (shorter, longer) = match.ContainedLeft!.Length <= match.ContainedRight!.Length
+                ? (match.ContainedLeft, match.ContainedRight)
+                : (match.ContainedRight, match.ContainedLeft);
+            Add(evidence, "NameContained",
+                $"Name {containmentLabel} ({match.Containment:P0} of the longer): '{shorter}' in '{longer}'.",
+                containment);
+        }
+        else if (label is not null)
             Add(evidence, "Name", $"Name {label} ({match.Similarity:P0}): '{match.Left}' vs '{match.Right}'.", weight);
     }
 
