@@ -6,18 +6,16 @@ description: Rebuild the Docker images and start the Telegram bot with Compose. 
 # Start the bot
 
 ```bash
-since=$(date -u +%Y-%m-%dT%H:%M:%S)
-docker compose up -d --build telegram_bot
-timeout 60 bash -c "until docker compose logs --since '$since' telegram_bot 2>&1 | grep -q 'Application started'; do sleep 0.5; done" || echo "TIMED OUT"
-docker compose logs --since "$since" telegram_bot | grep -iE "error|exception|Application started"
+./start_bot.sh
 ```
 
+It rebuilds Core and the bot, waits for the bot's `Application started` line, and prints the
+startup lines plus any error; it exits non-zero with the bot's log tail if the bot never starts.
 Report what the log says. A successful build does not mean a working bot — DI and
 configuration failures only appear at startup.
 
 `telegram_bot` pulls in `core`, `bot_db`, `core_db` and `arm-server` through `depends_on`,
-so this one service brings up the whole stack. Core is only rebuilt when named:
-`docker compose up -d --build core telegram_bot`.
+so starting it brings up the whole stack; the script names `core` too so Core is rebuilt.
 
 ## Why wait for the log rather than sleep
 

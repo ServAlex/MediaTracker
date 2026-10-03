@@ -6,8 +6,10 @@ description: Run the bot's characterization suite and Core's tests and report th
 # Run the tests
 
 ```bash
-dotnet test MediaTracker.slnx --nologo -v q 2>&1 | grep -E "^Failed!|^Passed!|error CS"
+./run_tests.sh 2>&1 | grep -E "^Failed!|^Passed!|error CS"
 ```
+
+Extra arguments go to `dotnet test`, e.g. `./run_tests.sh --filter "FullyQualifiedName~Merge"`.
 
 Two lines come back, one per project: `MediaTrackerTelegramBot.Tests` (characterization
 snapshots) and `MediaTrackerCore.Tests` (Core in-process against Postgres). Report both as

@@ -4,8 +4,9 @@
     <File Path="add_tg_migration.sh" />
     <File Path="build_and_push.sh" />
     <File Path="compose.yaml" />
+    <File Path="run_tests.sh" />
+    <File Path="start_bot.sh" />
     <File Path="start_docker.sh" />
-    <File Path="start_dotnet_and_fe.sh" />
     <File Path="start_python_and_fe.sh" />
   </Folder>
   <Project Path="MediaTracker.Ai/MediaTracker.Ai.csproj" />
