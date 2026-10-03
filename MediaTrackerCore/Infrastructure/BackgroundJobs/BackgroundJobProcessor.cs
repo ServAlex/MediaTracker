@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using MediaTrackerCore.DB;
 using MediaTrackerCore.DB.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -27,6 +28,11 @@ public sealed class BackgroundJobProcessor(
     IOptions<BackgroundJobOptions> options,
     ILogger<BackgroundJobProcessor> logger) : BackgroundService
 {
+    /// <summary>One span per job run, so a slow resolution or detection is a trace of its own.</summary>
+    public const string ActivitySourceName = "MediaTrackerCore.BackgroundJobs";
+
+    private static readonly ActivitySource Activities = new(ActivitySourceName);
+
     private readonly BackgroundJobOptions _options = options.Value;
     private DateTime _nextStaleSweep = DateTime.MinValue;
 
@@ -109,6 +115,11 @@ public sealed class BackgroundJobProcessor(
         var job = await ClaimNextAsync(context, cancellationToken);
         if (job is null) return false;
 
+        using var activity = Activities.StartActivity($"job {job.Kind}");
+        activity?.SetTag("job.id", job.Id);
+        activity?.SetTag("job.target", job.TargetId);
+        activity?.SetTag("job.attempt", job.Attempts);
+
         logger.LogInformation(
             "Running {Kind} job {JobId} for target {TargetId} (attempt {Attempt}).",
             job.Kind, job.Id, job.TargetId, job.Attempts);
@@ -143,6 +154,7 @@ public sealed class BackgroundJobProcessor(
         }
         catch (Exception ex)
         {
+            activity?.SetStatus(ActivityStatusCode.Error, ex.Message);
             logger.LogError(ex, "{Kind} job {JobId} failed on attempt {Attempt}.", job.Kind, job.Id, job.Attempts);
 
             // Best-effort: if the database is the thing that broke, this write fails too and the

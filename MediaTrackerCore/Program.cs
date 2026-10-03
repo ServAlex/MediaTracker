@@ -9,9 +9,11 @@ using MediaTrackerCore.Features.TitleFeature;
 using MediaTrackerCore.Features.TitleSourceFeature;
 using MediaTrackerCore.Infrastructure;
 using MediaTrackerCore.Infrastructure.BackgroundJobs;
+using MediaTrackerCore.Infrastructure.Telemetry;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddTelemetry();
 
 var settings = builder.Configuration.Get<Configuration>();
 if (settings is null)

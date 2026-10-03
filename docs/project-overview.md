@@ -60,6 +60,23 @@ This file is the map. Detailed decisions live alongside it:
 - After development: deployment target is Kubernetes.
 - Inter-service calls (e.g. bot → `Core`) use the Compose service name as host (e.g. `http://core:8080`), not `localhost` — `localhost` inside a container refers to that container itself, not sibling services.
 
+## Telemetry
+
+Core and the bot send traces, metrics and logs over OTLP to the **Aspire Dashboard**, a
+development-only container in Compose (UI on http://localhost:18888; it keeps everything in
+memory). Each request, background job or bot update is one trace, with the SQL and outgoing HTTP it
+caused as its steps, and a bot update's calls to Core continue the same trace — so a slow page
+press shows which step was slow. Nothing is sent unless `OTEL_EXPORTER_OTLP_ENDPOINT` is set (Compose
+sets it), so tests and a bare `dotnet run` export nothing.
+
+An outgoing SQL or HTTP call that would start a trace on its own is dropped (`NoLoneClientCalls`):
+alone it is idle polling — the job processor's checks for due work, the bot's long polls to
+Telegram. `/health` is not traced either. The same data can later go to the cluster's Prometheus and
+Grafana by pointing the endpoint elsewhere; nothing in the code is tied to the dashboard.
+
+The dashboard's data can also be read over HTTP: `GET /api/telemetry/traces` and
+`/api/telemetry/resources` on port 18888.
+
 ## Data Model
 
 ### Entity: `Title`
