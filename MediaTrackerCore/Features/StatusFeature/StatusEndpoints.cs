@@ -23,9 +23,16 @@ public static class StatusEndpoints
 			.Select(g => new { State = g.Key, Count = g.Count() })
 			.ToDictionaryAsync(g => g.State, g => g.Count, ct);
 
-		// Succeeded jobs are history; everything else is still owed or worth a look.
+		// Succeeded jobs are history, and so is a failure once a later run did the work or its title
+		// is gone; otherwise failures pile up forever and the count stops meaning anything.
 		var jobs = await db.BackgroundJobs
 			.Where(j => j.State != BackgroundJobState.Succeeded)
+			.Where(j => j.State != BackgroundJobState.Failed
+			            || (!db.BackgroundJobs.Any(later => later.Kind == j.Kind
+			                                                && later.TargetId == j.TargetId
+			                                                && later.State == BackgroundJobState.Succeeded
+			                                                && later.CompletedAt > j.CompletedAt)
+			                && (j.TargetId == null || db.Titles.Any(t => t.Id == j.TargetId))))
 			.GroupBy(j => new { j.Kind, j.State, Retry = j.Attempts > 0 })
 			.Select(g => new { g.Key.Kind, g.Key.State, g.Key.Retry, Count = g.Count() })
 			.ToListAsync(ct);

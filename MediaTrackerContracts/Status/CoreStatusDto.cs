@@ -12,5 +12,5 @@ public record ExternalIdStateCountsDto(int Unresolved, int Provisional, int Appr
 
 /// <param name="Queued">Waiting to run, including those waiting out a retry.</param>
 /// <param name="Retrying">Of <paramref name="Queued"/>, those that have failed before.</param>
-/// <param name="Failed">Gave up for good.</param>
+/// <param name="Failed">Gave up for good, and nothing has done the work since.</param>
 public record JobCountsDto(int Queued, int Retrying, int Running, int Failed);

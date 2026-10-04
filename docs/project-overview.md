@@ -309,7 +309,7 @@ Sources are listed/created under their parent title, but read/updated/deleted as
 
 | Method | Route | Purpose |
 |---|---|---|
-| `GET` | `/status` | `CoreStatusDto`: title count, titles by external-id state, and unfinished background jobs per kind (queued, of those retrying, running, failed). The bot's `/queue` |
+| `GET` | `/status` | `CoreStatusDto`: title count, titles by external-id state, and unfinished background jobs per kind (queued, of those retrying, running, and failed with the work still owed: its title exists and no later run succeeded). The bot's `/queue` |
 
 ### `DevTools`
 
