@@ -4,7 +4,25 @@
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,
-        "text": "title already exists"
+        "text": "\u003Ci\u003EAlready has a post from this channel.\u003C/i\u003E\n\n\u003Cb\u003E\u041A\u043B\u0435\u0432\u0430\u0442\u0435\u0441\u0441, 2 \u0441\u0435\u0437\u043E\u043D\u003C/b\u003E (\u003Cb\u003ENotDecided\u003C/b\u003E)\nShiwa \u2014 \u0410\u043D\u0456\u043C\u0435 \u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u043E\u044E\nhttps://t.me/shiwa_anime/677",
+        "parse_mode": "Html",
+        "link_preview_options": {
+          "is_disabled": true
+        },
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "Show details",
+                "callback_data": "td:5e1f0000000040008000000000000001"
+              },
+              {
+                "text": "Set status ...",
+                "callback_data": "tssm:5e1f0000000040008000000000000001"
+              }
+            ]
+          ]
+        }
       }
     }
   ],
@@ -15,6 +33,10 @@
     },
     {
       "call": "GET /titles/5e1f0000-0000-4000-8000-000000000001/sources",
+      "body": null
+    },
+    {
+      "call": "GET /titles/5e1f0000-0000-4000-8000-000000000001",
       "body": null
     }
   ],

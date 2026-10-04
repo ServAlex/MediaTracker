@@ -1,0 +1,19 @@
+using MediaTrackerContracts.Titles;
+using MediaTrackerTelegramBot.DB.Enums;
+
+namespace MediaTrackerTelegramBot.Features.TelegramWorker.Forwarded;
+
+public static class ChatRoleStatus
+{
+	/// <summary>The status a forward into the chat sets; none for the default role, which only registers.</summary>
+	public static TitleStatus? StatusToSet(this ChatRole role) => role switch
+	{
+		ChatRole.NotDecided => TitleStatus.NotDecided,
+		ChatRole.ToWatch => TitleStatus.ToWatch,
+		ChatRole.Watching => TitleStatus.Watching,
+		ChatRole.Completed => TitleStatus.Completed,
+		ChatRole.Dropped => TitleStatus.Dropped,
+		ChatRole.Skip => TitleStatus.Skip,
+		_ => null
+	};
+}

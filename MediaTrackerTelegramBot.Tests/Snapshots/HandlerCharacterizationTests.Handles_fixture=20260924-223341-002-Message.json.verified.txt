@@ -4,7 +4,25 @@
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,
-        "text": "title already exists"
+        "text": "\u003Ci\u003EAlready has a post from this channel.\u003C/i\u003E\nToWatch -\u003E \u003Cb\u003ENotDecided\u003C/b\u003E\n\n\u003Cb\u003E\u041D\u0435\u0432\u043B\u043E\u0432\u0438\u043C\u0438\u0439 \u0441\u0430\u043C\u0443\u0440\u0430\u0439, 2 \u0441\u0435\u0437\u043E\u043D\u003C/b\u003E (\u003Cb\u003ENotDecided\u003C/b\u003E)\nCK | \u0410\u043D\u0456\u043C\u0435 | \u0412\u0456\u0434\u0435\u043E\nhttps://t.me/ck_video_anime/6184",
+        "parse_mode": "Html",
+        "link_preview_options": {
+          "is_disabled": true
+        },
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "Show details",
+                "callback_data": "td:80b28c1cf2df4620a51eaf6daf6268ae"
+              },
+              {
+                "text": "Set status ...",
+                "callback_data": "tssm:80b28c1cf2df4620a51eaf6daf6268ae"
+              }
+            ]
+          ]
+        }
       }
     }
   ],
@@ -16,6 +34,16 @@
     {
       "call": "GET /titles/80b28c1c-f2df-4620-a51e-af6daf6268ae/sources",
       "body": null
+    },
+    {
+      "call": "GET /titles/80b28c1c-f2df-4620-a51e-af6daf6268ae",
+      "body": null
+    },
+    {
+      "call": "POST /titles/80b28c1c-f2df-4620-a51e-af6daf6268ae/status",
+      "body": {
+        "status": "notDecided"
+      }
     }
   ],
   "parserCalls": [

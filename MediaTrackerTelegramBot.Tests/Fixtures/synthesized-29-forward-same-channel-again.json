@@ -432,6 +432,31 @@
           "tags": []
         }
       ]
+    },
+    {
+      "method": "GET",
+      "path": "/titles/5e1f0000-0000-4000-8000-000000000001",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": {
+        "id": "5e1f0000-0000-4000-8000-000000000001",
+        "name": "Клеватесс, 2 сезон",
+        "status": "NotDecided",
+        "alternativeNames": [],
+        "aggregatedNames": [
+          "Clevatess II",
+          "Клеватесс: легенда про володаря демонів і фальшиву героїню",
+          "Clevatess"
+        ],
+        "tags": [
+          "#клеватесс",
+          "#clevatess"
+        ],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "mainSourceName": "Shiwa — Аніме українською",
+        "mainSourceLink": "https://t.me/shiwa_anime/677"
+      }
     }
   ],
   "botDbAfter": null,

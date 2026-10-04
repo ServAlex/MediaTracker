@@ -1,0 +1,101 @@
+﻿{
+  "outbound": [
+    {
+      "method": "editMessageReplyMarkup",
+      "payload": {
+        "chat_id": -1000000001,
+        "message_id": 913
+      }
+    },
+    {
+      "method": "sendMessage",
+      "payload": {
+        "chat_id": -1000000001,
+        "text": "\u003Ci\u003EAdded as a source to an existing title.\u003C/i\u003E\nWatching -\u003E \u003Cb\u003ECompleted\u003C/b\u003E\n\n\u003Cb\u003EClevatess, \u0434\u0440\u0443\u0433\u0438\u0439 \u043F\u0435\u0440\u0435\u043A\u043B\u0430\u0434\u003C/b\u003E (\u003Cb\u003ECompleted\u003C/b\u003E)\nShiwa \u2014 \u0410\u043D\u0456\u043C\u0435 \u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u043E\u044E\nhttps://t.me/shiwa_anime/677",
+        "parse_mode": "Html",
+        "link_preview_options": {
+          "is_disabled": true
+        },
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "Show details",
+                "callback_data": "td:5e1f0000000040008000000000000002"
+              },
+              {
+                "text": "Set status ...",
+                "callback_data": "tssm:5e1f0000000040008000000000000002"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "payload": {
+        "callback_query_id": "1810287046475262171"
+      }
+    }
+  ],
+  "coreCalls": [
+    {
+      "call": "GET /titles/5e1f0000-0000-4000-8000-000000000002/sources",
+      "body": null
+    },
+    {
+      "call": "POST /titles/5e1f0000-0000-4000-8000-000000000002/sources",
+      "body": {
+        "link": "https://t.me/shiwa_anime/677",
+        "releaserName": "Shiwa \u2014 \u0410\u043D\u0456\u043C\u0435 \u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u043E\u044E",
+        "channelId": "shiwa_anime",
+        "parsedSeason": 2,
+        "year": null,
+        "originalDate": "2026-09-24T22:30:00Z",
+        "names": [
+          "\u041A\u043B\u0435\u0432\u0430\u0442\u0435\u0441\u0441: \u043B\u0435\u0433\u0435\u043D\u0434\u0430 \u043F\u0440\u043E \u0432\u043E\u043B\u043E\u0434\u0430\u0440\u044F \u0434\u0435\u043C\u043E\u043D\u0456\u0432 \u0456 \u0444\u0430\u043B\u044C\u0448\u0438\u0432\u0443 \u0433\u0435\u0440\u043E\u0457\u043D\u044E",
+          "Clevatess"
+        ],
+        "links": [],
+        "tags": [
+          "#\u043A\u043B\u0435\u0432\u0430\u0442\u0435\u0441\u0441"
+        ],
+        "postText": "S02 E01 #\u043A\u043B\u0435\u0432\u0430\u0442\u0435\u0441\u0441"
+      }
+    },
+    {
+      "call": "GET /titles/5e1f0000-0000-4000-8000-000000000002",
+      "body": null
+    },
+    {
+      "call": "POST /titles/5e1f0000-0000-4000-8000-000000000002/status",
+      "body": {
+        "status": "completed"
+      }
+    }
+  ],
+  "parserCalls": [],
+  "botDbAfter": {
+    "chatConfigs": [
+      {
+        "chatId": -1000000001,
+        "role": "Completed",
+        "chatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": [
+      {
+        "id": "7a1c0000000040008000000000000001",
+        "payload": "{\u0022t\u0022: \u0022rr\u0022, \u0022TitleId\u0022: \u00225e1f0000-0000-4000-8000-000000000002\u0022, \u0022Status\u0022: 3, \u0022Source\u0022: {\u0022Link\u0022: \u0022https://t.me/shiwa_anime/677\u0022, \u0022ReleaserName\u0022: \u0022Shiwa \u2014 \u0410\u043D\u0456\u043C\u0435 \u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u043E\u044E\u0022, \u0022ChannelId\u0022: \u0022shiwa_anime\u0022, \u0022ParsedSeason\u0022: 2, \u0022Year\u0022: null, \u0022OriginalDate\u0022: \u00222026-09-24T22:30:00Z\u0022, \u0022Names\u0022: [\u0022\u041A\u043B\u0435\u0432\u0430\u0442\u0435\u0441\u0441: \u043B\u0435\u0433\u0435\u043D\u0434\u0430 \u043F\u0440\u043E \u0432\u043E\u043B\u043E\u0434\u0430\u0440\u044F \u0434\u0435\u043C\u043E\u043D\u0456\u0432 \u0456 \u0444\u0430\u043B\u044C\u0448\u0438\u0432\u0443 \u0433\u0435\u0440\u043E\u0457\u043D\u044E\u0022, \u0022Clevatess\u0022], \u0022Links\u0022: [], \u0022Tags\u0022: [\u0022#\u043A\u043B\u0435\u0432\u0430\u0442\u0435\u0441\u0441\u0022], \u0022PostText\u0022: \u0022S02 E01 #\u043A\u043B\u0435\u0432\u0430\u0442\u0435\u0441\u0441\u0022}}",
+        "expiresAt": "2099-01-01T00:00:00.0000000Z"
+      },
+      {
+        "id": "26a8dbf5de004c498b6c4ac2304c206a",
+        "payload": "{\u0022t\u0022:\u0022tr\u0022,\u0022Id\u0022:\u002280b28c1c-f2df-4620-a51e-af6daf6268ae\u0022,\u0022Name\u0022:\u0022\\u041D\\u0435\\u0432\\u043B\\u043E\\u0432\\u0438\\u043C\\u0438\\u0439 \\u0441\\u0430\\u043C\\u0443\\u0440\\u0430\\u0439, 2 \\u0441\\u0435\\u0437\\u043E\\u043D\u0022,\u0022Link\u0022:\u0022https://t.me/ck_video_anime/6184\u0022}",
+        "expiresAt": "2099-01-01T00:00:00.0000000Z"
+      }
+    ]
+  },
+  "exception": null
+}

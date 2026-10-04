@@ -1,6 +1,8 @@
 using System.Linq.Expressions;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using MediaTrackerContracts.Titles;
+using MediaTrackerContracts.TitleSources;
 using MediaTrackerTelegramBot.DB.Enums;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker;
@@ -31,6 +33,7 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 [JsonDerivedType(typeof(NotDuplicateData), typeDiscriminator: "dn")]
 [JsonDerivedType(typeof(VerdictPageData), typeDiscriminator: "vp")]
 [JsonDerivedType(typeof(InvalidateVerdictData), typeDiscriminator: "vi")]
+[JsonDerivedType(typeof(RegisterReleaseData), typeDiscriminator: "rr")]
 [JsonDerivedType(typeof(NoopData), typeDiscriminator: "x")]
 public abstract record ReplyData
 {
@@ -230,6 +233,37 @@ public record InvalidateVerdictData(Guid VerdictId, int At, Guid TitleId) : Repl
 		&& ShortId.Read(title) is { } titleId
 			? new InvalidateVerdictData(verdictId, position, titleId)
 			: null;
+}
+
+/// <summary>
+/// Puts a forwarded release on the title picked for it, or on a new one when <see cref="TitleId"/>
+/// is null. Carries the whole release, so it always travels through the callback cache.
+/// </summary>
+public record RegisterReleaseData(Guid? TitleId, TitleStatus? Status, CreateTitleSourceDto Source) : ReplyData
+{
+	// The release is free text, so it goes last.
+	public override string[] Values =>
+		[TitleId?.ToString("N") ?? "", Status?.ToString() ?? "", JsonSerializer.Serialize(Source)];
+
+	public static ReplyData? Parse(string rest)
+	{
+		if (rest.Split(':', 3) is not [var id, var status, var json]) return null;
+		if (Value.OptionalEnum<TitleStatus>(status) is not (true, var parsed)) return null;
+
+		Guid? titleId = id.Length == 0 ? null : Value.Id(id);
+		if (id.Length > 0 && titleId is null) return null;
+
+		try
+		{
+			return JsonSerializer.Deserialize<CreateTitleSourceDto>(json) is { } source
+				? new RegisterReleaseData(titleId, parsed, source)
+				: null;
+		}
+		catch (JsonException)
+		{
+			return null;
+		}
+	}
 }
 
 /// <summary>A button that only holds its place in the row, or shows the page count.</summary>

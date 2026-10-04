@@ -1,0 +1,69 @@
+using MediaTrackerContracts;
+using MediaTrackerContracts.Titles;
+using MediaTrackerContracts.TitleSources;
+using Telegram.Bot;
+using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
+
+namespace MediaTrackerTelegramBot.Features.TelegramWorker.Forwarded;
+
+/// <summary>
+/// Puts a forwarded release on its title — joining an existing one or registering a new one — sets
+/// the chat's status, and answers with the title's card.
+/// </summary>
+public sealed class ReleaseRegistrar(ICoreApi api, TitleMessageSender titleMessages)
+{
+	/// <param name="titleId">The title the release belongs to; null for a new one.</param>
+	/// <param name="status">What the chat's role sets; null for the default role, which leaves the status alone.</param>
+	public async Task RegisterAsync(
+		ITelegramBotClient bot,
+		long chatId,
+		Guid? titleId,
+		CreateTitleSourceDto source,
+		TitleStatus? status,
+		CancellationToken ct)
+	{
+		List<string> notes = [];
+		Guid id;
+
+		if (titleId is { } existing)
+		{
+			id = existing;
+
+			// A later episode from the same channel adds nothing as a source, but may still move the status.
+			var sources = await api.GetSourcesForTitle(existing);
+			if (sources.Any(s => s.ChannelId == source.ChannelId))
+			{
+				notes.Add("<i>Already has a post from this channel.</i>");
+			}
+			else
+			{
+				await api.CreateSource(existing, source);
+				notes.Add("<i>Added as a source to an existing title.</i>");
+			}
+		}
+		else
+		{
+			var created = await api.CreateTitle(
+				new CreateTitleDto(source.Names[0], status ?? TitleStatus.NotDecided, null, null, null, null, [source]));
+			id = created.Id;
+			notes.Add("<i>Registered as a new title.</i>");
+		}
+
+		var title = await api.GetTitle(id);
+		if (titleId is not null && status is { } wanted && title.Status != wanted)
+		{
+			await api.SetTitleStatus(id, new SetTitleStatusDto(wanted));
+			notes.Add($"{title.Status} -> <b>{wanted}</b>");
+			title = title with { Status = wanted };
+		}
+
+		if (status is null) notes.Add(Parsed(source));
+
+		await titleMessages.SendAsync(bot, chatId, title, ct, string.Join("\n", notes));
+	}
+
+	/// <summary>What the model read from the post, for a chat that only registers.</summary>
+	private static string Parsed(CreateTitleSourceDto source) =>
+		$"names: {Escape(string.Join("; ", source.Names))}\n" +
+		$"season: {source.ParsedSeason}, year: {source.Year?.ToString() ?? "not stated"}";
+}

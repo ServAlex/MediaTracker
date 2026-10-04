@@ -175,7 +175,7 @@ press, something deliberately ignored, or unknown — and unknown still throws.
 
 | Kind | Goes to |
 |---|---|
-| Forwarded post | `Forwarded/ForwardedReleaseHandler`, which registers the title or only reports on it depending on the chat's `ChatRole`. Registering first looks for the same release (see `duplicate-detection.md`, *Ingest-time check*) and adds a source to it instead of creating a title. Handled from a queue of its own, below |
+| Forwarded post | `Forwarded/ForwardedReleaseHandler`, which registers the release in every chat: it looks for the same release (see `duplicate-detection.md`, *Ingest-time check*) and adds a source to it — none when that channel is already one — or creates a title. Several matches ask which title it is for, with a button per title and one for a new title (`RegisterReleaseData`, carried through the callback cache). A chat whose `ChatRole` is a status then sets that status, lowering one too; a `Default` chat leaves it and shows what the model parsed. A post the model found no names in registers nothing. Handled from a queue of its own, below |
 | Message | `Messages/MessageDispatcher` → the first `IMessageHandler` whose `Matches` holds |
 | Button press | `Callbacks/CallbackDispatcher` → the `ICallbackHandler` registered for the decoded `ReplyData` type |
 
@@ -224,8 +224,8 @@ and any exception. Values that cannot repeat — the `CallbackDataCache` Guid an
 writes when a payload overflows Telegram's 64-byte `callback_data` limit — are replaced with
 placeholders; everything else is compared verbatim.
 
-Two things the suite depends on: the tests pin `InvariantCulture`, because the Default-role reply
-interpolates a `DateTime` straight into text, and Core's plain-text endpoints (`/dev/db-info`,
+Two things the suite depends on: the tests pin `InvariantCulture`, so a reply that formats a date or a
+number reads the same on every machine, and Core's plain-text endpoints (`/dev/db-info`,
 `/dev/migrations`) are recorded as JSON strings and unwrapped on replay.
 
 `MediaTrackerCore.Tests` covers Core. It hosts the real app in-process with `WebApplicationFactory`

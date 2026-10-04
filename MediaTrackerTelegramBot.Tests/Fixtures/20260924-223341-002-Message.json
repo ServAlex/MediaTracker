@@ -198,6 +198,41 @@
           "tags": []
         }
       ]
+    },
+    {
+      "method": "GET",
+      "path": "/titles/80b28c1c-f2df-4620-a51e-af6daf6268ae",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": {
+        "id": "80b28c1c-f2df-4620-a51e-af6daf6268ae",
+        "name": "Невловимий самурай, 2 сезон",
+        "status": "ToWatch",
+        "alternativeNames": [
+          "Nige Jouzu no Wakagimi 2nd Season",
+          "The Elusive Samurai Season 2"
+        ],
+        "aggregatedNames": [
+          "Nige Jouzu no Wakagimi 2nd Season",
+          "The Elusive Samurai Season 2",
+          "Невловимий самурай",
+          "Nige Jouzu no Wakagimi"
+        ],
+        "tags": [
+          "#Невловимий_самурай"
+        ],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "mainSourceName": "CK | Аніме | Відео",
+        "mainSourceLink": "https://t.me/ck_video_anime/6184"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/titles/80b28c1c-f2df-4620-a51e-af6daf6268ae/status",
+      "requestBody": null,
+      "statusCode": 204,
+      "responseBody": null
     }
   ],
   "outboundTelegram": [
