@@ -132,16 +132,20 @@ so the same debate does not recur.
 
 | | |
 |---|---|
-| bot → Core, in Compose | ~3 ms median |
+| bot → Core, in Compose, including Core's work | 2–7 ms (traced) |
+| a Core SQL query | 1–5 ms; ~80 ms the first time after a restart |
 | bot_db command | ~2 ms median |
-| one round trip to api.telegram.org | ~124 ms |
-| a button press | ≥2 Telegram hops, so ~250 ms floor |
+| one call to api.telegram.org | ~50 ms typical, 40–160 ms, one of ~150 took 7 s |
+| a page button press, end to end | ~110 ms: edit the message, then answer the press — ~90 % Telegram |
+| a forwarded release | ~3 s, of which the model is ~330 ms and the rest the AI rate limit (3 s apart at 20/min) |
 | image rebuild, nothing changed | ~1.5 s |
 | image rebuild, build context changed | ~25 s |
 | `compose up -d` returns / app actually ready | 0.9 s / 2.0 s |
 
-The first four mean local work — an extra Core read, or a cache write — cannot be the deciding
-factor in a design. The last means readiness is waited for, not slept on — Compose healthchecks with `up --wait` for Core and the databases, the bot's `Application started` line for the bot, which serves no HTTP —
+The traced rows come from the telemetry dashboard, 2026-10-03/04, ~120 updates. Local work — an
+extra Core read, or a cache write — cannot be the deciding factor in a design; Telegram and the AI
+rate limit are where time goes, and a slow press is almost always one waiting behind something
+else. The last row means readiness is waited for, not slept on — Compose healthchecks with `up --wait` for Core and the databases, the bot's `Application started` line for the bot, which serves no HTTP —
 and that `.dockerignore` earns its keep: the test project and docs sit in the build context but
 in neither image, and left in they cost a full rebuild every time a snapshot changed.
 

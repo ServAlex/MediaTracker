@@ -59,6 +59,8 @@ This file is the map. Detailed decisions live alongside it:
 - During development: components are brought together via Docker Compose.
 - After development: deployment target is Kubernetes.
 - Inter-service calls (e.g. bot → `Core`) use the Compose service name as host (e.g. `http://core:8080`), not `localhost` — `localhost` inside a container refers to that container itself, not sibling services.
+- Healthchecks: `core_db` and `bot_db` (`pg_isready`), `arm-server` (an id lookup) and Core (`curl` on `/health`, which checks its database too — `curl` is installed in Core's image for this). Core waits for its database and arm-server to be healthy, the bot for its database and Core. The bot has no healthcheck: it serves no HTTP.
+- `./start_bot.sh` rebuilds and starts Core and the bot with `docker compose up --wait`, then waits for the bot's `Application started` line, read from the container's own start time; `./run_tests.sh` runs both test suites.
 
 ## Telemetry
 
