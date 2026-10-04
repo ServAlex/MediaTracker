@@ -9,9 +9,11 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 /// <summary>One title, as the bot shows it in a list or after a change.</summary>
 public sealed class TitleMessageSender(ReplyMarkupFactory markup)
 {
-	public async Task SendAsync(ITelegramBotClient botClient, long chatId, TitleDto title, CancellationToken ct)
+	/// <param name="note">An HTML line above the card, saying why it is shown.</param>
+	public async Task SendAsync(ITelegramBotClient botClient, long chatId, TitleDto title, CancellationToken ct, string? note = null)
 	{
 		var text =
+			(note is null ? "" : $"{note}\n\n") +
 			$"<b>{Escape(title.Shown())}</b> (<b>{title.Status}</b>)\n" +
 			$"{Escape(title.MainSourceName)}\n" +
 			$"{Escape(title.MainSourceLink)}";

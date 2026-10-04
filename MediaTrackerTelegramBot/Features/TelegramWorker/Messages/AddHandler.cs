@@ -8,8 +8,11 @@ using Telegram.Bot.Types.Enums;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 
-/// <summary>Adds a title from an AniList, MyAnimeList or AniDB link, and shows its details.</summary>
-public sealed class AddHandler(ICoreApi api, ReplyMarkupFactory markup)
+/// <summary>
+/// Adds a title from an AniList, MyAnimeList or AniDB link and shows its details; a title already
+/// tracked gets its short card, with details a button away.
+/// </summary>
+public sealed class AddHandler(ICoreApi api, ReplyMarkupFactory markup, TitleMessageSender titleMessages)
 	: CommandHandler("/add", "Add a title from an AniList, MyAnimeList or AniDB link", "link")
 {
 	public override async Task HandleAsync(MessageContext context, CancellationToken ct)
@@ -34,9 +37,15 @@ public sealed class AddHandler(ICoreApi api, ReplyMarkupFactory markup)
 			return;
 		}
 
-		var (_, text, menu) = await TitleDetailsView.LoadAsync(api, markup, added.TitleId);
-		var note = added.AlreadyTracked ? "<i>Already tracked: this title has the same AniList id approved.</i>" : "<i>Added.</i>";
+		if (added.AlreadyTracked)
+		{
+			await titleMessages.SendAsync(
+				context.Bot, context.ChatId, await api.GetTitle(added.TitleId), ct,
+				"<i>Already tracked: this title has the same AniList id approved.</i>");
+			return;
+		}
 
-		await context.Bot.SendMessage(context.ChatId, $"{note}\n\n{text}", parseMode: ParseMode.Html, replyMarkup: menu, cancellationToken: ct);
+		var (_, text, menu) = await TitleDetailsView.LoadAsync(api, markup, added.TitleId);
+		await context.Bot.SendMessage(context.ChatId, $"<i>Added.</i>\n\n{text}", parseMode: ParseMode.Html, replyMarkup: menu, cancellationToken: ct);
 	}
 }

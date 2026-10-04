@@ -88,49 +88,6 @@
         "mainSourceName": "Shiwa — Аніме українською",
         "mainSourceLink": "https://t.me/shiwa_anime/677"
       }
-    },
-    {
-      "method": "GET",
-      "path": "/titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871/sources",
-      "requestBody": null,
-      "statusCode": 200,
-      "responseBody": [
-        {
-          "id": "01a0d58e-285e-7f72-8958-909f42ef8621",
-          "titleId": "084ad7b7-b74a-43db-8e35-1ec11fbbb871",
-          "isPrimary": true,
-          "link": "https://t.me/shiwa_anime/677",
-          "releaserName": "Shiwa — Аніме українською",
-          "channelId": "shiwa_anime",
-          "parsedSeason": 2,
-          "year": null,
-          "registeredDate": "2026-09-24T22:34:18.444534Z",
-          "originalDate": "2026-07-15T06:34:50Z",
-          "names": [
-            "Клеватесс: легенда про володаря демонів і фальшиву героїню",
-            "Clevatess"
-          ],
-          "links": [],
-          "tags": [
-            "#клеватесс",
-            "#clevatess"
-          ]
-        }
-      ]
-    },
-    {
-      "method": "GET",
-      "path": "/duplicates?titleId=084ad7b7-b74a-43db-8e35-1ec11fbbb871",
-      "requestBody": null,
-      "statusCode": 200,
-      "responseBody": []
-    },
-    {
-      "method": "GET",
-      "path": "/duplicates/verdicts?titleId=084ad7b7-b74a-43db-8e35-1ec11fbbb871",
-      "requestBody": null,
-      "statusCode": 200,
-      "responseBody": []
     }
   ],
   "outboundTelegram": [],
