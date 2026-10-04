@@ -21,6 +21,7 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 [JsonDerivedType(typeof(ApproveExternalIdsData), typeDiscriminator: "aei")]
 [JsonDerivedType(typeof(SetAniListData), typeDiscriminator: "sal")]
 [JsonDerivedType(typeof(TitleListPageData), typeDiscriminator: "tlp")]
+[JsonDerivedType(typeof(TitleListByExternalIdPageData), typeDiscriminator: "tlpx")]
 [JsonDerivedType(typeof(TitleCardData), typeDiscriminator: "tc")]
 [JsonDerivedType(typeof(PrimarySourceMenuData), typeDiscriminator: "psm")]
 [JsonDerivedType(typeof(SetPrimarySourceData), typeDiscriminator: "psp")]
@@ -124,6 +125,19 @@ public record TitleListPageData(int Page, string? Query, TitleStatus? Status) : 
 		&& int.TryParse(page, out var number)
 		&& Value.OptionalEnum<TitleStatus>(status) is (true, var parsed)
 			? new TitleListPageData(number, query.Length == 0 ? null : query, parsed)
+			: null;
+}
+
+/// <summary>A page of the titles whose AniList id is in one state.</summary>
+public record TitleListByExternalIdPageData(int Page, ResolutionState State) : ReplyData
+{
+	public override string[] Values => [Page.ToString(), State.ToString()];
+
+	public static ReplyData? Parse(string rest) =>
+		rest.Split(':') is [var page, var state]
+		&& int.TryParse(page, out var number)
+		&& Value.Enum<ResolutionState>(state) is { } parsed
+			? new TitleListByExternalIdPageData(number, parsed)
 			: null;
 }
 

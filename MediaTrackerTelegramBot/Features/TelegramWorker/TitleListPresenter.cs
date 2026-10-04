@@ -19,13 +19,14 @@ public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup)
 	public async Task<(string Text, InlineKeyboardMarkup? Markup)> RenderAsync(
 		string? query,
 		TitleStatus? status,
-		int page)
+		int page,
+		ResolutionState? externalIdState = null)
 	{
 		// The inline codec cannot tell an absent string from an empty one, and Core reads
 		// null as "no filter".
 		query = string.IsNullOrWhiteSpace(query) ? null : query;
 
-		var titles = (await api.GetTitles(query, status)).OrderBy(t => t.Name, Alphabetical.Comparer).ToList();
+		var titles = (await api.GetTitles(query, status, externalIdState)).OrderBy(t => t.Name, Alphabetical.Comparer).ToList();
 		if (titles.Count == 0) return ("No titles found", null);
 
 		var pageCount = (titles.Count + PageSize - 1) / PageSize;
@@ -35,7 +36,14 @@ public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup)
 		var firstNumber = page * PageSize + 1;
 
 		// Filtering by status makes every line's status the same, so it moves to a heading.
-		var heading = status is null ? [] : new[] { $"List by <b>{status}</b>:", "" };
+		var heading = (status, externalIdState) switch
+		{
+			({ } s, _) => new[] { $"List by <b>{s}</b>:", "" },
+			(_, ResolutionState.Provisional) => ["AniList id waiting for approval:", ""],
+			(_, ResolutionState.NoMatch) => ["No AniList id found:", ""],
+			(_, { } state) => [$"AniList id <b>{state}</b>:", ""],
+			_ => []
+		};
 		var lines = onPage.Select((title, index) =>
 			status is null
 				? $"{firstNumber + index}. <b>{Escape(title.Name)}</b> (<b>{title.Status}</b>)"
@@ -51,7 +59,9 @@ public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup)
 		List<List<(string Text, ReplyData Data)>> rows =
 		[
 			.. numbers.Chunk(ButtonsPerRow).Select(row => row.ToList()),
-			Pager.Row(page, pageCount, target => new TitleListPageData(target, query, status))
+			Pager.Row(page, pageCount, target => externalIdState is { } state
+				? new TitleListByExternalIdPageData(target, state)
+				: new TitleListPageData(target, query, status))
 		];
 
 		return (string.Join("\n", heading.Concat(lines)), await markup.KeyboardAsync(rows));

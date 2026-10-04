@@ -36,6 +36,7 @@ public static class TitleEndpoints
 	static async Task<Ok<List<TitleDto>>> GetAll(
 		string? query, 
 		TitleStatus? status,
+		ResolutionState? externalIdState,
 		CoreContext db, 
 		TitleMapper mapper, 
 		CancellationToken ct)
@@ -48,6 +49,11 @@ public static class TitleEndpoints
 		if (status is not null)
 		{
 			titlesQuery = titlesQuery.Where(t => t.Status == status);
+		}
+
+		if (externalIdState is not null)
+		{
+			titlesQuery = titlesQuery.Where(t => t.ExternalIds.State == externalIdState);
 		}
 
 		if (!string.IsNullOrWhiteSpace(query))

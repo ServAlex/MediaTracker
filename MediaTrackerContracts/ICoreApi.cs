@@ -10,7 +10,10 @@ public interface ICoreApi
 {
 	// Titles
 	[Get("/titles")]
-	Task<List<TitleDto>> GetTitles([Query] string? query = null, [Query] TitleStatus? status = null);
+	Task<List<TitleDto>> GetTitles(
+		[Query] string? query = null,
+		[Query] TitleStatus? status = null,
+		[Query] ResolutionState? externalIdState = null);
 
 	[Get("/titles/{id}")]
 	Task<TitleDto> GetTitle(Guid id);
