@@ -3,6 +3,7 @@ using MediaTrackerCore.DB;
 using MediaTrackerCore.DB.Entities;
 using MediaTrackerCore.Features.DuplicateDetection;
 using MediaTrackerCore.Features.ExternalIds;
+using MediaTrackerCore.Features.ExternalIds.ArmServer;
 using MediaTrackerCore.Infrastructure.BackgroundJobs;
 using MediaTrackerCore.Infrastructure.Matching;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -17,6 +18,7 @@ public static class TitleEndpoints
 		group.MapGet("/", GetAll);
 		group.MapGet("/{id:guid}", GetById);
 		group.MapPost("/", Create);
+		group.MapPost("/from-external-id", AddFromExternalId);
 		group.MapPut("/{id:guid}", Update);
 		group.MapGet("/status-counts", GetStatusCounts);
 		group.MapGet("/same-release", FindSameRelease);
@@ -153,6 +155,45 @@ public static class TitleEndpoints
 		return TypedResults.Created($"/titles/{entity.Id}", result);
 	}
 	
+	/// <summary>
+	/// A title for an entry someone named by its AniList, MAL or AniDB id. Approved at once, as a
+	/// typed id is; an entry another title already has approved is that title, so nothing is added.
+	/// </summary>
+	/// <remarks>
+	/// A title holding the entry only provisionally does not count: that guess may be wrong, and if
+	/// it is right, duplicate detection pairs the two on the shared id.
+	/// </remarks>
+	private static async Task<Results<Ok<AddedTitleDto>, BadRequest<string>>> AddFromExternalId(
+		AddTitleFromExternalIdDto dto,
+		CoreContext db,
+		IArmServerApi armServer,
+		IExternalIdResolver resolver,
+		ExternalIdApproval approval,
+		CancellationToken ct)
+	{
+		// AniDB and MAL ids reach AniList through arm-server, as cross-mapping does the other way.
+		var aniListId = dto.Source switch
+		{
+			ExternalIdSource.AniList => dto.Id,
+			ExternalIdSource.MyAnimeList => (await armServer.GetIdsAsync("myanimelist", dto.Id, ct))?.AniList,
+			_ => (await armServer.GetIdsAsync("anidb", dto.Id, ct))?.AniList
+		};
+		if (aniListId is null) return TypedResults.BadRequest($"No AniList entry is known for {dto.Source} {dto.Id}.");
+
+		var holder = await db.Titles
+			.Where(t => t.ExternalIds.AniListId == aniListId && t.ExternalIds.State == ResolutionState.Approved)
+			.Select(t => (Guid?)t.Id)
+			.FirstOrDefaultAsync(ct);
+		if (holder is { } existing) return TypedResults.Ok(new AddedTitleDto(existing, AlreadyTracked: true));
+
+		if (await resolver.AddAsync(aniListId.Value, ct) is not { } id)
+			return TypedResults.BadRequest($"AniList has no entry {aniListId}.");
+
+		// Approval catches a holder approved since the check above, and merges into it.
+		var result = await approval.ApproveAsync(id, dto.AddedBy, ct);
+		return TypedResults.Ok(new AddedTitleDto(result.MergedInto ?? id, AlreadyTracked: result.MergedInto is not null));
+	}
+
 	private static async Task<Results<NoContent, NotFound>> Update(
 		Guid id, 
 		UpdateTitleDto dto, 

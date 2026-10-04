@@ -56,13 +56,12 @@ public sealed partial class SetAniListReplyHandler(ICoreApi api, ReplyMarkupFact
 	{
 		if (string.IsNullOrWhiteSpace(text)) return null;
 
-		var match = Bare().Match(text) is { Success: true } bare ? bare : Link().Match(text);
-		return match.Success && int.TryParse(match.Groups["id"].Value, out var id) && id > 0 ? id : null;
+		if (Bare().Match(text) is { Success: true } bare)
+			return int.TryParse(bare.Groups["id"].Value, out var id) && id > 0 ? id : null;
+
+		return ExternalIdLinkParser.Parse(text) is (ExternalIdSource.AniList, var linked) ? linked : null;
 	}
 
 	[GeneratedRegex(@"^\s*(?<id>\d+)\s*$")]
 	private static partial Regex Bare();
-
-	[GeneratedRegex(@"anilist\.co/anime/(?<id>\d+)", RegexOptions.IgnoreCase)]
-	private static partial Regex Link();
 }

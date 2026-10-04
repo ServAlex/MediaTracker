@@ -5,6 +5,10 @@
       "payload": {
         "commands": [
           {
+            "command": "add",
+            "description": "Add a title from an AniList, MyAnimeList or AniDB link"
+          },
+          {
             "command": "duplicates",
             "description": "Review possible duplicate titles"
           },

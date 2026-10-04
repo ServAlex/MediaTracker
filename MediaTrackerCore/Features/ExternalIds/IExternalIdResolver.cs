@@ -20,4 +20,11 @@ public interface IExternalIdResolver
     /// </summary>
     /// <returns>False when AniList has no such entry, or the title does not exist.</returns>
     Task<bool> SetAsync(Guid titleId, int aniListId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// A new title made from an AniList entry alone, named after it and applied as <see cref="SetAsync"/>
+    /// applies one. It has no sources: no post introduced it.
+    /// </summary>
+    /// <returns>The new title, or null when AniList has no such entry.</returns>
+    Task<Guid?> AddAsync(int aniListId, CancellationToken cancellationToken = default);
 }

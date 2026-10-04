@@ -86,22 +86,45 @@ public sealed class ExternalIdResolver(
         var media = await aniList.GetWithRelationsAsync(aniListId, cancellationToken);
         if (media is null) return false;
 
-        await ApplyWinnerAsync(title, new ExternalIdCandidate
-        {
-            AniListId = media.Id,
-            RomajiTitle = media.Title?.Romaji,
-            EnglishTitle = media.Title?.English,
-            SeasonYear = media.SeasonYear ?? media.StartDate?.Year,
-            Season = ParseSeason(media.Season),
-            StartDate = media.StartDate?.ToDateTime(),
-            Episodes = media.Episodes,
-            Score = 100,
-            Evidence = ["Chosen by hand."]
-        }, cancellationToken);
+        await ApplyWinnerAsync(title, ChosenByHand(media), cancellationToken);
 
         await context.SaveChangesAsync(cancellationToken);
         return true;
     }
+
+    public async Task<Guid?> AddAsync(int aniListId, CancellationToken cancellationToken = default)
+    {
+        var media = await aniList.GetWithRelationsAsync(aniListId, cancellationToken);
+        if (media is null) return null;
+
+        var title = new Title
+        {
+            Id = Guid.NewGuid(),
+            // English reads best of what AniList has; it holds no Ukrainian names.
+            Name = media.Title?.English ?? media.Title?.Romaji ?? media.Title?.Native ?? $"AniList {media.Id}",
+            Status = TitleStatus.NotDecided,
+            CreatedAt = DateTime.UtcNow
+        };
+        context.Titles.Add(title);
+
+        await ApplyWinnerAsync(title, ChosenByHand(media), cancellationToken);
+
+        await context.SaveChangesAsync(cancellationToken);
+        return title.Id;
+    }
+
+    private static ExternalIdCandidate ChosenByHand(AniListMedia media) => new()
+    {
+        AniListId = media.Id,
+        RomajiTitle = media.Title?.Romaji,
+        EnglishTitle = media.Title?.English,
+        SeasonYear = media.SeasonYear ?? media.StartDate?.Year,
+        Season = ParseSeason(media.Season),
+        StartDate = media.StartDate?.ToDateTime(),
+        Episodes = media.Episodes,
+        Score = 100,
+        Evidence = ["Chosen by hand."]
+    };
 
     private static ResolutionInput BuildInput(Title title) => new()
     {

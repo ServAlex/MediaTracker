@@ -21,6 +21,9 @@ public interface ICoreApi
 	[Post("/titles")]
 	Task<TitleDto> CreateTitle([Body] CreateTitleDto dto);
 
+	[Post("/titles/from-external-id")]
+	Task<AddedTitleDto> AddTitleFromExternalId([Body] AddTitleFromExternalIdDto dto);
+
 	[Put("/titles/{id}")]
 	Task UpdateTitle(Guid id, [Body] UpdateTitleDto dto);
 	

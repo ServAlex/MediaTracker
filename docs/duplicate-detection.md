@@ -46,6 +46,8 @@ The top-scoring AniList candidate is written immediately with `ResolutionState =
 
 **An id can be set by hand** (`POST /titles/{id}/anilist-id`, the bot's "Set AniList") while the title's id is not approved — for franchises no rule resolves, or a wrong guess. The chosen entry is applied exactly as the resolver applies its own winner, then approved: a typed id is a checked one, and approving it follows the merge rule above. Applying any entry clears the MAL and AniDB ids first, so a previous entry's never survive a cross-mapping that finds nothing.
 
+**A title can be added from a link** (`POST /titles/from-external-id`, the bot's `/add`): an AniList, MAL or AniDB id, the latter two mapped to AniList through arm-server. A title already holding that entry approved is the answer and nothing is added. Otherwise a new title is named after the entry (English, else romaji), applied as above and approved — approval still merges into a holder approved in the meantime, so the unique index is never hit. A title holding the entry only provisionally does not stop the add: its guess may be wrong, and if it is right, detection pairs the two on the shared id. The new title has no sources, so its season shows as unspecified until a post joins it.
+
 Approving a provisional ID re-enqueues duplicate detection for that title. Behind `ExternalIds:DetectDuplicatesOnApproval` (on by default), until the cost is measured in practice.
 
 ---
