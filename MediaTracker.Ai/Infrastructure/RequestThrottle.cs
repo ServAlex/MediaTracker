@@ -34,7 +34,11 @@ public sealed class RequestThrottle(int requestsPerMinute)
         }
 
         if (delay > TimeSpan.Zero)
+        {
+            using var wait = AiTelemetry.Activities.StartActivity("rate limit wait");
+            wait?.SetTag("wait_ms", (long)delay.TotalMilliseconds);
             await Task.Delay(delay, cancellationToken);
+        }
     }
 
     /// <summary>

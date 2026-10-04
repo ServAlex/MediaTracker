@@ -25,6 +25,7 @@ public static class TelemetryDiExtensions
 			.WithTracing(tracing => tracing
 				.SetSampler(new ParentBasedSampler(new NoLoneClientCalls()))
 				.AddSource(UpdateTelemetry.ActivitySourceName)
+				.AddSource(MediaTracker.Ai.AiTelemetry.ActivitySourceName)
 				.AddHttpClientInstrumentation(RedactTelegramToken)
 				.AddNpgsql())
 			.WithMetrics(metrics => metrics

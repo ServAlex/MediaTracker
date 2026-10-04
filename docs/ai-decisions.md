@@ -58,6 +58,14 @@ Three registrations, all via `TryAdd` so a host can substitute any of them:
 The `IChatClient` is keyed deliberately: registering this module must never replace an
 `IChatClient` the host application registered for its own purposes.
 
+### Telemetry
+
+The module emits spans on the `MediaTracker.Ai` activity source (`AiTelemetry.ActivitySourceName`):
+`parse release` per call, and `rate limit wait` for each wait on `RequestThrottle`. The wait is
+most of a parse when posts arrive together — at 20 requests a minute, about 2.5 of 3 seconds — and
+without its own span it reads in a trace as unexplained time before the HTTP call. A host that
+traces adds the source to its tracer; the bot does.
+
 ## LLM client: Microsoft.Extensions.AI
 
 **Decision: `IChatClient` from `Microsoft.Extensions.AI`, backed by `Microsoft.Extensions.AI.OpenAI` pointed at OpenRouter.**

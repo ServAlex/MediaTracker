@@ -40,6 +40,8 @@ internal sealed class LlmReleaseParser : IReleaseParser
 
         if (string.IsNullOrWhiteSpace(text)) return null;
 
+        using var activity = AiTelemetry.Activities.StartActivity("parse release");
+
         // Tags are a regex problem, not an LLM problem. Extracting them up front and handing the
         // model a closed list means it can only *select*, never invent or reformat — which is what
         // makes "tags are preserved verbatim" a guarantee rather than an instruction.
