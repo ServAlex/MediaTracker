@@ -1,5 +1,6 @@
 using MediaTrackerContracts.Duplicates;
 using MediaTrackerContracts.Notifications;
+using MediaTrackerContracts.Status;
 using MediaTrackerContracts.Titles;
 using MediaTrackerContracts.TitleSources;
 using Refit;
@@ -101,6 +102,10 @@ public interface ICoreApi
 
 	[Post("/notifications/{id}/dismiss")]
 	Task DismissNotification(Guid id);
+
+	// Status
+	[Get("/status")]
+	Task<CoreStatusDto> GetStatus();
 
 	// DevTools
 	[Post("/dev/reset")]

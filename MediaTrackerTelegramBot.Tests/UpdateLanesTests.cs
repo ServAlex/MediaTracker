@@ -95,6 +95,45 @@ public sealed class UpdateLanesTests
 	}
 
 	[Fact]
+	public async Task Counts_forwards_waiting_being_handled_handled_and_failed()
+	{
+		var queue = new ForwardQueue();
+		var release = new TaskCompletionSource();
+		var thirdDone = new TaskCompletionSource();
+		var lanes = new UpdateLanes(
+			async (_, update, _, _) =>
+			{
+				if (update.Message!.MessageId == 1) await release.Task;
+				if (update.Message!.MessageId == 2) throw new InvalidOperationException("broken post");
+				if (update.Message!.MessageId == 3) thirdDone.SetResult();
+			},
+			(_, _, _) => Task.CompletedTask,
+			NullLogger.Instance,
+			queue);
+		using var stop = new CancellationTokenSource();
+		var running = lanes.RunForwardsAsync(stop.Token);
+
+		foreach (var id in new[] { 1, 2, 3 })
+			await lanes.DispatchAsync(null!, Forward(id), CancellationToken.None);
+		await WaitUntil(() => queue.Handling);
+		Assert.Equal((2, true, 0), (queue.Waiting, queue.Handling, queue.Handled));
+
+		release.SetResult();
+		await thirdDone.Task.WaitAsync(Patience);
+		await WaitUntil(() => queue.Handled == 3);
+		Assert.Equal((0, false, 3, 1), (queue.Waiting, queue.Handling, queue.Handled, queue.Failed));
+		await stop.CancelAsync();
+		await running;
+	}
+
+	private static async Task WaitUntil(Func<bool> condition)
+	{
+		var deadline = DateTime.UtcNow + Patience;
+		while (!condition() && DateTime.UtcNow < deadline) await Task.Delay(10);
+		Assert.True(condition());
+	}
+
+	[Fact]
 	public async Task Stopping_says_how_many_forwards_were_left_unhandled()
 	{
 		var logger = new RecordingLogger();

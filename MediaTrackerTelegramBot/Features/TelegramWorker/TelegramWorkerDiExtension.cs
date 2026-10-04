@@ -11,6 +11,7 @@ public static class TelegramWorkerDiExtension
 	public static void AddTelegramWorkerFeature(this IServiceCollection servicecollection)
 	{
 		servicecollection.AddSingleton<TelegramWorker>();
+		servicecollection.AddSingleton<ForwardQueue>();
 		servicecollection.AddHostedService<CallbackDataCacheSweeper>();
 		servicecollection.AddSingleton(sp => new UpdateTelemetry(
 			sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<UpdateTelemetry>>(),

@@ -24,18 +24,37 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 public sealed class UpdateLanes(
 	Func<ITelegramBotClient, Update, TimeSpan, CancellationToken, Task> handle,
 	Func<ITelegramBotClient, Exception, CancellationToken, Task> reportError,
-	ILogger logger)
+	ILogger logger,
+	ForwardQueue? queue = null)
 {
+	private readonly ForwardQueue queue = queue ?? new ForwardQueue();
+
 	// Read by one loop, but not created as single-reader: that variant cannot count what is left,
 	// which the shutdown warning needs.
 	private readonly Channel<(ITelegramBotClient Client, Update Update, long Queued)> forwards =
 		Channel.CreateUnbounded<(ITelegramBotClient, Update, long)>();
 
 	/// <summary>For the update loop: queues a forward, handles anything else now.</summary>
-	public Task DispatchAsync(ITelegramBotClient client, Update update, CancellationToken ct) =>
-		TelegramWorkerUpdateHandler.IsForwardedRelease(update)
-			? forwards.Writer.WriteAsync((client, update, Stopwatch.GetTimestamp()), ct).AsTask()
-			: handle(client, update, TimeSpan.Zero, ct);
+	public async Task DispatchAsync(ITelegramBotClient client, Update update, CancellationToken ct)
+	{
+		if (!TelegramWorkerUpdateHandler.IsForwardedRelease(update))
+		{
+			await handle(client, update, TimeSpan.Zero, ct);
+			return;
+		}
+
+		// Counted first: the reader may take it, and count it as started, before the write returns.
+		queue.Queued();
+		try
+		{
+			await forwards.Writer.WriteAsync((client, update, Stopwatch.GetTimestamp()), ct);
+		}
+		catch
+		{
+			queue.NotQueued();
+			throw;
+		}
+	}
 
 	/// <summary>
 	/// Handles queued forwards until stopped. A forward that fails is reported as any failed update
@@ -47,13 +66,20 @@ public sealed class UpdateLanes(
 		{
 			await foreach (var (client, update, queued) in forwards.Reader.ReadAllAsync(ct))
 			{
+				queue.Started();
+				var succeeded = false;
 				try
 				{
 					await handle(client, update, Stopwatch.GetElapsedTime(queued), ct);
+					succeeded = true;
 				}
 				catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested)
 				{
 					await reportError(client, e, ct);
+				}
+				finally
+				{
+					queue.Finished(succeeded);
 				}
 			}
 		}

@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using MediaTrackerCore.DB;
+using MediaTrackerCore.Features.StatusFeature;
 using MediaTrackerCore.Features.DevToolsFeature;
 using MediaTrackerCore.Features.DuplicateDetection;
 using MediaTrackerCore.Features.ExternalIds;
@@ -65,6 +66,7 @@ app.MapGroup("/title-sources").WithTags("TitleSources").MapTitleSourceItemEndpoi
 app.MapGroup("/duplicates").WithTags("Duplicates").MapDuplicateEndpoints();
 app.MapGroup("/notifications").WithTags("Notifications").MapNotificationEndpoints();
 
+app.MapGroup("/status").WithTags("Status").MapStatusEndpoints();
 app.MapGroup("/dev").WithTags("DevTools").MapDevToolsEndpoints();
 
 app.MapHealthChecks("/health");

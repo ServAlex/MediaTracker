@@ -12,13 +12,14 @@ public sealed class TelegramWorker(
 	IServiceScopeFactory scopeFactory,
 	UpdateTelemetry telemetry,
 	ILogger<TelegramWorker> logger,
+	ForwardQueue forwardQueue,
 	UpdateCaptureCoordinator? capture = null) : BackgroundService
 {
 	protected override async Task ExecuteAsync(CancellationToken stoppingToken)
 	{
 		await PublishCommandMenuAsync(stoppingToken);
 
-		var lanes = new UpdateLanes(HandleUpdateAsync, HandleErrorAsync, logger);
+		var lanes = new UpdateLanes(HandleUpdateAsync, HandleErrorAsync, logger, forwardQueue);
 		var forwards = lanes.RunForwardsAsync(stoppingToken);
 
 		await bot.ReceiveAsync(lanes.DispatchAsync, HandleErrorAsync, cancellationToken: stoppingToken);

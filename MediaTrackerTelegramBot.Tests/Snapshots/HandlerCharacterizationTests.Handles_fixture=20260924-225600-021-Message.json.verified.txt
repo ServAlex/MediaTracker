@@ -37,6 +37,10 @@
             "description": "List titles by status"
           },
           {
+            "command": "queue",
+            "description": "Show forwards waiting and background work left"
+          },
+          {
             "command": "search",
             "description": "Search titles by name"
           },

@@ -185,7 +185,8 @@ handled as it arrives. A forward waits seconds on the AI rate limit — 3 s apar
 minute — so handled inline, twenty forwarded together held every button press behind them for a
 minute. One at a time because two forwards of one show handled together would both create a title;
 their order does not matter. Stopping drops what is still queued — Telegram will not resend it — and
-logs how many were left to forward again.
+logs how many were left to forward again. `ForwardQueue`, a singleton the lane updates, counts what
+waits, what runs and what was handled since start; `/queue` shows it beside Core's `GET /status`.
 
 **Adding a command** is one class deriving from `CommandHandler`. **Adding a button** is one
 `ReplyData` variant plus one class deriving from `CallbackHandler<T>`. Both are found by assembly
@@ -303,6 +304,12 @@ Sources are listed/created under their parent title, but read/updated/deleted as
 | `GET` | `/notifications` | notifications not dismissed, newest first: `NotificationDto { Id, Kind, Summary, Payload, CreatedAt }` |
 | `GET` | `/notifications/count` | how many are not dismissed: `NotificationCountDto { Count }` |
 | `POST` | `/notifications/{id}/dismiss` | dismiss one; it is no longer listed or counted. Idempotent; 404 for an unknown id |
+
+### `Status`
+
+| Method | Route | Purpose |
+|---|---|---|
+| `GET` | `/status` | `CoreStatusDto`: title count, titles by external-id state, and unfinished background jobs per kind (queued, of those retrying, running, failed). The bot's `/queue` |
 
 ### `DevTools`
 
