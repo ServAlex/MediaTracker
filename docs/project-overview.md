@@ -72,7 +72,8 @@ sets it), so tests and a bare `dotnet run` export nothing.
 A bot update's span is named for what it was, coarsely enough to group by and never with text a
 user typed: `callback tlp` (a button, by its `ReplyData` tag), `command /search`, `forward`,
 `reply`. An update taking longer than a second also logs `Slow update: <name> took <ms> ms`, which
-needs no dashboard to be seen.
+needs no dashboard to be seen. A queued forward's span carries `update.queued_ms`, how long it
+waited for its turn, and the AI module adds `parse release` and `rate limit wait` spans inside it.
 
 An outgoing SQL or HTTP call that would start a trace on its own is dropped (`NoLoneClientCalls`):
 alone it is idle polling — the job processor's checks for due work, the bot's long polls to
@@ -171,9 +172,17 @@ press, something deliberately ignored, or unknown — and unknown still throws.
 
 | Kind | Goes to |
 |---|---|
-| Forwarded post | `Forwarded/ForwardedReleaseHandler`, which registers the title or only reports on it depending on the chat's `ChatRole`. Registering first looks for the same release (see `duplicate-detection.md`, *Ingest-time check*) and adds a source to it instead of creating a title |
+| Forwarded post | `Forwarded/ForwardedReleaseHandler`, which registers the title or only reports on it depending on the chat's `ChatRole`. Registering first looks for the same release (see `duplicate-detection.md`, *Ingest-time check*) and adds a source to it instead of creating a title. Handled from a queue of its own, below |
 | Message | `Messages/MessageDispatcher` → the first `IMessageHandler` whose `Matches` holds |
 | Button press | `Callbacks/CallbackDispatcher` → the `ICallbackHandler` registered for the decoded `ReplyData` type |
+
+**Forwards do not hold up anything else.** `TelegramWorker` passes each update through
+`UpdateLanes`: a forwarded release goes to a queue handled one at a time, everything else is
+handled as it arrives. A forward waits seconds on the AI rate limit — 3 s apart at 20 requests a
+minute — so handled inline, twenty forwarded together held every button press behind them for a
+minute. One at a time because two forwards of one show handled together would both create a title;
+their order does not matter. Stopping drops what is still queued — Telegram will not resend it — and
+logs how many were left to forward again.
 
 **Adding a command** is one class deriving from `CommandHandler`. **Adding a button** is one
 `ReplyData` variant plus one class deriving from `CallbackHandler<T>`. Both are found by assembly

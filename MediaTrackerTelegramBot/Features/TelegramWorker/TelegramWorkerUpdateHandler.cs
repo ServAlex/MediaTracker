@@ -15,6 +15,11 @@ public class TelegramWorkerUpdateHandler(
 	CallbackDispatcher callbacks,
 	MessageDispatcher messages)
 {
+	/// <summary>A forwarded release: the same test the first arms of the switch below make.</summary>
+	public static bool IsForwardedRelease(Update update) =>
+		update is { Message: { ForwardFromChat: not null, ForwardFromMessageId: not null } }
+			or { ChannelPost: { ForwardFromChat: not null, ForwardFromMessageId: not null } };
+
 	public async Task HandleUpdateAsync(
 		ITelegramBotClient botClient, 
 		Update update, 

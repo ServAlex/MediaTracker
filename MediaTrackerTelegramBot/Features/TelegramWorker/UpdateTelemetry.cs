@@ -16,10 +16,12 @@ public sealed class UpdateTelemetry(ILogger<UpdateTelemetry> logger, TimeSpan sl
 
 	private static readonly ActivitySource Activities = new(ActivitySourceName);
 
-	public async Task TrackAsync(Update update, Func<Task> handle)
+	/// <param name="queued">How long it waited before being handled, when it was queued.</param>
+	public async Task TrackAsync(Update update, Func<Task> handle, TimeSpan queued = default)
 	{
 		var name = NameOf(update);
 		using var activity = Activities.StartActivity(name, ActivityKind.Consumer);
+		if (queued > TimeSpan.Zero) activity?.SetTag("update.queued_ms", (long)queued.TotalMilliseconds);
 		var started = Stopwatch.GetTimestamp();
 
 		try
