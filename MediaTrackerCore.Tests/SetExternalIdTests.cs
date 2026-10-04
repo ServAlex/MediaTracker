@@ -12,7 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace MediaTrackerCore.Tests;
 
 [Collection(nameof(CoreCollection))]
-public sealed class AniListIdTests(CoreFixture core)
+public sealed class SetExternalIdTests(CoreFixture core)
 {
 	[Fact]
 	public async Task Replaces_a_wrong_guess_with_the_chosen_entry_approved()
@@ -89,6 +89,35 @@ public sealed class AniListIdTests(CoreFixture core)
 		Assert.Equal((777, 888), (set.ExternalIds.MalId, set.ExternalIds.AniDbId));
 	}
 
+	[Theory]
+	[InlineData(ExternalIdSource.MyAnimeList)]
+	[InlineData(ExternalIdSource.AniDb)]
+	public async Task Finds_the_entry_of_a_mal_or_anidb_id_through_arm_server(ExternalIdSource source)
+	{
+		var chosen = AddEntry("Kusuriya no Hitorigoto", 2026);
+		var otherId = NewId();
+		core.ArmServer.Mappings[otherId] = new ArmIds { AniList = chosen, MyAnimeList = otherId, AniDb = otherId };
+		var title = await AddTitleAsync(ResolutionState.NoMatch);
+
+		var response = await SetAsync(title.Id, otherId, source);
+
+		response.EnsureSuccessStatusCode();
+		await using var db = core.NewContext();
+		var set = await db.Titles.SingleAsync(t => t.Id == title.Id);
+		Assert.Equal((chosen, ResolutionState.Approved), (set.ExternalIds.AniListId, set.ExternalIds.State));
+	}
+
+	[Fact]
+	public async Task Refuses_a_mal_id_arm_server_cannot_map()
+	{
+		var title = await AddTitleAsync(ResolutionState.NoMatch);
+
+		Assert.Equal(HttpStatusCode.BadRequest, (await SetAsync(title.Id, NewId(), ExternalIdSource.MyAnimeList)).StatusCode);
+
+		await using var db = core.NewContext();
+		Assert.Equal(ResolutionState.NoMatch, (await db.Titles.SingleAsync(t => t.Id == title.Id)).ExternalIds.State);
+	}
+
 	[Fact]
 	public async Task Merges_into_the_title_that_already_has_the_entry_approved()
 	{
@@ -135,8 +164,8 @@ public sealed class AniListIdTests(CoreFixture core)
 		return id;
 	}
 
-	private Task<HttpResponseMessage> SetAsync(Guid titleId, int aniListId) =>
-		core.Client.PostAsJsonAsync($"/titles/{titleId}/anilist-id", new SetAniListIdDto(aniListId, "test"));
+	private Task<HttpResponseMessage> SetAsync(Guid titleId, int id, ExternalIdSource source = ExternalIdSource.AniList) =>
+		core.Client.PostAsJsonAsync($"/titles/{titleId}/external-id", new SetExternalIdDto(source, id, "test"));
 
 	private async Task<Title> AddTitleAsync(
 		ResolutionState state,

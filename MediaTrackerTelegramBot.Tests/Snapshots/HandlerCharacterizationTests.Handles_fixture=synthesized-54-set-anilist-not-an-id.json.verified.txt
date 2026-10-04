@@ -4,7 +4,7 @@
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,
-        "text": "Send an AniList link like https://anilist.co/anime/12345, or just the number"
+        "text": "Send a link like https://anilist.co/anime/12345, https://myanimelist.net/anime/12345 or https://anidb.net/anime/12345, or just the AniList number"
       }
     }
   ],

@@ -49,7 +49,7 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 
 		// A wrong guess, or none at all, can be overruled until someone has approved the id.
 		if (title.ExternalIds?.State != ResolutionState.Approved)
-			buttons.Add(("Set AniList ...", new SetAniListData(title.Id)));
+			buttons.Add(("Set External ID", new SetExternalIdData(title.Id)));
 
 		List<List<(string, ReplyData)>> rows = [buttons];
 

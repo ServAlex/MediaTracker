@@ -4,7 +4,7 @@
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,
-        "text": "Set AniList for title \u003Ctg-spoiler\u003E084ad7b7-b74a-43db-8e35-1ec11fbbb871\u003C/tg-spoiler\u003E:\n\u003Cb\u003Eclevatess 2\u003C/b\u003E\n\nReply to this message with an AniList link or id to set it\n\u003Ca href=\u0022https://anilist.co/search/anime?search=Clevatess%20II%3A%20Majuu%20no%20Ou%20to%20Itsuwari%20no%20Yuusha%20Denshou\u0022\u003ESearch AniList for \u201CClevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou\u201D\u003C/a\u003E",
+        "text": "Set external id for title \u003Ctg-spoiler\u003E084ad7b7-b74a-43db-8e35-1ec11fbbb871\u003C/tg-spoiler\u003E:\n\u003Cb\u003Eclevatess 2\u003C/b\u003E\n\nReply to this message with an AniList, MyAnimeList or AniDB link, or an AniList id, to set it\n\u003Ca href=\u0022https://anilist.co/search/anime?search=Clevatess%20II%3A%20Majuu%20no%20Ou%20to%20Itsuwari%20no%20Yuusha%20Denshou\u0022\u003ESearch AniList for \u201CClevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou\u201D\u003C/a\u003E",
         "parse_mode": "Html",
         "link_preview_options": {
           "is_disabled": true

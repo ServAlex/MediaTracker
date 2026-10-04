@@ -18,7 +18,7 @@
                 "callback_data": "aei:084ad7b7b74a43db8e351ec11fbbb871"
               },
               {
-                "text": "Set AniList ...",
+                "text": "Set External ID",
                 "callback_data": "sal:084ad7b7b74a43db8e351ec11fbbb871"
               }
             ],

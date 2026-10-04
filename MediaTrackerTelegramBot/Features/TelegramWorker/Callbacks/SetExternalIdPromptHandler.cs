@@ -8,20 +8,20 @@ using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 
-/// <summary>Asks for the AniList entry; <see cref="Messages.SetAniListReplyHandler"/> takes the reply.</summary>
-public sealed partial class SetAniListPromptHandler(ICoreApi api) : CallbackHandler<SetAniListData>
+/// <summary>Asks for the entry by an AniList, MyAnimeList or AniDB link; <see cref="Messages.SetExternalIdReplyHandler"/> takes the reply.</summary>
+public sealed partial class SetExternalIdPromptHandler(ICoreApi api) : CallbackHandler<SetExternalIdData>
 {
-	protected override async Task HandleAsync(SetAniListData data, CallbackContext context, CancellationToken ct)
+	protected override async Task HandleAsync(SetExternalIdData data, CallbackContext context, CancellationToken ct)
 	{
 		var title = await api.GetTitle(data.Id);
 		var search = SearchName(title);
 
 		await context.Bot.SendMessage(
 			context.ChatId,
-			$"{ReplyPrompt.SetAniList.Heading(data.Id)}\n" +
+			$"{ReplyPrompt.SetExternalId.Heading(data.Id)}\n" +
 			$"<b>{Escape(title.Shown())}</b>\n" +
 			"\n" +
-			"Reply to this message with an AniList link or id to set it\n" +
+			"Reply to this message with an AniList, MyAnimeList or AniDB link, or an AniList id, to set it\n" +
 			$"<a href=\"https://anilist.co/search/anime?search={Uri.EscapeDataString(search)}\">Search AniList for “{Escape(search)}”</a>",
 			parseMode: ParseMode.Html,
 			linkPreviewOptions: new LinkPreviewOptions { IsDisabled = true },

@@ -26,7 +26,7 @@ public static class TitleEndpoints
 		group.MapDelete("/{id:guid}", Delete);
 		group.MapPost("/{id:guid}/retry-external-id-resolution", RetryExternalIdResolution);
 		group.MapPost("/{id:guid}/approve-external-id-resolution", ApproveExternalIdResolution);
-		group.MapPost("/{id:guid}/anilist-id", SetAniListId);
+		group.MapPost("/{id:guid}/external-id", SetExternalId);
 		return group;
 	}
 
@@ -171,13 +171,7 @@ public static class TitleEndpoints
 		ExternalIdApproval approval,
 		CancellationToken ct)
 	{
-		// AniDB and MAL ids reach AniList through arm-server, as cross-mapping does the other way.
-		var aniListId = dto.Source switch
-		{
-			ExternalIdSource.AniList => dto.Id,
-			ExternalIdSource.MyAnimeList => (await armServer.GetIdsAsync("myanimelist", dto.Id, ct))?.AniList,
-			_ => (await armServer.GetIdsAsync("anidb", dto.Id, ct))?.AniList
-		};
+		var aniListId = await AniListIdOf(dto.Source, dto.Id, armServer, ct);
 		if (aniListId is null) return TypedResults.BadRequest($"No AniList entry is known for {dto.Source} {dto.Id}.");
 
 		var holder = await db.Titles
@@ -299,14 +293,15 @@ public static class TitleEndpoints
 	}
 
 	/// <summary>
-	/// Sets the AniList entry a person chose, for when resolution guessed wrong or found nothing.
-	/// Approved at once — a typed id is a checked one — so an id another title already has
-	/// approved merges the two, as approving does.
+	/// Sets the entry a person chose by its AniList, MAL or AniDB id, for when resolution guessed
+	/// wrong or found nothing. Approved at once — a typed id is a checked one — so an id another
+	/// title already has approved merges the two, as approving does.
 	/// </summary>
-	private static async Task<Results<Ok<ApproveExternalIdsResultDto>, NotFound, Conflict<string>, BadRequest<string>>> SetAniListId(
+	private static async Task<Results<Ok<ApproveExternalIdsResultDto>, NotFound, Conflict<string>, BadRequest<string>>> SetExternalId(
 		Guid id,
-		SetAniListIdDto dto,
+		SetExternalIdDto dto,
 		CoreContext db,
+		IArmServerApi armServer,
 		IExternalIdResolver resolver,
 		ExternalIdApproval approval,
 		CancellationToken ct)
@@ -318,12 +313,24 @@ public static class TitleEndpoints
 		if (state is null) return TypedResults.NotFound();
 		if (state == ResolutionState.Approved) return TypedResults.Conflict("The title's AniList id is already approved.");
 
-		if (!await resolver.SetAsync(id, dto.AniListId, ct))
-			return TypedResults.BadRequest($"AniList has no entry {dto.AniListId}.");
+		if (await AniListIdOf(dto.Source, dto.Id, armServer, ct) is not { } aniListId)
+			return TypedResults.BadRequest($"No AniList entry is known for {dto.Source} {dto.Id}.");
+
+		if (!await resolver.SetAsync(id, aniListId, ct))
+			return TypedResults.BadRequest($"AniList has no entry {aniListId}.");
 
 		var result = await approval.ApproveAsync(id, dto.SetBy, ct);
 		return result.Outcome == ApprovalOutcome.NotFound
 			? TypedResults.NotFound()
 			: TypedResults.Ok(new ApproveExternalIdsResultDto(id, result.MergedInto));
 	}
+
+	// AniDB and MAL ids reach AniList through arm-server, as cross-mapping does the other way.
+	private static async Task<int?> AniListIdOf(ExternalIdSource source, int id, IArmServerApi armServer, CancellationToken ct) =>
+		source switch
+		{
+			ExternalIdSource.AniList => id,
+			ExternalIdSource.MyAnimeList => (await armServer.GetIdsAsync("myanimelist", id, ct))?.AniList,
+			_ => (await armServer.GetIdsAsync("anidb", id, ct))?.AniList
+		};
 }

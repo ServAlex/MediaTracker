@@ -21,9 +21,10 @@
   ],
   "coreCalls": [
     {
-      "call": "POST /titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871/anilist-id",
+      "call": "POST /titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871/external-id",
       "body": {
-        "aniListId": 198946,
+        "source": "aniList",
+        "id": 198946,
         "setBy": "telegram:100000001"
       }
     },
