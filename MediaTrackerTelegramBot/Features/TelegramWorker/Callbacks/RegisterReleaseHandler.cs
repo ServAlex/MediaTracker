@@ -15,7 +15,7 @@ public sealed class RegisterReleaseHandler(ReleaseRegistrar registrar) : Callbac
 
 		try
 		{
-			await registrar.RegisterAsync(context.Bot, context.ChatId, data.TitleId, data.Source, data.Status, ct);
+			await registrar.RegisterAsync(context.Bot, context.ChatId, data.TitleId, data.Name, data.Source, data.Status, ct);
 		}
 		catch (ApiException e) when (e.StatusCode == HttpStatusCode.NotFound)
 		{

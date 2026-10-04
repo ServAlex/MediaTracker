@@ -13,16 +13,20 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker.Forwarded;
 public sealed class ReleaseRegistrar(ICoreApi api, TitleMessageSender titleMessages)
 {
 	/// <param name="titleId">The title the release belongs to; null for a new one.</param>
+	/// <param name="name">What a new title is called.</param>
 	/// <param name="status">What the chat's role sets; null for the default role, which leaves the status alone.</param>
+	/// <param name="note">An HTML line heading the reply.</param>
 	public async Task RegisterAsync(
 		ITelegramBotClient bot,
 		long chatId,
 		Guid? titleId,
+		string name,
 		CreateTitleSourceDto source,
 		TitleStatus? status,
-		CancellationToken ct)
+		CancellationToken ct,
+		string? note = null)
 	{
-		List<string> notes = [];
+		List<string> notes = note is null ? [] : [note];
 		Guid id;
 
 		if (titleId is { } existing)
@@ -44,7 +48,7 @@ public sealed class ReleaseRegistrar(ICoreApi api, TitleMessageSender titleMessa
 		else
 		{
 			var created = await api.CreateTitle(
-				new CreateTitleDto(source.Names[0], status ?? TitleStatus.NotDecided, null, null, null, null, [source]));
+				new CreateTitleDto(name, status ?? TitleStatus.NotDecided, null, null, null, null, [source]));
 			id = created.Id;
 			notes.Add("<i>Registered as a new title.</i>");
 		}
@@ -57,7 +61,7 @@ public sealed class ReleaseRegistrar(ICoreApi api, TitleMessageSender titleMessa
 			title = title with { Status = wanted };
 		}
 
-		if (status is null) notes.Add(Parsed(source));
+		if (status is null && source.Names.Count > 0) notes.Add(Parsed(source));
 
 		await titleMessages.SendAsync(bot, chatId, title, ct, string.Join("\n", notes));
 	}

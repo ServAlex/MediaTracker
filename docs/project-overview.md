@@ -175,7 +175,7 @@ press, something deliberately ignored, or unknown — and unknown still throws.
 
 | Kind | Goes to |
 |---|---|
-| Forwarded post | `Forwarded/ForwardedReleaseHandler`, which registers the release in every chat: it looks for the same release (see `duplicate-detection.md`, *Ingest-time check*) and adds a source to it — none when that channel is already one — or creates a title. Several matches ask which title it is for, with a button per title and one for a new title (`RegisterReleaseData`, carried through the callback cache). A chat whose `ChatRole` is a status then sets that status, lowering one too; a `Default` chat leaves it and shows what the model parsed. A post the model found no names in registers nothing. Handled from a queue of its own, below |
+| Forwarded post | `Forwarded/ForwardedReleaseHandler`, which registers the release in every chat: it looks for the same release (see `duplicate-detection.md`, *Ingest-time check*) and adds a source to it — none when that channel is already one — or creates a title. Several matches ask which title it is for, with a button per title and one for a new title (`RegisterReleaseData`, carried through the callback cache). A chat whose `ChatRole` is a status then sets that status, lowering one too; a `Default` chat leaves it and shows what the model parsed. A post the model found no names in is still registered, named after its first hashtag or else its link, so it can be found and given its external id by hand. Handled from a queue of its own, below |
 | Message | `Messages/MessageDispatcher` → the first `IMessageHandler` whose `Matches` holds |
 | Button press | `Callbacks/CallbackDispatcher` → the `ICallbackHandler` registered for the decoded `ReplyData` type |
 

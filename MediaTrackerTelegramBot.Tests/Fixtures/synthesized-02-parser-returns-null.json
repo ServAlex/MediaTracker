@@ -366,9 +366,48 @@
   "coreCalls": [
     {
       "method": "GET",
-      "path": "/titles?query=%D0%B4%D1%83%D1%85%20%D0%B2%20%D0%BE%D0%B1%D0%BE%D0%BB%D0%BE%D0%BD%D1%86%D1%96",
+      "path": "/titles/same-release?names=%D0%B4%D1%83%D1%85%20%D0%B2%20%D0%BE%D0%B1%D0%BE%D0%BB%D0%BE%D0%BD%D1%86%D1%96&season=1",
+      "requestBody": null,
       "statusCode": 200,
       "responseBody": []
+    },
+    {
+      "method": "POST",
+      "path": "/titles",
+      "requestBody": null,
+      "statusCode": 201,
+      "responseBody": {
+        "id": "9d0c0000-0000-4000-8000-000000000002",
+        "name": "дух в оболонці",
+        "status": "NotDecided",
+        "alternativeNames": [],
+        "aggregatedNames": [],
+        "tags": [],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "mainSourceName": "FanVoxUA",
+        "mainSourceLink": "https://t.me/fanvoxua_re/8138",
+        "displayName": "дух в оболонці"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/titles/9d0c0000-0000-4000-8000-000000000002",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": {
+        "id": "9d0c0000-0000-4000-8000-000000000002",
+        "name": "дух в оболонці",
+        "status": "NotDecided",
+        "alternativeNames": [],
+        "aggregatedNames": [],
+        "tags": [],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "mainSourceName": "FanVoxUA",
+        "mainSourceLink": "https://t.me/fanvoxua_re/8138",
+        "displayName": "дух в оболонці"
+      }
     }
   ],
   "outboundTelegram": [

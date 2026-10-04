@@ -11,7 +11,8 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker.Forwarded;
 
 /// <summary>
 /// A forwarded release post, registered in every chat: joined to the title it belongs to, or as a
-/// new one. A chat whose role is a status also sets that status; a default chat shows what was parsed.
+/// new one, under a stand-in name when the model found none. A chat whose role is a status also sets
+/// that status; a default chat shows what was parsed.
 /// </summary>
 public sealed class ForwardedReleaseHandler(
 	BotContext dbContext,
@@ -30,18 +31,17 @@ public sealed class ForwardedReleaseHandler(
 		var text = message.Text ?? message.Caption;
 		var parsed = await parser.ParseAsync(ReleaseSource.ChannelName(originChat), text ?? "", ct);
 
-		// Without names there is nothing to match or name a title by.
-		if (parsed is null || parsed.Names.Count == 0)
-		{
-			await botClient.SendMessage(message.Chat.Id, "no usable content detected by llm parser", cancellationToken: ct);
-			return;
-		}
-
 		var source = ReleaseSource.From(message, originChat, messageId, parsed);
+		var name = ReleaseSource.Name(message, source);
 		var role = dbContext.ChatConfigs.FirstOrDefault(c => c.ChatId == message.Chat.Id)?.Role ?? ChatRole.Default;
 		var status = role.StatusToSet();
 
-		var matches = await api.FindSameRelease(parsed.Names, source.ParsedSeason);
+		// Registered all the same, under a stand-in name, so it can be found and given its id by hand.
+		var note = source.Names.Count == 0
+			? "<i>The parser found no names; named after the post's first hashtag, or its link.</i>"
+			: null;
+
+		var matches = await api.FindSameRelease(source.Names.Count > 0 ? source.Names : [name], source.ParsedSeason);
 
 		if (matches.Count > 1)
 		{
@@ -52,10 +52,10 @@ public sealed class ForwardedReleaseHandler(
 			[
 				.. titles.Select((t, i) => new List<(string, ReplyData)>
 				{
-					($"{i + 1}. This one", new RegisterReleaseData(t.Id, status, source)),
+					($"{i + 1}. This one", new RegisterReleaseData(t.Id, status, name, source)),
 					($"{i + 1}. Details", new TitleDetailsData(t.Id))
 				}),
-				[("None of these: a new title", new RegisterReleaseData(null, status, source))]
+				[("None of these: a new title", new RegisterReleaseData(null, status, name, source))]
 			];
 
 			await botClient.SendMessage(
@@ -67,6 +67,6 @@ public sealed class ForwardedReleaseHandler(
 			return;
 		}
 
-		await registrar.RegisterAsync(botClient, message.Chat.Id, matches.FirstOrDefault()?.Id, source, status, ct);
+		await registrar.RegisterAsync(botClient, message.Chat.Id, matches.FirstOrDefault()?.Id, name, source, status, ct, note);
 	}
 }

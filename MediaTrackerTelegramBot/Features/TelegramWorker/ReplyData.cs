@@ -236,14 +236,17 @@ public record InvalidateVerdictData(Guid VerdictId, int At, Guid TitleId) : Repl
 }
 
 /// <summary>
-/// Puts a forwarded release on the title picked for it, or on a new one when <see cref="TitleId"/>
-/// is null. Carries the whole release, so it always travels through the callback cache.
+/// Puts a forwarded release on the title picked for it, or on a new one called <see cref="Name"/>
+/// when <see cref="TitleId"/> is null. Carries the whole release, so it always travels through the
+/// callback cache.
 /// </summary>
-public record RegisterReleaseData(Guid? TitleId, TitleStatus? Status, CreateTitleSourceDto Source) : ReplyData
+public record RegisterReleaseData(Guid? TitleId, TitleStatus? Status, string Name, CreateTitleSourceDto Source) : ReplyData
 {
-	// The release is free text, so it goes last.
+	private sealed record Release(string Name, CreateTitleSourceDto Source);
+
+	// The name and the release are free text, so they go last, as one value.
 	public override string[] Values =>
-		[TitleId?.ToString("N") ?? "", Status?.ToString() ?? "", JsonSerializer.Serialize(Source)];
+		[TitleId?.ToString("N") ?? "", Status?.ToString() ?? "", JsonSerializer.Serialize(new Release(Name, Source))];
 
 	public static ReplyData? Parse(string rest)
 	{
@@ -255,8 +258,8 @@ public record RegisterReleaseData(Guid? TitleId, TitleStatus? Status, CreateTitl
 
 		try
 		{
-			return JsonSerializer.Deserialize<CreateTitleSourceDto>(json) is { } source
-				? new RegisterReleaseData(titleId, parsed, source)
+			return JsonSerializer.Deserialize<Release>(json) is { } release
+				? new RegisterReleaseData(titleId, parsed, release.Name, release.Source)
 				: null;
 		}
 		catch (JsonException)
