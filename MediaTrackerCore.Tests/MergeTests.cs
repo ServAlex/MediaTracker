@@ -91,8 +91,8 @@ public sealed class MergeTests(CoreFixture core)
 	[Fact]
 	public async Task Takes_the_losers_approved_id_when_the_winners_is_not_approved()
 	{
-		var winner = await AddTitleAsync("Winner", ids: (1001, ResolutionState.Provisional), airingYear: 2020);
-		var loser = await AddTitleAsync("Loser", ids: (1002, ResolutionState.Approved), airingYear: 2026);
+		var winner = await AddTitleAsync("Winner", ids: (1001, ResolutionState.Provisional), airingYear: 2020, externalNames: ["Wrong Entry"]);
+		var loser = await AddTitleAsync("Loser", ids: (1002, ResolutionState.Approved), airingYear: 2026, externalNames: ["Right Entry"]);
 
 		await MergeAsync(loser.Id, winner.Id);
 
@@ -102,6 +102,7 @@ public sealed class MergeTests(CoreFixture core)
 		Assert.Equal(ResolutionState.Approved, merged.ExternalIds.State);
 		Assert.Equal("checker", merged.ExternalIds.ApprovedBy);
 		Assert.Equal(2026, merged.AiringYear);
+		Assert.Equal(["Right Entry"], merged.ExternalNames);
 	}
 
 	[Theory]
@@ -239,7 +240,8 @@ public sealed class MergeTests(CoreFixture core)
 		List<string>? links = null,
 		int sources = 1,
 		(int? AniListId, ResolutionState State)? ids = null,
-		int? airingYear = null)
+		int? airingYear = null,
+		List<string>? externalNames = null)
 	{
 		var title = new Title
 		{
@@ -247,6 +249,7 @@ public sealed class MergeTests(CoreFixture core)
 			Name = name,
 			Status = status,
 			AlternativeNames = alternativeNames ?? [],
+			ExternalNames = externalNames ?? [],
 			Tags = tags ?? [],
 			ExternalLinks = links ?? [],
 			AiringYear = airingYear,

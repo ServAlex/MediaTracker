@@ -58,7 +58,7 @@ Three unrelated quantities were previously all called "season". They are separat
 |---|---|---|
 | `AiringSeason` + `AiringYear` | AniList `season` / `seasonYear` | Display — "Spring 2026" |
 | `SequelDepth` | Position in the AniList prequel chain | Matching only |
-| `ParsedSeason` | The release text, via `IReleaseParser` | Matching; seeds the display name |
+| `ParsedSeason` | The release text, via `IReleaseParser` | Matching; the `s2` in the display name |
 
 ### Why they can't be collapsed
 
@@ -113,17 +113,20 @@ Neither field exists on `Title`.
 
 ## Names
 
-Four fields, each with one job:
+Five fields, each with one job:
 
 | Field | Stored? | Contents |
 |---|---|---|
-| `Title.Name` | yes | Display name. Seeded at creation from the first source name; user-editable |
-| `Title.AlternativeNames` | yes | Names from the external source (AniList), plus every merged-away title's names |
+| `Title.Name` | yes | The name, no season or year. Seeded at creation from the first source name; user-editable |
+| `Title.AlternativeNames` | yes | Names people gave: entered by hand, or every merged-away title's names |
+| `Title.ExternalNames` | yes | Romaji and English names of the AniList entry currently matched |
 | `TitleSource.Names` | yes | Priority-ordered names as parsed from that source's post |
-| `AggregatedNames` | **no — computed** | Union of `Title.AlternativeNames` and every `TitleSource.Names`. The matching corpus and the display list |
+| `AggregatedNames` | **no — computed** | Union of the three lists above. The matching corpus and the display list |
 | `Title.Tags` | yes | **User-curated.** Franchise grouping. Never derived |
 
-**`AlternativeNames` is append-only from machine writers.** External-ID resolution adds AniList names to it and must never replace the list, or a re-resolve discards user-entered names and names rescued during a merge. `PUT /titles/{id}` needs the same care — a wholesale overwrite from the frontend would drop machine-added entries.
+**Machine writers never touch `AlternativeNames`; `ExternalNames` belongs to the current match.** Resolution replaces `ExternalNames` whenever the match changes and clears it, with the ids, airing season, year, start date and sequel depth, when a re-resolve finds nothing. A wrong match therefore leaves nothing behind. They were once one append-only list, and a wrong match's names stayed forever, feeding matching.
+
+Re-resolution searches with `Name`, `AlternativeNames` and the sources' names, never `ExternalNames`: those came from the previous match, and searching with them would only find it again, wrong or not. Duplicate detection does use them.
 
 `AggregatedNames` is a `[NotMapped]` property on the `Title` entity, so the resolver's search corpus and `TitleDto` (mapped by name) share one definition. It is only complete when `Sources` is loaded unfiltered. If the user never edits `Name`, that name also appears in the union via its source — accepted, not worth de-duplicating.
 
@@ -131,9 +134,7 @@ Four fields, each with one job:
 
 ### Display name
 
-`Title.Name` is the display string, composed once at creation as `$"{name}, {n} сезон"` when `ParsedSeason > 1`, and hand-editable afterwards.
-
-This is the **only** place a season marker is stored in text. Names used for matching never carry one. Odd cases like *Final Season Part 2* are fixed by editing `Name`, not by a rule.
+`TitleDto.DisplayName` is composed by Core on every read: `"{Name}, s{season} {year}"` — `"Пихкиця, s2 2026"`. The season is the highest `ParsedSeason` across sources, left out when it is 1 (unspecified); the year is `AiringYear`, else the earliest source `Year`, left out when unknown. No stored name carries a season or year, so the year AniList supplies after creation shows up without rewriting anything, and renaming edits only the bare name.
 
 ---
 
@@ -240,9 +241,9 @@ Sources stay separate and relink to the surviving title:
 
 0. **Demote the loser's primary source** (`IsPrimary = false`) no later than relinking. `TitleSources` carries `UNIQUE (TitleId) WHERE IsPrimary = true`, so repointing a second primary at the winner violates it. Postgres unique indexes are not deferrable, so this cannot be fixed up later in the same transaction. `TitleMerger` does 0 and 1 in **one `UPDATE`**: each row leaves the partial index as it moves.
 1. Loser's `TitleSource` rows repoint to the winner (`TitleId`).
-2. Winner's `AlternativeNames` gains the loser's `AlternativeNames` and the loser's `Name`, de-duplicated case-insensitively. Whether `Name` was edited is not tracked and does not need to be: an unedited one only adds its season-suffixed form, which normalization folds anyway.
+2. Winner's `AlternativeNames` gains the loser's `AlternativeNames` and the loser's `Name`, de-duplicated case-insensitively. Whether `Name` was edited is not tracked and does not need to be: an unedited one is a source name the winner now has anyway. The loser's `ExternalNames` belong to its match and are not kept.
 3. `Title.Tags` (curated) and `Title.ExternalLinks` are unioned.
-4. `Status` — winner's, unless the winner is `NotDecided` and the loser is not. **External ids** — winner's, unless the loser's are `Approved` and the winner's are not: then the winner takes the loser's ids, approval, airing season and year and sequel depth. A merge says the two are one title and an approval says someone checked the id, so a checked id survives whichever side it was on. Two different approved ids cannot both be right; the winner's stays, the loser's is in the snapshot.
+4. `Status` — winner's, unless the winner is `NotDecided` and the loser is not. **External ids** — winner's, unless the loser's are `Approved` and the winner's are not: then the winner takes the loser's ids, approval, `ExternalNames`, airing season, year and start date, and sequel depth. A merge says the two are one title and an approval says someone checked the id, so a checked id survives whichever side it was on. Two different approved ids cannot both be right; the winner's stays, the loser's is in the snapshot.
 5. `TitleMergeRecord` written with a pre-merge snapshot: the loser's own fields, its external ids and approval, and which sources were its. `ScoreAtMerge` is null unless detection proposed the merge.
 6. The loser's `NotDuplicate` verdicts are copied to the winner — "not a duplicate of X" said of the loser holds for the winner, since they are one title. Copied, not moved, so the original stays on record. Skipped when the pair already has a verdict, and when X is the winner itself: merging a pair once judged distinct overrules that verdict. Detection removes a pending candidate whose pair has since gained a verdict.
 7. Loser deleted, last. If the winner takes the loser's approved id, the loser first gives up its approval, since only one title may hold an id approved; the snapshot still records it as approved.

@@ -12,7 +12,9 @@ public partial class TitleMapper
 	[MapperIgnoreSource(nameof(Title.Sources))]      // Sources not exposed on TitleDto — deliberate, not yet needed there
 	[MapperIgnoreTarget(nameof(TitleDto.MainSourceName))]
 	[MapperIgnoreTarget(nameof(TitleDto.MainSourceLink))]
-	public partial TitleDto ToDto(Title entity);
+	[MapperIgnoreTarget(nameof(TitleDto.DisplayName))]
+	[MapperIgnoreSource(nameof(Title.ExternalNames))] // reaches the DTO through AggregatedNames
+	private partial TitleDto ToDto(Title entity);
 
 	/// <summary>The DTO with what only the sources know. Expects <see cref="Title.Sources"/> loaded unfiltered.</summary>
 	public TitleDto ToDtoWithSources(Title entity)
@@ -21,8 +23,16 @@ public partial class TitleMapper
 		return ToDto(entity) with
 		{
 			MainSourceName = primary?.ReleaserName,
-			MainSourceLink = primary?.Link
+			MainSourceLink = primary?.Link,
+			DisplayName = DisplayName(entity.Name, entity.Season, entity.Year)
 		};
+	}
+
+	/// <summary>"Пихкиця, s2 2026"; season 1 means unspecified, so it is left out.</summary>
+	public static string DisplayName(string name, int season, int? year)
+	{
+		string[] marks = [.. new[] { season > 1 ? $"s{season}" : null, year?.ToString() }.OfType<string>()];
+		return marks.Length == 0 ? name : $"{name}, {string.Join(' ', marks)}";
 	}
 
 	// the entity's *Url properties are composed from these ids, so they are not carried over

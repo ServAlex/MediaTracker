@@ -51,6 +51,9 @@ public class ExternalIdCandidate
 
     public AiringSeason? Season { get; set; }
 
+    /// <summary>Set only when AniList knows the full date.</summary>
+    public DateTime? StartDate { get; set; }
+
     /// <summary>Position in the prequel chain. Not a season label — see the docs.</summary>
     public int? SequelDepth { get; set; }
 

@@ -135,6 +135,10 @@ namespace MediaTrackerCore.DB.Migrations
                         .IsRequired()
                         .HasColumnType("text[]");
 
+                    b.PrimitiveCollection<List<string>>("ExternalNames")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -357,6 +361,8 @@ namespace MediaTrackerCore.DB.Migrations
                             b1.Property<int?>("SeasonYear");
 
                             b1.Property<int?>("SequelDepth");
+
+                            b1.Property<DateTime?>("StartDate");
 
                             b1.HasKey("TitleId", "__synthesizedOrdinal");
 

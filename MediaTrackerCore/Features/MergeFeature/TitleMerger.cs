@@ -55,8 +55,8 @@ public sealed class TitleMerger(CoreContext db, IBackgroundJobQueue queue)
                     .SetProperty(s => s.IsPrimary, false)
                     .SetProperty(s => s.TitleId, winnerId), ct);
 
-            // The loser's Name goes in whether or not it was edited; an unedited one only adds
-            // its season-suffixed form, which normalization folds anyway.
+            // The loser's Name goes in whether or not it was edited; an unedited one is a source name
+            // the winner now has anyway.
             winner.AlternativeNames = [.. winner.AlternativeNames
                 .Concat(loser.AlternativeNames)
                 .Append(loser.Name)
@@ -159,7 +159,9 @@ public sealed class TitleMerger(CoreContext db, IBackgroundJobQueue queue)
         winner.ExternalIds.ApprovedBy = loser.ExternalIds.ApprovedBy;
         winner.AiringSeason = loser.AiringSeason;
         winner.AiringYear = loser.AiringYear;
+        winner.AiringStartDate = loser.AiringStartDate;
         winner.SequelDepth = loser.SequelDepth;
+        winner.ExternalNames = loser.ExternalNames;
     }
 
     /// <summary>What the merge destroys: the loser's own fields, and which sources were its.</summary>
@@ -167,6 +169,7 @@ public sealed class TitleMerger(CoreContext db, IBackgroundJobQueue queue)
     {
         loser.Name,
         loser.AlternativeNames,
+        loser.ExternalNames,
         loser.Status,
         loser.Tags,
         loser.ExternalLinks,

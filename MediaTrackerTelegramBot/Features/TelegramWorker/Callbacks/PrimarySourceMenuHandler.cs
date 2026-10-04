@@ -20,7 +20,7 @@ public sealed class PrimarySourceMenuHandler(ICoreApi api, ReplyMarkupFactory ma
 
 		var text = new StringBuilder();
 		text.AppendLine("Select primary source for");
-		text.AppendLine($"<b>{Escape(title.Name)}</b>");
+		text.AppendLine($"<b>{Escape(title.Shown())}</b>");
 		text.AppendLine();
 		foreach (var (source, i) in sources.Select((s, i) => (s, i)))
 		{

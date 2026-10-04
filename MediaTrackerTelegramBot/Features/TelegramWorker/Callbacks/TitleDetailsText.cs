@@ -16,8 +16,12 @@ public static class TitleDetailsText
 		var primarySource = sources.FirstOrDefault(s => s.IsPrimary);
 
 		var sb = new StringBuilder();
-		sb.AppendLine($"<b>{Escape(title.Name)}</b>");
+		sb.AppendLine($"<b>{Escape(title.Shown())}</b>");
 		sb.AppendLine($"status: <b>{title.Status}</b>");
+		if (title.AiringYear is { } year)
+			sb.AppendLine($"airing season: <b>{(title.AiringSeason is { } season ? $"{season.ToString().ToLowerInvariant()} " : "")}{year}</b>");
+		if (title.AiringStartDate is { } start)
+			sb.AppendLine($"airing start: <b>{start:yyyy-MM-dd}</b>");
 		if (title.Tags.Count > 0)
 		{
 			sb.AppendLine();

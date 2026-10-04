@@ -21,7 +21,7 @@ public sealed class TitleSetStatusHandler(ICoreApi api, TitleMessageSender title
 		await context.Bot.EditMessageText(
 			context.ChatId,
 			context.MessageId,
-			$"<b>{Escape(title.Name)}</b>\n{title.Status} -> <b>{data.S}</b>",
+			$"<b>{Escape(title.Shown())}</b>\n{title.Status} -> <b>{data.S}</b>",
 			parseMode: ParseMode.Html,
 			cancellationToken: ct);
 

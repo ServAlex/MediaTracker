@@ -74,7 +74,7 @@ public sealed class ForwardedReleaseHandler(
 		{
 			await botClient.SendMessage(
 				message.Chat.Id,
-				$"matches several titles, not registered:\n{string.Join("\n", matches.Select(m => m.Name).Sorted())}",
+				$"matches several titles, not registered:\n{string.Join("\n", matches.Select(m => m.Shown()).Sorted())}",
 				cancellationToken: ct);
 			return;
 		}

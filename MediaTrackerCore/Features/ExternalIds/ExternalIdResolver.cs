@@ -62,6 +62,7 @@ public sealed class ExternalIdResolver(
             // a re-query just to see what was considered and rejected.
             title.ExternalIds.State = ResolutionState.NoMatch;
             title.ExternalIds.ResolvedAt = DateTime.UtcNow;
+            ForgetPreviousMatch(title);
 
             logger.LogInformation(
                 "No confident AniList match for title {TitleId}; best score {Score}.",
@@ -92,6 +93,7 @@ public sealed class ExternalIdResolver(
             EnglishTitle = media.Title?.English,
             SeasonYear = media.SeasonYear ?? media.StartDate?.Year,
             Season = ParseSeason(media.Season),
+            StartDate = media.StartDate?.ToDateTime(),
             Episodes = media.Episodes,
             Score = 100,
             Evidence = ["Chosen by hand."]
@@ -108,15 +110,18 @@ public sealed class ExternalIdResolver(
         // a season suffix ("Пихкиця, 2 сезон") — NameNormalizer strips that before comparison,
         // and AniList's own fuzzy search tolerates it in the query string.
         //
-        // The rest is the aggregate corpus.
+        // Then the rest of the corpus, without ExternalNames: those came from the previous match,
+        // and searching with them would only find that match again, wrong or not.
         Names = new[] { title.Name }
-            .Concat(title.AggregatedNames)
+            .Concat(title.AlternativeNames)
+            .Concat(title.Sources.SelectMany(s => s.Names))
+            .Where(n => !string.IsNullOrWhiteSpace(n))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList(),
 
         // Max across sources, because 1 means "unspecified" — one well-labelled source should
         // rescue the comparison rather than being averaged away by silent ones.
-        ParsedSeason = title.Sources.Count > 0 ? title.Sources.Max(s => s.ParsedSeason) : 1,
+        ParsedSeason = title.Season,
 
         // Earliest, not first. FirstOrDefault over an unordered set is whichever row EF happened
         // to return. Earliest is also the better answer on the merits: AniList reports the
@@ -194,6 +199,7 @@ public sealed class ExternalIdResolver(
                 EnglishTitle = media.Title?.English,
                 SeasonYear = media.SeasonYear ?? media.StartDate?.Year,
                 Season = ParseSeason(media.Season),
+                StartDate = media.StartDate?.ToDateTime(),
                 // Null when the walk stopped early: an inexact bound is enough to reject a
                 // candidate, but not something to persist as a number. The winner is re-walked
                 // without a cap below, because its depth is compared against other titles later.
@@ -266,6 +272,7 @@ public sealed class ExternalIdResolver(
 
         title.AiringYear = winner.SeasonYear;
         title.AiringSeason = winner.Season;
+        title.AiringStartDate = winner.StartDate;
 
         // The winner's depth is persisted and later compared against other titles during duplicate
         // detection, so it has to be a number rather than a bound. One uncapped walk, only for the
@@ -280,7 +287,10 @@ public sealed class ExternalIdResolver(
 
         await CrossMapAsync(title, winner.AniListId, cancellationToken);
 
-        AppendExternalNames(title, winner);
+        title.ExternalNames = [.. new[] { winner.RomajiTitle, winner.EnglishTitle }
+            .Where(n => !string.IsNullOrWhiteSpace(n))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Cast<string>()];
 
         logger.LogInformation(
             "Resolved title {TitleId} to AniList {AniListId} provisionally (score {Score}).",
@@ -310,17 +320,17 @@ public sealed class ExternalIdResolver(
         }
     }
 
-    private static void AppendExternalNames(Title title, ExternalIdCandidate winner)
+    /// <summary>Everything read from the entry the title was matched to before.</summary>
+    private static void ForgetPreviousMatch(Title title)
     {
-        // Append-only. Replacing the list would discard user-entered names and names rescued
-        // during a merge — see duplicate-detection.md.
-        foreach (var name in new[] { winner.RomajiTitle, winner.EnglishTitle })
-        {
-            if (string.IsNullOrWhiteSpace(name)) continue;
-            if (title.AlternativeNames.Contains(name, StringComparer.OrdinalIgnoreCase)) continue;
-
-            title.AlternativeNames.Add(name);
-        }
+        title.ExternalIds.AniListId = null;
+        title.ExternalIds.MalId = null;
+        title.ExternalIds.AniDbId = null;
+        title.AiringYear = null;
+        title.AiringSeason = null;
+        title.AiringStartDate = null;
+        title.SequelDepth = null;
+        title.ExternalNames = [];
     }
 
     private static AiringSeason? ParseSeason(string? season) =>

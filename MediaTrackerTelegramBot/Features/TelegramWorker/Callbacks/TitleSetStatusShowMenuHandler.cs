@@ -15,7 +15,7 @@ public sealed class TitleSetStatusShowMenuHandler(ICoreApi api, ReplyMarkupFacto
 
 		await context.Bot.SendMessage(
 			context.ChatId,
-			$"Set status for\n<b>{Escape(title.Name)}</b>",
+			$"Set status for\n<b>{Escape(title.Shown())}</b>",
 			parseMode: ParseMode.Html,
 			replyMarkup: await markup.SetStatusMenuAsync(data.Id),
 			cancellationToken: ct);

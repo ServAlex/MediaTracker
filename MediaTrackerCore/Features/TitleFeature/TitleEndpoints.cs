@@ -149,7 +149,7 @@ public static class TitleEndpoints
 		
 		await queue.EnqueueAsync(BackgroundJobKind.ResolveExternalIds, entity.Id, ct);
 		
-		var result = mapper.ToDto(entity);
+		var result = mapper.ToDtoWithSources(entity);
 		return TypedResults.Created($"/titles/{entity.Id}", result);
 	}
 	

@@ -11,7 +11,7 @@ public sealed record TitlePair(TitleDto First, TitleDto Second)
 	public static async Task<TitlePair> LoadAsync(ICoreApi api, Guid a, Guid b)
 	{
 		var titles = new[] { await api.GetTitle(a), await api.GetTitle(b) }
-			.OrderBy(t => t.Name, Alphabetical.Comparer)
+			.OrderBy(t => t.Shown(), Alphabetical.Comparer)
 			.ToList();
 		return new TitlePair(titles[0], titles[1]);
 	}
@@ -20,7 +20,7 @@ public sealed record TitlePair(TitleDto First, TitleDto Second)
 	{
 		foreach (var (title, number) in new[] { (First, 1), (Second, 2) })
 		{
-			text.AppendLine($"{number}. <b>{Escape(title.Name)}</b>");
+			text.AppendLine($"{number}. <b>{Escape(title.Shown())}</b>");
 			text.AppendLine($"    {Escape(Describe(title))}");
 		}
 	}

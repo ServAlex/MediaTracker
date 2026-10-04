@@ -21,7 +21,7 @@ public sealed record MatchSubject(
         title.ExternalIds.AniListId,
         title.ExternalIds.State,
         title.SequelDepth,
-        title.Sources.Select(s => s.ParsedSeason).DefaultIfEmpty(1).Max(),
-        title.AiringYear ?? title.Sources.Where(s => s.Year is not null).Min(s => s.Year),
+        title.Season,
+        title.Year,
         [.. title.Sources.SelectMany(s => s.Tags)]);
 }

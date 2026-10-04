@@ -26,7 +26,7 @@ public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup)
 		// null as "no filter".
 		query = string.IsNullOrWhiteSpace(query) ? null : query;
 
-		var titles = (await api.GetTitles(query, status, externalIdState)).OrderBy(t => t.Name, Alphabetical.Comparer).ToList();
+		var titles = (await api.GetTitles(query, status, externalIdState)).OrderBy(t => t.Shown(), Alphabetical.Comparer).ToList();
 		if (titles.Count == 0) return ("No titles found", null);
 
 		var pageCount = (titles.Count + PageSize - 1) / PageSize;
@@ -46,8 +46,8 @@ public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup)
 		};
 		var lines = onPage.Select((title, index) =>
 			status is null
-				? $"{firstNumber + index}. <b>{Escape(title.Name)}</b> (<b>{title.Status}</b>)"
-				: $"{firstNumber + index}. <b>{Escape(title.Name)}</b>");
+				? $"{firstNumber + index}. <b>{Escape(title.Shown())}</b> (<b>{title.Status}</b>)"
+				: $"{firstNumber + index}. <b>{Escape(title.Shown())}</b>");
 
 		List<(string Text, ReplyData Data)> numbers =
 		[

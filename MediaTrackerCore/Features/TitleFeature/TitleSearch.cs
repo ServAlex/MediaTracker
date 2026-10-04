@@ -14,6 +14,7 @@ public static class TitleSearch
 		return t =>
 			EF.Functions.ILike(t.Name, pattern) ||
 			t.AlternativeNames.Any(name => EF.Functions.ILike(name, pattern)) ||
+			t.ExternalNames.Any(name => EF.Functions.ILike(name, pattern)) ||
 			t.Sources.Any(s => s.Names.Any(name => EF.Functions.ILike(name, pattern))) ||
 			t.Tags.Any(tag => EF.Functions.ILike(tag, pattern)) ||
 			t.Sources.Any(s => s.Tags.Any(tag => EF.Functions.ILike(tag, pattern)));

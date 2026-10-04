@@ -2,10 +2,12 @@ using System.Net;
 using System.Net.Http.Json;
 using MediaTrackerContracts.Titles;
 using MediaTrackerCore.DB.Entities;
+using MediaTrackerCore.Features.ExternalIds;
 using MediaTrackerCore.Features.ExternalIds.AniList;
 using MediaTrackerCore.Features.ExternalIds.ArmServer;
 using MediaTrackerCore.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace MediaTrackerCore.Tests;
 
@@ -16,7 +18,8 @@ public sealed class AniListIdTests(CoreFixture core)
 	public async Task Replaces_a_wrong_guess_with_the_chosen_entry_approved()
 	{
 		var chosen = AddEntry("Neko to Ryuu", 2026);
-		var title = await AddTitleAsync(ResolutionState.Provisional, aniListId: NewId(), malId: 5);
+		var title = await AddTitleAsync(ResolutionState.Provisional, aniListId: NewId(), malId: 5,
+			alternativeNames: ["Typed by hand"], externalNames: ["Wrong Guess"]);
 
 		var response = await SetAsync(title.Id, chosen);
 
@@ -28,7 +31,48 @@ public sealed class AniListIdTests(CoreFixture core)
 		// arm-server has no mapping for it, so the previous entry's MAL id must not survive
 		Assert.Null(set.ExternalIds.MalId);
 		Assert.Equal(2026, set.AiringYear);
-		Assert.Contains("Neko to Ryuu", set.AlternativeNames);
+		Assert.Equal(new DateTime(2026, 7, 4, 0, 0, 0, DateTimeKind.Utc), set.AiringStartDate);
+		Assert.Equal(["Neko to Ryuu"], set.ExternalNames);
+		Assert.Equal(["Typed by hand"], set.AlternativeNames);
+	}
+
+	[Fact]
+	public async Task Finding_no_match_forgets_everything_the_previous_match_brought()
+	{
+		var title = await AddTitleAsync(ResolutionState.Provisional, aniListId: NewId(), malId: 5,
+			alternativeNames: ["Typed by hand"], externalNames: ["Wrong Guess"]);
+		await using (var seed = core.NewContext())
+		{
+			var stored = await seed.Titles.SingleAsync(t => t.Id == title.Id);
+			(stored.AiringYear, stored.AiringSeason, stored.SequelDepth, stored.AiringStartDate) = (2020, AiringSeason.Fall, 3, DateTime.UtcNow);
+			await seed.SaveChangesAsync();
+		}
+
+		await using (var scope = core.Services.CreateAsyncScope())
+			await scope.ServiceProvider.GetRequiredService<IExternalIdResolver>().ResolveAsync(title.Id);
+
+		await using var db = core.NewContext();
+		var resolved = await db.Titles.SingleAsync(t => t.Id == title.Id);
+		Assert.Equal(ResolutionState.NoMatch, resolved.ExternalIds.State);
+		Assert.Equal(
+			(null, null, null, null, null, null, (DateTime?)null),
+			(resolved.ExternalIds.AniListId, resolved.ExternalIds.MalId, resolved.ExternalIds.AniDbId,
+				resolved.AiringYear, resolved.AiringSeason, resolved.SequelDepth, resolved.AiringStartDate));
+		Assert.Empty(resolved.ExternalNames);
+		Assert.Equal(["Typed by hand"], resolved.AlternativeNames);
+	}
+
+	[Fact]
+	public async Task The_title_is_shown_with_its_season_and_airing_year()
+	{
+		var chosen = AddEntry("Neko to Ryuu", 2026);
+		var title = await AddTitleAsync(ResolutionState.NoMatch, parsedSeason: 2);
+
+		await SetAsync(title.Id, chosen);
+
+		var shown = await core.Client.GetFromJsonAsync<TitleDto>($"/titles/{title.Id}", CoreFixture.Json);
+		Assert.Equal(("Chosen", "Chosen, s2 2026", AiringSeason.Summer, 2026),
+			(shown!.Name, shown.DisplayName, shown.AiringSeason, shown.AiringYear));
 	}
 
 	[Fact]
@@ -85,7 +129,8 @@ public sealed class AniListIdTests(CoreFixture core)
 			Title = new AniListTitle { Romaji = romaji },
 			Format = "TV",
 			SeasonYear = year,
-			Season = "SUMMER"
+			Season = "SUMMER",
+			StartDate = new AniListDate { Year = year, Month = 7, Day = 4 }
 		};
 		return id;
 	}
@@ -93,14 +138,25 @@ public sealed class AniListIdTests(CoreFixture core)
 	private Task<HttpResponseMessage> SetAsync(Guid titleId, int aniListId) =>
 		core.Client.PostAsJsonAsync($"/titles/{titleId}/anilist-id", new SetAniListIdDto(aniListId, "test"));
 
-	private async Task<Title> AddTitleAsync(ResolutionState state, int? aniListId = null, int? malId = null)
+	private async Task<Title> AddTitleAsync(
+		ResolutionState state,
+		int? aniListId = null,
+		int? malId = null,
+		List<string>? alternativeNames = null,
+		List<string>? externalNames = null,
+		int parsedSeason = 1)
 	{
 		var title = new Title
 		{
 			Id = Guid.NewGuid(),
 			Name = "Chosen",
+			AlternativeNames = alternativeNames ?? [],
+			ExternalNames = externalNames ?? [],
 			ExternalIds = new ExternalIds { AniListId = aniListId, MalId = malId, State = state },
-			Sources = [new TitleSource { Id = Guid.NewGuid(), IsPrimary = true, Names = ["Chosen"], RegisteredDate = DateTime.UtcNow }]
+			Sources = [new TitleSource
+			{
+				Id = Guid.NewGuid(), IsPrimary = true, Names = ["Chosen"], ParsedSeason = parsedSeason, RegisteredDate = DateTime.UtcNow
+			}]
 		};
 
 		await using var db = core.NewContext();

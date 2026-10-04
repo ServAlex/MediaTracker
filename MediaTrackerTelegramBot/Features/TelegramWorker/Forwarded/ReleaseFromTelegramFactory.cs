@@ -22,9 +22,9 @@ public static class ReleaseFromTelegramFactory
 		// not a title called "".
 		if (parsed is not null && parsed.Names.Count > 0)
 		{
-			var names = parsed.Names.Select(n => parsed.Season > 1 ? $"{n}, {parsed.Season} сезон" : n).ToList();
-			parsedTitle = names[0];
-			parsedAlternativeNames = parsed.Names.Count > 1 ? names[1..] : [];
+			// No season in the name: Core shows it next to the name, from the sources.
+			parsedTitle = parsed.Names[0];
+			parsedAlternativeNames = [.. parsed.Names.Skip(1)];
 		}
 
 		return new ReleaseFromTelegram

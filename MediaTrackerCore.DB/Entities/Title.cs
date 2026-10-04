@@ -9,40 +9,36 @@ public class Title
     public Guid Id { get; set; }
 
     /// <summary>
-    /// The display name. Seeded at creation from the first source name, composed with the season
-    /// suffix when <c>ParsedSeason &gt; 1</c> (<c>"Пихкиця, 2 сезон"</c>), and editable afterwards.
+    /// The name, without season or year: those are added when it is shown (<c>"Пихкиця, s2 2026"</c>),
+    /// from <see cref="Season"/> and <see cref="Year"/>. Seeded at creation from the first source
+    /// name, and editable afterwards.
     /// </summary>
-    /// <remarks>
-    /// This is the <b>only</b> place a season marker is stored in text. Names used for matching
-    /// never carry one. Awkward cases — <c>Attack on Titan Final Season Part 2</c>, whose sequel
-    /// depth is 6 but which nobody calls "season 6" — are fixed by editing this field rather than
-    /// by a rule.
-    /// </remarks>
     [Required]
     [StringLength(500)]
     public required string Name { get; set; }
 
     /// <summary>
-    /// Names stored on the title itself: those from the external source (AniList), plus any edited
-    /// <see cref="Name"/> rescued from a title merged into this one.
+    /// Names people gave the title: entered by hand, or an edited <see cref="Name"/> rescued from a
+    /// title merged into this one. Machine writers never touch it.
     /// </summary>
-    /// <remarks>
-    /// <b>Append-only from machine writers.</b> External-ID resolution adds to this list and must
-    /// never replace it, or a re-resolve would discard user-entered names and names rescued during
-    /// a merge. The same applies to a full-object update from the API.
-    /// <para>
-    /// This is not the whole matching corpus — see <see cref="AggregatedNames"/>.
-    /// </para>
-    /// </remarks>
+    /// <remarks>This is not the whole matching corpus — see <see cref="AggregatedNames"/>.</remarks>
     public List<string> AlternativeNames { get; set; } = [];
 
     /// <summary>
-    /// <see cref="AlternativeNames"/> and every source's <see cref="TitleSource.Names"/>: both the
-    /// display list and the matching corpus. Computed, so a merge is mostly just relinking sources.
+    /// The names of the AniList entry the title is matched to. Replaced whenever the match changes
+    /// and cleared when there is none, so a wrong match leaves nothing behind.
+    /// </summary>
+    public List<string> ExternalNames { get; set; } = [];
+
+    /// <summary>
+    /// <see cref="AlternativeNames"/>, <see cref="ExternalNames"/> and every source's
+    /// <see cref="TitleSource.Names"/>: both the display list and the matching corpus. Computed, so
+    /// a merge is mostly just relinking sources.
     /// </summary>
     /// <remarks>Complete only when <see cref="Sources"/> is loaded unfiltered.</remarks>
     [NotMapped]
     public List<string> AggregatedNames => AlternativeNames
+        .Concat(ExternalNames)
         .Concat(Sources.SelectMany(s => s.Names))
         .Where(n => !string.IsNullOrWhiteSpace(n))
         .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -78,6 +74,16 @@ public class Title
     public int? SequelDepth { get; set; }
 
     public DateTime? AiringStartDate { get; set; }
+
+    /// <summary>Highest season a source stated; <c>1</c> means unspecified.</summary>
+    /// <remarks>Needs <see cref="Sources"/> loaded unfiltered.</remarks>
+    [NotMapped]
+    public int Season => Sources.Select(s => s.ParsedSeason).DefaultIfEmpty(1).Max();
+
+    /// <summary>AniList's airing year, else the earliest year a source stated.</summary>
+    /// <remarks>Needs <see cref="Sources"/> loaded unfiltered.</remarks>
+    [NotMapped]
+    public int? Year => AiringYear ?? Sources.Where(s => s.Year is not null).Min(s => s.Year);
 
     public DateTime CreatedAt { get; set; }
 }

@@ -179,7 +179,7 @@ They were one record initially, and the schema's constraints leaked into the dom
 
 **A single ordered `names` list, not `name` + `alternative_names`.** The split was tried first and abandoned: with two fields the model has to sort *and then* assign slots, and a mistake anywhere in that chain corrupts both fields at once. With one list, sorting is the whole job — a mistake degrades one position instead. Callers use `PrimaryName`.
 
-**Season never appears in a name.** Display names are composed by the caller (`$"{PrimaryName}, {Season} сезон"`). An earlier rule embedded `, N сезон` in the primary name and immediately raised the question of whether alternatives should carry it too; keeping the season in exactly one field removed the ambiguity.
+**Season never appears in a name.** Display names are composed downstream (Core's `TitleDto.DisplayName`: `"Пихкиця, s2 2026"`). An earlier rule embedded `, N сезон` in the primary name and immediately raised the question of whether alternatives should carry it too; keeping the season in exactly one field removed the ambiguity.
 
 The rest of the field-level rationale is unchanged: a single ordered `names` list, and season reported only in `Season`.
 

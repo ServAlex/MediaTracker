@@ -19,7 +19,7 @@ public sealed partial class SetAniListPromptHandler(ICoreApi api) : CallbackHand
 		await context.Bot.SendMessage(
 			context.ChatId,
 			$"{ReplyPrompt.SetAniList.Heading(data.Id)}\n" +
-			$"<b>{Escape(title.Name)}</b>\n" +
+			$"<b>{Escape(title.Shown())}</b>\n" +
 			"\n" +
 			"Reply to this message with an AniList link or id to set it\n" +
 			$"<a href=\"https://anilist.co/search/anime?search={Uri.EscapeDataString(search)}\">Search AniList for “{Escape(search)}”</a>",

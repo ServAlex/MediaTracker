@@ -92,9 +92,10 @@ The dashboard's data can also be read over HTTP: `GET /api/telemetry/traces` and
 public class Title
 {
 	public Guid Id { get; set; }
-	public required string Name { get; set; }              // display name; seeded at creation, editable
-	public List<string> AlternativeNames { get; set; } = []; // AniList names + merged-away titles' names; APPEND-ONLY
-	[NotMapped] public List<string> AggregatedNames => ...;  // AlternativeNames ∪ every source's Names
+	public required string Name { get; set; }              // no season or year; seeded at creation, editable
+	public List<string> AlternativeNames { get; set; } = []; // hand-entered + merged-away titles' names; never machine-written
+	public List<string> ExternalNames { get; set; } = [];    // current AniList match's names; replaced or cleared with it
+	[NotMapped] public List<string> AggregatedNames => ...;  // AlternativeNames ∪ ExternalNames ∪ every source's Names
 	public TitleStatus Status { get; set; }
 	public List<string> Tags { get; set; } = [];      // USER-CURATED, never derived from sources
 	public List<string> ExternalLinks { get; set; } = [];
@@ -109,9 +110,9 @@ public class Title
 }
 ```
 
-- `Name` is the **only** field storing a season marker in text (`"Пихкиця, 2 сезон"`), composed at creation and editable afterwards.
-- `AlternativeNames` holds AniList names plus the names of titles merged into this one. Machine writers **append, never replace** — a re-resolve must not discard user-entered or merged names.
-- `AggregatedNames` is **not stored**: the union of `AlternativeNames` and every `TitleSource.Names`, computed by a `[NotMapped]` property on `Title`. It is both the display list and the matching corpus, and it is what makes a merge mostly just relinking sources.
+- `Name` stores no season or year. `TitleDto.DisplayName` adds them on every read: `"Пихкиця, s2 2026"`.
+- `AlternativeNames` holds names people gave, including those of titles merged into this one; machine writers never touch it. `ExternalNames` holds the matched AniList entry's names and is replaced or cleared along with the match, together with `AiringSeason`, `AiringYear`, `AiringStartDate` and `SequelDepth`.
+- `AggregatedNames` is **not stored**: the union of `AlternativeNames`, `ExternalNames` and every `TitleSource.Names`, computed by a `[NotMapped]` property on `Title`. It is both the display list and the matching corpus, and it is what makes a merge mostly just relinking sources.
 
 ### Entity: `TitleSource`
 ```csharp
@@ -160,7 +161,7 @@ Titles arriving from different release teams may share no characters (`Пихк�
 
 - **AniList GraphQL** resolves names to IDs; **arm-server** (Fribb's anime-lists, self-hosted via Docker) supplies MAL and AniDB IDs by local join. AniDB's own API is never called — its rate limits make it unusable as a resolver.
 - Resolution is **provisional** until approved. Many titles may hold one id provisionally — strong evidence, still reviewed — but only one may hold it approved.
-- Three separate season fields: `AiringSeason`/`AiringYear` (display), `SequelDepth` (matching), `TitleSource.ParsedSeason` (matching, seeds the display name). `ParsedSeason == 1` means *unspecified* and is scored as near-neutral.
+- Three separate season fields: `AiringSeason`/`AiringYear` (display), `SequelDepth` (matching), `TitleSource.ParsedSeason` (matching, and the `s2` in the display name). `ParsedSeason == 1` means *unspecified* and is scored as near-neutral.
 - Detection produces a **score plus an evidence list**, banded into tiers, and every proposed merge is reviewed. The one automatic merge is approving an AniList id another title already has approved: an id can be held provisionally by many titles but approved by one.
 - Original post text is retained as `TitleSource.PostText`, so a bad merge is recoverable by reprocessing rather than by re-forwarding messages by hand.
 - Review happens in the bot: `/duplicates [text]` steps through pending pairs, one message at a time, with merge either way and "not a duplicate"; title details links to that title's pairs and verdicts.

@@ -30,7 +30,7 @@ public sealed class SetPrimarySourceHandler(ICoreApi api) : CallbackHandler<SetP
 		await context.Bot.EditMessageText(
 			context.ChatId,
 			context.MessageId,
-			$"<b>{Escape(title.Name)}</b>\n{outcome}",
+			$"<b>{Escape(title.Shown())}</b>\n{outcome}",
 			parseMode: ParseMode.Html,
 			cancellationToken: ct);
 	}
