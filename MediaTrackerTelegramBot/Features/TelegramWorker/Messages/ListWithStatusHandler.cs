@@ -4,7 +4,7 @@ using Telegram.Bot;
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 
 public sealed class ListWithStatusHandler(ICoreApi api, ReplyMarkupFactory markup)
-	: CommandHandler("/listWithStatus")
+	: CommandHandler("/listWithStatus", "List titles by status")
 {
 	public override async Task HandleAsync(MessageContext context, CancellationToken ct)
 	{

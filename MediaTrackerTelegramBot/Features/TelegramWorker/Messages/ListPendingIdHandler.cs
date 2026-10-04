@@ -4,7 +4,7 @@ using Telegram.Bot.Types.Enums;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 
-public sealed class ListPendingIdHandler(TitleListPresenter presenter) : CommandHandler("/listPendingId")
+public sealed class ListPendingIdHandler(TitleListPresenter presenter) : CommandHandler("/listPendingId", "List titles whose AniList id awaits approval")
 {
 	public override async Task HandleAsync(MessageContext context, CancellationToken ct)
 	{

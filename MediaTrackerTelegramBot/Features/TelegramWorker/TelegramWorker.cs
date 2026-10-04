@@ -16,11 +16,27 @@ public sealed class TelegramWorker(
 {
 	protected override async Task ExecuteAsync(CancellationToken stoppingToken)
 	{
+		await PublishCommandMenuAsync(stoppingToken);
+
 		var lanes = new UpdateLanes(HandleUpdateAsync, HandleErrorAsync, logger);
 		var forwards = lanes.RunForwardsAsync(stoppingToken);
 
 		await bot.ReceiveAsync(lanes.DispatchAsync, HandleErrorAsync, cancellationToken: stoppingToken);
 		await forwards;
+	}
+
+	// A stale menu is no reason to stay down: /start publishes it again.
+	private async Task PublishCommandMenuAsync(CancellationToken ct)
+	{
+		try
+		{
+			await using var scope = scopeFactory.CreateAsyncScope();
+			await scope.ServiceProvider.GetRequiredService<CommandMenu>().PublishAsync(bot, ct);
+		}
+		catch (Exception exception) when (exception is not OperationCanceledException)
+		{
+			logger.LogWarning(exception, "Could not publish the command menu");
+		}
 	}
 
 	private Task HandleUpdateAsync(ITelegramBotClient client, Update update, TimeSpan queued, CancellationToken ct) =>

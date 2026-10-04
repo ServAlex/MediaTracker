@@ -4,7 +4,7 @@ using Telegram.Bot;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 
-public sealed class GetChatRoleHandler(BotContext dbContext) : CommandHandler("/getChatRole")
+public sealed class GetChatRoleHandler(BotContext dbContext) : CommandHandler("/getChatRole", "Show this chat's role")
 {
 	public override async Task HandleAsync(MessageContext context, CancellationToken ct)
 	{

@@ -20,16 +20,22 @@ public interface IMessageHandler
 	Task HandleAsync(MessageContext context, CancellationToken ct);
 }
 
+/// <param name="description">What the command menu shows beside it.</param>
 /// <param name="parameters">What may follow the command, as /help shows it: "name", "[name]".</param>
-public abstract class CommandHandler(string command, string? parameters = null) : IMessageHandler
+public abstract class CommandHandler(string command, string description, string? parameters = null) : IMessageHandler
 {
 	public string Command => command;
+
+	public string Description => description;
 
 	/// <summary>The command as /help lists it.</summary>
 	public string Usage => parameters is null ? command : $"{command} {parameters}";
 
 	/// <summary>Whether /help lists it at all.</summary>
 	public virtual bool Listed => true;
+
+	/// <summary>Whether the command menu offers it when "/" is typed.</summary>
+	public virtual bool Suggested => Listed;
 
 	public bool Matches(Message message) =>
 		string.Equals(CommandOf(message), command, StringComparison.CurrentCultureIgnoreCase);

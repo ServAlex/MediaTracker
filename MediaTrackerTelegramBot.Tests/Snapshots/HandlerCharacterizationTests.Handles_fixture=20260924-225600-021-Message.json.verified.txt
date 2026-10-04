@@ -5,12 +5,40 @@
       "payload": {
         "commands": [
           {
-            "command": "/listall",
+            "command": "duplicates",
+            "description": "Review possible duplicate titles"
+          },
+          {
+            "command": "getchatrole",
+            "description": "Show this chat\u0027s role"
+          },
+          {
+            "command": "help",
+            "description": "List all commands"
+          },
+          {
+            "command": "listall",
             "description": "List all titles"
           },
           {
-            "command": "/listwithstatus",
+            "command": "listnoid",
+            "description": "List titles with no AniList id found"
+          },
+          {
+            "command": "listpendingid",
+            "description": "List titles whose AniList id awaits approval"
+          },
+          {
+            "command": "listwithstatus",
             "description": "List titles by status"
+          },
+          {
+            "command": "search",
+            "description": "Search titles by name"
+          },
+          {
+            "command": "setchatrole",
+            "description": "Set this chat\u0027s role"
           }
         ]
       }

@@ -3,7 +3,7 @@ using Telegram.Bot.Types.Enums;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 
-public sealed class ListAllHandler(TitleListPresenter presenter) : CommandHandler("/listAll")
+public sealed class ListAllHandler(TitleListPresenter presenter) : CommandHandler("/listAll", "List all titles")
 {
 	public override async Task HandleAsync(MessageContext context, CancellationToken ct)
 	{

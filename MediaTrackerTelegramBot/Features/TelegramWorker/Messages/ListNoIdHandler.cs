@@ -4,7 +4,7 @@ using Telegram.Bot.Types.Enums;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 
-public sealed class ListNoIdHandler(TitleListPresenter presenter) : CommandHandler("/listNoId")
+public sealed class ListNoIdHandler(TitleListPresenter presenter) : CommandHandler("/listNoId", "List titles with no AniList id found")
 {
 	public override async Task HandleAsync(MessageContext context, CancellationToken ct)
 	{
