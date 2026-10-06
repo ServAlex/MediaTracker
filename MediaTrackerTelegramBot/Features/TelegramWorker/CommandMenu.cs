@@ -14,7 +14,9 @@ public sealed class CommandMenu(IServiceProvider services)
 		var commands = services.GetServices<IMessageHandler>()
 			.OfType<CommandHandler>()
 			.Where(c => c.Suggested)
-			.OrderBy(c => c.Command, Alphabetical.Comparer)
+			// The groups in their own order, then anything else offered on its own
+			.OrderBy(c => c is CommandGroupHandler group ? group.Position : int.MaxValue)
+			.ThenBy(c => c.Command, Alphabetical.Comparer)
 			// Telegram accepts only lowercase names here; matching ignores case anyway.
 			.Select(c => new BotCommand { Command = c.Command.TrimStart('/').ToLowerInvariant(), Description = c.Description });
 

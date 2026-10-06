@@ -34,8 +34,11 @@ public abstract class CommandHandler(string command, string description, string?
 	/// <summary>Whether /help lists it at all.</summary>
 	public virtual bool Listed => true;
 
-	/// <summary>Whether the command menu offers it when "/" is typed.</summary>
-	public virtual bool Suggested => Listed;
+	/// <summary>
+	/// Whether the command menu offers it when "/" is typed: only the groups and /help, so the
+	/// menu fits on screen. The rest are reached through a group.
+	/// </summary>
+	public virtual bool Suggested => false;
 
 	public bool Matches(Message message) =>
 		string.Equals(CommandOf(message), command, StringComparison.CurrentCultureIgnoreCase);

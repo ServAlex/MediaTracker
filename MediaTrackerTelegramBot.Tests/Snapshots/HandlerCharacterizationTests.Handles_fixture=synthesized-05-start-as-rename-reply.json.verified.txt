@@ -5,48 +5,20 @@
       "payload": {
         "commands": [
           {
-            "command": "add",
-            "description": "Add a title from an AniList, MyAnimeList or AniDB link"
+            "command": "list",
+            "description": "List and search titles"
           },
           {
-            "command": "duplicates",
-            "description": "Review possible duplicate titles"
+            "command": "register",
+            "description": "Add titles, sort out their ids and duplicates"
           },
           {
-            "command": "getchatrole",
-            "description": "Show this chat\u0027s role"
+            "command": "admin",
+            "description": "Chat role, queue and diagnostics"
           },
           {
             "command": "help",
             "description": "List all commands"
-          },
-          {
-            "command": "listall",
-            "description": "List all titles"
-          },
-          {
-            "command": "listnoid",
-            "description": "List titles with no AniList id found"
-          },
-          {
-            "command": "listpendingid",
-            "description": "List titles whose AniList id awaits approval"
-          },
-          {
-            "command": "listwithstatus",
-            "description": "List titles by status"
-          },
-          {
-            "command": "queue",
-            "description": "Show forwards waiting and background work left"
-          },
-          {
-            "command": "search",
-            "description": "Search titles by name"
-          },
-          {
-            "command": "setchatrole",
-            "description": "Set this chat\u0027s role"
           }
         ]
       }

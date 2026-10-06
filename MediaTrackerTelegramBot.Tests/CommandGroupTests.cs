@@ -1,0 +1,50 @@
+using MediaTracker.Ai.ReleaseParsing;
+using MediaTrackerContracts;
+using MediaTrackerTelegramBot.DB;
+using MediaTrackerTelegramBot.Features.TelegramWorker;
+using MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
+using MediaTrackerTelegramBot.Tests.Replay;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Refit;
+
+namespace MediaTrackerTelegramBot.Tests;
+
+/// <summary>The menu offers only the groups, so a command in none of them is one nobody finds.</summary>
+public sealed class CommandGroupTests
+{
+	[Fact]
+	public void Every_listed_command_is_in_exactly_one_group()
+	{
+		var commands = Commands();
+		var groups = commands.OfType<CommandGroupHandler>().ToList();
+
+		Assert.All(
+			commands.Where(c => c.Listed && c is not CommandGroupHandler && c is not HelpHandler),
+			command => Assert.Single(groups, g => g.Members.Contains(command.GetType())));
+	}
+
+	[Fact]
+	public void Every_group_member_is_a_command()
+	{
+		var types = Commands().Select(c => c.GetType()).ToHashSet();
+
+		Assert.All(Commands().OfType<CommandGroupHandler>().SelectMany(g => g.Members), member => Assert.Contains(member, types));
+	}
+
+	private static List<CommandHandler> Commands()
+	{
+		var services = new ServiceCollection();
+		services.AddLogging();
+		services.AddSingleton(new UserWhitelist([1]));
+		services.AddSingleton<IReleaseParser>(new RecordedReleaseParser([]));
+		services.AddTelegramWorkerFeature();
+		// Constructed, never connected to.
+		services.AddDbContext<BotContext>(o => o.UseNpgsql("Host=unused"));
+		services.AddRefitGeneratedClient<ICoreApi>().ConfigureHttpClient(c => c.BaseAddress = new Uri("http://unused"));
+
+		using var provider = services.BuildServiceProvider();
+		using var scope = provider.CreateScope();
+		return [.. scope.ServiceProvider.GetServices<IMessageHandler>().OfType<CommandHandler>()];
+	}
+}
