@@ -4,7 +4,7 @@
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,
-        "text": "List by \u003Cb\u003EToWatch\u003C/b\u003E:\n\n1. \u003Cb\u003EFate/stay night: UBW \u0026amp; \u0026lt;Heaven\u0027s Feel\u0026gt;\u003C/b\u003E",
+        "text": "List by \u003Cb\u003EToWatch\u003C/b\u003E:\n\n1. \u003Cb\u003EFate/stay night: UBW \u0026amp; \u0026lt;Heaven\u0027s Feel\u0026gt;\u003C/b\u003E\n2. \u003Cb\u003EZoku \u0026lt;Owarimonogatari\u0026gt; \u0026amp; more\u003C/b\u003E",
         "parse_mode": "Html",
         "reply_markup": {
           "inline_keyboard": [
@@ -14,8 +14,8 @@
                 "callback_data": "tc:80b28c1cf2df4620a51eaf6daf6268ae"
               },
               {
-                "text": "\u2800",
-                "callback_data": "x"
+                "text": "2",
+                "callback_data": "tc:80b28c1cf2df4620a51eaf6daf6268af"
               },
               {
                 "text": "\u2800",

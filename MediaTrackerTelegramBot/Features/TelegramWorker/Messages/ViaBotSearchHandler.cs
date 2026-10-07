@@ -1,7 +1,6 @@
 using MediaTrackerTelegramBot.Features.TelegramWorker.Inline;
 using Telegram.Bot;
 using Telegram.Bot.Types;
-using Telegram.Bot.Types.Enums;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 
@@ -38,8 +37,8 @@ public sealed class ViaBotSearchHandler(TitleListPresenter presenter, BotIdentit
 			return;
 		}
 
-		var (list, keyboard) = await presenter.RenderAsync(query, status: null, page: 0);
+		var list = await presenter.RenderAsync(query, status: null, page: 0);
 
-		await context.Bot.SendMessage(context.ChatId, list, parseMode: ParseMode.Html, replyMarkup: keyboard, cancellationToken: ct);
+		await list.SendAsync(context.Bot, context.ChatId, ct);
 	}
 }

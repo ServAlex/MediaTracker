@@ -1,22 +1,24 @@
 using MediaTrackerContracts;
 using MediaTrackerContracts.Titles;
-using Telegram.Bot.Types.ReplyMarkups;
 using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 
 /// <summary>
 /// One page of titles as a single message: a numbered list, a row of buttons carrying those
-/// numbers, and a row to move between pages.
+/// numbers, and a row to move between pages. A list of one is that title's card instead, since
+/// the list would only offer a button to it.
 /// </summary>
-public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup)
+public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup, TitleMessageSender cards)
 {
 	public const int PageSize = 5;
 
 	// Telegram shows at most 8 buttons in a row.
 	private const int ButtonsPerRow = 5;
 
-	public async Task<(string Text, InlineKeyboardMarkup? Markup)> RenderAsync(
+	public const string OnlyOneNote = "<i>The only title found.</i>";
+
+	public async Task<TitleListMessage> RenderAsync(
 		string? query,
 		TitleStatus? status,
 		int page,
@@ -27,7 +29,8 @@ public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup)
 		query = string.IsNullOrWhiteSpace(query) ? null : query;
 
 		var titles = (await api.GetTitles(query, status, externalIdState)).OrderBy(t => t.Shown(), Alphabetical.Comparer).ToList();
-		if (titles.Count == 0) return ("No titles found", null);
+		if (titles.Count == 0) return new("No titles found", null);
+		if (titles is [var only]) return await cards.RenderAsync(only, OnlyOneNote);
 
 		var pageCount = (titles.Count + PageSize - 1) / PageSize;
 		page = Math.Clamp(page, 0, pageCount - 1);
@@ -64,6 +67,6 @@ public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup)
 				: new TitleListPageData(target, query, status))
 		];
 
-		return (string.Join("\n", heading.Concat(lines)), await markup.KeyboardAsync(rows));
+		return new(string.Join("\n", heading.Concat(lines)), await markup.KeyboardAsync(rows));
 	}
 }
