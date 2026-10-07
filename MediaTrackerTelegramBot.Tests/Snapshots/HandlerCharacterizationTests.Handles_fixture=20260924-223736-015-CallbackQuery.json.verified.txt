@@ -5,7 +5,11 @@
       "payload": {
         "chat_id": -1000000001,
         "text": "Rename title \u003Ctg-spoiler\u003E084ad7b7-b74a-43db-8e35-1ec11fbbb871\u003C/tg-spoiler\u003E:\n\nReply to this message with new a name for\nclevatess 2(https://t.me/shiwa_anime/677)\nto rename it",
-        "parse_mode": "Html"
+        "parse_mode": "Html",
+        "reply_markup": {
+          "force_reply": true,
+          "input_field_placeholder": "New name"
+        }
       }
     },
     {
