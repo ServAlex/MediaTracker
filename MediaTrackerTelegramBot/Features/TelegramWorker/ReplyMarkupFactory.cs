@@ -72,7 +72,7 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 	}
 
 	public Task<InlineKeyboardMarkup> TagSearchesAsync(IEnumerable<string> tags) =>
-		ColumnAsync(tags, tag => ($"Search {TagLabel.Shorten(tag)}", new TagSearchData(tag)));
+		ColumnAsync(tags, tag => (TagLabel.Shorten(tag), new TagSearchData(tag)));
 
 	/// <summary>Labels are numbered to match the message's list, since groups can repeat.</summary>
 	public Task<InlineKeyboardMarkup> PrimarySourceMenuAsync(List<TitleSourceDto> sources) =>

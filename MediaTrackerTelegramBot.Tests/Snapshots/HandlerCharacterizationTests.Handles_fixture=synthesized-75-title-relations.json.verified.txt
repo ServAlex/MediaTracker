@@ -4,7 +4,7 @@
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,
-        "text": "\u003Cb\u003Eclevatess 2\u003C/b\u003E\n\nShiwa \u2014 \u0410\u043D\u0456\u043C\u0435 \u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u043E\u044E\nhttps://t.me/shiwa_anime/677\n\nFanVoxUA\nhttps://t.me/fanvoxua_re/6438\n\nNo \u0026lt;link\u0026gt; team\n",
+        "text": "\u003Cb\u003Eclevatess 2\u003C/b\u003E\n\nShiwa \u2014 \u0410\u043D\u0456\u043C\u0435 \u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u043E\u044E\nhttps://t.me/shiwa_anime/677\n\nFanVoxUA\nhttps://t.me/fanvoxua_re/6438\n\nNo \u0026lt;link\u0026gt; team\n\nSearch:",
         "parse_mode": "Html",
         "link_preview_options": {
           "is_disabled": true
@@ -13,19 +13,19 @@
           "inline_keyboard": [
             [
               {
-                "text": "Search #\u0434\u0443\u0436\u0435_\u0434\u043E\u0432\u0433\u0438\u0439_\u0442\u0435...\u0440\u0435\u0432\u0456\u0440\u043A\u0438",
+                "text": "#\u0434\u0443\u0436\u0435_\u0434\u043E\u0432\u0433\u0438\u0439_\u0442\u0435\u0433_\u0444\u0440\u0430\u043D\u0448\u0438\u0437...\u0435\u0440\u0435\u0432\u0456\u0440\u043A\u0438",
                 "callback_data": "r:{new}"
               }
             ],
             [
               {
-                "text": "Search #\u043A\u043B\u0435\u0432\u0430\u0442\u0435\u0441\u0441",
+                "text": "#\u043A\u043B\u0435\u0432\u0430\u0442\u0435\u0441\u0441",
                 "callback_data": "tgs:#\u043A\u043B\u0435\u0432\u0430\u0442\u0435\u0441\u0441"
               }
             ],
             [
               {
-                "text": "Search #clevatess",
+                "text": "#clevatess",
                 "callback_data": "tgs:#clevatess"
               }
             ]

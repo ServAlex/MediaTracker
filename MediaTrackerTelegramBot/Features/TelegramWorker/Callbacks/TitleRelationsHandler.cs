@@ -23,6 +23,10 @@ public sealed class TitleRelationsHandler(ICoreApi api, ReplyMarkupFactory marku
 				sb.Append($"{Escape(link)}\n");
 		}
 
+		// The buttons are bare tags, to leave them room; this line says what they do.
+		if (title.Tags.Count > 0)
+			sb.Append("\nSearch:");
+
 		await context.Bot.SendMessage(
 			context.ChatId,
 			sb.ToString(),
