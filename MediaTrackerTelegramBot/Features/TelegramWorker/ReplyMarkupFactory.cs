@@ -40,18 +40,21 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 	public Task<InlineKeyboardMarkup> TitleDetailsMenuAsync(
 		TitleDto title, List<TitleSourceDto> sources, int candidates, int verdicts)
 	{
-		List<(string, ReplyData)> buttons =
-			[("Rename ...", new TitleRenameData(title.Id)), ("Add tag ...", new AddTagData(title.Id))];
+		List<List<(string, ReplyData)>> rows =
+			[[("Rename ...", new TitleRenameData(title.Id)), ("Add tag ...", new AddTagData(title.Id))]];
+
+		List<(string, ReplyData)> ids = [];
 
 		// Nothing to approve unless the resolver guessed and no one has confirmed it yet.
 		if (title.ExternalIds?.State == ResolutionState.Provisional)
-			buttons.Add(("Approve ids", new ApproveExternalIdsData(title.Id)));
+			ids.Add(("Approve ids", new ApproveExternalIdsData(title.Id)));
 
 		// A wrong guess, or none at all, can be overruled until someone has approved the id.
 		if (title.ExternalIds?.State != ResolutionState.Approved)
-			buttons.Add(("Set External ID", new SetExternalIdData(title.Id)));
+			ids.Add(("Set External ID", new SetExternalIdData(title.Id)));
 
-		List<List<(string, ReplyData)>> rows = [buttons];
+		if (ids.Count > 0)
+			rows.Add(ids);
 
 		if (sources.Count > 1)
 			rows.Add([("Select primary source", new PrimarySourceMenuData(title.Id))]);
