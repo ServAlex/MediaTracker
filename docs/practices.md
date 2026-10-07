@@ -56,6 +56,8 @@ matches whatever its text, so `PromptReplyHandler` sits after them.
 A prompt asking for a reply about a title is a `ReplyPrompt`: its first line opens with its own
 words and carries the title id in a spoiler, and its handler derives from `PromptReplyHandler`.
 The openings differ, so replies to different prompts can never be confused.
+A prompt opens a forced reply, so the reply bar is already up; ✕ on it backs out. Not
+`Selective`: that targets only users the prompt mentions or replies to, and a prompt does neither.
 
 ## Reflection: once at startup, never per call
 
