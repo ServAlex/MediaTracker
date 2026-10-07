@@ -178,6 +178,7 @@ press, something deliberately ignored, or unknown — and unknown still throws.
 | Forwarded post | `Forwarded/ForwardedReleaseHandler`, which registers the release in every chat: it looks for the same release (see `duplicate-detection.md`, *Ingest-time check*) and adds a source to it — none when that channel is already one — or creates a title. Several matches ask which title it is for, with a button per title and one for a new title (`RegisterReleaseData`, carried through the callback cache). A chat whose `ChatRole` is a status then sets that status, lowering one too; a `Default` chat leaves it and shows what the model parsed. A post the model found no names in is still registered, named after its first hashtag or else its link, so it can be found and given its external id by hand. Handled from a queue of its own, below |
 | Message | `Messages/MessageDispatcher` → the first `IMessageHandler` whose `Matches` holds |
 | Button press | `Callbacks/CallbackDispatcher` → the `ICallbackHandler` registered for the decoded `ReplyData` type |
+| Inline query (`@bot text`) | `Inline/InlineQueryHandler`: the text as typed first, then matching titles and tags; `#text` suggests tags only. Inline mode must be on in BotFather |
 
 **Forwards do not hold up anything else.** `TelegramWorker` passes each update through
 `UpdateLanes`: a forwarded release goes to a queue handled one at a time, everything else is
@@ -201,6 +202,11 @@ Two rules the structure depends on:
 - **Message handler order only matters against a handler that could match the same message.** The
   command prefixes are mutually exclusive, so they share the default `Order`. A reply to a prompt
   (`PromptReplyHandler`) matches whatever its text, so it sits after them.
+- **A pick from the bot's suggestions is only text.** The query carries no chat or replied-to
+  message, so suggestions cannot know what they are for, and a client with inline mode on sends
+  `@bot text` only as a picked result. A pick answering a prompt is the prompt's (add tag); any
+  other is searched for by `ViaBotSearchHandler`, after the prompts. The `🔍 Search` button under
+  `/list`, and `/search` alone, put `@bot ` in the input.
 
 ## Testing
 
@@ -267,6 +273,7 @@ Built with .NET Minimal APIs (route groups, static classes, static handler metho
 | `POST` | `/titles/{id}/external-id` | set the AniList entry by hand, via `SetExternalIdDto { Source, Id, SetBy }` (AniList, MyAnimeList or AniDb id, the latter two mapped through arm-server): applied as resolution applies its own winner (cross-mapped ids, airing season, depth, names), then approved — so an id another title already has approved merges the two. Returns `ApproveExternalIdsResultDto`. 409 when the id is already approved, 400 when no AniList entry is found |
 | `POST` | `/titles/{id}/approve-external-id-resolution` | confirm the resolver's provisional match, via `ApproveExternalIdsDto { ApprovedBy }`. Returns `ApproveExternalIdsResultDto { TitleId, MergedInto }`; `MergedInto` names the surviving title when the approval merged this one away (see `duplicate-detection.md`, *Resolution state*). Idempotent when already approved; conflicts when there is no provisional match to confirm. A real approval enqueues `DetectDuplicates` for the title unless `ExternalIds:DetectDuplicatesOnApproval` is off |
 | `POST` | `/titles/{id}/merge-into/{targetId}` | merge title `id` into `targetId`, via `MergeTitlesDto { MergedBy }`: sources move, names/tags/links are kept, a `TitleMergeRecord` is written, `id` is deleted, and `DetectDuplicates` is queued for the winner. Returns the winner. 400 when the ids are equal, 404 when either is missing |
+| `GET` | `/titles/tags?query=` | tags containing `query`: curated first, then the sources', distinct ignoring case. The bot's inline suggestions |
 | `GET` | `/titles/status-counts` | returns `TitleStatusCountDto { Status, Count }` for every `TitleStatus` value (zero-filled for statuses with no titles) |
 
 `TitleDto` also includes read-only `MainSourceName` and `MainSourceLink` (both nullable), populated from the title's primary `TitleSource` and not present on the entity — set manually in the endpoint after mapping, ignored by Mapperly. `AggregatedNames` comes from the entity's computed property, so the endpoints `Include` every source, not just the primary.

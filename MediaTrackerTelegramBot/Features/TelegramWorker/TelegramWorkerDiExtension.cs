@@ -29,7 +29,8 @@ public static class TelegramWorkerDiExtension
 		servicecollection.AddScoped<MessageDispatcher>();
 		servicecollection.AddScoped<ForwardedReleaseHandler>();
 		servicecollection.AddScoped<ReleaseRegistrar>();
-		servicecollection.AddScoped<TagInlineQueryHandler>();
+		servicecollection.AddScoped<InlineQueryHandler>();
+		servicecollection.AddSingleton<BotIdentity>();
 
 		// A new button or command is a new class and nothing else: neither the dispatchers
 		// nor this method need editing.

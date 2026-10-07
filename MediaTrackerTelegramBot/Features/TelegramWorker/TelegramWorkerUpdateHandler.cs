@@ -15,7 +15,7 @@ public class TelegramWorkerUpdateHandler(
 	ForwardedReleaseHandler forwarded,
 	CallbackDispatcher callbacks,
 	MessageDispatcher messages,
-	TagInlineQueryHandler inlineQueries)
+	InlineQueryHandler inlineQueries)
 {
 	/// <summary>A forwarded release: the same test the first arms of the switch below make.</summary>
 	public static bool IsForwardedRelease(Update update) =>

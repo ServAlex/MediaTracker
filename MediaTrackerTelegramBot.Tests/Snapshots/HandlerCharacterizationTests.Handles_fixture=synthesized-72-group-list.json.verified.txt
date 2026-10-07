@@ -4,7 +4,17 @@
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,
-        "text": "/listAll \u2014 List all titles\n\n/listWithStatus \u2014 List titles by status\n\n/search name \u2014 Search titles by name"
+        "text": "/listAll \u2014 List all titles\n\n/listWithStatus \u2014 List titles by status\n\n/search name \u2014 Search titles by name",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "\uD83D\uDD0D Search",
+                "switch_inline_query_current_chat": ""
+              }
+            ]
+          ]
+        }
       }
     }
   ],

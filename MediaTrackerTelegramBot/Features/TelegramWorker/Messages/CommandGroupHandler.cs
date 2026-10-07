@@ -1,5 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
+using MediaTrackerTelegramBot.Features.TelegramWorker.Inline;
 using Telegram.Bot;
+using Telegram.Bot.Types.ReplyMarkups;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 
@@ -20,6 +22,9 @@ public abstract class CommandGroupHandler(
 
 	public int Position => position;
 
+	/// <summary>Buttons under the list, for what is quicker tapped than typed.</summary>
+	protected virtual InlineKeyboardMarkup? Keyboard => null;
+
 	public override bool Suggested => true;
 
 	public override async Task HandleAsync(MessageContext context, CancellationToken ct)
@@ -29,13 +34,16 @@ public abstract class CommandGroupHandler(
 
 		var lines = members.Select(m => commands[m]).Select(c => $"{c.Usage} — {c.Description}");
 
-		await context.Bot.SendMessage(context.ChatId, string.Join("\n\n", lines), cancellationToken: ct);
+		await context.Bot.SendMessage(context.ChatId, string.Join("\n\n", lines), replyMarkup: Keyboard, cancellationToken: ct);
 	}
 }
 
 public sealed class ListGroupHandler(IServiceProvider services) : CommandGroupHandler(
 	services, "/list", "List and search titles", 0,
-	typeof(ListAllHandler), typeof(ListWithStatusHandler), typeof(SearchHandler));
+	typeof(ListAllHandler), typeof(ListWithStatusHandler), typeof(SearchHandler))
+{
+	protected override InlineKeyboardMarkup Keyboard => SearchButton.Keyboard;
+}
 
 public sealed class RegisterGroupHandler(IServiceProvider services) : CommandGroupHandler(
 	services, "/register", "Add titles, sort out their ids and duplicates", 1,
