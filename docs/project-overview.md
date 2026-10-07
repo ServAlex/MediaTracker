@@ -203,8 +203,10 @@ Two rules the structure depends on:
   command prefixes are mutually exclusive, so they share the default `Order`. A reply to a prompt
   (`PromptReplyHandler`) matches whatever its text, so it sits after them.
 - **A pick from the bot's suggestions is only text.** The query carries no chat or replied-to
-  message, so suggestions cannot know what they are for, and a client with inline mode on sends
-  `@bot text` only as a picked result. A pick answering a prompt is the prompt's (add tag); any
+  message, so suggestions cannot know what they are for. A client with inline mode on will not
+  send `@bot text` at all — Enter starts a new line — only a picked result; hence the text as typed
+  is always the first suggestion, captioned only "As typed" since it may be a search or a new tag.
+  A pick answering a prompt is the prompt's (add tag); any
   other is searched for by `ViaBotSearchHandler`, after the prompts. The `🔍 Search` button under
   `/list`, and `/search` alone, put `@bot ` in the input.
 
