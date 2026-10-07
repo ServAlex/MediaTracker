@@ -4,6 +4,7 @@ using MediaTrackerContracts.Titles;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
+using Telegram.Bot.Types.ReplyMarkups;
 using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
@@ -25,6 +26,7 @@ public sealed partial class SetExternalIdPromptHandler(ICoreApi api) : CallbackH
 			$"<a href=\"https://anilist.co/search/anime?search={Uri.EscapeDataString(search)}\">Search AniList for “{Escape(search)}”</a>",
 			parseMode: ParseMode.Html,
 			linkPreviewOptions: new LinkPreviewOptions { IsDisabled = true },
+			replyMarkup: new ForceReplyMarkup { InputFieldPlaceholder = "AniList, MAL or AniDB link" },
 			cancellationToken: ct);
 	}
 

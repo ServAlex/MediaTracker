@@ -8,6 +8,10 @@
         "parse_mode": "Html",
         "link_preview_options": {
           "is_disabled": true
+        },
+        "reply_markup": {
+          "force_reply": true,
+          "input_field_placeholder": "AniList, MAL or AniDB link"
         }
       }
     },
