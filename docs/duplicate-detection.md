@@ -146,7 +146,7 @@ Re-resolution searches with `Name`, `AlternativeNames` and the sources' names, n
 
 `ParseAsync` takes the channel name and the text. The channel name is already `TitleSource.ReleaserName`, as are the link, channel id and dates, so the text is the only part of the parser's input that was not kept. Storing it once, on the source, avoids a second copy of fields the source already holds.
 
-Normal flow registers **one post per source per season** — a source is forwarded once to record which team's release is being tracked, not once per episode — so one text per source is enough.
+A source keeps **the text of its first post** only. Forwarding a later episode from the same channel — how the next one to watch is recorded — moves the source's link and date to it but keeps the first post's text, names, season, year and tags: those are what was parsed and matched on, and an episode post adds nothing to them.
 
 Titles registered before `PostText` existed have none.
 

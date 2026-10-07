@@ -33,11 +33,26 @@ public sealed class ReleaseRegistrar(ICoreApi api, TitleMessageSender titleMessa
 		{
 			id = existing;
 
-			// A later episode from the same channel adds nothing as a source, but may still move the status.
+			// A later episode from a channel already a source moves that source to it: the post
+			// forwarded last is where watching resumes. What was parsed stays the first post's.
 			var sources = await api.GetSourcesForTitle(existing);
-			if (sources.Any(s => s.ChannelId == source.ChannelId))
+			if (sources.FirstOrDefault(s => s.ChannelId == source.ChannelId) is { } known)
 			{
-				notes.Add("<i>Already has a post from this channel.</i>");
+				if (known.Link == source.Link)
+				{
+					notes.Add("<i>Already has this post.</i>");
+				}
+				else
+				{
+					await api.UpdateSource(known.Id, new UpdateTitleSourceDto(
+						source.Link,
+						source.ReleaserName ?? known.ReleaserName,
+						known.ChannelId,
+						source.OriginalDate,
+						known.Links,
+						known.Tags));
+					notes.Add("<i>Updated the post from this channel.</i>");
+				}
 			}
 			else
 			{

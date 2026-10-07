@@ -434,6 +434,13 @@
       ]
     },
     {
+      "method": "PUT",
+      "path": "/title-sources/5e1f0000-0000-4000-8000-0000000000a1",
+      "requestBody": null,
+      "statusCode": 204,
+      "responseBody": null
+    },
+    {
       "method": "GET",
       "path": "/titles/5e1f0000-0000-4000-8000-000000000001",
       "requestBody": null,
