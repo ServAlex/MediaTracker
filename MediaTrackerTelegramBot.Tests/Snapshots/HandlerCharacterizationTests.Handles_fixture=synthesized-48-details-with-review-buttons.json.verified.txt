@@ -30,6 +30,12 @@
             ],
             [
               {
+                "text": "Relations",
+                "callback_data": "trl:084ad7b7b74a43db8e351ec11fbbb871"
+              }
+            ],
+            [
+              {
                 "text": "Review duplicate candidates (2)",
                 "callback_data": "dp:0:t9dKCEq320OONR7BH7u4cQ:"
               }

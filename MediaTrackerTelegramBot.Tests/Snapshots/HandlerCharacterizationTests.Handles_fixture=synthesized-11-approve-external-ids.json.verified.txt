@@ -18,6 +18,12 @@
                 "text": "Add tag ...",
                 "callback_data": "tat:084ad7b7b74a43db8e351ec11fbbb871"
               }
+            ],
+            [
+              {
+                "text": "Relations",
+                "callback_data": "trl:084ad7b7b74a43db8e351ec11fbbb871"
+              }
             ]
           ]
         }

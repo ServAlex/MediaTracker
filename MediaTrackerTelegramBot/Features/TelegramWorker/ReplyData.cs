@@ -21,6 +21,8 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 [JsonDerivedType(typeof(ListTitlesWithStatusData), typeDiscriminator: "ls")]
 [JsonDerivedType(typeof(TitleRenameData), typeDiscriminator: "tr")]
 [JsonDerivedType(typeof(AddTagData), typeDiscriminator: "tat")]
+[JsonDerivedType(typeof(TitleRelationsData), typeDiscriminator: "trl")]
+[JsonDerivedType(typeof(TagSearchData), typeDiscriminator: "tgs")]
 [JsonDerivedType(typeof(ApproveExternalIdsData), typeDiscriminator: "aei")]
 // "sal" from when it set the AniList id alone; buttons already sent carry it
 [JsonDerivedType(typeof(SetExternalIdData), typeDiscriminator: "sal")]
@@ -75,6 +77,17 @@ public record TitleCardData(Guid Id) : TitleIdReplyData<TitleCardData>(Id);
 public record TitleRenameData(Guid Id) : TitleIdReplyData<TitleRenameData>(Id);
 
 public record AddTagData(Guid Id) : TitleIdReplyData<AddTagData>(Id);
+
+public record TitleRelationsData(Guid Id) : TitleIdReplyData<TitleRelationsData>(Id);
+
+/// <summary>Searches for titles carrying a tag. The tag is free text, so it is the only value.</summary>
+// Not "Tag": that is ReplyData's own, the variant's name in callback data.
+public record TagSearchData(string Hashtag) : ReplyData
+{
+	public override string[] Values => [Hashtag];
+
+	public static ReplyData? Parse(string rest) => rest.Length == 0 ? null : new TagSearchData(rest);
+}
 
 public record ApproveExternalIdsData(Guid Id) : TitleIdReplyData<ApproveExternalIdsData>(Id);
 

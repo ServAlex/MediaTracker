@@ -26,6 +26,12 @@
             ],
             [
               {
+                "text": "Relations",
+                "callback_data": "trl:084ad7b7b74a43db8e351ec11fbbb871"
+              }
+            ],
+            [
+              {
                 "text": "Select primary source",
                 "callback_data": "psm:084ad7b7b74a43db8e351ec11fbbb871"
               }

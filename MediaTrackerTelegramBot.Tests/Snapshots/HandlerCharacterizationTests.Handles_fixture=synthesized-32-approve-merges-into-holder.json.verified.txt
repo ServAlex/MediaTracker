@@ -21,6 +21,12 @@
             ],
             [
               {
+                "text": "Relations",
+                "callback_data": "trl:5e1f00000000400080000000000000aa"
+              }
+            ],
+            [
+              {
                 "text": "Select primary source",
                 "callback_data": "psm:5e1f00000000400080000000000000aa"
               }

@@ -1,0 +1,34 @@
+using System.Text;
+using MediaTrackerContracts;
+using Telegram.Bot;
+using Telegram.Bot.Types;
+using Telegram.Bot.Types.Enums;
+using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
+
+namespace MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
+
+/// <summary>Where a title came from — each source's post — and a search per tag for what it is grouped with.</summary>
+public sealed class TitleRelationsHandler(ICoreApi api, ReplyMarkupFactory markup) : CallbackHandler<TitleRelationsData>
+{
+	protected override async Task HandleAsync(TitleRelationsData data, CallbackContext context, CancellationToken ct)
+	{
+		var title = await api.GetTitle(data.Id);
+		var sources = await api.GetSourcesForTitle(data.Id);
+
+		var sb = new StringBuilder($"<b>{Escape(title.Shown())}</b>\n");
+		foreach (var source in sources.OrderByDescending(s => s.IsPrimary).ThenBy(s => s.RegisteredDate))
+		{
+			sb.Append($"\n{Escape(SourceName.Of(source))}\n");
+			if (source.Link is { } link)
+				sb.Append($"{Escape(link)}\n");
+		}
+
+		await context.Bot.SendMessage(
+			context.ChatId,
+			sb.ToString(),
+			parseMode: ParseMode.Html,
+			linkPreviewOptions: new LinkPreviewOptions { IsDisabled = true },
+			replyMarkup: title.Tags.Count == 0 ? null : await markup.TagSearchesAsync(title.Tags.Sorted()),
+			cancellationToken: ct);
+	}
+}

@@ -56,6 +56,8 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 		if (ids.Count > 0)
 			rows.Add(ids);
 
+		rows.Add([("Relations", new TitleRelationsData(title.Id))]);
+
 		if (sources.Count > 1)
 			rows.Add([("Select primary source", new PrimarySourceMenuData(title.Id))]);
 
@@ -68,6 +70,9 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 
 		return KeyboardAsync(rows);
 	}
+
+	public Task<InlineKeyboardMarkup> TagSearchesAsync(IEnumerable<string> tags) =>
+		ColumnAsync(tags, tag => ($"Search {TagLabel.Shorten(tag)}", new TagSearchData(tag)));
 
 	/// <summary>Labels are numbered to match the message's list, since groups can repeat.</summary>
 	public Task<InlineKeyboardMarkup> PrimarySourceMenuAsync(List<TitleSourceDto> sources) =>

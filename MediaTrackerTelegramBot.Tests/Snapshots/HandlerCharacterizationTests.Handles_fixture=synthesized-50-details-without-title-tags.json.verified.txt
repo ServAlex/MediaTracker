@@ -27,6 +27,12 @@
                 "text": "Set External ID",
                 "callback_data": "sal:084ad7b7b74a43db8e351ec11fbbb871"
               }
+            ],
+            [
+              {
+                "text": "Relations",
+                "callback_data": "trl:084ad7b7b74a43db8e351ec11fbbb871"
+              }
             ]
           ]
         }
