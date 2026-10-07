@@ -39,10 +39,10 @@ public sealed partial class SetExternalIdReplyHandler(ICoreApi api, ReplyMarkupF
 			return;
 		}
 
-		var (_, text, menu) = await TitleDetailsView.LoadAsync(api, markup, result.MergedInto ?? titleId);
+		var (_, text, menu, preview) = await TitleDetailsView.LoadAsync(api, markup, result.MergedInto ?? titleId);
 		if (result.MergedInto is not null) text = $"{TitleDetailsView.MergedNote}\n\n{text}";
 
-		await context.Bot.SendMessage(context.ChatId, text, parseMode: ParseMode.Html, replyMarkup: menu, cancellationToken: ct);
+		await context.Bot.SendMessage(context.ChatId, text, parseMode: ParseMode.Html, linkPreviewOptions: preview, replyMarkup: menu, cancellationToken: ct);
 	}
 
 	private static string Refusal(HttpStatusCode status, ExternalIdSource source, int id) => status switch

@@ -1,5 +1,6 @@
 using MediaTrackerContracts;
 using MediaTrackerContracts.Titles;
+using Telegram.Bot.Types;
 using Telegram.Bot.Types.ReplyMarkups;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
@@ -10,7 +11,7 @@ public static class TitleDetailsView
 	/// <summary>Heads the survivor's details when an id the user approved or set merged two titles.</summary>
 	public const string MergedNote = "<i>Merged into this title, which already had the same id approved.</i>";
 
-	public static async Task<(TitleDto Title, string Text, InlineKeyboardMarkup Markup)> LoadAsync(
+	public static async Task<(TitleDto Title, string Text, InlineKeyboardMarkup Markup, LinkPreviewOptions Preview)> LoadAsync(
 		ICoreApi api, ReplyMarkupFactory markup, Guid titleId)
 	{
 		var title = await api.GetTitle(titleId);
@@ -21,6 +22,7 @@ public static class TitleDetailsView
 		return (
 			title,
 			TitleDetailsText.Render(title, sources),
-			await markup.TitleDetailsMenuAsync(title, sources, candidates.Count, verdicts.Count));
+			await markup.TitleDetailsMenuAsync(title, sources, candidates.Count, verdicts.Count),
+			TitleDetailsText.Preview(title, sources));
 	}
 }

@@ -1,6 +1,7 @@
 using System.Text;
 using MediaTrackerContracts.Titles;
 using MediaTrackerContracts.TitleSources;
+using Telegram.Bot.Types;
 using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
@@ -70,4 +71,15 @@ public static class TitleDetailsText
 
 		return sb.ToString();
 	}
+
+	/// <summary>
+	/// The first link <see cref="Render"/> writes. Named rather than left to Telegram, which
+	/// does not always preview one.
+	/// </summary>
+	public static LinkPreviewOptions Preview(TitleDto title, List<TitleSourceDto> sources) =>
+		(title.ExternalLinks.FirstOrDefault()
+			?? ExternalIdLinks.For(title.ExternalIds).FirstOrDefault()
+			?? sources.FirstOrDefault(s => s.IsPrimary)?.Link) is { } url
+			? new LinkPreviewOptions { Url = url }
+			: new LinkPreviewOptions { IsDisabled = true };
 }

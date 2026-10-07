@@ -14,7 +14,7 @@ public sealed class ApproveExternalIdsHandler(ICoreApi api, ReplyMarkupFactory m
 
 		// When another title already had this id approved, the two were one title and this one
 		// is gone; the survivor is what the message now describes.
-		var (_, text, menu) = await TitleDetailsView.LoadAsync(api, markup, result.MergedInto ?? data.Id);
+		var (_, text, menu, preview) = await TitleDetailsView.LoadAsync(api, markup, result.MergedInto ?? data.Id);
 		if (result.MergedInto is not null)
 			text = $"{TitleDetailsView.MergedNote}\n\n{text}";
 
@@ -25,6 +25,7 @@ public sealed class ApproveExternalIdsHandler(ICoreApi api, ReplyMarkupFactory m
 			context.MessageId,
 			text,
 			parseMode: ParseMode.Html,
+			linkPreviewOptions: preview,
 			replyMarkup: menu,
 			cancellationToken: ct);
 	}

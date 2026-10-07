@@ -45,7 +45,7 @@ public sealed class AddHandler(ICoreApi api, ReplyMarkupFactory markup, TitleMes
 			return;
 		}
 
-		var (_, text, menu) = await TitleDetailsView.LoadAsync(api, markup, added.TitleId);
-		await context.Bot.SendMessage(context.ChatId, $"<i>Added.</i>\n\n{text}", parseMode: ParseMode.Html, replyMarkup: menu, cancellationToken: ct);
+		var (_, text, menu, preview) = await TitleDetailsView.LoadAsync(api, markup, added.TitleId);
+		await context.Bot.SendMessage(context.ChatId, $"<i>Added.</i>\n\n{text}", parseMode: ParseMode.Html, linkPreviewOptions: preview, replyMarkup: menu, cancellationToken: ct);
 	}
 }
