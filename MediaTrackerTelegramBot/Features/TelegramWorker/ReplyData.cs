@@ -20,6 +20,7 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 [JsonDerivedType(typeof(TitleSetStatusData), typeDiscriminator: "tss")]
 [JsonDerivedType(typeof(ListTitlesWithStatusData), typeDiscriminator: "ls")]
 [JsonDerivedType(typeof(TitleRenameData), typeDiscriminator: "tr")]
+[JsonDerivedType(typeof(AddTagData), typeDiscriminator: "tat")]
 [JsonDerivedType(typeof(ApproveExternalIdsData), typeDiscriminator: "aei")]
 // "sal" from when it set the AniList id alone; buttons already sent carry it
 [JsonDerivedType(typeof(SetExternalIdData), typeDiscriminator: "sal")]
@@ -72,6 +73,8 @@ public record TitleDetailsData(Guid Id) : TitleIdReplyData<TitleDetailsData>(Id)
 public record TitleCardData(Guid Id) : TitleIdReplyData<TitleCardData>(Id);
 
 public record TitleRenameData(Guid Id) : TitleIdReplyData<TitleRenameData>(Id);
+
+public record AddTagData(Guid Id) : TitleIdReplyData<AddTagData>(Id);
 
 public record ApproveExternalIdsData(Guid Id) : TitleIdReplyData<ApproveExternalIdsData>(Id);
 

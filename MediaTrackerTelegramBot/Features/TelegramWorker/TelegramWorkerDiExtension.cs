@@ -1,6 +1,7 @@
 using System.Reflection;
 using MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 using MediaTrackerTelegramBot.Features.TelegramWorker.Forwarded;
+using MediaTrackerTelegramBot.Features.TelegramWorker.Inline;
 using MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -28,6 +29,7 @@ public static class TelegramWorkerDiExtension
 		servicecollection.AddScoped<MessageDispatcher>();
 		servicecollection.AddScoped<ForwardedReleaseHandler>();
 		servicecollection.AddScoped<ReleaseRegistrar>();
+		servicecollection.AddScoped<TagInlineQueryHandler>();
 
 		// A new button or command is a new class and nothing else: neither the dispatchers
 		// nor this method need editing.

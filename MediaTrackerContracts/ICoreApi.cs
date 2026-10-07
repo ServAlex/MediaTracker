@@ -34,6 +34,9 @@ public interface ICoreApi
 	[Get("/titles/status-counts")]
 	Task<List<TitleStatusCountDto>> GetTitleStatusCounts();
 	
+	[Get("/titles/tags")]
+	Task<List<string>> GetTags([Query] string? query = null);
+
 	[Post("/titles/{id}/status")]
 	Task SetTitleStatus(Guid id, [Body] SetTitleStatusDto dto);
 

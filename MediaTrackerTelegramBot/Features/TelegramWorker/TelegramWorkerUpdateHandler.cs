@@ -1,5 +1,6 @@
 using MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 using MediaTrackerTelegramBot.Features.TelegramWorker.Forwarded;
+using MediaTrackerTelegramBot.Features.TelegramWorker.Inline;
 using MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot;
@@ -13,7 +14,8 @@ public class TelegramWorkerUpdateHandler(
 	UserWhitelist whitelist,
 	ForwardedReleaseHandler forwarded,
 	CallbackDispatcher callbacks,
-	MessageDispatcher messages)
+	MessageDispatcher messages,
+	TagInlineQueryHandler inlineQueries)
 {
 	/// <summary>A forwarded release: the same test the first arms of the switch below make.</summary>
 	public static bool IsForwardedRelease(Update update) =>
@@ -72,6 +74,9 @@ public class TelegramWorkerUpdateHandler(
 						data,
 						cancellationToken),
 				
+				{ InlineQuery: {} inlineQuery } =>
+					inlineQueries.HandleAsync(botClient, inlineQuery, cancellationToken),
+
 				{ Type: UpdateType.MyChatMember } => 
 					IgnoreUpdate(update),
 				_ => 

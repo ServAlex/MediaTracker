@@ -15,6 +15,8 @@ public sealed record ReplyPrompt(string Opening)
 {
 	public static readonly ReplyPrompt Rename = new("Rename title ");
 
+	public static readonly ReplyPrompt AddTag = new("Add tag to title ");
+
 	public static readonly ReplyPrompt SetExternalId = new("Set external id for title ");
 
 	/// <summary>The first line, in HTML.</summary>

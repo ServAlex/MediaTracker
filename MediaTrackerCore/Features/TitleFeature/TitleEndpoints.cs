@@ -21,6 +21,7 @@ public static class TitleEndpoints
 		group.MapPost("/from-external-id", AddFromExternalId);
 		group.MapPut("/{id:guid}", Update);
 		group.MapGet("/status-counts", GetStatusCounts);
+		group.MapGet("/tags", GetTags);
 		group.MapGet("/same-release", FindSameRelease);
 		group.MapPost("/{id:guid}/status", SetStatus);
 		group.MapDelete("/{id:guid}", Delete);
@@ -214,6 +215,21 @@ public static class TitleEndpoints
 		return TypedResults.NoContent();
 	}
 	
+	/// <summary>Curated tags first, then the ones release teams used, each containing the query.</summary>
+	private static async Task<Ok<List<string>>> GetTags(string? query, CoreContext db, CancellationToken ct)
+	{
+		var curated = await db.Titles.SelectMany(t => t.Tags).Distinct().ToListAsync(ct);
+		var fromSources = await db.TitleSources.SelectMany(s => s.Tags).Distinct().ToListAsync(ct);
+
+		var tags = curated.Order(StringComparer.OrdinalIgnoreCase)
+			.Concat(fromSources.Order(StringComparer.OrdinalIgnoreCase))
+			.Where(tag => string.IsNullOrEmpty(query) || tag.Contains(query, StringComparison.OrdinalIgnoreCase))
+			.Distinct(StringComparer.OrdinalIgnoreCase)
+			.ToList();
+
+		return TypedResults.Ok(tags);
+	}
+
 	private static async Task<Ok<List<TitleStatusCountDto>>> GetStatusCounts(CoreContext db, CancellationToken ct)
 	{
 		var counts = await db.Titles

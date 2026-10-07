@@ -41,7 +41,7 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 		TitleDto title, List<TitleSourceDto> sources, int candidates, int verdicts)
 	{
 		List<(string, ReplyData)> buttons =
-			[("Rename ...", new TitleRenameData(title.Id))];
+			[("Rename ...", new TitleRenameData(title.Id)), ("Add tag ...", new AddTagData(title.Id))];
 
 		// Nothing to approve unless the resolver guessed and no one has confirmed it yet.
 		if (title.ExternalIds?.State == ResolutionState.Provisional)

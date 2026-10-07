@@ -14,6 +14,10 @@
                 "callback_data": "tr:084ad7b7b74a43db8e351ec11fbbb871"
               },
               {
+                "text": "Add tag ...",
+                "callback_data": "tat:084ad7b7b74a43db8e351ec11fbbb871"
+              },
+              {
                 "text": "Approve ids",
                 "callback_data": "aei:084ad7b7b74a43db8e351ec11fbbb871"
               },

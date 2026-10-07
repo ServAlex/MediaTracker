@@ -12,6 +12,10 @@
               {
                 "text": "Rename ...",
                 "callback_data": "tr:5e1f00000000400080000000000000aa"
+              },
+              {
+                "text": "Add tag ...",
+                "callback_data": "tat:5e1f00000000400080000000000000aa"
               }
             ]
           ]
