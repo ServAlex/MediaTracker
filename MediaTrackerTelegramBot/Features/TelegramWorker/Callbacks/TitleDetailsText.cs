@@ -73,12 +73,8 @@ public static class TitleDetailsText
 	}
 
 	/// <summary>
-	/// The external database, else the main source's post. Named rather than left to Telegram,
-	/// which does not always preview one.
+	/// On, with the link left to Telegram. Naming one made Telegram fetch it before answering,
+	/// and a post it could not preview held the send for 7 s and then refused it with 429.
 	/// </summary>
-	public static LinkPreviewOptions Preview(TitleDto title, List<TitleSourceDto> sources) =>
-		(ExternalIdLinks.For(title.ExternalIds).FirstOrDefault()
-			?? sources.FirstOrDefault(s => s.IsPrimary)?.Link) is { } url
-			? new LinkPreviewOptions { Url = url }
-			: new LinkPreviewOptions { IsDisabled = true };
+	public static readonly LinkPreviewOptions Preview = new() { IsDisabled = false };
 }

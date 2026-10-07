@@ -23,6 +23,6 @@ public static class TitleDetailsView
 			title,
 			TitleDetailsText.Render(title, sources),
 			await markup.TitleDetailsMenuAsync(title, sources, candidates.Count, verdicts.Count),
-			TitleDetailsText.Preview(title, sources));
+			TitleDetailsText.Preview);
 	}
 }
