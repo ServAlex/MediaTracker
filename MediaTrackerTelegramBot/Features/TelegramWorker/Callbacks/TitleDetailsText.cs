@@ -73,12 +73,11 @@ public static class TitleDetailsText
 	}
 
 	/// <summary>
-	/// The first link <see cref="Render"/> writes. Named rather than left to Telegram, which
-	/// does not always preview one.
+	/// The external database, else the main source's post. Named rather than left to Telegram,
+	/// which does not always preview one.
 	/// </summary>
 	public static LinkPreviewOptions Preview(TitleDto title, List<TitleSourceDto> sources) =>
-		(title.ExternalLinks.FirstOrDefault()
-			?? ExternalIdLinks.For(title.ExternalIds).FirstOrDefault()
+		(ExternalIdLinks.For(title.ExternalIds).FirstOrDefault()
 			?? sources.FirstOrDefault(s => s.IsPrimary)?.Link) is { } url
 			? new LinkPreviewOptions { Url = url }
 			: new LinkPreviewOptions { IsDisabled = true };
