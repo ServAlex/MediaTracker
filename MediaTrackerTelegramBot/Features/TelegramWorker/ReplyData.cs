@@ -31,6 +31,8 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 [JsonDerivedType(typeof(SetExternalIdData), typeDiscriminator: "sal")]
 [JsonDerivedType(typeof(TitleListPageData), typeDiscriminator: "tlp")]
 [JsonDerivedType(typeof(TitleListByExternalIdPageData), typeDiscriminator: "tlpx")]
+[JsonDerivedType(typeof(ExternalIdListData), typeDiscriminator: "lxs")]
+[JsonDerivedType(typeof(DuplicateReviewStartData), typeDiscriminator: "drs")]
 [JsonDerivedType(typeof(TitleCardData), typeDiscriminator: "tc")]
 [JsonDerivedType(typeof(PrimarySourceMenuData), typeDiscriminator: "psm")]
 [JsonDerivedType(typeof(SetPrimarySourceData), typeDiscriminator: "psp")]
@@ -174,6 +176,23 @@ public record TitleListPageData(int Page, string? Query, TitleStatus? Status) : 
 		&& Value.OptionalEnum<TitleStatus>(status) is (true, var parsed)
 			? new TitleListPageData(number, query.Length == 0 ? null : query, parsed)
 			: null;
+}
+
+/// <summary>The titles whose AniList id is in one state, as a new message: paging is <see cref="TitleListByExternalIdPageData"/>.</summary>
+public record ExternalIdListData(ResolutionState State) : ReplyData
+{
+	public override string[] Values => [State.ToString()];
+
+	public static ReplyData? Parse(string rest) =>
+		Value.Enum<ResolutionState>(rest) is { } state ? new ExternalIdListData(state) : null;
+}
+
+/// <summary>Every duplicate candidate, as a new review message: stepping is <see cref="DuplicatePageData"/>.</summary>
+public record DuplicateReviewStartData : ReplyData
+{
+	public override string[] Values => [];
+
+	public static ReplyData? Parse(string rest) => new DuplicateReviewStartData();
 }
 
 /// <summary>A page of the titles whose AniList id is in one state.</summary>

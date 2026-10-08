@@ -2,14 +2,18 @@ using MediaTracker.Ai;
 using MediaTrackerContracts;
 using MediaTrackerContracts.Duplicates;
 using Microsoft.Extensions.Options;
+using MediaTrackerContracts.Titles;
 using Telegram.Bot;
+using Telegram.Bot.Types.Enums;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 
 /// <summary>How far a batch of forwards has got: the bot's own queue, then what Core still has to do.</summary>
-public sealed class QueueHandler(ICoreApi api, ForwardQueue forwards, IOptions<AiModuleOptions> ai)
+public sealed class QueueHandler(ICoreApi api, ForwardQueue forwards, IOptions<AiModuleOptions> ai, ReplyMarkupFactory markup)
 	: CommandHandler("/queue", "Show forwards waiting and background work left")
 {
+	public override bool Suggested => true;
+
 	// Measured 2026-10-08: 78 lookups in a row, 9.96 s each on average (median 7.5 s). Core runs
 	// one job at a time, and AniList's rate limit sets most of it.
 	private static readonly TimeSpan PerLookup = TimeSpan.FromSeconds(10);
@@ -28,17 +32,17 @@ public sealed class QueueHandler(ICoreApi api, ForwardQueue forwards, IOptions<A
 
 		List<string> lines =
 		[
-			"Telegram bot",
+			"<b>Telegram bot</b>",
 			Line("forwards ingest", forwards.Waiting, running, forwards.Failed, parses),
 			$"handled since start: {forwards.Handled}",
 			"",
-			"Core background jobs",
+			"<b>Core background jobs</b>",
 			Line("external id lookups", lookups.Queued, lookups.Running, lookups.Failed,
 				(lookups.Queued + lookups.Running) * PerLookup),
 			// Duplicate detection takes milliseconds a title, so it gets no estimate.
 			Line("duplicate detection", duplicates.Queued, duplicates.Running, duplicates.Failed, null),
 			"",
-			$"Titles total: {core.Titles}",
+			$"<b>Titles total</b>: {core.Titles}",
 			// Not looked up yet is the lookups queued above.
 			$"external id: {ids.Provisional} provisional, {ids.Approved} approved, {ids.NoMatch} no match",
 			$"duplicate candidates: {candidates.Count} total, " +
@@ -46,7 +50,16 @@ public sealed class QueueHandler(ICoreApi api, ForwardQueue forwards, IOptions<A
 					.Select(tier => $"{candidates.Count(c => c.Tier == tier)} {tier.ToString().ToLowerInvariant()}"))
 		];
 
-		await context.Bot.SendMessage(context.ChatId, string.Join("\n", lines), cancellationToken: ct);
+		// Where the counts above are worked off.
+		var buttons = await markup.KeyboardAsync(
+		[
+			[("Review Ext ids", new ExternalIdListData(ResolutionState.Provisional))],
+			[("Fill Ext ids", new ExternalIdListData(ResolutionState.NoMatch))],
+			[("Review duplicates", new DuplicateReviewStartData())]
+		]);
+
+		await context.Bot.SendMessage(
+			context.ChatId, string.Join("\n", lines), parseMode: ParseMode.Html, replyMarkup: buttons, cancellationToken: ct);
 	}
 
 	/// <param name="left">How long what is queued and running should take; left out when nothing is.</param>

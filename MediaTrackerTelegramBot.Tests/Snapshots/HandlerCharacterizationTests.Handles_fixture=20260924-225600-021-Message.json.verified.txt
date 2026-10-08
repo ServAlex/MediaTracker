@@ -14,11 +14,11 @@
           },
           {
             "command": "admin",
-            "description": "Chat role, queue and diagnostics"
+            "description": "Chat role, diagnostics and help"
           },
           {
-            "command": "help",
-            "description": "List all commands"
+            "command": "queue",
+            "description": "Show forwards waiting and background work left"
           }
         ]
       }

@@ -10,7 +10,10 @@ using Refit;
 
 namespace MediaTrackerTelegramBot.Tests;
 
-/// <summary>The menu offers only the groups, so a command in none of them is one nobody finds.</summary>
+/// <summary>
+/// The menu offers the groups and the few commands suggested on their own, so a command in none of
+/// them is one nobody finds.
+/// </summary>
 public sealed class CommandGroupTests
 {
 	[Fact]
@@ -20,7 +23,7 @@ public sealed class CommandGroupTests
 		var groups = commands.OfType<CommandGroupHandler>().ToList();
 
 		Assert.All(
-			commands.Where(c => c.Listed && c is not CommandGroupHandler && c is not HelpHandler),
+			commands.Where(c => c.Listed && !c.Suggested),
 			command => Assert.Single(groups, g => g.Members.Contains(command.GetType())));
 	}
 

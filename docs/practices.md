@@ -40,10 +40,11 @@ in `AddTelegramWorkerFeature`, so neither the dispatchers nor the registration c
 is read from the command handlers too: it lists every one in alphabetical order, with the
 parameter hint passed to the base (`"name"`, `"[name]"`), unless it overrides `Listed`.
 
-The `/` menu offers only `/help` and the groups — `/list`, `/register`, `/admin` — because
-Telegram Desktop shows four and a half rows before it scrolls. A group is a `CommandGroupHandler`
-naming its commands in the order it lists them, so a new listed command also goes into one group;
-`CommandGroupTests` fails until it does. The menu is published at startup and on `/start`.
+The `/` menu offers only the groups — `/list`, `/register`, `/admin` — and `/queue` last, because
+Telegram Desktop shows four and a half rows before it scrolls. `/help` sits in `/admin`. A group is
+a `CommandGroupHandler` naming its commands in the order it lists them, so a new listed command
+also goes into one group, unless it is `Suggested` on the menu itself; `CommandGroupTests` fails
+until it does. The menu is published at startup and on `/start`.
 
 A test walks the `JsonDerivedType` attributes on `ReplyData` and fails if a variant has no
 handler — the closed hierarchy makes exhaustiveness checkable, which the old `switch` could
