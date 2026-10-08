@@ -4,7 +4,7 @@
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,
-        "text": "Forwards\nwaiting: 0, being handled: 0\nhandled since start: 0 (0 failed)\n\nTitles: 231\nexternal id: 40 not looked up yet, 150 provisional, 10 approved, 31 no match\n\nCore background jobs\nexternal id lookups: 40 queued (3 retrying), 1 running, 2 failed\nabout 7 min to go at ~10 s each\nduplicate detection: 5 queued, 0 running, 0 failed"
+        "text": "Telegram bot\nforwards ingest: 0 queued, 0 running, 0 failed\nhandled since start: 0\n\nCore background jobs\nexternal id lookups: 40 queued (3 retrying), 1 running, 2 failed, ~7min\nduplicate detection: 5 queued, 0 running, 0 failed\n\nTitles: 231\nexternal id: 150 provisional, 10 approved, 31 no match"
       }
     }
   ],

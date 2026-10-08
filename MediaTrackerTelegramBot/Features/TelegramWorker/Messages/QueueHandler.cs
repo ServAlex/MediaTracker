@@ -1,6 +1,5 @@
 using MediaTracker.Ai;
 using MediaTrackerContracts;
-using MediaTrackerContracts.Status;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
 
@@ -21,44 +20,32 @@ public sealed class QueueHandler(ICoreApi api, ForwardQueue forwards, IOptions<A
 		var lookups = core.ExternalIdLookups;
 		var duplicates = core.DuplicateDetection;
 
+		// The AI rate limit is the floor; each parse also takes its own time.
+		var running = forwards.Handling ? 1 : 0;
+		var parses = TimeSpan.FromMinutes((double)(forwards.Waiting + running) / ai.Value.RequestsPerMinute);
+
 		List<string> lines =
 		[
-			"Forwards",
-			$"waiting: {forwards.Waiting}, being handled: {(forwards.Handling ? 1 : 0)}",
-			$"handled since start: {forwards.Handled} ({forwards.Failed} failed)"
-		];
-
-		// The AI rate limit is the floor; each parse also takes its own time.
-		if (forwards.Waiting > 0)
-		{
-			var minutes = Math.Ceiling((double)forwards.Waiting / ai.Value.RequestsPerMinute);
-			lines.Add($"at least {minutes} min to go at {ai.Value.RequestsPerMinute} a minute");
-		}
-
-		lines.AddRange(
-		[
-			"",
-			$"Titles: {core.Titles}",
-			$"external id: {ids.Unresolved} not looked up yet, {ids.Provisional} provisional, {ids.Approved} approved, {ids.NoMatch} no match",
+			"Telegram bot",
+			Line("forwards ingest", forwards.Waiting, 0, running, forwards.Failed, parses),
+			$"handled since start: {forwards.Handled}",
 			"",
 			"Core background jobs",
-			$"external id lookups: {Jobs(lookups)}",
-			.. LookupsLeft(lookups),
-			$"duplicate detection: {Jobs(duplicates)}"
-		]);
+			Line("external id lookups", lookups.Queued, lookups.Retrying, lookups.Running, lookups.Failed,
+				(lookups.Queued + lookups.Running) * PerLookup),
+			// Duplicate detection takes milliseconds a title, so it gets no estimate.
+			Line("duplicate detection", duplicates.Queued, duplicates.Retrying, duplicates.Running, duplicates.Failed, null),
+			"",
+			$"Titles: {core.Titles}",
+			// Not looked up yet is the lookups queued above.
+			$"external id: {ids.Provisional} provisional, {ids.Approved} approved, {ids.NoMatch} no match"
+		];
 
 		await context.Bot.SendMessage(context.ChatId, string.Join("\n", lines), cancellationToken: ct);
 	}
 
-	// Duplicate detection takes milliseconds a title, so only lookups get an estimate.
-	private static IEnumerable<string> LookupsLeft(JobCountsDto lookups)
-	{
-		var left = lookups.Queued + lookups.Running;
-		if (left == 0) yield break;
-
-		yield return $"about {Math.Ceiling((left * PerLookup).TotalMinutes)} min to go at ~{PerLookup.TotalSeconds:0} s each";
-	}
-
-	private static string Jobs(JobCountsDto jobs) =>
-		$"{jobs.Queued} queued{(jobs.Retrying > 0 ? $" ({jobs.Retrying} retrying)" : "")}, {jobs.Running} running, {jobs.Failed} failed";
+	/// <param name="left">How long what is queued and running should take; left out when nothing is.</param>
+	private static string Line(string name, int queued, int retrying, int running, int failed, TimeSpan? left) =>
+		$"{name}: {queued} queued{(retrying > 0 ? $" ({retrying} retrying)" : "")}, {running} running, {failed} failed" +
+		(left is { } time && time > TimeSpan.Zero ? $", ~{Math.Ceiling(time.TotalMinutes)}min" : "");
 }
