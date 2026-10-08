@@ -26,6 +26,12 @@
             ],
             [
               {
+                "text": "Not a duplicate, add tag to both",
+                "callback_data": "dnt:AAAAwQAAAECAAAAAAAAAAQ:0::"
+              }
+            ],
+            [
+              {
                 "text": "First title details",
                 "callback_data": "td:b35f1d23829446d6b4491f23d31a05f1"
               },

@@ -4,8 +4,9 @@ using Telegram.Bot.Types.Enums;
 namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 
 /// <summary>
-/// A message asking for a reply about one title. Its first line opens with words naming what is
-/// asked and carries the title's id in a spoiler, so a reply is matched back to both.
+/// A message asking for a reply about one title or several. Its first line opens with words naming
+/// what is asked and carries the titles' ids in a spoiler, comma-separated, so a reply is matched
+/// back to both.
 /// </summary>
 /// <remarks>
 /// Each prompt opens differently, so a reply belongs to exactly one handler; a reply to anything
@@ -19,11 +20,12 @@ public sealed record ReplyPrompt(string Opening)
 
 	public static readonly ReplyPrompt SetExternalId = new("Set external id for title ");
 
-	/// <summary>The first line, in HTML.</summary>
-	public string Heading(Guid titleId) => $"{Opening}<tg-spoiler>{titleId}</tg-spoiler>:";
+	/// <summary>The first line, in HTML. Ids are short, so a list of them stays short too.</summary>
+	public string Heading(params IEnumerable<Guid> titleIds) =>
+		$"{Opening}<tg-spoiler>{string.Join(",", titleIds.Select(ShortId.Write))}</tg-spoiler>:";
 
-	/// <summary>The title a reply answers, when it answers this prompt.</summary>
-	public Guid? TitleIdOf(Message reply)
+	/// <summary>The titles a reply answers, when it answers this prompt.</summary>
+	public IReadOnlyList<Guid>? TitleIdsOf(Message reply)
 	{
 		if (reply.ReplyToMessage is not { Text: { } prompt } repliedTo) return null;
 		if (!prompt.StartsWith(Opening, StringComparison.CurrentCultureIgnoreCase)) return null;
@@ -34,6 +36,14 @@ public sealed record ReplyPrompt(string Opening)
 		var end = spoiler.Offset + spoiler.Length;
 		if (spoiler.Offset < 0 || end > prompt.Length) return null;
 
-		return Guid.TryParse(prompt[spoiler.Offset..end], out var titleId) ? titleId : null;
+		List<Guid> ids = [];
+		foreach (var raw in prompt[spoiler.Offset..end].Split(','))
+		{
+			// Prompts sent before ids were shortened hold one full Guid.
+			if ((ShortId.Read(raw) ?? (Guid.TryParse(raw, out var full) ? full : null)) is not { } id) return null;
+			ids.Add(id);
+		}
+
+		return ids;
 	}
 }

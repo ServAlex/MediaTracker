@@ -279,7 +279,7 @@ Not built yet: the bot polling for undelivered notifications (`DeliveredToTelegr
 
 Telegram first; web review comes later.
 
-**Candidates.** `/duplicates [text]` sends one message describing one pending pair — both titles, ordered alphabetically and numbered 1 and 2, the tier and score, the evidence lines. Buttons: `Merge 1 ← 2`, `Merge 1 → 2` (the arrow points at the survivor); `Not a duplicate`; `First title details`, `Second title details`; and `|<`, `<`, `i/n`, `>`, `>|` to step through the list. The optional text narrows the list to pairs where either title matches it, as `/search` matches. Title details offers `Review duplicate candidates (n)`, the same message narrowed to that title, when n > 0.
+**Candidates.** `/duplicates [text]` sends one message describing one pending pair — both titles, ordered alphabetically and numbered 1 and 2, the tier and score, the evidence lines. Buttons: `Merge 1 ← 2`, `Merge 1 → 2` (the arrow points at the survivor); `Not a duplicate`; `Not a duplicate, add tag to both`, which records the same verdict and then asks for one tag for both titles — two seasons or spin-offs of one franchise; `First title details`, `Second title details`; and `|<`, `<`, `i/n`, `>`, `>|` to step through the list. The optional text narrows the list to pairs where either title matches it, as `/search` matches. Title details offers `Review duplicate candidates (n)`, the same message narrowed to that title, when n > 0.
 
 **Verdicts.** Title details offers `Not-duplicate verdicts (n)` when n > 0: the same kind of message stepping through that title's verdicts, with the details buttons and one action, `Invalidate verdict`. There is deliberately no merge there.
 

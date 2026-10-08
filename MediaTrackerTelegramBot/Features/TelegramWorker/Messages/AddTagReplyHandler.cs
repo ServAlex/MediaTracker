@@ -5,10 +5,15 @@ using Telegram.Bot;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 
-/// <summary>The other half of <see cref="Callbacks.AddTagPromptHandler"/>: the reply is the tag.</summary>
+/// <summary>The other half of <see cref="AddTagPrompt"/>: the reply is the tag, for every title the prompt names.</summary>
 public sealed partial class AddTagReplyHandler(ICoreApi api) : PromptReplyHandler(ReplyPrompt.AddTag)
 {
-	protected override async Task HandleAsync(Guid titleId, MessageContext context, CancellationToken ct)
+	protected override bool AcceptsSeveral => true;
+
+	protected override Task HandleAsync(Guid titleId, MessageContext context, CancellationToken ct) =>
+		HandleAsync([titleId], context, ct);
+
+	protected override async Task HandleAsync(IReadOnlyList<Guid> titleIds, MessageContext context, CancellationToken ct)
 	{
 		if (Normalize(context.Message.Text) is not { } tag)
 		{
@@ -16,19 +21,26 @@ public sealed partial class AddTagReplyHandler(ICoreApi api) : PromptReplyHandle
 			return;
 		}
 
-		var title = await api.GetTitle(titleId);
-		if (!title.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase))
+		List<string> tagged = [];
+		foreach (var titleId in titleIds)
 		{
-			await api.UpdateTitle(titleId, new UpdateTitleDto(
-				title.Name,
-				title.Status,
-				title.AlternativeNames,
-				[.. title.Tags, tag],
-				title.ExternalLinks,
-				title.AiringStartDate));
+			var title = await api.GetTitle(titleId);
+			if (!title.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase))
+			{
+				await api.UpdateTitle(titleId, new UpdateTitleDto(
+					title.Name,
+					title.Status,
+					title.AlternativeNames,
+					[.. title.Tags, tag],
+					title.ExternalLinks,
+					title.AiringStartDate));
+			}
+
+			tagged.Add(title.Shown());
 		}
 
-		await context.Bot.SendMessage(context.ChatId, $"{tag} added to {title.Shown()}", cancellationToken: ct);
+		var text = tagged is [var only] ? $"{tag} added to {only}" : $"{tag} added to:\n{string.Join("\n", tagged)}";
+		await context.Bot.SendMessage(context.ChatId, text, cancellationToken: ct);
 	}
 
 	/// <summary>

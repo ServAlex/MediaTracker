@@ -1,0 +1,31 @@
+using MediaTrackerContracts.Titles;
+using MediaTrackerTelegramBot.Features.TelegramWorker.Inline;
+using Telegram.Bot;
+using Telegram.Bot.Types.Enums;
+using Telegram.Bot.Types.ReplyMarkups;
+using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
+
+namespace MediaTrackerTelegramBot.Features.TelegramWorker;
+
+/// <summary>
+/// Asks for a tag for one title or several; <see cref="Messages.AddTagReplyHandler"/> takes the
+/// reply, <see cref="InlineQueryHandler"/> suggests one.
+/// </summary>
+public sealed class AddTagPrompt(BotIdentity identity)
+{
+	/// <param name="titles">Listed one per line in this order.</param>
+	public async Task SendAsync(ITelegramBotClient bot, long chatId, IReadOnlyList<TitleDto> titles, CancellationToken ct)
+	{
+		var me = await identity.GetAsync(bot, ct);
+
+		await bot.SendMessage(
+			chatId,
+			$"{ReplyPrompt.AddTag.Heading(titles.Select(t => t.Id))}\n" +
+			string.Concat(titles.Select(t => $"<b>{Escape(t.Shown())}</b>\n")) +
+			"\n" +
+			$"Reply with @{me.Username} #, then the start of a tag, to pick an existing one, or type a new tag",
+			parseMode: ParseMode.Html,
+			replyMarkup: new ForceReplyMarkup { InputFieldPlaceholder = $"@{me.Username} #tag" },
+			cancellationToken: ct);
+	}
+}

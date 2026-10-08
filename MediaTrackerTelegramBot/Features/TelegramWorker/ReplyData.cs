@@ -34,6 +34,7 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 [JsonDerivedType(typeof(DuplicatePageData), typeDiscriminator: "dp")]
 [JsonDerivedType(typeof(DuplicateMergeData), typeDiscriminator: "dm")]
 [JsonDerivedType(typeof(NotDuplicateData), typeDiscriminator: "dn")]
+[JsonDerivedType(typeof(NotDuplicateAddTagData), typeDiscriminator: "dnt")]
 [JsonDerivedType(typeof(VerdictPageData), typeDiscriminator: "vp")]
 [JsonDerivedType(typeof(InvalidateVerdictData), typeDiscriminator: "vi")]
 [JsonDerivedType(typeof(RegisterReleaseData), typeDiscriminator: "rr")]
@@ -221,6 +222,20 @@ public record NotDuplicateData(Guid CandidateId, int At, ReviewScope Scope) : Re
 		&& int.TryParse(at, out var position) && position >= 0
 		&& ReviewScope.Parse(titleId, query) is { } scope
 			? new NotDuplicateData(candidateId, position, scope)
+			: null;
+}
+
+/// <summary>Records that the pair is two titles, then asks for a tag for both: one franchise.</summary>
+public record NotDuplicateAddTagData(Guid CandidateId, int At, ReviewScope Scope) : ReplyData
+{
+	public override string[] Values => [ShortId.Write(CandidateId), At.ToString(), .. Scope.Values];
+
+	public static ReplyData? Parse(string rest) =>
+		rest.Split(':', 4) is [var candidate, var at, var titleId, var query]
+		&& ShortId.Read(candidate) is { } candidateId
+		&& int.TryParse(at, out var position) && position >= 0
+		&& ReviewScope.Parse(titleId, query) is { } scope
+			? new NotDuplicateAddTagData(candidateId, position, scope)
 			: null;
 }
 

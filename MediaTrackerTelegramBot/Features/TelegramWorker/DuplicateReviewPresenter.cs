@@ -44,6 +44,7 @@ public sealed class DuplicateReviewPresenter(ICoreApi api, ReplyMarkupFactory ma
 				("Merge 1 → 2", new DuplicateMergeData(candidate.Id, KeepTitleA: !firstIsA, at, scope))
 			],
 			[("Not a duplicate", new NotDuplicateData(candidate.Id, at, scope))],
+			[("Not a duplicate, add tag to both", new NotDuplicateAddTagData(candidate.Id, at, scope))],
 			pair.DetailsRow(),
 			Pager.Row(at, candidates.Count, position => new DuplicatePageData(position, scope))
 		];
