@@ -35,7 +35,7 @@ public sealed class AbsorbReplyHandler(ICoreApi api, ReplyMarkupFactory markup, 
 		var pair = new TitlePair(await api.GetTitle(titleId), await api.GetTitle(picked));
 
 		var text = new StringBuilder("<b>Merge these titles?</b>\n\n");
-		pair.AppendTo(text, sourceOnOwnLine: true);
+		pair.AppendTo(text);
 		text.AppendLine();
 		text.Append("The arrow points at the title that stays.");
 
