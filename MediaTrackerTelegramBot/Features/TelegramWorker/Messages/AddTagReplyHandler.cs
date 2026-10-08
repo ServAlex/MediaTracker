@@ -15,6 +15,12 @@ public sealed partial class AddTagReplyHandler(ICoreApi api) : PromptReplyHandle
 
 	protected override async Task HandleAsync(IReadOnlyList<Guid> titleIds, MessageContext context, CancellationToken ct)
 	{
+		if (PickedTitle.Of(context.Message) is not null)
+		{
+			await context.Bot.SendMessage(context.ChatId, "Picked with %, which adds no tag; pick the title without % to tag with its name", cancellationToken: ct);
+			return;
+		}
+
 		if (Normalize(context.Message.Text) is not { } tag)
 		{
 			await context.Bot.SendMessage(context.ChatId, "Tag should not be empty", cancellationToken: ct);

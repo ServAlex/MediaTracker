@@ -7,7 +7,10 @@ using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 
-/// <summary>Where a title came from — each source's post — and a search per tag for what it is grouped with.</summary>
+/// <summary>
+/// Where a title came from — each source's post — a search per tag for what it is grouped with,
+/// and finding a duplicate detection missed.
+/// </summary>
 public sealed class TitleRelationsHandler(ICoreApi api, ReplyMarkupFactory markup) : CallbackHandler<TitleRelationsData>
 {
 	protected override async Task HandleAsync(TitleRelationsData data, CallbackContext context, CancellationToken ct)
@@ -32,7 +35,7 @@ public sealed class TitleRelationsHandler(ICoreApi api, ReplyMarkupFactory marku
 			sb.ToString(),
 			parseMode: ParseMode.Html,
 			linkPreviewOptions: new LinkPreviewOptions { IsDisabled = true },
-			replyMarkup: title.Tags.Count == 0 ? null : await markup.TagSearchesAsync(title.Tags.Sorted()),
+			replyMarkup: await markup.RelationsMenuAsync(title),
 			cancellationToken: ct);
 	}
 }

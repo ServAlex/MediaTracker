@@ -28,6 +28,12 @@
                 "text": "#clevatess",
                 "callback_data": "tgs:#clevatess"
               }
+            ],
+            [
+              {
+                "text": "Find duplicate to absorb",
+                "callback_data": "abp:084ad7b7b74a43db8e351ec11fbbb871"
+              }
             ]
           ]
         }

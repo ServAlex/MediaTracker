@@ -3,15 +3,16 @@ using MediaTrackerContracts.Titles;
 using MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 using Telegram.Bot;
 using Telegram.Bot.Types;
+using Telegram.Bot.Types.Enums;
 using Telegram.Bot.Types.InlineQueryResults;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Inline;
 
 /// <summary>
 /// "@bot text" suggests titles, then tags, containing the text; "@bot #text" suggests tags only,
-/// for <see cref="AddTagReplyHandler"/>. The query carries no chat or replied-to message, so a pick
-/// only posts text: a tag, a title's name or the text as typed, which <see cref="ViaBotSearchHandler"/>
-/// searches for unless it answers a prompt.
+/// for <see cref="AddTagReplyHandler"/>; "@bot %text" titles only, for <see cref="AbsorbReplyHandler"/>. The query carries no chat or replied-to message, so a pick
+/// only posts text: a tag, the text as typed, or a title's name — with its id after '%', see
+/// <see cref="PickedTitle"/>. Unless it answers a prompt, <see cref="ViaBotSearchHandler"/> searches for it.
 /// </summary>
 public sealed class InlineQueryHandler(ICoreApi api)
 {
@@ -21,7 +22,14 @@ public sealed class InlineQueryHandler(ICoreApi api)
 	public async Task HandleAsync(ITelegramBotClient bot, InlineQuery query, CancellationToken ct)
 	{
 		var text = query.Query.Trim();
-		var results = text.StartsWith('#') ? await TagsAsync(text) : await TitlesAndTagsAsync(text);
+		var results = text switch
+		{
+			['#', ..] => await TagsAsync(text),
+			// '%', not '!': phone keyboards move a space from before '!' to after it, and
+			// "@bot! text" is no longer an inline query at all.
+			['%', .. var rest] => await PickableTitlesAsync(rest.Trim()),
+			_ => await TitlesAndTagsAsync(text)
+		};
 
 		await bot.AnswerInlineQuery(query.Id, results.Take(MaxResults), cacheTime: 0, isPersonal: true, cancellationToken: ct);
 	}
@@ -41,18 +49,28 @@ public sealed class InlineQueryHandler(ICoreApi api)
 
 	private async Task<List<InlineQueryResult>> TitlesAndTagsAsync(string text)
 	{
-		var titles = text.Length == 0 ? [] : await api.GetTitles(query: text);
 		var tags = await api.GetTags(text);
 
 		return
 		[
 			.. text.Length == 0 ? [] : new[] { AsTyped(text) },
-			.. titles
-				.OrderBy(t => t.Shown(), Alphabetical.Comparer)
-				.Select(t => Article(t.Id.ToString("N"), t.Shown(), t.Name, Description(t))),
+			.. await TitlesAsync(text, t => new InputTextMessageContent(t.Name)),
 			.. tags.Select((tag, i) => Article($"tag{i}", tag, tag, null))
 		];
 	}
+
+	/// <summary>Posting the id as well, so the reply names exactly one title.</summary>
+	private Task<List<InlineQueryResult>> PickableTitlesAsync(string text) =>
+		TitlesAsync(text, t => new InputTextMessageContent(PickedTitle.Html(t)) { ParseMode = ParseMode.Html });
+
+	private async Task<List<InlineQueryResult>> TitlesAsync(string text, Func<TitleDto, InputTextMessageContent> posted) =>
+		text.Length == 0
+			? []
+			: [
+				.. (await api.GetTitles(query: text))
+					.OrderBy(t => t.Shown(), Alphabetical.Comparer)
+					.Select(t => new InlineQueryResultArticle(t.Id.ToString("N"), t.Shown(), posted(t)) { Description = Description(t) })
+			];
 
 	// With inline mode on, clients send "@bot text" only as a picked result, so the text is one.
 	// Not a reply, it is searched for; a reply to the add-tag prompt makes it a new tag.

@@ -16,12 +16,14 @@ public sealed record TitlePair(TitleDto First, TitleDto Second)
 		return new TitlePair(titles[0], titles[1]);
 	}
 
-	public void AppendTo(StringBuilder text)
+	/// <param name="sourceOnOwnLine">The AniList id and the source on lines of their own, not joined by " · ".</param>
+	public void AppendTo(StringBuilder text, bool sourceOnOwnLine = false)
 	{
 		foreach (var (title, number) in new[] { (First, 1), (Second, 2) })
 		{
 			text.AppendLine($"{number}. <b>{Escape(title.Shown())}</b>");
-			text.AppendLine($"    {Escape(Describe(title))}");
+			foreach (var line in Describe(title, sourceOnOwnLine))
+				text.AppendLine($"    {Escape(line)}");
 		}
 	}
 
@@ -31,12 +33,13 @@ public sealed record TitlePair(TitleDto First, TitleDto Second)
 		("Second title details", new TitleDetailsData(Second.Id))
 	];
 
-	private static string Describe(TitleDto title)
+	private static IEnumerable<string> Describe(TitleDto title, bool sourceOnOwnLine)
 	{
 		var id = title.ExternalIds is { AniListId: { } aniListId, State: var state }
 			? $"AniList {aniListId} ({state})"
 			: "no AniList id";
 
-		return title.MainSourceName is { } source ? $"{id} · {source}" : id;
+		if (title.MainSourceName is not { } source) return [id];
+		return sourceOnOwnLine ? [id, source] : [$"{id} · {source}"];
 	}
 }

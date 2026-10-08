@@ -23,6 +23,9 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 [JsonDerivedType(typeof(AddTagData), typeDiscriminator: "tat")]
 [JsonDerivedType(typeof(TitleRelationsData), typeDiscriminator: "trl")]
 [JsonDerivedType(typeof(TagSearchData), typeDiscriminator: "tgs")]
+[JsonDerivedType(typeof(AbsorbPromptData), typeDiscriminator: "abp")]
+[JsonDerivedType(typeof(TitleMergeData), typeDiscriminator: "tm")]
+[JsonDerivedType(typeof(TitleMergeCancelData), typeDiscriminator: "tmc")]
 [JsonDerivedType(typeof(ApproveExternalIdsData), typeDiscriminator: "aei")]
 // "sal" from when it set the AniList id alone; buttons already sent carry it
 [JsonDerivedType(typeof(SetExternalIdData), typeDiscriminator: "sal")]
@@ -88,6 +91,30 @@ public record TagSearchData(string Hashtag) : ReplyData
 	public override string[] Values => [Hashtag];
 
 	public static ReplyData? Parse(string rest) => rest.Length == 0 ? null : new TagSearchData(rest);
+}
+
+public record AbsorbPromptData(Guid Id) : TitleIdReplyData<AbsorbPromptData>(Id);
+
+/// <summary>Merges one title into another, both picked by hand rather than proposed by detection.</summary>
+public record TitleMergeData(Guid LoserId, Guid WinnerId) : ReplyData
+{
+	public override string[] Values => [ShortId.Write(LoserId), ShortId.Write(WinnerId)];
+
+	public static ReplyData? Parse(string rest) =>
+		rest.Split(':') is [var loser, var winner] && (ShortId.Read(loser), ShortId.Read(winner)) is ({ } l, { } w)
+			? new TitleMergeData(l, w)
+			: null;
+}
+
+/// <summary>Drops a merge confirmation, keeping the way to both titles' details.</summary>
+public record TitleMergeCancelData(Guid FirstId, Guid SecondId) : ReplyData
+{
+	public override string[] Values => [ShortId.Write(FirstId), ShortId.Write(SecondId)];
+
+	public static ReplyData? Parse(string rest) =>
+		rest.Split(':') is [var first, var second] && (ShortId.Read(first), ShortId.Read(second)) is ({ } f, { } s)
+			? new TitleMergeCancelData(f, s)
+			: null;
 }
 
 public record ApproveExternalIdsData(Guid Id) : TitleIdReplyData<ApproveExternalIdsData>(Id);

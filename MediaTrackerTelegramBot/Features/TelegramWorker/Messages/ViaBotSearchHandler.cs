@@ -1,3 +1,4 @@
+using MediaTrackerContracts;
 using MediaTrackerTelegramBot.Features.TelegramWorker.Inline;
 using Telegram.Bot;
 using Telegram.Bot.Types;
@@ -8,7 +9,8 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 /// Searches for what was picked from the bot's suggestions, or typed after "@bot" and sent as is.
 /// A reply to a prompt is the prompt's, so this sits after them.
 /// </summary>
-public sealed class ViaBotSearchHandler(TitleListPresenter presenter, BotIdentity identity) : IMessageHandler
+public sealed class ViaBotSearchHandler(
+	TitleListPresenter presenter, BotIdentity identity, ICoreApi api, TitleMessageSender cards) : IMessageHandler
 {
 	public int Order => 2;
 
@@ -29,6 +31,12 @@ public sealed class ViaBotSearchHandler(TitleListPresenter presenter, BotIdentit
 			query = text[mention.Length..].Trim();
 		else
 			return;
+
+		if (PickedTitle.Of(context.Message) is { } picked)
+		{
+			await cards.SendAsync(context.Bot, context.ChatId, await api.GetTitle(picked), ct);
+			return;
+		}
 
 		if (query.Length == 0)
 		{

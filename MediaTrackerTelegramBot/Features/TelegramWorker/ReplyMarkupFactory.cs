@@ -71,8 +71,32 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 		return KeyboardAsync(rows);
 	}
 
-	public Task<InlineKeyboardMarkup> TagSearchesAsync(IEnumerable<string> tags) =>
-		ColumnAsync(tags, tag => (TagLabel.Shorten(tag), new TagSearchData(tag)));
+	/// <summary>A search per tag, then finding a duplicate by hand.</summary>
+	public Task<InlineKeyboardMarkup> RelationsMenuAsync(TitleDto title) =>
+		ColumnAsync(
+			[
+				.. title.Tags.Sorted().Select(tag => (TagLabel.Shorten(tag), (ReplyData)new TagSearchData(tag))),
+				("Find duplicate to absorb", new AbsorbPromptData(title.Id))
+			],
+			button => button);
+
+	/// <summary>Numbered as <see cref="TitlePair"/> lists them: 1 the title asked about, 2 the one picked.</summary>
+	public Task<InlineKeyboardMarkup> MergeConfirmationAsync(TitlePair pair) =>
+		KeyboardAsync(
+		[
+			[
+				("Merge 1 ← 2", new TitleMergeData(pair.Second.Id, pair.First.Id)),
+				("Merge 1 → 2", new TitleMergeData(pair.First.Id, pair.Second.Id))
+			],
+			MergeDetailsRow(pair.First.Id, pair.Second.Id),
+			[("Cancel", new TitleMergeCancelData(pair.First.Id, pair.Second.Id))]
+		]);
+
+	public Task<InlineKeyboardMarkup> MergeCanceledAsync(Guid first, Guid second) =>
+		KeyboardAsync([MergeDetailsRow(first, second)]);
+
+	private static List<(string Text, ReplyData Data)> MergeDetailsRow(Guid first, Guid second) =>
+		[("1 details", new TitleDetailsData(first)), ("2 details", new TitleDetailsData(second))];
 
 	/// <summary>Labels are numbered to match the message's list, since groups can repeat.</summary>
 	public Task<InlineKeyboardMarkup> PrimarySourceMenuAsync(List<TitleSourceDto> sources) =>

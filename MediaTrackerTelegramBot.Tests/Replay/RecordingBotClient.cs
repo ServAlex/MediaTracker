@@ -16,8 +16,14 @@ public sealed class RecordingBotClient : ITelegramBotClient
 {
 	public List<JsonObject> Sent { get; } = [];
 
+	/// <summary>The bot the fixtures were captured with, so a message sent via it is recognised.</summary>
+	public static readonly User Me = new()
+	{
+		Id = 7000000001, IsBot = true, FirstName = "Personal Media Tracker", Username = "sample_media_tracker_bot"
+	};
+
 	public bool LocalBotServer => false;
-	public long BotId => 900000001;
+	public long BotId => Me.Id;
 	public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(100);
 	public IExceptionParser ExceptionsParser { get; set; } = new DefaultExceptionParser();
 
@@ -32,10 +38,10 @@ public sealed class RecordingBotClient : ITelegramBotClient
 			["payload"] = JsonSerializer.SerializeToNode(request, request.GetType(), JsonBotAPI.Options)
 		});
 
-		return Task.FromResult(Blank<TResponse>());
+		return Task.FromResult(request is Telegram.Bot.Requests.GetMeRequest ? (TResponse)(object)Me : Blank<TResponse>());
 	}
 
-	// The handler discards every response, so a blank instance is enough to keep it moving.
+	// The handler discards every other response, so a blank instance is enough to keep it moving.
 	private static TResponse Blank<TResponse>()
 	{
 		if (typeof(TResponse) == typeof(bool)) return (TResponse)(object)true;
