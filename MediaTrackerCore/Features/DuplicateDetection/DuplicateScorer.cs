@@ -101,20 +101,28 @@ public static class DuplicateScorer
     /// Depth against depth when both are known; otherwise one side's depth against the other's
     /// stated season, the comparison the resolver makes too. Never both, so the same fact is not
     /// counted twice. A stated season of 1 is "unspecified" and says nothing.
+    /// <para>
+    /// Agreement counts once: when both posts state the same season, a depth agreeing with it
+    /// adds nothing. Two seasons alike are no evidence of one title on their own, and counted
+    /// twice they reached Weak, so every two posts of one season surfaced as a pair.
+    /// Disagreements still count each, as they did.
+    /// </para>
     /// </remarks>
     private static void ScoreSeasons(MatchSubject a, MatchSubject b, List<MatchEvidence> evidence)
     {
+        var statedAlike = a.ParsedSeason > 1 && a.ParsedSeason == b.ParsedSeason;
+
         if (a.SequelDepth is { } leftDepth && b.SequelDepth is { } rightDepth)
         {
-            if (leftDepth == rightDepth)
-                Add(evidence, "SequelDepth", $"Sequel depth {leftDepth} on both.", 10);
-            else
+            if (leftDepth != rightDepth)
                 Add(evidence, "SequelDepth", $"Sequel depth differs: {leftDepth} vs {rightDepth}.", -20);
+            else if (!statedAlike)
+                Add(evidence, "SequelDepth", $"Sequel depth {leftDepth} on both.", 10);
         }
         else if (a.SequelDepth is { } depth && b.ParsedSeason > 1)
-            ScoreDepthAgainstStated(depth, b.ParsedSeason, evidence);
+            ScoreDepthAgainstStated(depth, b.ParsedSeason, statedAlike, evidence);
         else if (b.SequelDepth is { } otherDepth && a.ParsedSeason > 1)
-            ScoreDepthAgainstStated(otherDepth, a.ParsedSeason, evidence);
+            ScoreDepthAgainstStated(otherDepth, a.ParsedSeason, statedAlike, evidence);
 
         if (a.ParsedSeason > 1 && b.ParsedSeason > 1)
         {
@@ -125,10 +133,15 @@ public static class DuplicateScorer
         }
     }
 
-    private static void ScoreDepthAgainstStated(int depth, int stated, List<MatchEvidence> evidence)
+    /// <param name="statedAlike">Both posts state the same season, which then counts instead.</param>
+    private static void ScoreDepthAgainstStated(int depth, int stated, bool statedAlike, List<MatchEvidence> evidence)
     {
+        // Below two posts agreeing: a depth is the resolver's reading of AniList, which can be wrong.
         if (depth == stated)
-            Add(evidence, "DepthVsStatedSeason", $"Sequel depth {depth} matches the other post's season {stated}.", 10);
+        {
+            if (!statedAlike)
+                Add(evidence, "DepthVsStatedSeason", $"Sequel depth {depth} matches the other post's season {stated}.", 8);
+        }
         else
             Add(evidence, "DepthVsStatedSeason", $"Sequel depth {depth} differs from the other post's season {stated}.", -20);
     }

@@ -203,9 +203,9 @@ Starter weights, **to be tuned against the labelled set**:
 | Name similarity ≥ 0.75 | +12 |
 | One name the start of the other, covering ≥ 60 % / 35 % / 20 % of it | +22 / +16 / +13 |
 | One name inside the other (not at the start), same coverage bands | +17 / +12 / +7 |
-| `SequelDepth` equal (both known) | +10 |
+| `SequelDepth` equal (both known), unless both posts state the same season | +10 |
 | `SequelDepth` differs (both known) | −20 |
-| One side's `SequelDepth` equals the other's `ParsedSeason` > 1 (depths not both known) | +10 |
+| One side's `SequelDepth` equals the other's `ParsedSeason` > 1 (depths not both known), unless both posts state the same season | +8 |
 | One side's `SequelDepth` differs from the other's `ParsedSeason` > 1 (depths not both known) | −20 |
 | `ParsedSeason` equal, both > 1 | +10 |
 | `ParsedSeason` differs, both > 1 | −20 |
@@ -224,6 +224,8 @@ Tiers as bands over the score:
 | — | < 20. Discarded, not stored |
 
 Name similarity and containment are alternatives: the larger counts, never both. Containment is the resolver's truncation rule scaled to this table and, as there, kept below "close": a prefix matches every season of a show alike, so it lifts a pair into view and leaves telling seasons apart to other evidence. It exists for teams that translate a title more or less fully — `Перекур за супермаркетом` against `Перекур за супермаркетом з тобою`, seen 2026-10-02, where the shorter post gave no romaji name, never resolved, and scored 12 on edit similarity alone.
+
+**A season agreement counts once.** Two posts stating the same season earn +10, and a depth agreeing with them adds nothing more — counted twice, every two posts of one season reached Weak and surfaced as a pair, on season alone. Depth against a stated season is +8, below two posts agreeing, since a depth is the resolver's reading of AniList. Disagreements still count each.
 
 The depth-against-stated-season rows are the resolver's comparison applied between titles. Without them a resolved season 1 and an unresolved season 4 of the same show share an exact name and nothing else, and land in review. `DuplicateScorer` implements the table; the score is clamped to 0–100.
 

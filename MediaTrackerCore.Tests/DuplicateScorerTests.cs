@@ -69,6 +69,33 @@ public sealed class DuplicateScorerTests
 		Assert.Equal(40, Assert.Single(score.Evidence).Weight);
 	}
 
+	[Theory]
+	[InlineData(2, 2)] // depth against depth
+	[InlineData(2, null)] // depth against the other's stated season
+	public void Two_posts_of_one_season_count_it_once(int depth, int? otherDepth)
+	{
+		var score = DuplicateScorer.Score(
+			new MatchSubject(["One show"], null, ResolutionState.NoMatch, depth, 2, null, []),
+			new MatchSubject(["Another show"], null, ResolutionState.NoMatch, otherDepth, 2, null, []));
+
+		var season = Assert.Single(score.Evidence);
+		Assert.Equal("ParsedSeason", season.Code);
+		Assert.Equal(10, season.Weight);
+		Assert.Equal(MatchTier.Discarded, score.Tier);
+	}
+
+	[Fact]
+	public void Depth_matching_a_stated_season_counts_when_the_other_states_none()
+	{
+		var score = DuplicateScorer.Score(
+			new MatchSubject(["One show"], null, ResolutionState.NoMatch, 2, 1, null, []),
+			new MatchSubject(["Another show"], null, ResolutionState.NoMatch, null, 2, null, []));
+
+		var depth = Assert.Single(score.Evidence);
+		Assert.Equal("DepthVsStatedSeason", depth.Code);
+		Assert.Equal(8, depth.Weight);
+	}
+
 	[Fact]
 	public void Never_proposes_certain()
 	{
