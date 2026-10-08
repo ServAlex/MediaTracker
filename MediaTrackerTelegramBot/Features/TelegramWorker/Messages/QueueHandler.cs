@@ -1,5 +1,6 @@
 using MediaTracker.Ai;
 using MediaTrackerContracts;
+using MediaTrackerContracts.Duplicates;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
 
@@ -19,6 +20,7 @@ public sealed class QueueHandler(ICoreApi api, ForwardQueue forwards, IOptions<A
 		var ids = core.ExternalIds;
 		var lookups = core.ExternalIdLookups;
 		var duplicates = core.DuplicateDetection;
+		var candidates = await api.GetDuplicates();
 
 		// The AI rate limit is the floor; each parse also takes its own time.
 		var running = forwards.Handling ? 1 : 0;
@@ -27,25 +29,29 @@ public sealed class QueueHandler(ICoreApi api, ForwardQueue forwards, IOptions<A
 		List<string> lines =
 		[
 			"Telegram bot",
-			Line("forwards ingest", forwards.Waiting, 0, running, forwards.Failed, parses),
+			Line("forwards ingest", forwards.Waiting, running, forwards.Failed, parses),
 			$"handled since start: {forwards.Handled}",
 			"",
 			"Core background jobs",
-			Line("external id lookups", lookups.Queued, lookups.Retrying, lookups.Running, lookups.Failed,
+			Line("external id lookups", lookups.Queued, lookups.Running, lookups.Failed,
 				(lookups.Queued + lookups.Running) * PerLookup),
 			// Duplicate detection takes milliseconds a title, so it gets no estimate.
-			Line("duplicate detection", duplicates.Queued, duplicates.Retrying, duplicates.Running, duplicates.Failed, null),
+			Line("duplicate detection", duplicates.Queued, duplicates.Running, duplicates.Failed, null),
 			"",
-			$"Titles: {core.Titles}",
+			$"Titles total: {core.Titles}",
 			// Not looked up yet is the lookups queued above.
-			$"external id: {ids.Provisional} provisional, {ids.Approved} approved, {ids.NoMatch} no match"
+			$"external id: {ids.Provisional} provisional, {ids.Approved} approved, {ids.NoMatch} no match",
+			$"duplicate candidates: {candidates.Count} total, " +
+				string.Join(", ", new[] { MatchTier.Strong, MatchTier.Probable, MatchTier.Weak }
+					.Select(tier => $"{candidates.Count(c => c.Tier == tier)} {tier.ToString().ToLowerInvariant()}"))
 		];
 
 		await context.Bot.SendMessage(context.ChatId, string.Join("\n", lines), cancellationToken: ct);
 	}
 
 	/// <param name="left">How long what is queued and running should take; left out when nothing is.</param>
-	private static string Line(string name, int queued, int retrying, int running, int failed, TimeSpan? left) =>
-		$"{name}: {queued} queued{(retrying > 0 ? $" ({retrying} retrying)" : "")}, {running} running, {failed} failed" +
+	// Every line the same fields in the same order, so they roughly line up.
+	private static string Line(string name, int queued, int running, int failed, TimeSpan? left) =>
+		$"{name}: {queued} queued, {running} running, {failed} failed" +
 		(left is { } time && time > TimeSpan.Zero ? $", ~{Math.Ceiling(time.TotalMinutes)}min" : "");
 }
