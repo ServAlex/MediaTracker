@@ -1,5 +1,13 @@
 ﻿{
-  "outbound": [],
+  "outbound": [
+    {
+      "method": "sendMessage",
+      "payload": {
+        "chat_id": -1000000001,
+        "text": "Every title deleted"
+      }
+    }
+  ],
   "coreCalls": [
     {
       "call": "POST /dev/reset",
