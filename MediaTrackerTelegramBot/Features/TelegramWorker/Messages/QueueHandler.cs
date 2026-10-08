@@ -10,6 +10,10 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 public sealed class QueueHandler(ICoreApi api, ForwardQueue forwards, IOptions<AiModuleOptions> ai)
 	: CommandHandler("/queue", "Show forwards waiting and background work left")
 {
+	// Measured 2026-10-08: 78 lookups in a row, 9.96 s each on average (median 7.5 s). Core runs
+	// one job at a time, and AniList's rate limit sets most of it.
+	private static readonly TimeSpan PerLookup = TimeSpan.FromSeconds(10);
+
 	public override async Task HandleAsync(MessageContext context, CancellationToken ct)
 	{
 		var core = await api.GetStatus();
@@ -39,10 +43,20 @@ public sealed class QueueHandler(ICoreApi api, ForwardQueue forwards, IOptions<A
 			"",
 			"Core background jobs",
 			$"external id lookups: {Jobs(lookups)}",
+			.. LookupsLeft(lookups),
 			$"duplicate detection: {Jobs(duplicates)}"
 		]);
 
 		await context.Bot.SendMessage(context.ChatId, string.Join("\n", lines), cancellationToken: ct);
+	}
+
+	// Duplicate detection takes milliseconds a title, so only lookups get an estimate.
+	private static IEnumerable<string> LookupsLeft(JobCountsDto lookups)
+	{
+		var left = lookups.Queued + lookups.Running;
+		if (left == 0) yield break;
+
+		yield return $"about {Math.Ceiling((left * PerLookup).TotalMinutes)} min to go at ~{PerLookup.TotalSeconds:0} s each";
 	}
 
 	private static string Jobs(JobCountsDto jobs) =>
