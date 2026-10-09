@@ -86,10 +86,26 @@ public class TelegramWorkerUpdateHandler(
 		catch (Exception e)
 		{
 			logger.LogError(e, $"failed to handle tg update {update.Type}");
+			// A button answers its own failure; a message has nothing else to say it failed.
+			if (update.Message is { } message) await ReportFailureAsync(botClient, message, cancellationToken);
 			throw;
 		}
 	}
 	
+	private async Task ReportFailureAsync(ITelegramBotClient botClient, Message message, CancellationToken ct)
+	{
+		try
+		{
+			await botClient.SendMessage(
+				message.Chat.Id, "Something went wrong handling that message", replyParameters: message.MessageId, cancellationToken: ct);
+		}
+		catch (Exception e)
+		{
+			// swallowed: the failure being reported is the one to rethrow
+			logger.LogError(e, "failed to report a failed update");
+		}
+	}
+
 	private Task IgnoreUpdate(Update update)
 	{
 		logger.LogInformation($"ignoring update {update.Type}");

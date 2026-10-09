@@ -1,5 +1,13 @@
 ﻿{
-  "outbound": [],
+  "outbound": [
+    {
+      "method": "sendMessage",
+      "payload": {
+        "chat_id": -1000000001,
+        "text": "Search needs at least 3 characters"
+      }
+    }
+  ],
   "coreCalls": [],
   "parserCalls": [],
   "botDbAfter": {

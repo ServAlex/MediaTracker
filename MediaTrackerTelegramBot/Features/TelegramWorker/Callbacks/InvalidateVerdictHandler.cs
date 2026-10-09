@@ -13,6 +13,7 @@ public sealed class InvalidateVerdictHandler(ICoreApi api, VerdictReviewPresente
 {
 	protected override async Task HandleAsync(InvalidateVerdictData data, CallbackContext context, CancellationToken ct)
 	{
+		var note = "<i>Verdict undone: the pair may be proposed again.</i>";
 		try
 		{
 			await api.InvalidateVerdict(data.VerdictId);
@@ -20,9 +21,10 @@ public sealed class InvalidateVerdictHandler(ICoreApi api, VerdictReviewPresente
 		catch (ApiException e) when (e.StatusCode == HttpStatusCode.NotFound)
 		{
 			// already undone; the message just catches up
+			note = ReviewMessage.ResolvedElsewhere;
 		}
 
 		var (text, keyboard) = await presenter.RenderAsync(data.At, data.TitleId);
-		await ReviewMessage.EditAsync(text, keyboard, context, ct);
+		await ReviewMessage.EditAsync(text, keyboard, context, ct, note);
 	}
 }

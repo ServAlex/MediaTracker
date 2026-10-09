@@ -29,19 +29,23 @@ public sealed class CallbackDispatcher
 		{
 			await RunAsync(context, data, ct);
 		}
-		finally
+		catch
 		{
 			// Telegram spins the button until the query is answered, so a handler that threw
-			// must not skip it.
-			await AnswerAsync(context, ct);
+			// must not skip it, and the answer is where the user learns it failed.
+			await AnswerAsync(context, ct, "Something went wrong; nothing may have changed");
+			throw;
 		}
+
+		await AnswerAsync(context, ct, null);
 	}
 
-	private async Task AnswerAsync(CallbackContext context, CancellationToken ct)
+	/// <param name="failure">Shown to the user as an alert; null for a silent answer.</param>
+	private async Task AnswerAsync(CallbackContext context, CancellationToken ct, string? failure)
 	{
 		try
 		{
-			await context.Bot.AnswerCallbackQuery(context.CallbackQueryId, cancellationToken: ct);
+			await context.Bot.AnswerCallbackQuery(context.CallbackQueryId, failure, showAlert: failure is not null, cancellationToken: ct);
 		}
 		catch (Exception e)
 		{

@@ -98,6 +98,15 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 	private static List<(string Text, ReplyData Data)> MergeDetailsRow(Guid first, Guid second) =>
 		[("1 details", new TitleDetailsData(first)), ("2 details", new TitleDetailsData(second))];
 
+	/// <summary>
+	/// Under a reply to something that changed titles, the way to see them now: "Show details" for
+	/// one, numbered to match the reply's list for several.
+	/// </summary>
+	public Task<InlineKeyboardMarkup> TitleDetailsButtonsAsync(params IReadOnlyList<Guid> titleIds) =>
+		RowAsync(titleIds is [var only]
+			? [("Show details", new TitleDetailsData(only))]
+			: [.. titleIds.Select((id, i) => ($"{i + 1} details", (ReplyData)new TitleDetailsData(id)))]);
+
 	/// <summary>Labels are numbered to match the message's list, since groups can repeat.</summary>
 	public Task<InlineKeyboardMarkup> PrimarySourceMenuAsync(List<TitleSourceDto> sources) =>
 		ColumnAsync(

@@ -16,8 +16,12 @@ public sealed class SearchHandler(TitleListPresenter presenter) : CommandHandler
 			return;
 		}
 
-		// too short to be worth a round trip, and silently so
-		if (query.Length < 3) return;
+		// too short to be worth a round trip
+		if (query.Length < 3)
+		{
+			await context.Bot.SendMessage(context.ChatId, "Search needs at least 3 characters", cancellationToken: ct);
+			return;
+		}
 
 		var list = await presenter.RenderAsync(query, status: null, page: 0);
 

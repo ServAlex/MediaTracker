@@ -6,7 +6,7 @@ using Telegram.Bot;
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 
 /// <summary>The other half of <see cref="AddTagPrompt"/>: the reply is the tag, for every title the prompt names.</summary>
-public sealed partial class AddTagReplyHandler(ICoreApi api) : PromptReplyHandler(ReplyPrompt.AddTag)
+public sealed partial class AddTagReplyHandler(ICoreApi api, ReplyMarkupFactory markup) : PromptReplyHandler(ReplyPrompt.AddTag)
 {
 	protected override bool AcceptsSeveral => true;
 
@@ -45,8 +45,12 @@ public sealed partial class AddTagReplyHandler(ICoreApi api) : PromptReplyHandle
 			tagged.Add(title.Shown());
 		}
 
-		var text = tagged is [var only] ? $"{tag} added to {only}" : $"{tag} added to:\n{string.Join("\n", tagged)}";
-		await context.Bot.SendMessage(context.ChatId, text, cancellationToken: ct);
+		// Numbered when there are several, as the buttons under it are.
+		var text = tagged is [var only]
+			? $"{tag} added to {only}"
+			: $"{tag} added to:\n{string.Join("\n", tagged.Select((name, i) => $"{i + 1}. {name}"))}";
+		await context.Bot.SendMessage(
+			context.ChatId, text, replyMarkup: await markup.TitleDetailsButtonsAsync(titleIds), cancellationToken: ct);
 	}
 
 	/// <summary>

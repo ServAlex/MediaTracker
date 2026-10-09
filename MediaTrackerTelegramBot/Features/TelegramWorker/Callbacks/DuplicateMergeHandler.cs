@@ -5,9 +5,11 @@ using Refit;
 using Telegram.Bot;
 using Telegram.Bot.Types.Enums;
 
+using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
+
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 
-public sealed class DuplicateMergeHandler(ICoreApi api, DuplicateReviewPresenter presenter)
+public sealed class DuplicateMergeHandler(ICoreApi api, DuplicateReviewPresenter presenter, ReplyMarkupFactory markup)
 	: CallbackHandler<DuplicateMergeData>
 {
 	protected override async Task HandleAsync(DuplicateMergeData data, CallbackContext context, CancellationToken ct)
@@ -15,12 +17,22 @@ public sealed class DuplicateMergeHandler(ICoreApi api, DuplicateReviewPresenter
 		// Read at press time: the pair's titles, and whether it is still waiting at all. A pair
 		// resolved elsewhere is left alone and the message just catches up.
 		var candidates = await api.GetDuplicates(titleId: data.Scope.TitleId, query: data.Scope.Query);
+		string? note = ReviewMessage.ResolvedElsewhere;
 		if (candidates.FirstOrDefault(c => c.Id == data.CandidateId) is { } candidate)
 		{
-			var winner = data.KeepTitleA ? candidate.TitleA.Id : candidate.TitleB.Id;
+			var (winner, loser) = data.KeepTitleA ? (candidate.TitleA, candidate.TitleB) : (candidate.TitleB, candidate.TitleA);
 			try
 			{
-				await api.MergeDuplicate(candidate.Id, new MergeCandidateDto(winner, $"telegram:{context.SenderId}"));
+				await api.MergeDuplicate(candidate.Id, new MergeCandidateDto(winner.Id, $"telegram:{context.SenderId}"));
+				note = null;
+
+				// The review moves on to the next pair, so the survivor gets a message of its own.
+				await context.Bot.SendMessage(
+					context.ChatId,
+					$"Merged <b>{Escape(loser.Name)}</b> into <b>{Escape(winner.Name)}</b>.",
+					parseMode: ParseMode.Html,
+					replyMarkup: await markup.TitleDetailsButtonsAsync(winner.Id),
+					cancellationToken: ct);
 			}
 			catch (ApiException e) when (e.StatusCode == HttpStatusCode.NotFound)
 			{
@@ -28,6 +40,6 @@ public sealed class DuplicateMergeHandler(ICoreApi api, DuplicateReviewPresenter
 			}
 		}
 
-		await ReviewMessage.ShowAsync(presenter, data.At, data.Scope, context, ct);
+		await ReviewMessage.ShowAsync(presenter, data.At, data.Scope, context, ct, note);
 	}
 }

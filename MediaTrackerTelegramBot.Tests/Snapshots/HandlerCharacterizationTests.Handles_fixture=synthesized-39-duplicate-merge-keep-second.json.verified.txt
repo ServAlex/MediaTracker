@@ -1,6 +1,24 @@
 ﻿{
   "outbound": [
     {
+      "method": "sendMessage",
+      "payload": {
+        "chat_id": -1000000001,
+        "text": "Merged \u003Cb\u003E100 \u0434\u0456\u0432\u0447\u0430\u0442, \u044F\u043A\u0456 \u0434\u0443\u0436\u0435, \u0434\u0443\u0436\u0435, \u0434\u0443\u0436\u0435, \u0434\u0443\u0436\u0435, \u0434\u0443\u0436\u0435 \u0442\u0435\u0431\u0435 \u043A\u043E\u0445\u0430\u044E\u0442\u044C, 3 \u0441\u0435\u0437\u043E\u043D\u003C/b\u003E into \u003Cb\u003E\u0421\u0442\u043E \u0434\u0456\u0432\u0447\u0430\u0442, \u044F\u043A\u0456 \u0434\u0443\u0436\u0435-\u0434\u0443\u0436\u0435-\u0434\u0443\u0436\u0435 \u043C\u0435\u043D\u0435 \u043A\u043E\u0445\u0430\u044E\u0442\u044C, 3 \u0441\u0435\u0437\u043E\u043D\u003C/b\u003E.",
+        "parse_mode": "Html",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "Show details",
+                "callback_data": "td:a1155294be2e4032a39918141b322243"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
       "method": "editMessageText",
       "payload": {
         "chat_id": -1000000001,

@@ -30,6 +30,13 @@
           "type": "commands"
         }
       }
+    },
+    {
+      "method": "sendMessage",
+      "payload": {
+        "chat_id": -1000000001,
+        "text": "Command menu updated: type / to see it"
+      }
     }
   ],
   "coreCalls": [],

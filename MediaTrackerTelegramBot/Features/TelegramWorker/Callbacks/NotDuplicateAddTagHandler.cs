@@ -12,14 +12,16 @@ public sealed class NotDuplicateAddTagHandler(ICoreApi api, DuplicateReviewPrese
 		var candidates = await api.GetDuplicates(titleId: data.Scope.TitleId, query: data.Scope.Query);
 
 		// Merged away elsewhere: nothing to mark or tag, the message just catches up.
+		var note = ReviewMessage.ResolvedElsewhere;
 		if (candidates.FirstOrDefault(c => c.Id == data.CandidateId) is { } candidate)
 		{
+			note = NotDuplicateHandler.NotDuplicateNote;
 			await api.MarkNotDuplicate(candidate.Id, new NotDuplicateDto($"telegram:{context.SenderId}"));
 
 			var pair = await TitlePair.LoadAsync(api, candidate.TitleA.Id, candidate.TitleB.Id);
 			await prompt.SendAsync(context.Bot, context.ChatId, [pair.First, pair.Second], ct);
 		}
 
-		await ReviewMessage.ShowAsync(presenter, data.At, data.Scope, context, ct);
+		await ReviewMessage.ShowAsync(presenter, data.At, data.Scope, context, ct, note);
 	}
 }

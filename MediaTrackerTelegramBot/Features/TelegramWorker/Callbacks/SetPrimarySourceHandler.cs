@@ -5,7 +5,7 @@ using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 
-public sealed class SetPrimarySourceHandler(ICoreApi api) : CallbackHandler<SetPrimarySourceData>
+public sealed class SetPrimarySourceHandler(ICoreApi api, ReplyMarkupFactory markup) : CallbackHandler<SetPrimarySourceData>
 {
 	protected override async Task HandleAsync(SetPrimarySourceData data, CallbackContext context, CancellationToken ct)
 	{
@@ -26,12 +26,14 @@ public sealed class SetPrimarySourceHandler(ICoreApi api) : CallbackHandler<SetP
 			outcome = $"primary source: {Escape(previous is null ? "none" : SourceName.Of(previous))} -> <b>{chosen}</b>";
 		}
 
-		// Like the status menu, it becomes the record of the choice, with no buttons left to press.
+		// Like the status menu, it becomes the record of the choice: no source buttons left to press,
+		// only the way to the title.
 		await context.Bot.EditMessageText(
 			context.ChatId,
 			context.MessageId,
 			$"<b>{Escape(title.Shown())}</b>\n{outcome}",
 			parseMode: ParseMode.Html,
+			replyMarkup: await markup.TitleDetailsButtonsAsync(title.Id),
 			cancellationToken: ct);
 	}
 }

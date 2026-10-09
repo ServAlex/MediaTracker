@@ -6,7 +6,17 @@
         "chat_id": -1000000001,
         "message_id": 923,
         "text": "\u003Cb\u003Eclevatess 2\u003C/b\u003E\n\u003Cb\u003EShiwa \u2014 \u0410\u043D\u0456\u043C\u0435 \u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u043E\u044E\u003C/b\u003E is already the primary source",
-        "parse_mode": "Html"
+        "parse_mode": "Html",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "Show details",
+                "callback_data": "td:084ad7b7b74a43db8e351ec11fbbb871"
+              }
+            ]
+          ]
+        }
       }
     },
     {

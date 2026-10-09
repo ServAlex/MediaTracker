@@ -5,7 +5,7 @@
       "payload": {
         "chat_id": -1000000001,
         "message_id": 913,
-        "text": "No verdicts left.",
+        "text": "\u003Ci\u003EVerdict undone: the pair may be proposed again.\u003C/i\u003E\n\nNo verdicts left.",
         "parse_mode": "Html"
       }
     },
