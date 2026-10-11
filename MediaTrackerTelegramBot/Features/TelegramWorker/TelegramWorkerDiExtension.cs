@@ -22,6 +22,7 @@ public static class TelegramWorkerDiExtension
 		servicecollection.AddScoped<ReplyMarkupFactory>();
 		servicecollection.AddScoped<TitleMessageSender>();
 		servicecollection.AddScoped<TitleListPresenter>();
+		servicecollection.AddScoped<TitleDetailsInList>();
 		servicecollection.AddScoped<CommandMenu>();
 		servicecollection.AddScoped<DuplicateReviewPresenter>();
 		servicecollection.AddScoped<VerdictReviewPresenter>();

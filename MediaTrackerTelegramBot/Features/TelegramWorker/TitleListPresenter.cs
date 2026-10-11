@@ -26,9 +26,10 @@ public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup, 
 	{
 		// The inline codec cannot tell an absent string from an empty one, and Core reads
 		// null as "no filter".
-		query = string.IsNullOrWhiteSpace(query) ? null : query;
+		var filter = TitleListFilter.Of(query, status, externalIdState);
+		query = filter.Query;
 
-		var titles = (await api.GetTitles(query, status, externalIdState)).OrderBy(t => t.Shown(), Alphabetical.Comparer).ToList();
+		var titles = await LoadAsync(filter);
 		if (titles.Count == 0) return new("No titles found", null);
 		if (titles is [var only]) return await cards.RenderAsync(only, OnlyOneNote);
 
@@ -39,14 +40,7 @@ public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup, 
 		var firstNumber = page * PageSize + 1;
 
 		// Filtering by status makes every line's status the same, so it moves to a heading.
-		var heading = (status, externalIdState) switch
-		{
-			({ } s, _) => new[] { $"List by <b>{s}</b>:", "" },
-			(_, ResolutionState.Provisional) => ["AniList id waiting for approval:", ""],
-			(_, ResolutionState.NoMatch) => ["No AniList id found:", ""],
-			(_, { } state) => [$"AniList id <b>{state}</b>:", ""],
-			_ => []
-		};
+		var heading = FilterHeading(filter) is { } line ? new[] { line, "" } : [];
 		var lines = onPage.Select((title, index) =>
 			status is null
 				? $"{firstNumber + index}. <b>{Escape(title.Shown())}</b> (<b>{title.Status}</b>)"
@@ -54,7 +48,7 @@ public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup, 
 
 		List<(string Text, ReplyData Data)> numbers =
 		[
-			.. onPage.Select((title, index) => ($"{firstNumber + index}", (ReplyData)new TitleDetailsData(title.Id))),
+			.. onPage.Select((title, index) => ($"{firstNumber + index}", (ReplyData)new TitleDetailsFromListData(firstNumber - 1 + index, filter))),
 			// a short last page keeps the grid, so the rows below it do not move
 			.. Enumerable.Repeat(Pager.Empty, PageSize - onPage.Count)
 		];
@@ -69,4 +63,21 @@ public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup, 
 
 		return new(string.Join("\n", heading.Concat(lines)), await markup.KeyboardAsync(rows));
 	}
+
+	/// <summary>The list's titles in the order it numbers them; details step through the same order.</summary>
+	public async Task<List<TitleDto>> LoadAsync(TitleListFilter filter) =>
+		(await api.GetTitles(filter.Query, filter.Status, filter.State)).OrderBy(t => t.Shown(), Alphabetical.Comparer).ToList();
+
+	/// <summary>What a list is, for title details opened from it: its heading, or the search or "all" it lacks.</summary>
+	public static string Heading(TitleListFilter filter) =>
+		FilterHeading(filter) ?? (filter.Query is { } query ? $"Search “{Escape(query)}”:" : "All titles:");
+
+	private static string? FilterHeading(TitleListFilter filter) => filter switch
+	{
+		{ Status: { } s } => $"List by <b>{s}</b>:",
+		{ State: ResolutionState.Provisional } => "AniList id waiting for approval:",
+		{ State: ResolutionState.NoMatch } => "No AniList id found:",
+		{ State: { } state } => $"AniList id <b>{state}</b>:",
+		_ => null
+	};
 }

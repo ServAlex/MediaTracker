@@ -34,6 +34,8 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 [JsonDerivedType(typeof(ExternalIdListData), typeDiscriminator: "lxs")]
 [JsonDerivedType(typeof(DuplicateReviewStartData), typeDiscriminator: "drs")]
 [JsonDerivedType(typeof(TitleCardData), typeDiscriminator: "tc")]
+[JsonDerivedType(typeof(TitleDetailsFromListData), typeDiscriminator: "tdl")]
+[JsonDerivedType(typeof(TitleDetailsPageData), typeDiscriminator: "tdp")]
 [JsonDerivedType(typeof(PrimarySourceMenuData), typeDiscriminator: "psm")]
 [JsonDerivedType(typeof(SetPrimarySourceData), typeDiscriminator: "psp")]
 [JsonDerivedType(typeof(DuplicatePageData), typeDiscriminator: "dp")]
@@ -193,6 +195,49 @@ public record DuplicateReviewStartData : ReplyData
 	public override string[] Values => [];
 
 	public static ReplyData? Parse(string rest) => new DuplicateReviewStartData();
+}
+
+/// <summary>
+/// Which title list a title was opened from, and where in it: the same filter a list page carries,
+/// and a position rather than a title id, so stepping finds what is there now.
+/// </summary>
+public record TitleListFilter(string? Query, TitleStatus? Status, ResolutionState? State)
+{
+	public static TitleListFilter Of(string? query, TitleStatus? status, ResolutionState? state) =>
+		new(string.IsNullOrWhiteSpace(query) ? null : query, status, state);
+
+	// The query is free text, so it goes last and needs no escaping.
+	public string[] Values => [Status?.ToString() ?? "", State?.ToString() ?? "", Query ?? ""];
+
+	public static TitleListFilter? Parse(string status, string state, string query) =>
+		(Value.OptionalEnum<TitleStatus>(status), Value.OptionalEnum<ResolutionState>(state)) is ((true, var s), (true, var r))
+			? Of(query, s, r)
+			: null;
+}
+
+/// <summary>A list's numbered button: that title's details, as a new message under the list.</summary>
+public record TitleDetailsFromListData(int At, TitleListFilter Filter) : ReplyData
+{
+	public override string[] Values => [At.ToString(), .. Filter.Values];
+
+	public static ReplyData? Parse(string rest) =>
+		TitleDetailsPageData.Read(rest) is var (at, filter) ? new TitleDetailsFromListData(at, filter) : null;
+}
+
+/// <summary>Steps title details through the list they were opened from, redrawing the message.</summary>
+public record TitleDetailsPageData(int At, TitleListFilter Filter) : ReplyData
+{
+	public override string[] Values => [At.ToString(), .. Filter.Values];
+
+	public static ReplyData? Parse(string rest) =>
+		Read(rest) is var (at, filter) ? new TitleDetailsPageData(at, filter) : null;
+
+	internal static (int At, TitleListFilter Filter)? Read(string rest) =>
+		rest.Split(':', 4) is [var at, var status, var state, var query]
+		&& int.TryParse(at, out var position) && position >= 0
+		&& TitleListFilter.Parse(status, state, query) is { } filter
+			? (position, filter)
+			: null;
 }
 
 /// <summary>A page of the titles whose AniList id is in one state.</summary>

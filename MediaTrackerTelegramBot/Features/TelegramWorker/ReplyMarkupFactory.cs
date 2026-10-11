@@ -37,8 +37,10 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 
 	/// <param name="candidates">Pending duplicate candidates involving the title.</param>
 	/// <param name="verdicts">"Not a duplicate" verdicts involving the title.</param>
+	/// <param name="footer">A last row, the steps through a list the details were opened from.</param>
 	public Task<InlineKeyboardMarkup> TitleDetailsMenuAsync(
-		TitleDto title, List<TitleSourceDto> sources, int candidates, int verdicts)
+		TitleDto title, List<TitleSourceDto> sources, int candidates, int verdicts,
+		List<(string Text, ReplyData Data)>? footer = null)
 	{
 		List<List<(string, ReplyData)>> rows =
 		[
@@ -70,6 +72,9 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 
 		if (verdicts > 0)
 			rows.Add([($"Not-duplicate verdicts ({verdicts})", new VerdictPageData(0, title.Id))]);
+
+		if (footer is not null)
+			rows.Add(footer);
 
 		return KeyboardAsync(rows);
 	}
