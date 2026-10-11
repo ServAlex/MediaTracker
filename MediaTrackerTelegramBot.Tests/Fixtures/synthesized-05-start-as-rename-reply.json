@@ -31,16 +31,16 @@
           "type": "group",
           "title": "Test Chat"
         },
-        "text": "Rename title 084ad7b7-b74a-43db-8e35-1ec11fbbb871:\n\nReply to this message with new a name for\nКлеватесс: легенда про володаря демонів і фальшиву героїню, 2 сезон(https://t.me/shiwa_anime/677)\nto rename it",
+        "text": "Rename title t9dKCEq320OONR7BH7u4cQ:\n\nReply to this message with new a name for\nКлеватесс: легенда про володаря демонів і фальшиву героїню, 2 сезон(https://t.me/shiwa_anime/677)\nto rename it",
         "entities": [
           {
             "type": "spoiler",
             "offset": 13,
-            "length": 36
+            "length": 22
           },
           {
             "type": "url",
-            "offset": 162,
+            "offset": 148,
             "length": 28
           }
         ],

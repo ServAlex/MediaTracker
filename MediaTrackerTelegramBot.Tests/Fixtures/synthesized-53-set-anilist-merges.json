@@ -31,12 +31,12 @@
           "type": "group",
           "title": "Test Chat"
         },
-        "text": "Set external id for title 084ad7b7-b74a-43db-8e35-1ec11fbbb871:\nclevatess 2\n\nReply to this message with an AniList link or id to set it\nSearch AniList for “Clevatess”",
+        "text": "Set external id for title t9dKCEq320OONR7BH7u4cQ:\nclevatess 2\n\nReply to this message with an AniList link or id to set it\nSearch AniList for “Clevatess”",
         "entities": [
           {
             "type": "spoiler",
             "offset": 26,
-            "length": 36
+            "length": 22
           }
         ]
       },

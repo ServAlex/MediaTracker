@@ -27,13 +27,11 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 [JsonDerivedType(typeof(TitleMergeData), typeDiscriminator: "tm")]
 [JsonDerivedType(typeof(TitleMergeCancelData), typeDiscriminator: "tmc")]
 [JsonDerivedType(typeof(ApproveExternalIdsData), typeDiscriminator: "aei")]
-// "sal" from when it set the AniList id alone; buttons already sent carry it
-[JsonDerivedType(typeof(SetExternalIdData), typeDiscriminator: "sal")]
+[JsonDerivedType(typeof(SetExternalIdData), typeDiscriminator: "sei")]
 [JsonDerivedType(typeof(TitleListPageData), typeDiscriminator: "tlp")]
 [JsonDerivedType(typeof(TitleListByExternalIdPageData), typeDiscriminator: "tlpx")]
 [JsonDerivedType(typeof(ExternalIdListData), typeDiscriminator: "lxs")]
 [JsonDerivedType(typeof(DuplicateReviewStartData), typeDiscriminator: "drs")]
-[JsonDerivedType(typeof(TitleCardData), typeDiscriminator: "tc")]
 [JsonDerivedType(typeof(TitleDetailsFromListData), typeDiscriminator: "tdl")]
 [JsonDerivedType(typeof(TitleDetailsPageData), typeDiscriminator: "tdp")]
 [JsonDerivedType(typeof(PrimarySourceMenuData), typeDiscriminator: "psm")]
@@ -79,8 +77,6 @@ public abstract record TitleIdReplyData<TSelf>(Guid Id) : ReplyData
 }
 
 public record TitleDetailsData(Guid Id) : TitleIdReplyData<TitleDetailsData>(Id);
-
-public record TitleCardData(Guid Id) : TitleIdReplyData<TitleCardData>(Id);
 
 public record TitleRenameData(Guid Id) : TitleIdReplyData<TitleRenameData>(Id);
 

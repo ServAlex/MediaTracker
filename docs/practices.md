@@ -59,7 +59,7 @@ words and carries the title id in a spoiler, and its handler derives from `Promp
 The openings differ, so replies to different prompts can never be confused. Ids are `ShortId`s,
 comma-separated when a prompt is about several titles (adding a tag to both of a duplicate pair);
 a handler takes a prompt about several only when it says `AcceptsSeveral`, so rename and set
-external id still answer one title. A full Guid is still read, for prompts sent before.
+external id still answer one title.
 A prompt opens a forced reply, so the reply bar is already up; ✕ on it backs out. Not
 `Selective`: that targets only users the prompt mentions or replies to, and a prompt does neither.
 

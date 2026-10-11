@@ -32,7 +32,7 @@
               },
               {
                 "text": "Set External ID",
-                "callback_data": "sal:084ad7b7b74a43db8e351ec11fbbb871"
+                "callback_data": "sei:084ad7b7b74a43db8e351ec11fbbb871"
               }
             ],
             [

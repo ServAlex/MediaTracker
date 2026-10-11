@@ -41,8 +41,7 @@ public sealed record ReplyPrompt(string Opening)
 		List<Guid> ids = [];
 		foreach (var raw in prompt[spoiler.Offset..end].Split(','))
 		{
-			// Prompts sent before ids were shortened hold one full Guid.
-			if ((ShortId.Read(raw) ?? (Guid.TryParse(raw, out var full) ? full : null)) is not { } id) return null;
+			if (ShortId.Read(raw) is not { } id) return null;
 			ids.Add(id);
 		}
 

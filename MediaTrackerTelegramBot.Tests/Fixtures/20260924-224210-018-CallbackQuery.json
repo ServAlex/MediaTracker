@@ -126,6 +126,71 @@
           "mainSourceLink": "https://t.me/ck_video_anime/6184"
         }
       ]
+    },
+    {
+      "method": "GET",
+      "path": "/titles/80b28c1c-f2df-4620-a51e-af6daf6268ae",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": {
+        "id": "80b28c1c-f2df-4620-a51e-af6daf6268ae",
+        "name": "Невловимий самурай, 2 сезон",
+        "status": "ToWatch",
+        "alternativeNames": [
+          "Nige Jouzu no Wakagimi 2nd Season",
+          "The Elusive Samurai Season 2"
+        ],
+        "aggregatedNames": [
+          "Nige Jouzu no Wakagimi 2nd Season",
+          "The Elusive Samurai Season 2"
+        ],
+        "tags": [
+          "#Невловимий_самурай"
+        ],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "mainSourceName": "CK | Аніме | Відео",
+        "mainSourceLink": "https://t.me/ck_video_anime/6184"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/titles/80b28c1c-f2df-4620-a51e-af6daf6268ae/sources",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": [
+        {
+          "id": "5e1f0000-0000-4000-8000-0000000000c1",
+          "titleId": "80b28c1c-f2df-4620-a51e-af6daf6268ae",
+          "isPrimary": true,
+          "link": "https://t.me/ck_video_anime/6184",
+          "releaserName": "CK | Аніме | Відео",
+          "channelId": "ck_video_anime",
+          "parsedSeason": 2,
+          "year": null,
+          "registeredDate": "2026-09-24T22:30:00Z",
+          "originalDate": null,
+          "names": [
+            "Невловимий самурай, 2 сезон"
+          ],
+          "links": [],
+          "tags": []
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/duplicates?titleId=80b28c1c-f2df-4620-a51e-af6daf6268ae",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": []
+    },
+    {
+      "method": "GET",
+      "path": "/duplicates/verdicts?titleId=80b28c1c-f2df-4620-a51e-af6daf6268ae",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": []
     }
   ],
   "outboundTelegram": [

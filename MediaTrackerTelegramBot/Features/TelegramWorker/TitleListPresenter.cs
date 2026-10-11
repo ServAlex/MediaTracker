@@ -1,15 +1,16 @@
 using MediaTrackerContracts;
 using MediaTrackerContracts.Titles;
+using MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 
 /// <summary>
 /// One page of titles as a single message: a numbered list, a row of buttons carrying those
-/// numbers, and a row to move between pages. A list of one is that title's card instead, since
-/// the list would only offer a button to it.
+/// numbers, and a row to move between pages. A list of one is that title's details instead, since
+/// the list would only offer a button to them.
 /// </summary>
-public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup, TitleMessageSender cards)
+public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup)
 {
 	public const int PageSize = 5;
 
@@ -31,7 +32,11 @@ public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup, 
 
 		var titles = await LoadAsync(filter);
 		if (titles.Count == 0) return new("No titles found", null);
-		if (titles is [var only]) return await cards.RenderAsync(only, OnlyOneNote);
+		if (titles is [var only])
+		{
+			var (_, text, menu, preview) = await TitleDetailsView.LoadAsync(api, markup, only.Id);
+			return new($"{OnlyOneNote}\n\n{text}", menu, preview);
+		}
 
 		var pageCount = (titles.Count + PageSize - 1) / PageSize;
 		page = Math.Clamp(page, 0, pageCount - 1);
