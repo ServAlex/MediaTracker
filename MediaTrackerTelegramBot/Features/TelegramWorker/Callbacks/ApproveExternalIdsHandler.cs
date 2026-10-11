@@ -36,7 +36,7 @@ public sealed class ApproveExternalIdsHandler(ICoreApi api, TitleDetailsInList d
 		// The message the button came from is the answer: it now reads Approved, and the button
 		// is gone because the markup is rebuilt from the updated title. In a list of titles
 		// waiting for approval it has left the list, and the message moves on to the next.
-		var message = await details.AfterIdChangeAsync(data.Id, result?.MergedInto, data.In, note);
+		var message = await details.AfterChangeAsync(data.Id, data.In, note, result?.MergedInto);
 		await message.EditAsync(context.Bot, context.ChatId, context.MessageId, ct);
 	}
 }

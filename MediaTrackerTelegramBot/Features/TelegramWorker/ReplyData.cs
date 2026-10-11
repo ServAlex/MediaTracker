@@ -17,6 +17,7 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 [JsonDerivedType(typeof(SetRoleData), typeDiscriminator: "setRole")]
 [JsonDerivedType(typeof(TitleDetailsData), typeDiscriminator: "td")]
 [JsonDerivedType(typeof(TitleSetStatusShowMenuData), typeDiscriminator: "tssm")]
+[JsonDerivedType(typeof(DetailsSetStatusMenuData), typeDiscriminator: "dssm")]
 [JsonDerivedType(typeof(TitleSetStatusData), typeDiscriminator: "tss")]
 [JsonDerivedType(typeof(ListTitlesWithStatusData), typeDiscriminator: "ls")]
 [JsonDerivedType(typeof(TitleRenameData), typeDiscriminator: "tr")]
@@ -79,9 +80,15 @@ public abstract record TitleIdReplyData<TSelf>(Guid Id) : ReplyData
 
 public record TitleDetailsData(Guid Id) : TitleIdReplyData<TitleDetailsData>(Id);
 
-public record TitleRenameData(Guid Id) : TitleIdReplyData<TitleRenameData>(Id);
+public record TitleRenameData(Guid Id, ListPosition? In = null) : TitleInListReplyData(Id, In)
+{
+	public static ReplyData? Parse(string rest) => Read(rest) is var (id, at) ? new TitleRenameData(id, at) : null;
+}
 
-public record AddTagData(Guid Id) : TitleIdReplyData<AddTagData>(Id);
+public record AddTagData(Guid Id, ListPosition? In = null) : TitleInListReplyData(Id, In)
+{
+	public static ReplyData? Parse(string rest) => Read(rest) is var (id, at) ? new AddTagData(id, at) : null;
+}
 
 public record TitleRelationsData(Guid Id) : TitleIdReplyData<TitleRelationsData>(Id);
 
@@ -128,27 +135,64 @@ public record SetExternalIdData(Guid Id, ListPosition? In = null) : TitleInListR
 	public static ReplyData? Parse(string rest) => Read(rest) is var (id, at) ? new SetExternalIdData(id, at) : null;
 }
 
+/// <summary>The card's "Set status": no details to come back to.</summary>
 public record TitleSetStatusShowMenuData(Guid Id) : TitleIdReplyData<TitleSetStatusShowMenuData>(Id);
 
-public record PrimarySourceMenuData(Guid Id) : TitleIdReplyData<PrimarySourceMenuData>(Id);
-
-/// <summary>Carries the source alone: its title id as well would not fit in 64 bytes.</summary>
-public record SetPrimarySourceData(Guid SourceId) : ReplyData
+/// <summary>Title details' "Set status": the status picked redraws them.</summary>
+public record DetailsSetStatusMenuData(Guid Id, ListPosition? In = null) : TitleInListReplyData(Id, In)
 {
-	public override string[] Values => [SourceId.ToString("N")];
-
-	public static ReplyData? Parse(string rest) =>
-		Value.Id(rest) is { } id ? new SetPrimarySourceData(id) : null;
+	public static ReplyData? Parse(string rest) => Read(rest) is var (id, at) ? new DetailsSetStatusMenuData(id, at) : null;
 }
 
-public record TitleSetStatusData(Guid Id, TitleStatus S) : ReplyData
+public record PrimarySourceMenuData(Guid Id, ListPosition? In = null) : TitleInListReplyData(Id, In)
 {
-	public override string[] Values => [Id.ToString("N"), S.ToString()];
+	public static ReplyData? Parse(string rest) => Read(rest) is var (id, at) ? new PrimarySourceMenuData(id, at) : null;
+}
+
+/// <summary>
+/// Title details a menu or prompt was opened from: the message, and its place in a title list,
+/// so what is picked there redraws them.
+/// </summary>
+public record DetailsOrigin(int MessageId, ListPosition? In)
+{
+	public string[] Values => [MessageId.ToString(), .. In?.Values ?? []];
+
+	public static DetailsOrigin? Parse(string rest) =>
+		rest.Split(':', 2) switch
+		{
+			[var message] when int.TryParse(message, out var id) => new DetailsOrigin(id, null),
+			[var message, var position] when int.TryParse(message, out var id) && ListPosition.Parse(position) is { } at =>
+				new DetailsOrigin(id, at),
+			_ => null
+		};
+
+	/// <summary>The origin, when anything follows the values before it.</summary>
+	public static (bool Ok, DetailsOrigin? Origin) ParseOptional(string? rest) =>
+		rest is null ? (true, null) : Parse(rest) is { } origin ? (true, origin) : (false, null);
+}
+
+/// <summary>Carries the source, not its title: Core finds the title from it.</summary>
+public record SetPrimarySourceData(Guid SourceId, DetailsOrigin? Origin = null) : ReplyData
+{
+	public override string[] Values => [ShortId.Write(SourceId), .. Origin?.Values ?? []];
 
 	public static ReplyData? Parse(string rest) =>
-		rest.Split(':', 2) is [var id, var status]
-		&& (Value.Id(id), Value.Enum<TitleStatus>(status)) is ({ } titleId, { } parsed)
-			? new TitleSetStatusData(titleId, parsed)
+		rest.Split(':', 2) is [var source, .. var origin]
+		&& ShortId.Read(source) is { } sourceId
+		&& DetailsOrigin.ParseOptional(origin.FirstOrDefault()) is (true, var from)
+			? new SetPrimarySourceData(sourceId, from)
+			: null;
+}
+
+public record TitleSetStatusData(Guid Id, TitleStatus S, DetailsOrigin? Origin = null) : ReplyData
+{
+	public override string[] Values => [ShortId.Write(Id), S.ToString(), .. Origin?.Values ?? []];
+
+	public static ReplyData? Parse(string rest) =>
+		rest.Split(':', 3) is [var id, var status, .. var origin]
+		&& (ShortId.Read(id), Value.Enum<TitleStatus>(status)) is ({ } titleId, { } parsed)
+		&& DetailsOrigin.ParseOptional(origin.FirstOrDefault()) is (true, var from)
+			? new TitleSetStatusData(titleId, parsed, from)
 			: null;
 }
 

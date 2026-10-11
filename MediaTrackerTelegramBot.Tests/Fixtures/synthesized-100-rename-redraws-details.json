@@ -1,0 +1,274 @@
+{
+  "capturedAt": "2026-09-24T22:38:12.1255454+00:00",
+  "update": {
+    "update_id": 634679806,
+    "message": {
+      "message_id": 932,
+      "from": {
+        "id": 100000001,
+        "first_name": "Test",
+        "last_name": "User",
+        "username": "testuser",
+        "language_code": "en"
+      },
+      "date": 1790289492,
+      "chat": {
+        "id": -1000000001,
+        "type": "group",
+        "title": "Test Chat"
+      },
+      "reply_to_message": {
+        "message_id": 931,
+        "from": {
+          "id": 7000000001,
+          "is_bot": true,
+          "first_name": "Personal Media Tracker",
+          "username": "sample_media_tracker_bot"
+        },
+        "date": 1790289456,
+        "chat": {
+          "id": -1000000001,
+          "type": "group",
+          "title": "Test Chat"
+        },
+        "text": "Rename title t9dKCEq320OONR7BH7u4cQ|913:\nclevatess 2\n\nReply to this message",
+        "entities": [
+          {
+            "type": "spoiler",
+            "offset": 13,
+            "length": 26
+          }
+        ]
+      },
+      "text": "clevatess season 2"
+    }
+  },
+  "botDbBefore": {
+    "chatConfigs": [
+      {
+        "ChatId": -1000000001,
+        "Role": 2,
+        "ChatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": [
+      {
+        "Id": "26a8dbf5-de00-4c49-8b6c-4ac2304c206a",
+        "Payload": "{\"t\":\"tr\",\"Id\":\"80b28c1c-f2df-4620-a51e-af6daf6268ae\",\"Name\":\"\\u041D\\u0435\\u0432\\u043B\\u043E\\u0432\\u0438\\u043C\\u0438\\u0439 \\u0441\\u0430\\u043C\\u0443\\u0440\\u0430\\u0439, 2 \\u0441\\u0435\\u0437\\u043E\\u043D\",\"Link\":\"https://t.me/ck_video_anime/6184\"}",
+        "ExpiresAt": "2099-01-01T00:00:00Z"
+      },
+      {
+        "Id": "693d9bf8-e8a8-456e-b5ab-2258c40f632d",
+        "Payload": "{\"t\":\"tr\",\"Id\":\"084ad7b7-b74a-43db-8e35-1ec11fbbb871\",\"Name\":\"\\u041A\\u043B\\u0435\\u0432\\u0430\\u0442\\u0435\\u0441\\u0441: \\u043B\\u0435\\u0433\\u0435\\u043D\\u0434\\u0430 \\u043F\\u0440\\u043E \\u0432\\u043E\\u043B\\u043E\\u0434\\u0430\\u0440\\u044F \\u0434\\u0435\\u043C\\u043E\\u043D\\u0456\\u0432 \\u0456 \\u0444\\u0430\\u043B\\u044C\\u0448\\u0438\\u0432\\u0443 \\u0433\\u0435\\u0440\\u043E\\u0457\\u043D\\u044E, 2 \\u0441\\u0435\\u0437\\u043E\\u043D\",\"Link\":\"https://t.me/shiwa_anime/677\"}",
+        "ExpiresAt": "2099-01-01T00:00:00Z"
+      }
+    ]
+  },
+  "parserCalls": [],
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": {
+        "id": "084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+        "name": "Клеватесс: легенда про володаря демонів і фальшиву героїню, 2 сезон",
+        "status": "Watching",
+        "alternativeNames": [
+          "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+          "Clevatess Season 2"
+        ],
+        "aggregatedNames": [
+          "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+          "Clevatess Season 2"
+        ],
+        "tags": [
+          "#клеватесс",
+          "#clevatess"
+        ],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "mainSourceName": "Shiwa — Аніме українською",
+        "mainSourceLink": "https://t.me/shiwa_anime/677"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+      "requestBody": {
+        "name": "clevatess 2",
+        "status": "watching",
+        "alternativeNames": [
+          "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+          "Clevatess Season 2"
+        ],
+        "tags": [
+          "#клеватесс",
+          "#clevatess"
+        ],
+        "externalLinks": [],
+        "airingStartDate": null
+      },
+      "statusCode": 204,
+      "responseBody": null
+    },
+    {
+      "method": "GET",
+      "path": "/titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": {
+        "id": "084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+        "name": "clevatess 2",
+        "status": "Watching",
+        "alternativeNames": [
+          "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+          "Clevatess Season 2"
+        ],
+        "aggregatedNames": [
+          "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+          "Clevatess Season 2",
+          "Клеватесс: легенда про володаря демонів і фальшиву героїню",
+          "Clevatess"
+        ],
+        "tags": [
+          "#клеватесс",
+          "#clevatess"
+        ],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "mainSourceName": "Shiwa — Аніме українською",
+        "mainSourceLink": "https://t.me/shiwa_anime/677",
+        "externalIds": {
+          "aniListId": 198946,
+          "malId": 62513,
+          "aniDbId": 19581,
+          "state": "Provisional",
+          "resolvedAt": "2026-09-24T22:34:20.113456Z",
+          "approvedBy": null
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871/sources",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": [
+        {
+          "id": "01a0d58e-285e-7f72-8958-909f42ef8621",
+          "titleId": "084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+          "isPrimary": true,
+          "link": "https://t.me/shiwa_anime/677",
+          "releaserName": "Shiwa — Аніме українською",
+          "channelId": "shiwa_anime",
+          "parsedSeason": 2,
+          "year": null,
+          "registeredDate": "2026-09-24T22:34:18.444534Z",
+          "originalDate": "2026-07-15T06:34:50Z",
+          "names": [
+            "Клеватесс: легенда про володаря демонів і фальшиву героїню",
+            "Clevatess"
+          ],
+          "links": [],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ]
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/duplicates?titleId=084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": [
+        {
+          "id": "c1000000-0000-4000-8000-000000000002",
+          "titleA": {
+            "id": "a1155294-be2e-4032-a399-18141b322243",
+            "name": "Сто дівчат, які дуже-дуже-дуже мене кохають, 3 сезон"
+          },
+          "titleB": {
+            "id": "0d39aabe-d7b8-432c-998b-3651700ceaa4",
+            "name": "100 дівчат, які дуже, дуже, дуже, дуже, дуже тебе кохають, 3 сезон"
+          },
+          "score": 60,
+          "tier": "Probable",
+          "state": "Pending",
+          "evidence": [
+            {
+              "code": "Name",
+              "detail": "Name exact (100 %): 'Kimi no Koto ga Daidaidaidaidaisuki na 100 nin no Kanojo' vs 'Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo'.",
+              "weight": 40
+            },
+            {
+              "code": "DepthVsStatedSeason",
+              "detail": "Sequel depth 3 matches the other post's season 3.",
+              "weight": 10
+            },
+            {
+              "code": "ParsedSeason",
+              "detail": "Both posts state season 3.",
+              "weight": 10
+            }
+          ],
+          "detectedAt": "2026-10-01T12:00:00Z"
+        },
+        {
+          "id": "c1000000-0000-4000-8000-000000000003",
+          "titleA": {
+            "id": "2b09ad9d-c4be-49b6-bcd7-f020c5572050",
+            "name": "Я переродився в торговий автомат і тепер блукаю підземеллям, 3 сезон"
+          },
+          "titleB": {
+            "id": "98e24de6-a1d6-4162-b6dc-239c70095b1c",
+            "name": "Неосяжна блакить, 3 сезон"
+          },
+          "score": 20,
+          "tier": "Weak",
+          "state": "Pending",
+          "evidence": [
+            {
+              "code": "DepthVsStatedSeason",
+              "detail": "Sequel depth 3 matches the other post's season 3.",
+              "weight": 10
+            },
+            {
+              "code": "ParsedSeason",
+              "detail": "Both posts state season 3.",
+              "weight": 10
+            }
+          ],
+          "detectedAt": "2026-10-01T12:00:00Z"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/duplicates/verdicts?titleId=084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": [
+        {
+          "id": "d1000000-0000-4000-8000-000000000009",
+          "titleA": {
+            "id": "a1155294-be2e-4032-a399-18141b322243",
+            "name": "Сто дівчат, які дуже-дуже-дуже мене кохають, 3 сезон"
+          },
+          "titleB": {
+            "id": "2b09ad9d-c4be-49b6-bcd7-f020c5572050",
+            "name": "Я переродився в торговий автомат і тепер блукаю підземеллям, 3 сезон"
+          },
+          "scoreAtDecision": 20,
+          "decidedAt": "2026-10-01T18:30:00Z",
+          "decidedBy": null
+        }
+      ]
+    }
+  ],
+  "botDbAfter": null,
+  "exception": null
+}

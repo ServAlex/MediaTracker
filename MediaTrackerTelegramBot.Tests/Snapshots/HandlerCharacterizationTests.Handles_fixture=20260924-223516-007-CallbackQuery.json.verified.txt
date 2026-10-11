@@ -6,28 +6,13 @@
         "chat_id": -1000000001,
         "message_id": 915,
         "text": "\u003Cb\u003Eclevatess 2\u003C/b\u003E\nNotDecided -\u003E \u003Cb\u003EWatching\u003C/b\u003E",
-        "parse_mode": "Html"
-      }
-    },
-    {
-      "method": "sendMessage",
-      "payload": {
-        "chat_id": -1000000001,
-        "text": "\u003Cb\u003Eclevatess 2\u003C/b\u003E (\u003Cb\u003EWatching\u003C/b\u003E)\nShiwa \u2014 \u0410\u043D\u0456\u043C\u0435 \u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u043E\u044E\nhttps://t.me/shiwa_anime/677",
         "parse_mode": "Html",
-        "link_preview_options": {
-          "is_disabled": true
-        },
         "reply_markup": {
           "inline_keyboard": [
             [
               {
                 "text": "Show details",
                 "callback_data": "td:084ad7b7b74a43db8e351ec11fbbb871"
-              },
-              {
-                "text": "Set status ...",
-                "callback_data": "tssm:084ad7b7b74a43db8e351ec11fbbb871"
               }
             ]
           ]

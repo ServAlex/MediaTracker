@@ -13,17 +13,17 @@
             [
               {
                 "text": "Set status ...",
-                "callback_data": "tssm:084ad7b7b74a43db8e351ec11fbbb871"
+                "callback_data": "dssm:t9dKCEq320OONR7BH7u4cQ"
               }
             ],
             [
               {
                 "text": "Rename ...",
-                "callback_data": "tr:084ad7b7b74a43db8e351ec11fbbb871"
+                "callback_data": "tr:t9dKCEq320OONR7BH7u4cQ"
               },
               {
                 "text": "Add tag ...",
-                "callback_data": "tat:084ad7b7b74a43db8e351ec11fbbb871"
+                "callback_data": "tat:t9dKCEq320OONR7BH7u4cQ"
               }
             ],
             [

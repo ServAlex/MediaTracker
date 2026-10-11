@@ -14,13 +14,15 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 public sealed class AddTagPrompt(BotIdentity identity)
 {
 	/// <param name="titles">Listed one per line in this order.</param>
-	public async Task SendAsync(ITelegramBotClient bot, long chatId, IReadOnlyList<TitleDto> titles, CancellationToken ct)
+	/// <param name="origin">The details it was asked from, which the tag added redraws.</param>
+	public async Task SendAsync(
+		ITelegramBotClient bot, long chatId, IReadOnlyList<TitleDto> titles, CancellationToken ct, DetailsOrigin? origin = null)
 	{
 		var me = await identity.GetAsync(bot, ct);
 
 		await bot.SendMessage(
 			chatId,
-			$"{ReplyPrompt.AddTag.Heading(titles.Select(t => t.Id))}\n" +
+			$"{ReplyPrompt.AddTag.Heading(titles.Select(t => t.Id), origin)}\n" +
 			string.Concat(titles.Select(t => $"<b>{Escape(t.Shown())}</b>\n")) +
 			"\n" +
 			$"Reply with @{me.Username} #, then the start of a tag, to pick an existing one, or type a new tag",

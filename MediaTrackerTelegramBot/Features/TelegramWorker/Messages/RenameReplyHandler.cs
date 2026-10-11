@@ -1,13 +1,15 @@
 using MediaTrackerContracts;
 using MediaTrackerContracts.Titles;
-using Telegram.Bot;
+using MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 using Telegram.Bot.Types.Enums;
+using Telegram.Bot;
 using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 
 /// <summary>The other half of <see cref="Callbacks.TitleRenameHandler"/>: the reply is the new name.</summary>
-public sealed class RenameReplyHandler(ICoreApi api, ReplyMarkupFactory markup) : PromptReplyHandler(ReplyPrompt.Rename)
+public sealed class RenameReplyHandler(ICoreApi api, ReplyMarkupFactory markup, TitleDetailsInList details)
+	: PromptReplyHandler(ReplyPrompt.Rename)
 {
 	protected override async Task HandleAsync(Guid titleId, MessageContext context, CancellationToken ct)
 	{
@@ -26,9 +28,17 @@ public sealed class RenameReplyHandler(ICoreApi api, ReplyMarkupFactory markup) 
 			title.ExternalLinks,
 			title.AiringStartDate));
 
+		var renamed = $"Renamed <b>{Escape(title.Name)}</b> -> <b>{Escape(context.Message.Text)}</b>";
+		if (ReplyPrompt.Rename.OriginOf(context.Message) is { } origin
+			&& await details.TryRedrawAsync(context.Bot, context.ChatId, origin, titleId, $"<i>{renamed}</i>", ct))
+		{
+			await DetailsUpdated.SayAsync(context, origin, renamed, ct);
+			return;
+		}
+
 		await context.Bot.SendMessage(
 			context.ChatId,
-			$"Renamed <b>{Escape(title.Name)}</b> -> <b>{Escape(context.Message.Text)}</b>",
+			renamed,
 			parseMode: ParseMode.Html,
 			replyMarkup: await markup.TitleDetailsButtonsAsync(titleId),
 			cancellationToken: ct);

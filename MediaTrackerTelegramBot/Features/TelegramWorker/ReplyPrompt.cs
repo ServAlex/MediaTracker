@@ -6,7 +6,7 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 /// <summary>
 /// A message asking for a reply about one title or several. Its first line opens with words naming
 /// what is asked and carries the titles' ids in a spoiler, comma-separated, so a reply is matched
-/// back to both. After a '|' it may also say where it was asked from (<see cref="PromptOrigin"/>).
+/// back to both. After a '|' it may also say where it was asked from (<see cref="DetailsOrigin"/>).
 /// </summary>
 /// <remarks>
 /// Each prompt opens differently, so a reply belongs to exactly one handler; a reply to anything
@@ -26,7 +26,7 @@ public sealed record ReplyPrompt(string Opening)
 	public string Heading(params IEnumerable<Guid> titleIds) => Heading(titleIds, null);
 
 	/// <param name="origin">The details message the prompt was asked from, to answer there.</param>
-	public string Heading(IEnumerable<Guid> titleIds, PromptOrigin? origin)
+	public string Heading(IEnumerable<Guid> titleIds, DetailsOrigin? origin)
 	{
 		var spoiler = string.Join(",", titleIds.Select(ShortId.Write));
 		if (origin is not null)
@@ -51,12 +51,12 @@ public sealed record ReplyPrompt(string Opening)
 	}
 
 	/// <summary>Where the prompt was asked from, when it says.</summary>
-	public PromptOrigin? OriginOf(Message reply) =>
+	public DetailsOrigin? OriginOf(Message reply) =>
 		Spoiler(reply)?.Split('|', 3) switch
 		{
-			[_, var message] when int.TryParse(message, out var id) => new PromptOrigin(id, null),
+			[_, var message] when int.TryParse(message, out var id) => new DetailsOrigin(id, null),
 			[_, var message, var position] when int.TryParse(message, out var id) && ListPosition.Parse(position) is { } at =>
-				new PromptOrigin(id, at),
+				new DetailsOrigin(id, at),
 			_ => null
 		};
 
@@ -72,6 +72,3 @@ public sealed record ReplyPrompt(string Opening)
 		return spoiler.Offset < 0 || end > prompt.Length ? null : prompt[spoiler.Offset..end];
 	}
 }
-
-/// <summary>A details message a prompt was asked from, and where in a list that message was.</summary>
-public sealed record PromptOrigin(int MessageId, ListPosition? In);

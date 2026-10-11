@@ -33,7 +33,7 @@ public sealed class PrimarySourceMenuHandler(ICoreApi api, ReplyMarkupFactory ma
 			context.ChatId,
 			text.ToString(),
 			parseMode: ParseMode.Html,
-			replyMarkup: await markup.PrimarySourceMenuAsync(sources),
+			replyMarkup: await markup.PrimarySourceMenuAsync(sources, new DetailsOrigin(context.MessageId, data.In)),
 			linkPreviewOptions: new LinkPreviewOptions { IsDisabled = true },
 			cancellationToken: ct);
 	}

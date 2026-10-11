@@ -1,0 +1,430 @@
+{
+  "capturedAt": "2026-09-24T22:35:16.7237568+00:00",
+  "update": {
+    "update_id": 634678584,
+    "callback_query": {
+      "id": "1810287049225112483",
+      "from": {
+        "id": 100000001,
+        "first_name": "Test",
+        "last_name": "User",
+        "username": "testuser",
+        "language_code": "en"
+      },
+      "message": {
+        "message_id": 915,
+        "from": {
+          "id": 7000000001,
+          "is_bot": true,
+          "first_name": "Personal Media Tracker",
+          "username": "sample_media_tracker_bot"
+        },
+        "date": 1790289313,
+        "chat": {
+          "id": -1000000001,
+          "type": "group",
+          "title": "Test Chat"
+        },
+        "text": "Set status for {todo}:",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "NotDecided",
+                "callback_data": "tss:084ad7b7b74a43db8e351ec11fbbb871:NotDecided"
+              }
+            ],
+            [
+              {
+                "text": "ToWatch",
+                "callback_data": "tss:084ad7b7b74a43db8e351ec11fbbb871:ToWatch"
+              }
+            ],
+            [
+              {
+                "text": "Watching",
+                "callback_data": "tss:084ad7b7b74a43db8e351ec11fbbb871:Watching"
+              }
+            ],
+            [
+              {
+                "text": "Completed",
+                "callback_data": "tss:084ad7b7b74a43db8e351ec11fbbb871:Completed"
+              }
+            ],
+            [
+              {
+                "text": "Dropped",
+                "callback_data": "tss:084ad7b7b74a43db8e351ec11fbbb871:Dropped"
+              }
+            ],
+            [
+              {
+                "text": "Skip",
+                "callback_data": "tss:084ad7b7b74a43db8e351ec11fbbb871:Skip"
+              }
+            ]
+          ]
+        }
+      },
+      "chat_instance": "-3466859342716728763",
+      "data": "tss:t9dKCEq320OONR7BH7u4cQ:Completed:913:3:Watching::"
+    }
+  },
+  "botDbBefore": {
+    "chatConfigs": [
+      {
+        "ChatId": -1000000001,
+        "Role": 1,
+        "ChatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": [
+      {
+        "Id": "26a8dbf5-de00-4c49-8b6c-4ac2304c206a",
+        "Payload": "{\"t\":\"tr\",\"Id\":\"80b28c1c-f2df-4620-a51e-af6daf6268ae\",\"Name\":\"\\u041D\\u0435\\u0432\\u043B\\u043E\\u0432\\u0438\\u043C\\u0438\\u0439 \\u0441\\u0430\\u043C\\u0443\\u0440\\u0430\\u0439, 2 \\u0441\\u0435\\u0437\\u043E\\u043D\",\"Link\":\"https://t.me/ck_video_anime/6184\"}",
+        "ExpiresAt": "2099-01-01T00:00:00Z"
+      },
+      {
+        "Id": "693d9bf8-e8a8-456e-b5ab-2258c40f632d",
+        "Payload": "{\"t\":\"tr\",\"Id\":\"084ad7b7-b74a-43db-8e35-1ec11fbbb871\",\"Name\":\"\\u041A\\u043B\\u0435\\u0432\\u0430\\u0442\\u0435\\u0441\\u0441: \\u043B\\u0435\\u0433\\u0435\\u043D\\u0434\\u0430 \\u043F\\u0440\\u043E \\u0432\\u043E\\u043B\\u043E\\u0434\\u0430\\u0440\\u044F \\u0434\\u0435\\u043C\\u043E\\u043D\\u0456\\u0432 \\u0456 \\u0444\\u0430\\u043B\\u044C\\u0448\\u0438\\u0432\\u0443 \\u0433\\u0435\\u0440\\u043E\\u0457\\u043D\\u044E, 2 \\u0441\\u0435\\u0437\\u043E\\u043D\",\"Link\":\"https://t.me/shiwa_anime/677\"}",
+        "ExpiresAt": "2099-01-01T00:00:00Z"
+      },
+      {
+        "Id": "3ab9c7d1-5e2f-480a-b6c1-d9e7f3a05b21",
+        "Payload": "{\"t\": \"tss\", \"Id\": \"084ad7b7-b74a-43db-8e35-1ec11fbbb871\", \"S\": 2}",
+        "ExpiresAt": "2099-01-01T00:00:00Z"
+      }
+    ]
+  },
+  "parserCalls": [],
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": {
+        "id": "084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+        "name": "clevatess 2",
+        "status": "Watching",
+        "alternativeNames": [
+          "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+          "Clevatess Season 2"
+        ],
+        "aggregatedNames": [
+          "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+          "Clevatess Season 2",
+          "Клеватесс: легенда про володаря демонів і фальшиву героїню",
+          "Clevatess"
+        ],
+        "tags": [
+          "#клеватесс",
+          "#clevatess"
+        ],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "mainSourceName": "Shiwa — Аніме українською",
+        "mainSourceLink": "https://t.me/shiwa_anime/677",
+        "externalIds": {
+          "aniListId": 198946,
+          "malId": 62513,
+          "aniDbId": 19581,
+          "state": "Provisional",
+          "resolvedAt": "2026-09-24T22:34:20.113456Z",
+          "approvedBy": null
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871/status",
+      "requestBody": {
+        "status": "watching"
+      },
+      "statusCode": 204,
+      "responseBody": null
+    },
+    {
+      "method": "GET",
+      "path": "/titles?status=Watching",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": [
+        {
+          "id": "00000000-0000-4000-8000-000000000010",
+          "name": "aa 1",
+          "status": "Watching",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "aggregatedNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2",
+            "Клеватесс: легенда про володаря демонів і фальшиву героїню",
+            "Clevatess"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677",
+          "externalIds": {
+            "aniListId": 198946,
+            "malId": 62513,
+            "aniDbId": 19581,
+            "state": "Provisional",
+            "resolvedAt": "2026-09-24T22:34:20.113456Z",
+            "approvedBy": null
+          },
+          "displayName": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000011",
+          "name": "aa 2",
+          "status": "Watching",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "aggregatedNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2",
+            "Клеватесс: легенда про володаря демонів і фальшиву героїню",
+            "Clevatess"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677",
+          "externalIds": {
+            "aniListId": 198946,
+            "malId": 62513,
+            "aniDbId": 19581,
+            "state": "Provisional",
+            "resolvedAt": "2026-09-24T22:34:20.113456Z",
+            "approvedBy": null
+          },
+          "displayName": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000012",
+          "name": "aa 3",
+          "status": "Watching",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "aggregatedNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2",
+            "Клеватесс: легенда про володаря демонів і фальшиву героїню",
+            "Clevatess"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677",
+          "externalIds": {
+            "aniListId": 198946,
+            "malId": 62513,
+            "aniDbId": 19581,
+            "state": "Provisional",
+            "resolvedAt": "2026-09-24T22:34:20.113456Z",
+            "approvedBy": null
+          },
+          "displayName": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000013",
+          "name": "zz 1",
+          "status": "Watching",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "aggregatedNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2",
+            "Клеватесс: легенда про володаря демонів і фальшиву героїню",
+            "Clevatess"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677",
+          "externalIds": {
+            "aniListId": 198946,
+            "malId": 62513,
+            "aniDbId": 19581,
+            "state": "Provisional",
+            "resolvedAt": "2026-09-24T22:34:20.113456Z",
+            "approvedBy": null
+          },
+          "displayName": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000014",
+          "name": "zz 2",
+          "status": "Watching",
+          "alternativeNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2"
+          ],
+          "aggregatedNames": [
+            "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+            "Clevatess Season 2",
+            "Клеватесс: легенда про володаря демонів і фальшиву героїню",
+            "Clevatess"
+          ],
+          "tags": [
+            "#клеватесс",
+            "#clevatess"
+          ],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "mainSourceName": "Shiwa — Аніме українською",
+          "mainSourceLink": "https://t.me/shiwa_anime/677",
+          "externalIds": {
+            "aniListId": 198946,
+            "malId": 62513,
+            "aniDbId": 19581,
+            "state": "Provisional",
+            "resolvedAt": "2026-09-24T22:34:20.113456Z",
+            "approvedBy": null
+          },
+          "displayName": null
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/titles/00000000-0000-4000-8000-000000000013",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": {
+        "id": "00000000-0000-4000-8000-000000000013",
+        "name": "zz 1",
+        "status": "Watching",
+        "alternativeNames": [
+          "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+          "Clevatess Season 2"
+        ],
+        "aggregatedNames": [
+          "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+          "Clevatess Season 2",
+          "Клеватесс: легенда про володаря демонів і фальшиву героїню",
+          "Clevatess"
+        ],
+        "tags": [
+          "#клеватесс",
+          "#clevatess"
+        ],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "mainSourceName": "Shiwa — Аніме українською",
+        "mainSourceLink": "https://t.me/shiwa_anime/677",
+        "externalIds": {
+          "aniListId": 198946,
+          "malId": 62513,
+          "aniDbId": 19581,
+          "state": "Provisional",
+          "resolvedAt": "2026-09-24T22:34:20.113456Z",
+          "approvedBy": null
+        },
+        "displayName": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/titles/00000000-0000-4000-8000-000000000013/sources",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": []
+    },
+    {
+      "method": "GET",
+      "path": "/duplicates?titleId=00000000-0000-4000-8000-000000000013",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": []
+    },
+    {
+      "method": "GET",
+      "path": "/duplicates/verdicts?titleId=00000000-0000-4000-8000-000000000013",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": []
+    }
+  ],
+  "outboundTelegram": [
+    {
+      "method": "sendMessage",
+      "payload": {
+        "chat_id": -1000000001,
+        "text": "Клеватесс: легенда про володаря демонів і фальшиву героїню, 2 сезон (Watching)\nShiwa — Аніме українською\nhttps://t.me/shiwa_anime/677",
+        "link_preview_options": {
+          "is_disabled": true
+        },
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "Show details",
+                "callback_data": "td:084ad7b7b74a43db8e351ec11fbbb871"
+              },
+              {
+                "text": "Set status ...",
+                "callback_data": "tssm:084ad7b7b74a43db8e351ec11fbbb871"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "payload": {
+        "callback_query_id": "1810287049225112483"
+      }
+    }
+  ],
+  "botDbAfter": {
+    "chatConfigs": [
+      {
+        "ChatId": -1000000001,
+        "Role": 1,
+        "ChatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": [
+      {
+        "Id": "26a8dbf5-de00-4c49-8b6c-4ac2304c206a",
+        "Payload": "{\"t\":\"tr\",\"Id\":\"80b28c1c-f2df-4620-a51e-af6daf6268ae\",\"Name\":\"\\u041D\\u0435\\u0432\\u043B\\u043E\\u0432\\u0438\\u043C\\u0438\\u0439 \\u0441\\u0430\\u043C\\u0443\\u0440\\u0430\\u0439, 2 \\u0441\\u0435\\u0437\\u043E\\u043D\",\"Link\":\"https://t.me/ck_video_anime/6184\"}",
+        "ExpiresAt": "2026-09-26T00:13:16.994796Z"
+      },
+      {
+        "Id": "693d9bf8-e8a8-456e-b5ab-2258c40f632d",
+        "Payload": "{\"t\":\"tr\",\"Id\":\"084ad7b7-b74a-43db-8e35-1ec11fbbb871\",\"Name\":\"\\u041A\\u043B\\u0435\\u0432\\u0430\\u0442\\u0435\\u0441\\u0441: \\u043B\\u0435\\u0433\\u0435\\u043D\\u0434\\u0430 \\u043F\\u0440\\u043E \\u0432\\u043E\\u043B\\u043E\\u0434\\u0430\\u0440\\u044F \\u0434\\u0435\\u043C\\u043E\\u043D\\u0456\\u0432 \\u0456 \\u0444\\u0430\\u043B\\u044C\\u0448\\u0438\\u0432\\u0443 \\u0433\\u0435\\u0440\\u043E\\u0457\\u043D\\u044E, 2 \\u0441\\u0435\\u0437\\u043E\\u043D\",\"Link\":\"https://t.me/shiwa_anime/677\"}",
+        "ExpiresAt": "2026-09-26T22:35:05.036463Z"
+      }
+    ]
+  },
+  "exception": null
+}

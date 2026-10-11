@@ -6,7 +6,7 @@ using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 
-public sealed class TitleSetStatusHandler(ICoreApi api, TitleMessageSender titleMessages)
+public sealed class TitleSetStatusHandler(ICoreApi api, ReplyMarkupFactory markup, TitleDetailsInList details)
 	: CallbackHandler<TitleSetStatusData>
 {
 	protected override async Task HandleAsync(TitleSetStatusData data, CallbackContext context, CancellationToken ct)
@@ -16,15 +16,20 @@ public sealed class TitleSetStatusHandler(ICoreApi api, TitleMessageSender title
 		var title = await api.GetTitle(data.Id);
 		await api.SetTitleStatus(data.Id, new SetTitleStatusDto(data.S));
 
+		// In a list by status the title leaves it, and the details move on to the next.
+		var record = $"<b>{Escape(title.Shown())}</b>\n{title.Status} -> <b>{data.S}</b>";
+		var redrawn = data.Origin is { } origin
+			&& await details.TryRedrawAsync(context.Bot, context.ChatId, origin, title.Id, $"<i>{record}</i>", ct);
+
 		// The menu has done its job; it becomes the record of the move, without buttons that
-		// would set a status the message no longer describes.
+		// would set a status the message no longer describes — only the way to the title, unless
+		// the details it was opened from show it already.
 		await context.Bot.EditMessageText(
 			context.ChatId,
 			context.MessageId,
-			$"<b>{Escape(title.Shown())}</b>\n{title.Status} -> <b>{data.S}</b>",
+			record,
 			parseMode: ParseMode.Html,
+			replyMarkup: redrawn ? null : await markup.TitleDetailsButtonsAsync(title.Id),
 			cancellationToken: ct);
-
-		await titleMessages.SendAsync(context.Bot, context.ChatId, title with { Status = data.S }, ct);
 	}
 }

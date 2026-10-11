@@ -17,10 +17,11 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 	public Task<InlineKeyboardMarkup> SetChatRoleAsync() =>
 		ColumnAsync(Enum.GetValues<ChatRole>(), role => (Enum.GetName(role) ?? "noname", new SetRoleData(role)));
 
-	public Task<InlineKeyboardMarkup> SetStatusMenuAsync(Guid id) =>
+	/// <param name="origin">The details the menu was opened from, which the status picked redraws.</param>
+	public Task<InlineKeyboardMarkup> SetStatusMenuAsync(Guid id, DetailsOrigin? origin = null) =>
 		ColumnAsync(
 			Enum.GetValues<TitleStatus>(),
-			status => (Enum.GetName(status) ?? "noname", new TitleSetStatusData(id, status)));
+			status => (Enum.GetName(status) ?? "noname", new TitleSetStatusData(id, status, origin)));
 
 	public Task<InlineKeyboardMarkup> ListWithStatusAsync(Dictionary<TitleStatus, int> statusCounts) =>
 		ColumnAsync(
@@ -45,8 +46,8 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 	{
 		List<List<(string, ReplyData)>> rows =
 		[
-			[("Set status ...", new TitleSetStatusShowMenuData(title.Id))],
-			[("Rename ...", new TitleRenameData(title.Id)), ("Add tag ...", new AddTagData(title.Id))]
+			[("Set status ...", new DetailsSetStatusMenuData(title.Id, from))],
+			[("Rename ...", new TitleRenameData(title.Id, from)), ("Add tag ...", new AddTagData(title.Id, from))]
 		];
 
 		List<(string, ReplyData)> ids = [];
@@ -65,7 +66,7 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 		rows.Add([("Relations", new TitleRelationsData(title.Id))]);
 
 		if (sources.Count > 1)
-			rows.Add([("Select primary source", new PrimarySourceMenuData(title.Id))]);
+			rows.Add([("Select primary source", new PrimarySourceMenuData(title.Id, from))]);
 
 		if (candidates > 0)
 			rows.Add([($"Review duplicate candidates ({candidates})",
@@ -117,12 +118,13 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 			: [.. titleIds.Select((id, i) => ($"{i + 1} details", (ReplyData)new TitleDetailsData(id)))]);
 
 	/// <summary>Labels are numbered to match the message's list, since groups can repeat.</summary>
-	public Task<InlineKeyboardMarkup> PrimarySourceMenuAsync(List<TitleSourceDto> sources) =>
+	/// <param name="origin">The details the menu was opened from, which the source picked redraws.</param>
+	public Task<InlineKeyboardMarkup> PrimarySourceMenuAsync(List<TitleSourceDto> sources, DetailsOrigin? origin) =>
 		ColumnAsync(
 			sources.Select((source, i) => (source, i)),
 			entry => (
 				$"{entry.i + 1}. {SourceName.Of(entry.source)}{(entry.source.IsPrimary ? " ★" : "")}",
-				new SetPrimarySourceData(entry.source.Id)));
+				new SetPrimarySourceData(entry.source.Id, origin)));
 
 	public Task<InlineKeyboardMarkup> KeyboardAsync(List<List<(string Text, ReplyData Data)>> rows) =>
 		SaveAsync([.. rows.Select(row => (List<InlineKeyboardButton>)[.. row.Select(Button)])]);

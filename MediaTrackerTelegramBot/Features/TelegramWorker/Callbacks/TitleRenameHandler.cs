@@ -13,7 +13,7 @@ public sealed class TitleRenameHandler(ICoreApi api) : CallbackHandler<TitleRena
 
 		await context.Bot.SendMessage(
 			context.ChatId,
-			$"{ReplyPrompt.Rename.Heading(data.Id)}\n" +
+			$"{ReplyPrompt.Rename.Heading([data.Id], new DetailsOrigin(context.MessageId, data.In))}\n" +
 			$"\n" +
 			$"Reply to this message with new a name for\n" +
 			$"{title.Name}({title.MainSourceLink})\n" +

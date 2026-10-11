@@ -5,7 +5,8 @@ using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 
-public sealed class SetPrimarySourceHandler(ICoreApi api, ReplyMarkupFactory markup) : CallbackHandler<SetPrimarySourceData>
+public sealed class SetPrimarySourceHandler(ICoreApi api, ReplyMarkupFactory markup, TitleDetailsInList details)
+	: CallbackHandler<SetPrimarySourceData>
 {
 	protected override async Task HandleAsync(SetPrimarySourceData data, CallbackContext context, CancellationToken ct)
 	{
@@ -26,14 +27,18 @@ public sealed class SetPrimarySourceHandler(ICoreApi api, ReplyMarkupFactory mar
 			outcome = $"primary source: {Escape(previous is null ? "none" : SourceName.Of(previous))} -> <b>{chosen}</b>";
 		}
 
+		var record = $"<b>{Escape(title.Shown())}</b>\n{outcome}";
+		var redrawn = data.Origin is { } origin
+			&& await details.TryRedrawAsync(context.Bot, context.ChatId, origin, title.Id, $"<i>{record}</i>", ct);
+
 		// Like the status menu, it becomes the record of the choice: no source buttons left to press,
-		// only the way to the title.
+		// and the way to the title unless the details it was opened from show it already.
 		await context.Bot.EditMessageText(
 			context.ChatId,
 			context.MessageId,
-			$"<b>{Escape(title.Shown())}</b>\n{outcome}",
+			record,
 			parseMode: ParseMode.Html,
-			replyMarkup: await markup.TitleDetailsButtonsAsync(title.Id),
+			replyMarkup: redrawn ? null : await markup.TitleDetailsButtonsAsync(title.Id),
 			cancellationToken: ct);
 	}
 }

@@ -13,17 +13,17 @@
             [
               {
                 "text": "Set status ...",
-                "callback_data": "tssm:00000000000040008000000000000013"
+                "callback_data": "dssm:AAAAAAAAAECAAAAAAAAAEw:3::NoMatch:"
               }
             ],
             [
               {
                 "text": "Rename ...",
-                "callback_data": "tr:00000000000040008000000000000013"
+                "callback_data": "tr:AAAAAAAAAECAAAAAAAAAEw:3::NoMatch:"
               },
               {
                 "text": "Add tag ...",
-                "callback_data": "tat:00000000000040008000000000000013"
+                "callback_data": "tat:AAAAAAAAAECAAAAAAAAAEw:3::NoMatch:"
               }
             ],
             [

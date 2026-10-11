@@ -59,9 +59,16 @@ words and carries the title id in a spoiler, and its handler derives from `Promp
 The openings differ, so replies to different prompts can never be confused. Ids are `ShortId`s,
 comma-separated when a prompt is about several titles (adding a tag to both of a duplicate pair);
 a handler takes a prompt about several only when it says `AcceptsSeveral`, so rename and set
-external id still answer one title. After a `|` the spoiler may say where the prompt was asked from (`PromptOrigin`):
-the details message, and its place in a title list. Set external id uses it to update those
-details where they are, and in a list to move on to the next title, as approving does.
+external id still answer one title. After a `|` the spoiler may say where the prompt was asked from (`DetailsOrigin`):
+the details message, and its place in a title list.
+
+**What changes a title redraws the details it was started from.** Title details' buttons carry
+their list position; the menu or prompt they open records the details message as a
+`DetailsOrigin` — in its buttons' data (status, primary source) or its prompt's spoiler (rename,
+tag, external id). The result redraws those details in place, at the same list position, so a
+title that left the list gives way to the next; the menu becomes a record without buttons, and a
+reply's answer quotes the redrawn details. Started elsewhere — the card's "Set status", the
+duplicate review's tag for both — the answer carries a details button instead.
 A prompt opens a forced reply, so the reply bar is already up; ✕ on it backs out. Not
 `Selective`: that targets only users the prompt mentions or replies to, and a prompt does neither.
 

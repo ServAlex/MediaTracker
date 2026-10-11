@@ -14,19 +14,19 @@
             [
               {
                 "text": "1. Shiwa \u2014 \u0410\u043D\u0456\u043C\u0435 \u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u043E\u044E \u2605",
-                "callback_data": "psp:01a0d58e285e7f728958909f42ef8621"
+                "callback_data": "psp:jtWgAV4ocn-JWJCfQu-GIQ:923"
               }
             ],
             [
               {
                 "text": "2. Second Releaser",
-                "callback_data": "psp:02b0d58e285e7f728958909f42ef8622"
+                "callback_data": "psp:jtWwAl4ocn-JWJCfQu-GIg:923"
               }
             ],
             [
               {
                 "text": "3. Fish \u0026 \u003CChips\u003E",
-                "callback_data": "psp:03c0d58e285e7f728958909f42ef8623"
+                "callback_data": "psp:jtXAA14ocn-JWJCfQu-GIw:923"
               }
             ]
           ]
