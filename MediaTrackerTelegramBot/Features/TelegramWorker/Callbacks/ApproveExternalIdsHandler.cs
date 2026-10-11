@@ -3,20 +3,24 @@ using MediaTrackerContracts;
 using MediaTrackerContracts.Titles;
 using Refit;
 using Telegram.Bot;
-using Telegram.Bot.Types.Enums;
+using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 
-public sealed class ApproveExternalIdsHandler(ICoreApi api, ReplyMarkupFactory markup)
+public sealed class ApproveExternalIdsHandler(ICoreApi api, TitleDetailsInList details)
 	: CallbackHandler<ApproveExternalIdsData>
 {
 	protected override async Task HandleAsync(ApproveExternalIdsData data, CallbackContext context, CancellationToken ct)
 	{
+		// Read first for its name: in a list the message may go on to show another title.
+		TitleDto title;
 		ApproveExternalIdsResultDto? result = null;
-		string? note = null;
+		string note;
 		try
 		{
+			title = await api.GetTitle(data.Id);
 			result = await api.ApproveTitleExternalIdResolution(data.Id, new ApproveExternalIdsDto($"telegram:{context.SenderId}"));
+			note = $"<i>Approved the AniList id of {Escape(title.Shown())}.</i>";
 		}
 		catch (ApiException e) when (e.StatusCode == HttpStatusCode.Conflict)
 		{
@@ -29,21 +33,10 @@ public sealed class ApproveExternalIdsHandler(ICoreApi api, ReplyMarkupFactory m
 			return;
 		}
 
-		// When another title already had this id approved, the two were one title and this one
-		// is gone; the survivor is what the message now describes.
-		var (_, text, menu, preview) = await TitleDetailsView.LoadAsync(api, markup, result?.MergedInto ?? data.Id);
-		if (result?.MergedInto is not null) note = TitleDetailsView.MergedNote;
-		if (note is not null) text = $"{note}\n\n{text}";
-
-		// The message the button came from is the answer: it now reads Approved, and the
-		// button is gone because the markup is rebuilt from the updated title.
-		await context.Bot.EditMessageText(
-			context.ChatId,
-			context.MessageId,
-			text,
-			parseMode: ParseMode.Html,
-			linkPreviewOptions: preview,
-			replyMarkup: menu,
-			cancellationToken: ct);
+		// The message the button came from is the answer: it now reads Approved, and the button
+		// is gone because the markup is rebuilt from the updated title. In a list of titles
+		// waiting for approval it has left the list, and the message moves on to the next.
+		var message = await details.AfterIdChangeAsync(data.Id, result?.MergedInto, data.In, note);
+		await message.EditAsync(context.Bot, context.ChatId, context.MessageId, ct);
 	}
 }

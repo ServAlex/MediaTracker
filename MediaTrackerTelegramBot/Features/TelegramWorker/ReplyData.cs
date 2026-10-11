@@ -117,9 +117,15 @@ public record TitleMergeCancelData(Guid FirstId, Guid SecondId) : ReplyData
 			: null;
 }
 
-public record ApproveExternalIdsData(Guid Id) : TitleIdReplyData<ApproveExternalIdsData>(Id);
+public record ApproveExternalIdsData(Guid Id, ListPosition? In = null) : TitleInListReplyData(Id, In)
+{
+	public static ReplyData? Parse(string rest) => Read(rest) is var (id, at) ? new ApproveExternalIdsData(id, at) : null;
+}
 
-public record SetExternalIdData(Guid Id) : TitleIdReplyData<SetExternalIdData>(Id);
+public record SetExternalIdData(Guid Id, ListPosition? In = null) : TitleInListReplyData(Id, In)
+{
+	public static ReplyData? Parse(string rest) => Read(rest) is var (id, at) ? new SetExternalIdData(id, at) : null;
+}
 
 public record TitleSetStatusShowMenuData(Guid Id) : TitleIdReplyData<TitleSetStatusShowMenuData>(Id);
 
@@ -211,29 +217,53 @@ public record TitleListFilter(string? Query, TitleStatus? Status, ResolutionStat
 			: null;
 }
 
-/// <summary>A list's numbered button: that title's details, as a new message under the list.</summary>
-public record TitleDetailsFromListData(int At, TitleListFilter Filter) : ReplyData
+/// <summary>Where in which title list a title was opened, so what acts on it can come back there.</summary>
+public record ListPosition(int At, TitleListFilter Filter)
 {
-	public override string[] Values => [At.ToString(), .. Filter.Values];
+	// The filter ends in free text, so a position is always last.
+	public string[] Values => [At.ToString(), .. Filter.Values];
 
-	public static ReplyData? Parse(string rest) =>
-		TitleDetailsPageData.Read(rest) is var (at, filter) ? new TitleDetailsFromListData(at, filter) : null;
-}
-
-/// <summary>Steps title details through the list they were opened from, redrawing the message.</summary>
-public record TitleDetailsPageData(int At, TitleListFilter Filter) : ReplyData
-{
-	public override string[] Values => [At.ToString(), .. Filter.Values];
-
-	public static ReplyData? Parse(string rest) =>
-		Read(rest) is var (at, filter) ? new TitleDetailsPageData(at, filter) : null;
-
-	internal static (int At, TitleListFilter Filter)? Read(string rest) =>
+	public static ListPosition? Parse(string rest) =>
 		rest.Split(':', 4) is [var at, var status, var state, var query]
 		&& int.TryParse(at, out var position) && position >= 0
 		&& TitleListFilter.Parse(status, state, query) is { } filter
-			? (position, filter)
+			? new ListPosition(position, filter)
 			: null;
+}
+
+/// <summary>A list's numbered button: that title's details, as a new message under the list.</summary>
+public record TitleDetailsFromListData(ListPosition In) : ReplyData
+{
+	public override string[] Values => In.Values;
+
+	public static ReplyData? Parse(string rest) =>
+		ListPosition.Parse(rest) is { } position ? new TitleDetailsFromListData(position) : null;
+}
+
+/// <summary>Steps title details through the list they were opened from, redrawing the message.</summary>
+public record TitleDetailsPageData(ListPosition In) : ReplyData
+{
+	public override string[] Values => In.Values;
+
+	public static ReplyData? Parse(string rest) =>
+		ListPosition.Parse(rest) is { } position ? new TitleDetailsPageData(position) : null;
+}
+
+/// <summary>
+/// A button on title details that acts on the title and then shows it again: where it was in a list,
+/// when the details were opened from one.
+/// </summary>
+public abstract record TitleInListReplyData(Guid Id, ListPosition? In) : ReplyData
+{
+	public override string[] Values => [ShortId.Write(Id), .. In?.Values ?? []];
+
+	protected static (Guid Id, ListPosition? In)? Read(string rest) =>
+		rest.Split(':', 2) switch
+		{
+			[var id] when ShortId.Read(id) is { } titleId => (titleId, null),
+			[var id, var position] when (ShortId.Read(id), ListPosition.Parse(position)) is ({ } titleId, { } at) => (titleId, at),
+			_ => null
+		};
 }
 
 /// <summary>A page of the titles whose AniList id is in one state.</summary>

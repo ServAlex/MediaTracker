@@ -37,10 +37,11 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 
 	/// <param name="candidates">Pending duplicate candidates involving the title.</param>
 	/// <param name="verdicts">"Not a duplicate" verdicts involving the title.</param>
-	/// <param name="footer">A last row, the steps through a list the details were opened from.</param>
+	/// <param name="from">The list the details were opened from: the id buttons come back to it.</param>
+	/// <param name="footer">A last row, the steps through that list.</param>
 	public Task<InlineKeyboardMarkup> TitleDetailsMenuAsync(
 		TitleDto title, List<TitleSourceDto> sources, int candidates, int verdicts,
-		List<(string Text, ReplyData Data)>? footer = null)
+		ListPosition? from = null, List<(string Text, ReplyData Data)>? footer = null)
 	{
 		List<List<(string, ReplyData)>> rows =
 		[
@@ -52,11 +53,11 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 
 		// Nothing to approve unless the resolver guessed and no one has confirmed it yet.
 		if (title.ExternalIds?.State == ResolutionState.Provisional)
-			ids.Add(("Approve ids", new ApproveExternalIdsData(title.Id)));
+			ids.Add(("Approve ids", new ApproveExternalIdsData(title.Id, from)));
 
 		// A wrong guess, or none at all, can be overruled until someone has approved the id.
 		if (title.ExternalIds?.State != ResolutionState.Approved)
-			ids.Add(("Set External ID", new SetExternalIdData(title.Id)));
+			ids.Add(("Set External ID", new SetExternalIdData(title.Id, from)));
 
 		if (ids.Count > 0)
 			rows.Add(ids);

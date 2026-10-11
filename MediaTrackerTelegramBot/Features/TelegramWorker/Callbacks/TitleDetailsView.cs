@@ -11,9 +11,11 @@ public static class TitleDetailsView
 	/// <summary>Heads the survivor's details when an id the user approved or set merged two titles.</summary>
 	public const string MergedNote = "<i>Merged into this title, which already had the same id approved.</i>";
 
+	/// <param name="from">See <see cref="ReplyMarkupFactory.TitleDetailsMenuAsync"/>.</param>
 	/// <param name="footer">See <see cref="ReplyMarkupFactory.TitleDetailsMenuAsync"/>.</param>
 	public static async Task<(TitleDto Title, string Text, InlineKeyboardMarkup Markup, LinkPreviewOptions Preview)> LoadAsync(
-		ICoreApi api, ReplyMarkupFactory markup, Guid titleId, List<(string Text, ReplyData Data)>? footer = null)
+		ICoreApi api, ReplyMarkupFactory markup, Guid titleId,
+		ListPosition? from = null, List<(string Text, ReplyData Data)>? footer = null)
 	{
 		var title = await api.GetTitle(titleId);
 		var sources = await api.GetSourcesForTitle(titleId);
@@ -23,7 +25,7 @@ public static class TitleDetailsView
 		return (
 			title,
 			TitleDetailsText.Render(title, sources),
-			await markup.TitleDetailsMenuAsync(title, sources, candidates.Count, verdicts.Count, footer),
+			await markup.TitleDetailsMenuAsync(title, sources, candidates.Count, verdicts.Count, from, footer),
 			TitleDetailsText.Preview);
 	}
 }

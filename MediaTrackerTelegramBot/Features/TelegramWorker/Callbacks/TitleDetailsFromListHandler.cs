@@ -4,5 +4,5 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 public sealed class TitleDetailsFromListHandler(TitleDetailsInList details) : CallbackHandler<TitleDetailsFromListData>
 {
 	protected override async Task HandleAsync(TitleDetailsFromListData data, CallbackContext context, CancellationToken ct) =>
-		await (await details.RenderAsync(data.At, data.Filter)).SendAsync(context.Bot, context.ChatId, ct);
+		await (await details.RenderAsync(data.In)).SendAsync(context.Bot, context.ChatId, ct);
 }
