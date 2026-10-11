@@ -1,4 +1,5 @@
 using MediaTrackerContracts;
+using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 
@@ -30,13 +31,22 @@ public sealed class TitleDetailsInList(ICoreApi api, ReplyMarkupFactory markup, 
 
 	/// <summary>
 	/// A title's details after its external id changed: where it was in the list it was opened from,
-	/// else on their own. A change that merged it away shows the survivor, on its own, since the
-	/// list position no longer leads to it.
+	/// else on their own. In a list a merge changes nothing about that — the merged title has left
+	/// it like an approved one, and the note names the survivor. On their own, a merge shows the survivor.
 	/// </summary>
-	/// <param name="note">An HTML line saying what was done; replaced by the merge note when it merged.</param>
+	/// <param name="note">An HTML line saying what was done.</param>
 	public async Task<TitleListMessage> AfterIdChangeAsync(Guid titleId, Guid? mergedInto, ListPosition? from, string? note)
 	{
-		if (mergedInto is null && from is not null) return await RenderAsync(from, note);
+		if (from is not null)
+		{
+			if (mergedInto is { } survivor)
+			{
+				var merged = $"<i>Merged into {Escape((await api.GetTitle(survivor)).Shown())}, which already had that id approved.</i>";
+				note = note is null ? merged : $"{note}\n{merged}";
+			}
+
+			return await RenderAsync(from, note);
+		}
 
 		note = mergedInto is null ? note : TitleDetailsView.MergedNote;
 		var (_, text, menu, preview) = await TitleDetailsView.LoadAsync(api, markup, mergedInto ?? titleId);

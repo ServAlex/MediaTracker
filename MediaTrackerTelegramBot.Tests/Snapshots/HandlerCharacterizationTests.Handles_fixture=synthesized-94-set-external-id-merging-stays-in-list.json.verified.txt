@@ -1,0 +1,135 @@
+﻿{
+  "outbound": [
+    {
+      "method": "editMessageText",
+      "payload": {
+        "chat_id": -1000000001,
+        "message_id": 923,
+        "text": "No AniList id found:\n\n\u003Ci\u003ESet the AniList id of clevatess 2.\u003C/i\u003E\n\u003Ci\u003EMerged into \u041A\u043B\u0435\u0432\u0430\u0442\u0435\u0441\u0441, 2 \u0441\u0435\u0437\u043E\u043D, which already had that id approved.\u003C/i\u003E\n\n\u003Cb\u003Ezz 1\u003C/b\u003E\nstatus: \u003Cb\u003EWatching\u003C/b\u003E\n\ntags:\n#\u043A\u043B\u0435\u0432\u0430\u0442\u0435\u0441\u0441, #clevatess\n\nalternative names:\n\u041A\u043B\u0435\u0432\u0430\u0442\u0435\u0441\u0441: \u043B\u0435\u0433\u0435\u043D\u0434\u0430 \u043F\u0440\u043E \u0432\u043E\u043B\u043E\u0434\u0430\u0440\u044F \u0434\u0435\u043C\u043E\u043D\u0456\u0432 \u0456 \u0444\u0430\u043B\u044C\u0448\u0438\u0432\u0443 \u0433\u0435\u0440\u043E\u0457\u043D\u044E\nClevatess\nClevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou\nClevatess Season 2\n\nexternal databases (Approved):\nhttps://anilist.co/anime/198946\nhttps://myanimelist.net/anime/62513\nhttps://anidb.net/anime/19581\n",
+        "parse_mode": "Html",
+        "link_preview_options": {},
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "Set status ...",
+                "callback_data": "tssm:00000000000040008000000000000013"
+              }
+            ],
+            [
+              {
+                "text": "Rename ...",
+                "callback_data": "tr:00000000000040008000000000000013"
+              },
+              {
+                "text": "Add tag ...",
+                "callback_data": "tat:00000000000040008000000000000013"
+              }
+            ],
+            [
+              {
+                "text": "Relations",
+                "callback_data": "trl:00000000000040008000000000000013"
+              }
+            ],
+            [
+              {
+                "text": "|\u003C",
+                "callback_data": "tdp:0::NoMatch:"
+              },
+              {
+                "text": "\u003C",
+                "callback_data": "tdp:2::NoMatch:"
+              },
+              {
+                "text": "4/5",
+                "callback_data": "x"
+              },
+              {
+                "text": "\u003E",
+                "callback_data": "tdp:4::NoMatch:"
+              },
+              {
+                "text": "\u003E|",
+                "callback_data": "tdp:4::NoMatch:"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "sendMessage",
+      "payload": {
+        "chat_id": -1000000001,
+        "text": "AniList id set for \u003Cb\u003Eclevatess 2\u003C/b\u003E: the details are updated",
+        "parse_mode": "Html",
+        "reply_parameters": {
+          "message_id": 923,
+          "allow_sending_without_reply": true
+        }
+      }
+    }
+  ],
+  "coreCalls": [
+    {
+      "call": "GET /titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+      "body": null
+    },
+    {
+      "call": "POST /titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871/external-id",
+      "body": {
+        "source": "aniList",
+        "id": 198946,
+        "setBy": "telegram:100000001"
+      }
+    },
+    {
+      "call": "GET /titles/5e1f0000-0000-4000-8000-0000000000aa",
+      "body": null
+    },
+    {
+      "call": "GET /titles?externalIdState=NoMatch",
+      "body": null
+    },
+    {
+      "call": "GET /titles/00000000-0000-4000-8000-000000000013",
+      "body": null
+    },
+    {
+      "call": "GET /titles/00000000-0000-4000-8000-000000000013/sources",
+      "body": null
+    },
+    {
+      "call": "GET /duplicates?titleId=00000000-0000-4000-8000-000000000013",
+      "body": null
+    },
+    {
+      "call": "GET /duplicates/verdicts?titleId=00000000-0000-4000-8000-000000000013",
+      "body": null
+    }
+  ],
+  "parserCalls": [],
+  "botDbAfter": {
+    "chatConfigs": [
+      {
+        "chatId": -1000000001,
+        "role": "ToWatch",
+        "chatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": [
+      {
+        "id": "693d9bf8e8a8456eb5ab2258c40f632d",
+        "payload": "{\u0022t\u0022:\u0022tr\u0022,\u0022Id\u0022:\u0022084ad7b7-b74a-43db-8e35-1ec11fbbb871\u0022,\u0022Name\u0022:\u0022\\u041A\\u043B\\u0435\\u0432\\u0430\\u0442\\u0435\\u0441\\u0441: \\u043B\\u0435\\u0433\\u0435\\u043D\\u0434\\u0430 \\u043F\\u0440\\u043E \\u0432\\u043E\\u043B\\u043E\\u0434\\u0430\\u0440\\u044F \\u0434\\u0435\\u043C\\u043E\\u043D\\u0456\\u0432 \\u0456 \\u0444\\u0430\\u043B\\u044C\\u0448\\u0438\\u0432\\u0443 \\u0433\\u0435\\u0440\\u043E\\u0457\\u043D\\u044E, 2 \\u0441\\u0435\\u0437\\u043E\\u043D\u0022,\u0022Link\u0022:\u0022https://t.me/shiwa_anime/677\u0022}",
+        "expiresAt": "2099-01-01T00:00:00.0000000Z"
+      },
+      {
+        "id": "26a8dbf5de004c498b6c4ac2304c206a",
+        "payload": "{\u0022t\u0022:\u0022tr\u0022,\u0022Id\u0022:\u002280b28c1c-f2df-4620-a51e-af6daf6268ae\u0022,\u0022Name\u0022:\u0022\\u041D\\u0435\\u0432\\u043B\\u043E\\u0432\\u0438\\u043C\\u0438\\u0439 \\u0441\\u0430\\u043C\\u0443\\u0440\\u0430\\u0439, 2 \\u0441\\u0435\\u0437\\u043E\\u043D\u0022,\u0022Link\u0022:\u0022https://t.me/ck_video_anime/6184\u0022}",
+        "expiresAt": "2099-01-01T00:00:00.0000000Z"
+      }
+    ]
+  },
+  "exception": null
+}
