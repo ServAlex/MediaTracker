@@ -59,6 +59,13 @@
       }
     },
     {
+      "method": "deleteMessage",
+      "payload": {
+        "chat_id": -1000000001,
+        "message_id": 931
+      }
+    },
+    {
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,

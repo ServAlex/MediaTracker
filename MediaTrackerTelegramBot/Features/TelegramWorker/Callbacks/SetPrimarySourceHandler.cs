@@ -29,7 +29,8 @@ public sealed class SetPrimarySourceHandler(ICoreApi api, ReplyMarkupFactory mar
 
 		var record = $"<b>{Escape(title.Shown())}</b>\n{outcome}";
 		var redrawn = data.Origin is { } origin
-			&& await details.TryRedrawAsync(context.Bot, context.ChatId, origin, title.Id, $"<i>{record}</i>", ct);
+			&& await details.TryRedrawAsync(
+				context.Bot, context.ChatId, origin, title.Id, new ChangeNote($"<i>{record}</i>", $"<i>{outcome}</i>"), ct);
 
 		// Like the status menu, it becomes the record of the choice: no source buttons left to press,
 		// and the way to the title unless the details it was opened from show it already.

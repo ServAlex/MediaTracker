@@ -17,9 +17,11 @@ public sealed class TitleSetStatusHandler(ICoreApi api, ReplyMarkupFactory marku
 		await api.SetTitleStatus(data.Id, new SetTitleStatusDto(data.S));
 
 		// In a list by status the title leaves it, and the details move on to the next.
-		var record = $"<b>{Escape(title.Shown())}</b>\n{title.Status} -> <b>{data.S}</b>";
+		var move = $"{title.Status} -> <b>{data.S}</b>";
+		var record = $"<b>{Escape(title.Shown())}</b>\n{move}";
 		var redrawn = data.Origin is { } origin
-			&& await details.TryRedrawAsync(context.Bot, context.ChatId, origin, title.Id, $"<i>{record}</i>", ct);
+			&& await details.TryRedrawAsync(
+				context.Bot, context.ChatId, origin, title.Id, new ChangeNote($"<i>{record}</i>", $"<i>{move}</i>"), ct);
 
 		// The menu has done its job; it becomes the record of the move, without buttons that
 		// would set a status the message no longer describes — only the way to the title, unless

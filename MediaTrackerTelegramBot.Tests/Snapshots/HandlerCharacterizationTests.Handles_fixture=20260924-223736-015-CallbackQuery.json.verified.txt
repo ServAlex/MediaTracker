@@ -6,6 +6,9 @@
         "chat_id": -1000000001,
         "text": "Rename title \u003Ctg-spoiler\u003Et9dKCEq320OONR7BH7u4cQ|914\u003C/tg-spoiler\u003E:\n\nReply to this message with new a name for\nclevatess 2(https://t.me/shiwa_anime/677)\nto rename it",
         "parse_mode": "Html",
+        "link_preview_options": {
+          "is_disabled": true
+        },
         "reply_markup": {
           "force_reply": true,
           "input_field_placeholder": "New name"

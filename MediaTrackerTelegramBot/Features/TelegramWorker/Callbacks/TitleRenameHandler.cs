@@ -1,5 +1,6 @@
 using MediaTrackerContracts;
 using Telegram.Bot;
+using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 using Telegram.Bot.Types.ReplyMarkups;
 
@@ -19,6 +20,8 @@ public sealed class TitleRenameHandler(ICoreApi api) : CallbackHandler<TitleRena
 			$"{title.Name}({title.MainSourceLink})\n" +
 			$"to rename it",
 			parseMode: ParseMode.Html,
+			// the source link is there to tell which title it is, not to preview
+			linkPreviewOptions: new LinkPreviewOptions { IsDisabled = true },
 			replyMarkup: new ForceReplyMarkup { InputFieldPlaceholder = "New name" },
 			cancellationToken: ct);
 	}
