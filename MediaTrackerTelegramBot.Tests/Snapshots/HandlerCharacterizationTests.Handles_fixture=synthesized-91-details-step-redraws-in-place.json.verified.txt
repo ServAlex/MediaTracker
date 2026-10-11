@@ -45,13 +45,13 @@
             [
               {
                 "text": "Review duplicate candidates (2)",
-                "callback_data": "dp:0:t9dKCEq320OONR7BH7u4cQ:"
+                "callback_data": "drs:t9dKCEq320OONR7BH7u4cQ:"
               }
             ],
             [
               {
                 "text": "Not-duplicate verdicts (1)",
-                "callback_data": "vp:0:t9dKCEq320OONR7BH7u4cQ"
+                "callback_data": "vrs:t9dKCEq320OONR7BH7u4cQ"
               }
             ],
             [

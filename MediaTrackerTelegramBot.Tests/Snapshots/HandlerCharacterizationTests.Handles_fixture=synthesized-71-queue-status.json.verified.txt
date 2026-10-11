@@ -23,7 +23,7 @@
             [
               {
                 "text": "Review duplicates",
-                "callback_data": "drs"
+                "callback_data": "drs::"
               }
             ]
           ]

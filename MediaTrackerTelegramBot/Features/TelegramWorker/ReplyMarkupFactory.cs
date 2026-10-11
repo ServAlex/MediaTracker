@@ -69,10 +69,10 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 
 		if (candidates > 0)
 			rows.Add([($"Review duplicate candidates ({candidates})",
-				new DuplicatePageData(0, new ReviewScope(title.Id, null)))]);
+				new DuplicateReviewStartData(new ReviewScope(title.Id, null)))]);
 
 		if (verdicts > 0)
-			rows.Add([($"Not-duplicate verdicts ({verdicts})", new VerdictPageData(0, title.Id))]);
+			rows.Add([($"Not-duplicate verdicts ({verdicts})", new VerdictReviewStartData(title.Id))]);
 
 		if (footer is not null)
 			rows.Add(footer);

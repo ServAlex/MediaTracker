@@ -32,6 +32,7 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 [JsonDerivedType(typeof(TitleListByExternalIdPageData), typeDiscriminator: "tlpx")]
 [JsonDerivedType(typeof(ExternalIdListData), typeDiscriminator: "lxs")]
 [JsonDerivedType(typeof(DuplicateReviewStartData), typeDiscriminator: "drs")]
+[JsonDerivedType(typeof(VerdictReviewStartData), typeDiscriminator: "vrs")]
 [JsonDerivedType(typeof(TitleDetailsFromListData), typeDiscriminator: "tdl")]
 [JsonDerivedType(typeof(TitleDetailsPageData), typeDiscriminator: "tdp")]
 [JsonDerivedType(typeof(PrimarySourceMenuData), typeDiscriminator: "psm")]
@@ -191,12 +192,24 @@ public record ExternalIdListData(ResolutionState State) : ReplyData
 		Value.Enum<ResolutionState>(rest) is { } state ? new ExternalIdListData(state) : null;
 }
 
-/// <summary>Every duplicate candidate, as a new review message: stepping is <see cref="DuplicatePageData"/>.</summary>
-public record DuplicateReviewStartData : ReplyData
+/// <summary>Duplicate candidates as a new review message, under what it was opened from: stepping is <see cref="DuplicatePageData"/>.</summary>
+public record DuplicateReviewStartData(ReviewScope Scope) : ReplyData
 {
-	public override string[] Values => [];
+	public override string[] Values => Scope.Values;
 
-	public static ReplyData? Parse(string rest) => new DuplicateReviewStartData();
+	public static ReplyData? Parse(string rest) =>
+		rest.Split(':', 2) is [var titleId, var query] && ReviewScope.Parse(titleId, query) is { } scope
+			? new DuplicateReviewStartData(scope)
+			: null;
+}
+
+/// <summary>A title's "not a duplicate" verdicts as a new message: stepping is <see cref="VerdictPageData"/>.</summary>
+public record VerdictReviewStartData(Guid TitleId) : ReplyData
+{
+	public override string[] Values => [ShortId.Write(TitleId)];
+
+	public static ReplyData? Parse(string rest) =>
+		ShortId.Read(rest) is { } titleId ? new VerdictReviewStartData(titleId) : null;
 }
 
 /// <summary>

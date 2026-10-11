@@ -1,0 +1,244 @@
+{
+  "capturedAt": "2026-09-24T22:38:18.5355041+00:00",
+  "update": {
+    "update_id": 634679501,
+    "callback_query": {
+      "id": "1810287047277153666",
+      "from": {
+        "id": 100000001,
+        "first_name": "Test",
+        "last_name": "User",
+        "username": "testuser",
+        "language_code": "en"
+      },
+      "message": {
+        "message_id": 923,
+        "from": {
+          "id": 7000000001,
+          "is_bot": true,
+          "first_name": "Personal Media Tracker",
+          "username": "sample_media_tracker_bot"
+        },
+        "date": 1790289362,
+        "chat": {
+          "id": -1000000001,
+          "type": "group",
+          "title": "Test Chat"
+        },
+        "text": "Клеватесс: легенда про володаря демонів і фальшиву героїню, 2 сезон (Watching)\nShiwa — Аніме українською\nhttps://t.me/shiwa_anime/677",
+        "entities": [
+          {
+            "type": "url",
+            "offset": 105,
+            "length": 28
+          }
+        ],
+        "link_preview_options": {
+          "is_disabled": true
+        },
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "Show details",
+                "callback_data": "td:084ad7b7b74a43db8e351ec11fbbb871"
+              },
+              {
+                "text": "Set status ...",
+                "callback_data": "tssm:084ad7b7b74a43db8e351ec11fbbb871"
+              }
+            ]
+          ]
+        }
+      },
+      "chat_instance": "-3466859342716728763",
+      "data": "drs:lFIVoS6-MkCjmRgUGzIiQw:"
+    }
+  },
+  "botDbBefore": {
+    "chatConfigs": [
+      {
+        "ChatId": -1000000001,
+        "Role": 2,
+        "ChatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": [
+      {
+        "Id": "26a8dbf5-de00-4c49-8b6c-4ac2304c206a",
+        "Payload": "{\"t\":\"tr\",\"Id\":\"80b28c1c-f2df-4620-a51e-af6daf6268ae\",\"Name\":\"\\u041D\\u0435\\u0432\\u043B\\u043E\\u0432\\u0438\\u043C\\u0438\\u0439 \\u0441\\u0430\\u043C\\u0443\\u0440\\u0430\\u0439, 2 \\u0441\\u0435\\u0437\\u043E\\u043D\",\"Link\":\"https://t.me/ck_video_anime/6184\"}",
+        "ExpiresAt": "2099-01-01T00:00:00Z"
+      },
+      {
+        "Id": "693d9bf8-e8a8-456e-b5ab-2258c40f632d",
+        "Payload": "{\"t\":\"tr\",\"Id\":\"084ad7b7-b74a-43db-8e35-1ec11fbbb871\",\"Name\":\"\\u041A\\u043B\\u0435\\u0432\\u0430\\u0442\\u0435\\u0441\\u0441: \\u043B\\u0435\\u0433\\u0435\\u043D\\u0434\\u0430 \\u043F\\u0440\\u043E \\u0432\\u043E\\u043B\\u043E\\u0434\\u0430\\u0440\\u044F \\u0434\\u0435\\u043C\\u043E\\u043D\\u0456\\u0432 \\u0456 \\u0444\\u0430\\u043B\\u044C\\u0448\\u0438\\u0432\\u0443 \\u0433\\u0435\\u0440\\u043E\\u0457\\u043D\\u044E, 2 \\u0441\\u0435\\u0437\\u043E\\u043D\",\"Link\":\"https://t.me/shiwa_anime/677\"}",
+        "ExpiresAt": "2099-01-01T00:00:00Z"
+      }
+    ]
+  },
+  "parserCalls": [],
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/duplicates?titleId=a1155294-be2e-4032-a399-18141b322243",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": [
+        {
+          "id": "c1000000-0000-4000-8000-000000000001",
+          "titleA": {
+            "id": "b35f1d23-8294-46d6-b449-1f23d31a05f1",
+            "name": "Вітаємо в пеклі, Ірумо, 4 сезон"
+          },
+          "titleB": {
+            "id": "dffcb70b-bae5-444f-aa5f-9963484aef6a",
+            "name": "Ласкаво просимо до школи демонів Ірумо, 4 сезон"
+          },
+          "score": 100,
+          "tier": "Strong",
+          "state": "Pending",
+          "evidence": [
+            {
+              "code": "IdMatch",
+              "detail": "Same AniList id 184492 (Provisional / Provisional).",
+              "weight": 45
+            },
+            {
+              "code": "Name",
+              "detail": "Name exact (100 %): 'Mairimashita! Iruma-kun' vs 'Mairimashita Iruma kun'.",
+              "weight": 40
+            },
+            {
+              "code": "ParsedSeason",
+              "detail": "Both posts state season 4.",
+              "weight": 10
+            },
+            {
+              "code": "SequelDepth",
+              "detail": "Sequel depth 4 on both.",
+              "weight": 10
+            }
+          ],
+          "detectedAt": "2026-10-01T12:00:00Z"
+        },
+        {
+          "id": "c1000000-0000-4000-8000-000000000002",
+          "titleA": {
+            "id": "a1155294-be2e-4032-a399-18141b322243",
+            "name": "Сто дівчат, які дуже-дуже-дуже мене кохають, 3 сезон"
+          },
+          "titleB": {
+            "id": "0d39aabe-d7b8-432c-998b-3651700ceaa4",
+            "name": "100 дівчат, які дуже, дуже, дуже, дуже, дуже тебе кохають, 3 сезон"
+          },
+          "score": 60,
+          "tier": "Probable",
+          "state": "Pending",
+          "evidence": [
+            {
+              "code": "Name",
+              "detail": "Name exact (100 %): 'Kimi no Koto ga Daidaidaidaidaisuki na 100 nin no Kanojo' vs 'Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo'.",
+              "weight": 40
+            },
+            {
+              "code": "DepthVsStatedSeason",
+              "detail": "Sequel depth 3 matches the other post's season 3.",
+              "weight": 10
+            },
+            {
+              "code": "ParsedSeason",
+              "detail": "Both posts state season 3.",
+              "weight": 10
+            }
+          ],
+          "detectedAt": "2026-10-01T12:00:00Z"
+        },
+        {
+          "id": "c1000000-0000-4000-8000-000000000003",
+          "titleA": {
+            "id": "2b09ad9d-c4be-49b6-bcd7-f020c5572050",
+            "name": "Я переродився в торговий автомат і тепер блукаю підземеллям, 3 сезон"
+          },
+          "titleB": {
+            "id": "98e24de6-a1d6-4162-b6dc-239c70095b1c",
+            "name": "Неосяжна блакить, 3 сезон"
+          },
+          "score": 20,
+          "tier": "Weak",
+          "state": "Pending",
+          "evidence": [
+            {
+              "code": "DepthVsStatedSeason",
+              "detail": "Sequel depth 3 matches the other post's season 3.",
+              "weight": 10
+            },
+            {
+              "code": "ParsedSeason",
+              "detail": "Both posts state season 3.",
+              "weight": 10
+            }
+          ],
+          "detectedAt": "2026-10-01T12:00:00Z"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/titles/b35f1d23-8294-46d6-b449-1f23d31a05f1",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": {
+        "id": "b35f1d23-8294-46d6-b449-1f23d31a05f1",
+        "name": "Вітаємо в пеклі, Ірумо, 4 сезон",
+        "status": "NotDecided",
+        "alternativeNames": [],
+        "aggregatedNames": [
+          "Вітаємо в пеклі, Ірумо, 4 сезон"
+        ],
+        "tags": [],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "mainSourceName": "FanVoxUA",
+        "mainSourceLink": null,
+        "externalIds": {
+          "aniListId": 184492,
+          "malId": null,
+          "aniDbId": null,
+          "state": "Provisional",
+          "resolvedAt": null,
+          "approvedBy": null
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/titles/dffcb70b-bae5-444f-aa5f-9963484aef6a",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": {
+        "id": "dffcb70b-bae5-444f-aa5f-9963484aef6a",
+        "name": "Ласкаво просимо до школи демонів Ірумо, 4 сезон",
+        "status": "NotDecided",
+        "alternativeNames": [],
+        "aggregatedNames": [
+          "Ласкаво просимо до школи демонів Ірумо, 4 сезон"
+        ],
+        "tags": [],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "mainSourceName": "Рідний Голос",
+        "mainSourceLink": null,
+        "externalIds": {
+          "aniListId": 184492,
+          "malId": null,
+          "aniDbId": null,
+          "state": "Provisional",
+          "resolvedAt": null,
+          "approvedBy": null
+        }
+      }
+    }
+  ],
+  "botDbAfter": null,
+  "exception": null
+}

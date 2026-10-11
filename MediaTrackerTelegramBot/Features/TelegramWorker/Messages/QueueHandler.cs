@@ -55,7 +55,7 @@ public sealed class QueueHandler(ICoreApi api, ForwardQueue forwards, IOptions<A
 		[
 			[("Review Ext ids", new ExternalIdListData(ResolutionState.Provisional))],
 			[("Fill Ext ids", new ExternalIdListData(ResolutionState.NoMatch))],
-			[("Review duplicates", new DuplicateReviewStartData())]
+			[("Review duplicates", new DuplicateReviewStartData(ReviewScope.All))]
 		]);
 
 		await context.Bot.SendMessage(
