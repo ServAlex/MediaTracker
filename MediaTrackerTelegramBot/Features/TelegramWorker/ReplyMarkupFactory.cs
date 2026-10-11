@@ -41,7 +41,10 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 		TitleDto title, List<TitleSourceDto> sources, int candidates, int verdicts)
 	{
 		List<List<(string, ReplyData)>> rows =
-			[[("Rename ...", new TitleRenameData(title.Id)), ("Add tag ...", new AddTagData(title.Id))]];
+		[
+			[("Set status ...", new TitleSetStatusShowMenuData(title.Id))],
+			[("Rename ...", new TitleRenameData(title.Id)), ("Add tag ...", new AddTagData(title.Id))]
+		];
 
 		List<(string, ReplyData)> ids = [];
 

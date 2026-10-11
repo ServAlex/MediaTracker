@@ -11,6 +11,12 @@
           "inline_keyboard": [
             [
               {
+                "text": "Set status ...",
+                "callback_data": "tssm:5e1f00000000400080000000000000aa"
+              }
+            ],
+            [
+              {
                 "text": "Rename ...",
                 "callback_data": "tr:5e1f00000000400080000000000000aa"
               },

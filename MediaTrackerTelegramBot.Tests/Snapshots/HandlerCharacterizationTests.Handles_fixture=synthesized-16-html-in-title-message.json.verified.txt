@@ -11,11 +11,11 @@
             [
               {
                 "text": "1",
-                "callback_data": "tc:80b28c1cf2df4620a51eaf6daf6268ae"
+                "callback_data": "td:80b28c1cf2df4620a51eaf6daf6268ae"
               },
               {
                 "text": "2",
-                "callback_data": "tc:80b28c1cf2df4620a51eaf6daf6268af"
+                "callback_data": "td:80b28c1cf2df4620a51eaf6daf6268af"
               },
               {
                 "text": "\u2800",
