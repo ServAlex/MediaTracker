@@ -87,24 +87,28 @@
         "id": "084ad7b7-b74a-43db-8e35-1ec11fbbb871",
         "name": "clevatess 2",
         "status": "Watching",
-        "alternativeNames": [
-          "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
-          "Clevatess Season 2"
-        ],
+        "alternativeNames": [],
         "aggregatedNames": [
           "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
           "Clevatess Season 2",
           "Клеватесс: легенда про володаря демонів і фальшиву героїню",
           "Clevatess"
         ],
+        "externalNames": [
+          "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+          "Clevatess Season 2"
+        ],
         "tags": [
           "#клеватесс",
           "#clevatess"
         ],
         "externalLinks": [],
-        "airingStartDate": null,
+        "airingStartDate": "2026-07-14T00:00:00Z",
         "mainSourceName": "Shiwa — Аніме українською",
         "mainSourceLink": "https://t.me/shiwa_anime/677",
+        "displayName": "clevatess 2, 2026?",
+        "airingSeason": "Summer",
+        "airingYear": 2026,
         "externalIds": {
           "aniListId": 198946,
           "malId": 62513,

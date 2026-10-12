@@ -80,10 +80,15 @@ public class Title
 	[NotMapped]
 	public int Season => Sources.Select(s => s.ParsedSeason).DefaultIfEmpty(1).Max();
 
-	/// <summary>AniList's airing year, else the earliest year a source stated.</summary>
+	/// <summary>AniList's airing year, else <see cref="SourceYear"/>.</summary>
 	/// <remarks>Needs <see cref="Sources"/> loaded unfiltered.</remarks>
 	[NotMapped]
-	public int? Year => AiringYear ?? Sources.Where(s => s.Year is not null).Min(s => s.Year);
+	public int? Year => AiringYear ?? SourceYear;
+
+	/// <summary>The earliest year a source stated.</summary>
+	/// <remarks>Needs <see cref="Sources"/> loaded unfiltered.</remarks>
+	[NotMapped]
+	public int? SourceYear => Sources.Where(s => s.Year is not null).Min(s => s.Year);
 
 	public DateTime CreatedAt { get; set; }
 }

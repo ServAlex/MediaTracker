@@ -11,7 +11,6 @@ public partial class TitleMapper
 	[MapperIgnoreTarget(nameof(TitleDto.MainSourceName))]
 	[MapperIgnoreTarget(nameof(TitleDto.MainSourceLink))]
 	[MapperIgnoreTarget(nameof(TitleDto.DisplayName))]
-	[MapperIgnoreSource(nameof(Title.ExternalNames))] // reaches the DTO through AggregatedNames
 	[MapperRequiredMapping(RequiredMappingStrategy.Target)] // the DTO shows part of the entity
 	private partial TitleDto ToDto(Title entity);
 
@@ -24,7 +23,8 @@ public partial class TitleMapper
 		{
 			MainSourceName = primary?.ReleaserName,
 			MainSourceLink = primary?.Link,
-			DisplayName = DisplayName(entity.Name, entity.Season, entity.Year),
+			DisplayName = DisplayName(entity.Name, entity.Season, entity.SourceYear, entity.AiringYear,
+				entity.ExternalIds.State == ResolutionState.Approved),
 			ExternalIds = dto.ExternalIds! with
 			{
 				Candidates = entity.ResolutionCandidates.Count,
@@ -33,10 +33,20 @@ public partial class TitleMapper
 		};
 	}
 
-	/// <summary>"Пихкиця, s2 2026"; season 1 means unspecified, so it is left out.</summary>
-	public static string DisplayName(string name, int season, int? year)
+	/// <summary>
+	/// "Пихкиця, s2 2026"; season 1 means unspecified, so it is left out. An AniList year not yet
+	/// approved is marked "2026?", and yields to a year the sources state otherwise.
+	/// </summary>
+	public static string DisplayName(string name, int season, int? sourceYear, int? aniListYear, bool approved)
 	{
-		string[] marks = [.. new[] { season > 1 ? $"s{season}" : null, year?.ToString() }.OfType<string>()];
+		var year = (sourceYear, aniListYear) switch
+		{
+			(_, null) => sourceYear?.ToString(),
+			_ when approved || sourceYear == aniListYear => aniListYear.ToString(),
+			(null, _) => $"{aniListYear}?",
+			_ => $"{sourceYear} (AniList {aniListYear}?)"
+		};
+		string[] marks = [.. new[] { season > 1 ? $"s{season}" : null, year }.OfType<string>()];
 		return marks.Length == 0 ? name : $"{name}, {string.Join(' ', marks)}";
 	}
 

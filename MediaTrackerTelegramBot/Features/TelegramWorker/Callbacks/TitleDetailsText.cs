@@ -15,14 +15,19 @@ public static class TitleDetailsText
 	public static string Render(TitleDto title, List<TitleSourceDto> sources)
 	{
 		var primarySource = sources.FirstOrDefault(s => s.IsPrimary);
+		var unconfirmed = title.ExternalIds?.State == ResolutionState.Provisional;
+		string FromAniList(string html) => unconfirmed ? $"<i>{html}</i>" : html;
 
 		var sb = new StringBuilder();
 		sb.AppendLine($"<b>{Escape(title.Shown())}</b>");
 		sb.AppendLine($"status: <b>{title.Status}</b>");
 		if (title.AiringYear is { } year)
-			sb.AppendLine($"airing season: <b>{(title.AiringSeason is { } season ? $"{season.ToString().ToLowerInvariant()} " : "")}{year}</b>");
+		{
+			var season = title.AiringSeason is { } airing ? $"{airing.ToString().ToLowerInvariant()} " : "";
+			sb.AppendLine($"airing season: <b>{FromAniList($"{season}{year}")}</b>");
+		}
 		if (title.AiringStartDate is { } start)
-			sb.AppendLine($"airing start: <b>{start:yyyy-MM-dd}</b>");
+			sb.AppendLine($"airing start: <b>{FromAniList($"{start:yyyy-MM-dd}")}</b>");
 		if (title.Tags.Count > 0)
 		{
 			sb.AppendLine();
@@ -34,7 +39,11 @@ public static class TitleDetailsText
 		{
 			sb.AppendLine();
 			sb.AppendLine("alternative names:");
-			sb.AppendLine(Escape(string.Join("\n", title.AggregatedNames.Sorted())));
+			var ours = title.AlternativeNames.Concat(sources.SelectMany(s => s.Names)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+			sb.AppendLine(string.Join("\n", title.AggregatedNames.Sorted().Select(name =>
+				ours.Contains(name) || !title.ExternalNames.Contains(name, StringComparer.OrdinalIgnoreCase)
+					? Escape(name)
+					: FromAniList(Escape(name)))));
 		}
 
 		if (title.ExternalLinks.Count > 0)
@@ -48,8 +57,10 @@ public static class TitleDetailsText
 		{
 			sb.AppendLine();
 			sb.AppendLine($"external databases ({ids.State}):");
-			foreach (var line in ExternalIdLinks.For(ids).Append(LookupOf(ids)).OfType<string>())
-				sb.AppendLine(Escape(line));
+			foreach (var link in ExternalIdLinks.For(ids))
+				sb.AppendLine(FromAniList(Escape(link)));
+			if (LookupOf(ids) is { } lookup)
+				sb.AppendLine(Escape(lookup));
 		}
 
 		if (primarySource is not null)

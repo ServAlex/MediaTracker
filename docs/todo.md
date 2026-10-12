@@ -42,6 +42,10 @@ Each item says where it came from and when, so its context can be found.
   walk; do not treat a trailing season number as a one-character typo; penalise entries that are
   `NOT_YET_RELEASED` or start after the source's `OriginalDate`. Case kept in
   `MediaTrackerCore.Tests/Data/titles-2026-10-01.json`. *(duplicate-detection)*
+  *Tensei Shitara Ken Deshita* is worse: AniList lists both seasons as ONA, so neither gets a
+  season position, and an "s2" title was once resolved to season 1 (2022). How it was found is
+  unknown — the title's sources hold only "Моє переродження в меч", which AniList does not find.
+  *(found 2026-10-13)*
 - **Supporting evidence alone proposes unrelated pairs.** Season, year and tag agreement add weight
   even when names and ids say nothing. A shared season alone no longer does it — since 2026-10-08 a
   season agreement counts once, +10 — but a shared season and year still reach `Weak` at 20. Possible
