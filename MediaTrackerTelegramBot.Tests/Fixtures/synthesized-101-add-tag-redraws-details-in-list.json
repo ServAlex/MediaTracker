@@ -104,26 +104,6 @@
       }
     },
     {
-      "method": "PUT",
-      "path": "/titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871",
-      "requestBody": {
-        "name": "clevatess 2",
-        "status": "watching",
-        "alternativeNames": [
-          "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
-          "Clevatess Season 2"
-        ],
-        "tags": [
-          "#клеватесс",
-          "#clevatess"
-        ],
-        "externalLinks": [],
-        "airingStartDate": null
-      },
-      "statusCode": 204,
-      "responseBody": null
-    },
-    {
       "method": "GET",
       "path": "/titles?status=Watching",
       "requestBody": null,
@@ -476,6 +456,13 @@
           "decidedBy": null
         }
       ]
+    },
+    {
+      "method": "POST",
+      "path": "/titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871/tags",
+      "requestBody": null,
+      "statusCode": 204,
+      "responseBody": null
     }
   ],
   "botDbAfter": null,

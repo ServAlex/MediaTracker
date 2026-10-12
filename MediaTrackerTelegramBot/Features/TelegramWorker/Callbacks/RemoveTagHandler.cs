@@ -17,14 +17,8 @@ public sealed class RemoveTagHandler(ICoreApi api, RemoveTagMenu menu, TitleDeta
 		string outcome;
 		if (title.Tags.Contains(data.Hashtag))
 		{
-			title = title with { Tags = [.. title.Tags.Where(t => t != data.Hashtag)] };
-			await api.UpdateTitle(title.Id, new UpdateTitleDto(
-				title.Name,
-				title.Status,
-				title.AlternativeNames,
-				title.Tags,
-				title.ExternalLinks,
-				title.AiringStartDate));
+			await api.RemoveTitleTag(title.Id, data.Hashtag);
+			title = await api.GetTitle(data.Id);
 			outcome = $"{tag} removed";
 
 			// Each redraw writes its own note, so the details show only the latest removal.

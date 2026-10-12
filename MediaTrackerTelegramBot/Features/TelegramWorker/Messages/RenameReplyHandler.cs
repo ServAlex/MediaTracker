@@ -22,13 +22,7 @@ public sealed class RenameReplyHandler(
 		}
 
 		var title = await api.GetTitle(titleId);
-		await api.UpdateTitle(titleId, new UpdateTitleDto(
-			context.Message.Text,
-			title.Status,
-			title.AlternativeNames,
-			title.Tags,
-			title.ExternalLinks,
-			title.AiringStartDate));
+		await api.RenameTitle(titleId, new RenameTitleDto(context.Message.Text));
 
 		// Answered, and the name it shows is the old one now.
 		await DeletePromptAsync(context, logger, ct);

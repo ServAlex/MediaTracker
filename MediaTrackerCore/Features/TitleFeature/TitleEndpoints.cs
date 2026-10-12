@@ -24,6 +24,9 @@ public static class TitleEndpoints
 		group.MapGet("/tags", GetTags);
 		group.MapGet("/same-release", FindSameRelease);
 		group.MapPost("/{id:guid}/status", SetStatus);
+		group.MapPost("/{id:guid}/name", Rename);
+		group.MapPost("/{id:guid}/tags", AddTag);
+		group.MapDelete("/{id:guid}/tags", RemoveTag);
 		group.MapDelete("/{id:guid}", Delete);
 		group.MapPost("/{id:guid}/retry-external-id-resolution", RetryExternalIdResolution);
 		group.MapPost("/{id:guid}/approve-external-id-resolution", ApproveExternalIdResolution);
@@ -215,6 +218,44 @@ public static class TitleEndpoints
 		return TypedResults.NoContent();
 	}
 	
+	// Rename and the tag edits write one column each, so a job changing another meanwhile keeps its write.
+	private static async Task<Results<NoContent, NotFound>> Rename(
+		Guid id,
+		RenameTitleDto dto,
+		CoreContext db,
+		IBackgroundJobQueue queue,
+		CancellationToken ct)
+	{
+		var rows = await db.Titles
+			.Where(t => t.Id == id && t.Name != dto.Name)
+			.ExecuteUpdateAsync(t => t.SetProperty(x => x.Name, dto.Name), ct);
+
+		if (rows > 0)
+			await MatchingInputChanged.FollowUpAsync(db, queue, id, ct);
+
+		return rows > 0 || await db.Titles.AnyAsync(t => t.Id == id, ct) ? TypedResults.NoContent() : TypedResults.NotFound();
+	}
+
+	/// <summary>A tag the title has in any case is not added again.</summary>
+	private static async Task<Results<NoContent, NotFound>> AddTag(Guid id, TitleTagDto dto, CoreContext db, CancellationToken ct)
+	{
+		// Appended in SQL rather than read and written back, so two edits at once both land.
+		var rows = await db.Database.ExecuteSqlInterpolatedAsync($"""
+			UPDATE "Titles" SET "Tags" = array_append("Tags", {dto.Tag})
+			WHERE "Id" = {id} AND NOT EXISTS (SELECT 1 FROM unnest("Tags") t WHERE lower(t) = lower({dto.Tag}))
+			""", ct);
+
+		return rows > 0 || await db.Titles.AnyAsync(t => t.Id == id, ct) ? TypedResults.NoContent() : TypedResults.NotFound();
+	}
+
+	private static async Task<Results<NoContent, NotFound>> RemoveTag(Guid id, string tag, CoreContext db, CancellationToken ct)
+	{
+		var rows = await db.Database.ExecuteSqlInterpolatedAsync(
+			$"""UPDATE "Titles" SET "Tags" = array_remove("Tags", {tag}) WHERE "Id" = {id}""", ct);
+
+		return rows > 0 ? TypedResults.NoContent() : TypedResults.NotFound();
+	}
+
 	/// <summary>Curated tags first, then the ones release teams used, each containing the query.</summary>
 	private static async Task<Ok<List<string>>> GetTags(string? query, CoreContext db, CancellationToken ct)
 	{

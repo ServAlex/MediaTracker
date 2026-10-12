@@ -27,6 +27,15 @@ public interface ICoreApi
 
 	[Put("/titles/{id}")]
 	Task UpdateTitle(Guid id, [Body] UpdateTitleDto dto);
+
+	[Post("/titles/{id}/name")]
+	Task RenameTitle(Guid id, [Body] RenameTitleDto dto);
+
+	[Post("/titles/{id}/tags")]
+	Task AddTitleTag(Guid id, [Body] TitleTagDto dto);
+
+	[Delete("/titles/{id}/tags")]
+	Task RemoveTitleTag(Guid id, [Query] string tag);
 	
 	[Get("/titles/same-release")]
 	Task<List<TitleDto>> FindSameRelease([Query(CollectionFormat.Multi)] IEnumerable<string> names, int season);

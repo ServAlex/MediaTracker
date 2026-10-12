@@ -84,20 +84,9 @@
       "body": null
     },
     {
-      "call": "PUT /titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+      "call": "POST /titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871/name",
       "body": {
-        "name": "clevatess season 2",
-        "status": "watching",
-        "alternativeNames": [
-          "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
-          "Clevatess Season 2"
-        ],
-        "tags": [
-          "#\u043A\u043B\u0435\u0432\u0430\u0442\u0435\u0441\u0441",
-          "#clevatess"
-        ],
-        "externalLinks": [],
-        "airingStartDate": null
+        "name": "clevatess season 2"
       }
     },
     {

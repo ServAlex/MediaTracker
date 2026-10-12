@@ -36,17 +36,7 @@ public sealed partial class AddTagReplyHandler(
 		foreach (var titleId in titleIds)
 		{
 			var title = await api.GetTitle(titleId);
-			if (!title.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase))
-			{
-				await api.UpdateTitle(titleId, new UpdateTitleDto(
-					title.Name,
-					title.Status,
-					title.AlternativeNames,
-					[.. title.Tags, tag],
-					title.ExternalLinks,
-					title.AiringStartDate));
-			}
-
+			await api.AddTitleTag(titleId, new TitleTagDto(tag));
 			tagged.Add(title.Shown());
 		}
 
