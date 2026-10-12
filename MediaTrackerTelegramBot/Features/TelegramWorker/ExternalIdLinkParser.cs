@@ -11,11 +11,11 @@ public static partial class ExternalIdLinkParser
 		if (string.IsNullOrWhiteSpace(text)) return null;
 
 		foreach (var (source, link) in new[]
-		         {
-			         (ExternalIdSource.AniList, AniList()),
-			         (ExternalIdSource.MyAnimeList, MyAnimeList()),
-			         (ExternalIdSource.AniDb, AniDb())
-		         })
+				 {
+					 (ExternalIdSource.AniList, AniList()),
+					 (ExternalIdSource.MyAnimeList, MyAnimeList()),
+					 (ExternalIdSource.AniDb, AniDb())
+				 })
 		{
 			if (link.Match(text) is { Success: true } match && int.TryParse(match.Groups["id"].Value, out var id) && id > 0)
 				return (source, id);

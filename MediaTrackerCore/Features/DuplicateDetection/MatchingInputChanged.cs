@@ -15,18 +15,18 @@ namespace MediaTrackerCore.Features.DuplicateDetection;
 /// </remarks>
 public static class MatchingInputChanged
 {
-    public static async Task FollowUpAsync(CoreContext db, IBackgroundJobQueue queue, Guid titleId, CancellationToken ct)
-    {
-        var state = await db.Titles
-            .Where(t => t.Id == titleId)
-            .Select(t => (ResolutionState?)t.ExternalIds.State)
-            .FirstOrDefaultAsync(ct);
+	public static async Task FollowUpAsync(CoreContext db, IBackgroundJobQueue queue, Guid titleId, CancellationToken ct)
+	{
+		var state = await db.Titles
+			.Where(t => t.Id == titleId)
+			.Select(t => (ResolutionState?)t.ExternalIds.State)
+			.FirstOrDefaultAsync(ct);
 
-        if (state is null) return;
+		if (state is null) return;
 
-        await queue.EnqueueAsync(
-            state == ResolutionState.Approved ? BackgroundJobKind.DetectDuplicates : BackgroundJobKind.ResolveExternalIds,
-            titleId,
-            ct);
-    }
+		await queue.EnqueueAsync(
+			state == ResolutionState.Approved ? BackgroundJobKind.DetectDuplicates : BackgroundJobKind.ResolveExternalIds,
+			titleId,
+			ct);
+	}
 }

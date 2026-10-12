@@ -217,8 +217,13 @@ public sealed class MergeTests(CoreFixture core)
 		await using var db = core.NewContext();
 		db.TitleMatchVerdicts.Add(new TitleMatchVerdict
 		{
-			Id = Guid.NewGuid(), TitleAId = a, TitleBId = b, Verdict = MatchVerdict.NotDuplicate,
-			ScoreAtDecision = score, DecidedAt = DateTime.UtcNow, DecidedBy = "test"
+			Id = Guid.NewGuid(),
+			TitleAId = a,
+			TitleBId = b,
+			Verdict = MatchVerdict.NotDuplicate,
+			ScoreAtDecision = score,
+			DecidedAt = DateTime.UtcNow,
+			DecidedBy = "test"
 		});
 		await db.SaveChangesAsync();
 	}

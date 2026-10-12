@@ -6,33 +6,33 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 /// </summary>
 public sealed class ForwardQueue
 {
-	private int waiting;
-	private int handling;
-	private int handled;
-	private int failed;
+	private int _waiting;
+	private int _handling;
+	private int _handled;
+	private int _failed;
 
-	public int Waiting => Volatile.Read(ref waiting);
-	public bool Handling => Volatile.Read(ref handling) > 0;
+	public int Waiting => Volatile.Read(ref _waiting);
+	public bool Handling => Volatile.Read(ref _handling) > 0;
 
 	/// <summary>Since the bot started, the failed ones included.</summary>
-	public int Handled => Volatile.Read(ref handled);
+	public int Handled => Volatile.Read(ref _handled);
 
-	public int Failed => Volatile.Read(ref failed);
+	public int Failed => Volatile.Read(ref _failed);
 
-	public void Queued() => Interlocked.Increment(ref waiting);
+	public void Queued() => Interlocked.Increment(ref _waiting);
 
-	public void NotQueued() => Interlocked.Decrement(ref waiting);
+	public void NotQueued() => Interlocked.Decrement(ref _waiting);
 
 	public void Started()
 	{
-		Interlocked.Decrement(ref waiting);
-		Interlocked.Increment(ref handling);
+		Interlocked.Decrement(ref _waiting);
+		Interlocked.Increment(ref _handling);
 	}
 
 	public void Finished(bool succeeded)
 	{
-		Interlocked.Decrement(ref handling);
-		Interlocked.Increment(ref handled);
-		if (!succeeded) Interlocked.Increment(ref failed);
+		Interlocked.Decrement(ref _handling);
+		Interlocked.Increment(ref _handled);
+		if (!succeeded) Interlocked.Increment(ref _failed);
 	}
 }

@@ -66,8 +66,13 @@ public sealed class VerdictEndpointTests(CoreFixture core)
 		var (a, b) = PairOrder.Of(x, y);
 		var verdict = new TitleMatchVerdict
 		{
-			Id = Guid.NewGuid(), TitleAId = a, TitleBId = b, Verdict = kind,
-			ScoreAtDecision = 25, DecidedAt = DateTime.UtcNow, DecidedBy = "test"
+			Id = Guid.NewGuid(),
+			TitleAId = a,
+			TitleBId = b,
+			Verdict = kind,
+			ScoreAtDecision = 25,
+			DecidedAt = DateTime.UtcNow,
+			DecidedBy = "test"
 		};
 
 		await using var db = core.NewContext();

@@ -9,7 +9,7 @@ public sealed class CaptureWriter(IOptions<CaptureOptions> options, ILogger<Capt
 {
 	private static readonly JsonSerializerOptions FileFormat = new() { WriteIndented = true };
 
-	private int sequence;
+	private int _sequence;
 
 	public async Task WriteAsync(CaptureSession session, string label)
 	{
@@ -28,7 +28,7 @@ public sealed class CaptureWriter(IOptions<CaptureOptions> options, ILogger<Capt
 			["exception"] = session.Exception
 		};
 
-		var n = Interlocked.Increment(ref sequence);
+		var n = Interlocked.Increment(ref _sequence);
 		var path = Path.Combine(directory, $"{session.CapturedAt:yyyyMMdd-HHmmss}-{n:D3}-{label}.json");
 
 		await File.WriteAllTextAsync(path, envelope.ToJsonString(FileFormat));

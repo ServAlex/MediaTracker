@@ -51,8 +51,8 @@ public static class ReleaseSource
 
 	private static List<MessageEntity> Entities(Message message) => message switch
 	{
-		{ CaptionEntities: { } entities } => [..entities],
-		{ Entities: { } entities } => [..entities],
+		{ CaptionEntities: { } entities } => [.. entities],
+		{ Entities: { } entities } => [.. entities],
 		_ => []
 	};
 }

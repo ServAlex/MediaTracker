@@ -16,21 +16,21 @@ namespace MediaTrackerCore.Infrastructure.BackgroundJobs;
 /// </remarks>
 public sealed class BackgroundJobSignal
 {
-    private readonly SemaphoreSlim _semaphore = new(0, 1);
+	private readonly SemaphoreSlim _semaphore = new(0, 1);
 
-    public void Notify()
-    {
-        try
-        {
-            _semaphore.Release();
-        }
-        catch (SemaphoreFullException)
-        {
-            // Already signalled and not yet consumed — nothing to add.
-        }
-    }
+	public void Notify()
+	{
+		try
+		{
+			_semaphore.Release();
+		}
+		catch (SemaphoreFullException)
+		{
+			// Already signalled and not yet consumed — nothing to add.
+		}
+	}
 
-    /// <summary>Waits for a signal, or for <paramref name="timeout"/> to elapse.</summary>
-    public Task WaitAsync(TimeSpan timeout, CancellationToken cancellationToken) =>
-        _semaphore.WaitAsync(timeout, cancellationToken);
+	/// <summary>Waits for a signal, or for <paramref name="timeout"/> to elapse.</summary>
+	public Task WaitAsync(TimeSpan timeout, CancellationToken cancellationToken) =>
+		_semaphore.WaitAsync(timeout, cancellationToken);
 }

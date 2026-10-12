@@ -149,8 +149,13 @@ public sealed class DuplicateEndpointTests(CoreFixture core)
 		var (a, b) = PairOrder.Of(left.Id, right.Id);
 		var candidate = new TitleMatchCandidate
 		{
-			Id = Guid.NewGuid(), TitleAId = a, TitleBId = b, Score = 40, Tier = MatchTier.Probable,
-			State = state, DetectedAt = DateTime.UtcNow,
+			Id = Guid.NewGuid(),
+			TitleAId = a,
+			TitleBId = b,
+			Score = 40,
+			Tier = MatchTier.Probable,
+			State = state,
+			DetectedAt = DateTime.UtcNow,
 			Evidence = [new MatchEvidence { Code = "Name", Detail = "Name exact", Weight = 40 }]
 		};
 

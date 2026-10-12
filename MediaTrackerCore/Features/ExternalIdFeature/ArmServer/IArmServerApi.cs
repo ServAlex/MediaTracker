@@ -20,13 +20,13 @@ namespace MediaTrackerCore.Features.ExternalIdFeature.ArmServer;
 /// </remarks>
 public interface IArmServerApi
 {
-    /// <summary>
-    /// Looks up all known ids for one source id.
-    /// </summary>
-    /// <remarks>
-    /// arm-server returns HTTP 200 with a <c>null</c> body when nothing matches — it does not 404.
-    /// The nullable return type is that behaviour, not defensiveness.
-    /// </remarks>
-    [Get("/api/v2/ids")]
-    Task<ArmIds?> GetIdsAsync(string source, int id, CancellationToken cancellationToken = default);
+	/// <summary>
+	/// Looks up all known ids for one source id.
+	/// </summary>
+	/// <remarks>
+	/// arm-server returns HTTP 200 with a <c>null</c> body when nothing matches — it does not 404.
+	/// The nullable return type is that behaviour, not defensiveness.
+	/// </remarks>
+	[Get("/api/v2/ids")]
+	Task<ArmIds?> GetIdsAsync(string source, int id, CancellationToken cancellationToken = default);
 }

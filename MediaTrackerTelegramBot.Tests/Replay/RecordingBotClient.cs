@@ -19,7 +19,10 @@ public sealed class RecordingBotClient : ITelegramBotClient
 	/// <summary>The bot the fixtures were captured with, so a message sent via it is recognised.</summary>
 	public static readonly User Me = new()
 	{
-		Id = 7000000001, IsBot = true, FirstName = "Personal Media Tracker", Username = "sample_media_tracker_bot"
+		Id = 7000000001,
+		IsBot = true,
+		FirstName = "Personal Media Tracker",
+		Username = "sample_media_tracker_bot"
 	};
 
 	public bool LocalBotServer => false;

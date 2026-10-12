@@ -14,7 +14,9 @@ public sealed class SetRoleHandler(BotContext dbContext) : CallbackHandler<SetRo
 		else
 			dbContext.ChatConfigs.Add(new ChatConfig
 			{
-				ChatId = context.ChatId, Role = data.Role, ChatName = context.ChatName
+				ChatId = context.ChatId,
+				Role = data.Role,
+				ChatName = context.ChatName
 			});
 
 		await dbContext.SaveChangesAsync(ct);

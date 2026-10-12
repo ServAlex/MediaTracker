@@ -8,7 +8,7 @@ namespace MediaTrackerCore.Features.ExternalIdFeature.ArmServer;
 /// </summary>
 public sealed record ArmIds
 {
-    [JsonPropertyName("anilist")] public int? AniList { get; init; }
-    [JsonPropertyName("myanimelist")] public int? MyAnimeList { get; init; }
-    [JsonPropertyName("anidb")] public int? AniDb { get; init; }
+	[JsonPropertyName("anilist")] public int? AniList { get; init; }
+	[JsonPropertyName("myanimelist")] public int? MyAnimeList { get; init; }
+	[JsonPropertyName("anidb")] public int? AniDb { get; init; }
 }

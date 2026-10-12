@@ -11,7 +11,7 @@ public sealed class CaptureSession
 {
 	private static readonly AsyncLocal<CaptureSession?> Session = new();
 
-	private readonly Lock gate = new();
+	private readonly Lock _gate = new();
 
 	public static CaptureSession? Current
 	{
@@ -36,6 +36,6 @@ public sealed class CaptureSession
 
 	private void Add(List<JsonNode> target, JsonNode call)
 	{
-		lock (gate) target.Add(call);
+		lock (_gate) target.Add(call);
 	}
 }

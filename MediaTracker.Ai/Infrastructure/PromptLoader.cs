@@ -9,19 +9,19 @@ namespace MediaTracker.Ai.Infrastructure;
 /// </summary>
 internal static class PromptLoader
 {
-    private static readonly ConcurrentDictionary<string, string> Cache = new(StringComparer.Ordinal);
+	private static readonly ConcurrentDictionary<string, string> Cache = new(StringComparer.Ordinal);
 
-    public static string Load(string name) => Cache.GetOrAdd(name, static key =>
-    {
-        var assembly = typeof(PromptLoader).Assembly;
-        var resourceName = $"MediaTracker.Ai.Prompts.{key}";
+	public static string Load(string name) => Cache.GetOrAdd(name, static key =>
+	{
+		var assembly = typeof(PromptLoader).Assembly;
+		var resourceName = $"MediaTracker.Ai.Prompts.{key}";
 
-        using var stream = assembly.GetManifestResourceStream(resourceName)
-            ?? throw new InvalidOperationException(
-                $"Embedded prompt '{resourceName}' was not found. Available: " +
-                string.Join(", ", assembly.GetManifestResourceNames()));
+		using var stream = assembly.GetManifestResourceStream(resourceName)
+			?? throw new InvalidOperationException(
+				$"Embedded prompt '{resourceName}' was not found. Available: " +
+				string.Join(", ", assembly.GetManifestResourceNames()));
 
-        using var reader = new StreamReader(stream);
-        return reader.ReadToEnd();
-    });
+		using var reader = new StreamReader(stream);
+		return reader.ReadToEnd();
+	});
 }

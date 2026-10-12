@@ -10,21 +10,21 @@ namespace MediaTrackerCore.DB.Entities;
 /// </remarks>
 public class TitleMergeRecord
 {
-    public Guid Id { get; set; }
+	public Guid Id { get; set; }
 
-    public Guid WinnerTitleId { get; set; }
-    public Title? WinnerTitle { get; set; }
+	public Guid WinnerTitleId { get; set; }
+	public Title? WinnerTitle { get; set; }
 
-    /// <summary>Not a foreign key — the loser row is deleted by the merge.</summary>
-    public Guid LoserTitleId { get; set; }
+	/// <summary>Not a foreign key — the loser row is deleted by the merge.</summary>
+	public Guid LoserTitleId { get; set; }
 
-    /// <summary>JSON snapshot of the loser as it was immediately before the merge.</summary>
-    public required string LoserSnapshot { get; set; }
+	/// <summary>JSON snapshot of the loser as it was immediately before the merge.</summary>
+	public required string LoserSnapshot { get; set; }
 
-    /// <summary>The detection score that proposed it; null when it was not proposed by detection.</summary>
-    public int? ScoreAtMerge { get; set; }
+	/// <summary>The detection score that proposed it; null when it was not proposed by detection.</summary>
+	public int? ScoreAtMerge { get; set; }
 
-    public DateTime MergedAt { get; set; }
+	public DateTime MergedAt { get; set; }
 
-    public string? MergedBy { get; set; }
+	public string? MergedBy { get; set; }
 }

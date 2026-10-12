@@ -141,7 +141,7 @@ public sealed class ApprovalTests(CoreFixture core)
 	/// <summary>Approves the rival over its own connection the first time this context updates a title.</summary>
 	private sealed class ApproveFirst(string connectionString, Guid rivalId) : DbCommandInterceptor
 	{
-		private bool done;
+		private bool _done;
 
 		public override async ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
 			DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken ct = default)
@@ -159,8 +159,8 @@ public sealed class ApprovalTests(CoreFixture core)
 
 		private async Task ApproveRivalOnceAsync(DbCommand command, CancellationToken ct)
 		{
-			if (done || !command.CommandText.Contains("UPDATE \"Titles\"", StringComparison.Ordinal)) return;
-			done = true;
+			if (_done || !command.CommandText.Contains("UPDATE \"Titles\"", StringComparison.Ordinal)) return;
+			_done = true;
 
 			await using var connection = new NpgsqlConnection(connectionString);
 			await connection.OpenAsync(ct);

@@ -10,9 +10,9 @@ namespace MediaTracker.Ai.ReleaseParsing;
 /// </remarks>
 public interface IReleaseParser
 {
-    /// <summary>
-    /// Parses a channel post. Returns <c>null</c> when the message yields no usable title —
-    /// a caller should treat that as "not a release post" rather than as an error.
-    /// </summary>
-    Task<ParsedRelease?> ParseAsync(string channelName, string text, CancellationToken cancellationToken = default);
+	/// <summary>
+	/// Parses a channel post. Returns <c>null</c> when the message yields no usable title —
+	/// a caller should treat that as "not a release post" rather than as an error.
+	/// </summary>
+	Task<ParsedRelease?> ParseAsync(string channelName, string text, CancellationToken cancellationToken = default);
 }

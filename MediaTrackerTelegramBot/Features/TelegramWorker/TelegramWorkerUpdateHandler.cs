@@ -23,8 +23,8 @@ public class TelegramWorkerUpdateHandler(
 			or { ChannelPost: { ForwardFromChat: not null, ForwardFromMessageId: not null } };
 
 	public async Task HandleUpdateAsync(
-		ITelegramBotClient botClient, 
-		Update update, 
+		ITelegramBotClient botClient,
+		Update update,
 		CancellationToken cancellationToken)
 	{
 		if (!whitelist.Allows(update))
@@ -38,31 +38,32 @@ public class TelegramWorkerUpdateHandler(
 		{
 			await (update switch
 			{
-				{ Message : { ForwardFromChat: {} originChat, ForwardFromMessageId: {} messageId} message} => 
+				{ Message: { ForwardFromChat: { } originChat, ForwardFromMessageId: { } messageId } message } =>
 					forwarded.HandleAsync(botClient, message, originChat, messageId, cancellationToken),
-				{ ChannelPost : { ForwardFromChat: {} originChat, ForwardFromMessageId: {} messageId} message} =>
+				{ ChannelPost: { ForwardFromChat: { } originChat, ForwardFromMessageId: { } messageId } message } =>
 					forwarded.HandleAsync(botClient, message, originChat, messageId, cancellationToken),
-				
-				{ 
-					Message: 
-					{ Type: MessageType.NewChatTitle or MessageType.NewChatPhoto } or 
+
+				{
+					Message:
+					{ Type: MessageType.NewChatTitle or MessageType.NewChatPhoto } or
 					{ Type: MessageType.NewChatMembers } or
-					{ Type: MessageType.GroupChatCreated or MessageType.ChannelChatCreated } 
-				} or { 
-					ChannelPost: 
-					{ Type: MessageType.NewChatTitle or MessageType.NewChatPhoto } or 
+					{ Type: MessageType.GroupChatCreated or MessageType.ChannelChatCreated }
+				} or
+				{
+					ChannelPost:
+					{ Type: MessageType.NewChatTitle or MessageType.NewChatPhoto } or
 					{ Type: MessageType.NewChatMembers } or
-					{ Type: MessageType.GroupChatCreated or MessageType.ChannelChatCreated } 
+					{ Type: MessageType.GroupChatCreated or MessageType.ChannelChatCreated }
 				}
 					=>
 					IgnoreUpdate(update),
-				
-				{ Message : {} message } => 
+
+				{ Message: { } message } =>
 					messages.DispatchAsync(new MessageContext(botClient, message), cancellationToken),
-				{ ChannelPost : {} message } => 
+				{ ChannelPost: { } message } =>
 					messages.DispatchAsync(new MessageContext(botClient, message), cancellationToken),
-				
-				{ CallbackQuery: { Data: {} data, Message: {} origin, Id : {} callbackQueryId, From: {} sender}} => 
+
+				{ CallbackQuery: { Data: { } data, Message: { } origin, Id: { } callbackQueryId, From: { } sender } } =>
 					callbacks.DispatchAsync(
 						new CallbackContext(
 							botClient,
@@ -73,8 +74,8 @@ public class TelegramWorkerUpdateHandler(
 							origin.MessageId),
 						data,
 						cancellationToken),
-				
-				{ InlineQuery: {} inlineQuery } =>
+
+				{ InlineQuery: { } inlineQuery } =>
 					inlineQueries.HandleAsync(botClient, inlineQuery, cancellationToken),
 
 				// membership changes, edits, and whatever else the bot has no use for
@@ -90,7 +91,7 @@ public class TelegramWorkerUpdateHandler(
 			throw;
 		}
 	}
-	
+
 	private async Task ReportFailureAsync(ITelegramBotClient botClient, Message message, CancellationToken ct)
 	{
 		try
@@ -112,8 +113,8 @@ public class TelegramWorkerUpdateHandler(
 	}
 
 	public Task HandleErrorAsync(
-		ITelegramBotClient botClient, 
-		Exception exception, 
+		ITelegramBotClient botClient,
+		Exception exception,
 		CancellationToken cancellationToken)
 	{
 		logger.LogError(exception, "error handling update");

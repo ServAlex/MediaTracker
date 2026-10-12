@@ -36,13 +36,13 @@ public interface ICoreApi
 
 	[Delete("/titles/{id}/tags")]
 	Task RemoveTitleTag(Guid id, [Query] string tag);
-	
+
 	[Get("/titles/same-release")]
 	Task<List<TitleDto>> FindSameRelease([Query(CollectionFormat.Multi)] IEnumerable<string> names, int season);
 
 	[Get("/titles/status-counts")]
 	Task<List<TitleStatusCountDto>> GetTitleStatusCounts();
-	
+
 	[Get("/titles/tags")]
 	Task<List<string>> GetTags([Query] string? query = null);
 
@@ -51,7 +51,7 @@ public interface ICoreApi
 
 	[Delete("/titles/{id}")]
 	Task DeleteTitle(Guid id);
-	
+
 	[Post("/titles/{id}/retry-external-id-resolution")]
 	Task RetryTitleExternalIdResolution(Guid id);
 
@@ -63,7 +63,7 @@ public interface ICoreApi
 
 	[Post("/titles/{id}/approve-external-id-resolution")]
 	Task<ApproveExternalIdsResultDto> ApproveTitleExternalIdResolution(Guid id, [Body] ApproveExternalIdsDto dto);
-	
+
 	// TitleSources
 	[Get("/titles/{titleId}/sources")]
 	Task<List<TitleSourceDto>> GetSourcesForTitle(Guid titleId);
@@ -85,7 +85,7 @@ public interface ICoreApi
 
 	[Post("/title-sources/{sourceId}/parsed")]
 	Task SetSourceParsed(Guid sourceId, [Body] ParsedSourceDto dto);
-	
+
 	// Duplicates
 	[Get("/duplicates")]
 	Task<List<DuplicateCandidateDto>> GetDuplicates(

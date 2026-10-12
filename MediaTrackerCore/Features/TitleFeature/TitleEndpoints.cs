@@ -38,13 +38,13 @@ public static class TitleEndpoints
 	{
 		services.AddScoped<TitleMapper>();
 	}
-	
+
 	static async Task<Ok<List<TitleDto>>> GetAll(
-		string? query, 
+		string? query,
 		TitleStatus? status,
 		ResolutionState? externalIdState,
-		CoreContext db, 
-		TitleMapper mapper, 
+		CoreContext db,
+		TitleMapper mapper,
 		CancellationToken ct)
 	{
 		var titlesQuery = db.Titles
@@ -72,9 +72,9 @@ public static class TitleEndpoints
 	}
 
 	private static async Task<Results<Ok<TitleDto>, NotFound>> GetById(
-		Guid id, 
-		CoreContext dbContext, 
-		TitleMapper mapper, 
+		Guid id,
+		CoreContext dbContext,
+		TitleMapper mapper,
 		CancellationToken cancellationToken)
 	{
 		var title = await dbContext
@@ -83,7 +83,7 @@ public static class TitleEndpoints
 			.Include(t => t.Sources)
 			.AsNoTracking()
 			.FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
-		
+
 		if (title is null) return TypedResults.NotFound();
 
 		var dto = mapper.ToDtoWithSources(title);
@@ -140,20 +140,20 @@ public static class TitleEndpoints
 	}
 
 	private static async Task<Created<TitleDto>> Create(
-		CreateTitleDto dto, 
-		CoreContext dbContext, 
-		TitleMapper mapper, 
-		IBackgroundJobQueue queue, 
+		CreateTitleDto dto,
+		CoreContext dbContext,
+		TitleMapper mapper,
+		IBackgroundJobQueue queue,
 		CancellationToken ct)
 	{
 		var entity = mapper.ToEntity(dto);
 		entity.Id = Guid.NewGuid();
 		entity.CreatedAt = DateTime.UtcNow;
-		
+
 		for (var i = 0; i < dto.Sources.Count; i++)
 		{
 			var source = dto.Sources[i];
- 
+
 			entity.Sources.Add(new TitleSource
 			{
 				IsPrimary = i == 0,
@@ -169,16 +169,16 @@ public static class TitleEndpoints
 				PostText = source.PostText
 			});
 		}
-		
+
 		dbContext.Titles.Add(entity);
 		await dbContext.SaveChangesAsync(ct);
-		
+
 		await queue.EnqueueAsync(BackgroundJobKind.ResolveExternalIds, entity.Id, ct);
-		
+
 		var result = mapper.ToDtoWithSources(entity);
 		return TypedResults.Created($"/titles/{entity.Id}", result);
 	}
-	
+
 	/// <summary>
 	/// A title for an entry someone named by its AniList, MAL or AniDB id. Approved at once, as a
 	/// typed id is; an entry another title already has approved is that title, so nothing is added.
@@ -213,10 +213,10 @@ public static class TitleEndpoints
 	}
 
 	private static async Task<Results<NoContent, NotFound>> Update(
-		Guid id, 
-		UpdateTitleDto dto, 
-		CoreContext dbContext, 
-		TitleMapper mapper, 
+		Guid id,
+		UpdateTitleDto dto,
+		CoreContext dbContext,
+		TitleMapper mapper,
 		IBackgroundJobQueue queue,
 		CancellationToken ct)
 	{
@@ -224,20 +224,20 @@ public static class TitleEndpoints
 			.Include(title => title.ExternalIds)
 			.FirstOrDefaultAsync(t => t.Id == id, ct);
 		if (entity is null) return TypedResults.NotFound();
-		
+
 		var namesChanged =
 			!string.Equals(entity.Name, dto.Name, StringComparison.Ordinal) ||
-			(dto.AlternativeNames is not null && !entity.AlternativeNames.SequenceEqual(dto.AlternativeNames, StringComparer.Ordinal));	
-		
+			(dto.AlternativeNames is not null && !entity.AlternativeNames.SequenceEqual(dto.AlternativeNames, StringComparer.Ordinal));
+
 		mapper.UpdateEntity(dto, entity);
 		await dbContext.SaveChangesAsync(ct);
-		
+
 		if (namesChanged)
 			await MatchingInputChanged.FollowUpAsync(dbContext, queue, entity.Id, ct);
-		
+
 		return TypedResults.NoContent();
 	}
-	
+
 	// Rename and the tag edits write one column each, so a job changing another meanwhile keeps its write.
 	private static async Task<Results<NoContent, NotFound>> Rename(
 		Guid id,
@@ -306,11 +306,11 @@ public static class TitleEndpoints
 
 		return TypedResults.Ok(result);
 	}
-	
+
 	private static async Task<Results<NoContent, NotFound>> SetStatus(
-		Guid id, 
-		SetTitleStatusDto dto, 
-		CoreContext db, 
+		Guid id,
+		SetTitleStatusDto dto,
+		CoreContext db,
 		CancellationToken ct)
 	{
 		var rows = await db.Titles
@@ -319,16 +319,16 @@ public static class TitleEndpoints
 
 		return rows == 0 ? TypedResults.NotFound() : TypedResults.NoContent();
 	}
-	
+
 	private static async Task<Results<NoContent, NotFound>> Delete(
-		Guid id, 
-		CoreContext dbContext, 
+		Guid id,
+		CoreContext dbContext,
 		CancellationToken cancellationToken)
 	{
 		var rows = await dbContext.Titles.Where(t => t.Id == id).ExecuteDeleteAsync(cancellationToken);
 		return rows == 0 ? TypedResults.NotFound() : TypedResults.NoContent();
 	}
-	
+
 	// For a title stuck at NoMatch after the user has edited things, or when the model or scoring
 	// weights have changed. Idempotent: enqueue dedupe means pressing it twice does nothing.
 	private static async Task<Results<Accepted, NotFound, Conflict<string>>> RetryExternalIdResolution(

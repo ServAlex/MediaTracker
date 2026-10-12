@@ -59,8 +59,11 @@ public sealed class DetectDuplicatesTests(CoreFixture core)
 		var pair = PairOrder.Of(left.Id, right.Id);
 		await AddAsync(new TitleMatchVerdict
 		{
-			Id = Guid.NewGuid(), TitleAId = pair.A, TitleBId = pair.B,
-			Verdict = MatchVerdict.NotDuplicate, DecidedAt = DateTime.UtcNow
+			Id = Guid.NewGuid(),
+			TitleAId = pair.A,
+			TitleBId = pair.B,
+			Verdict = MatchVerdict.NotDuplicate,
+			DecidedAt = DateTime.UtcNow
 		});
 
 		await DetectAsync(left.Id);
@@ -78,8 +81,11 @@ public sealed class DetectDuplicatesTests(CoreFixture core)
 		var pair = PairOrder.Of(left.Id, right.Id);
 		await AddAsync(new TitleMatchVerdict
 		{
-			Id = Guid.NewGuid(), TitleAId = pair.A, TitleBId = pair.B,
-			Verdict = MatchVerdict.NotDuplicate, DecidedAt = DateTime.UtcNow
+			Id = Guid.NewGuid(),
+			TitleAId = pair.A,
+			TitleBId = pair.B,
+			Verdict = MatchVerdict.NotDuplicate,
+			DecidedAt = DateTime.UtcNow
 		});
 
 		await DetectAsync(left.Id);
@@ -248,8 +254,11 @@ public sealed class DetectDuplicatesTests(CoreFixture core)
 		var pair = PairOrder.Of(x, y);
 		return AddAsync(new TitleMatchVerdict
 		{
-			Id = Guid.NewGuid(), TitleAId = pair.A, TitleBId = pair.B,
-			Verdict = MatchVerdict.NotDuplicate, DecidedAt = DateTime.UtcNow
+			Id = Guid.NewGuid(),
+			TitleAId = pair.A,
+			TitleBId = pair.B,
+			Verdict = MatchVerdict.NotDuplicate,
+			DecidedAt = DateTime.UtcNow
 		});
 	}
 
@@ -268,8 +277,13 @@ public sealed class DetectDuplicatesTests(CoreFixture core)
 		var (a, b) = PairOrder.Of(x, y);
 		return new TitleMatchCandidate
 		{
-			Id = Guid.NewGuid(), TitleAId = a, TitleBId = b, Score = score, Tier = tier,
-			State = state, DetectedAt = DateTime.UtcNow,
+			Id = Guid.NewGuid(),
+			TitleAId = a,
+			TitleBId = b,
+			Score = score,
+			Tier = tier,
+			State = state,
+			DetectedAt = DateTime.UtcNow,
 			Evidence = [new MatchEvidence { Code = "Name", Detail = "seeded", Weight = 90 }]
 		};
 	}

@@ -27,11 +27,11 @@ public sealed class UpdateLanes(
 	ILogger logger,
 	ForwardQueue? queue = null)
 {
-	private readonly ForwardQueue queue = queue ?? new ForwardQueue();
+	private readonly ForwardQueue _queue = queue ?? new ForwardQueue();
 
 	// Read by one loop, but not created as single-reader: that variant cannot count what is left,
 	// which the shutdown warning needs.
-	private readonly Channel<(ITelegramBotClient Client, Update Update, long Queued)> forwards =
+	private readonly Channel<(ITelegramBotClient Client, Update Update, long Queued)> _forwards =
 		Channel.CreateUnbounded<(ITelegramBotClient, Update, long)>();
 
 	/// <summary>For the update loop: queues a forward, handles anything else now.</summary>
@@ -44,14 +44,14 @@ public sealed class UpdateLanes(
 		}
 
 		// Counted first: the reader may take it, and count it as started, before the write returns.
-		queue.Queued();
+		_queue.Queued();
 		try
 		{
-			await forwards.Writer.WriteAsync((client, update, Stopwatch.GetTimestamp()), ct);
+			await _forwards.Writer.WriteAsync((client, update, Stopwatch.GetTimestamp()), ct);
 		}
 		catch
 		{
-			queue.NotQueued();
+			_queue.NotQueued();
 			throw;
 		}
 	}
@@ -64,9 +64,9 @@ public sealed class UpdateLanes(
 	{
 		try
 		{
-			await foreach (var (client, update, queued) in forwards.Reader.ReadAllAsync(ct))
+			await foreach (var (client, update, queued) in _forwards.Reader.ReadAllAsync(ct))
 			{
-				queue.Started();
+				_queue.Started();
 				var succeeded = false;
 				try
 				{
@@ -79,15 +79,15 @@ public sealed class UpdateLanes(
 				}
 				finally
 				{
-					queue.Finished(succeeded);
+					_queue.Finished(succeeded);
 				}
 			}
 		}
 		catch (OperationCanceledException) when (ct.IsCancellationRequested)
 		{
 			// Telegram considers these delivered and will not send them again.
-			if (forwards.Reader.Count > 0)
-				logger.LogWarning("Stopping with {Count} forwarded release(s) still queued; forward them again.", forwards.Reader.Count);
+			if (_forwards.Reader.Count > 0)
+				logger.LogWarning("Stopping with {Count} forwarded release(s) still queued; forward them again.", _forwards.Reader.Count);
 		}
 	}
 }

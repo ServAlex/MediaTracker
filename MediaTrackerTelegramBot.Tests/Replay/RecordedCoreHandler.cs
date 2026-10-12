@@ -11,7 +11,7 @@ namespace MediaTrackerTelegramBot.Tests.Replay;
 /// </summary>
 public sealed class RecordedCoreHandler(IEnumerable<CapturedCoreCall> recorded) : HttpMessageHandler
 {
-	private readonly Dictionary<string, Queue<CapturedCoreCall>> byKey = recorded
+	private readonly Dictionary<string, Queue<CapturedCoreCall>> _byKey = recorded
 		.GroupBy(c => c.Key)
 		.ToDictionary(g => g.Key, g => new Queue<CapturedCoreCall>(g));
 
@@ -29,9 +29,9 @@ public sealed class RecordedCoreHandler(IEnumerable<CapturedCoreCall> recorded) 
 			["body"] = sent is null ? null : JsonNode.Parse(sent)
 		});
 
-		if (!byKey.TryGetValue(key, out var queue) || queue.Count == 0)
+		if (!_byKey.TryGetValue(key, out var queue) || queue.Count == 0)
 			throw new InvalidOperationException(
-				$"unrecorded Core call: {key}. Recorded: {string.Join(", ", byKey.Keys)}");
+				$"unrecorded Core call: {key}. Recorded: {string.Join(", ", _byKey.Keys)}");
 
 		var recordedCall = queue.Dequeue();
 		var body = recordedCall.ResponseBody;

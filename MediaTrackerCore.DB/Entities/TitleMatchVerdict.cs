@@ -11,16 +11,16 @@ namespace MediaTrackerCore.DB.Entities;
 /// </remarks>
 public class TitleMatchVerdict
 {
-    public Guid Id { get; set; }
+	public Guid Id { get; set; }
 
-    public Guid TitleAId { get; set; }
-    public Guid TitleBId { get; set; }
+	public Guid TitleAId { get; set; }
+	public Guid TitleBId { get; set; }
 
-    public MatchVerdict Verdict { get; set; }
+	public MatchVerdict Verdict { get; set; }
 
-    public int ScoreAtDecision { get; set; }
+	public int ScoreAtDecision { get; set; }
 
-    public DateTime DecidedAt { get; set; }
+	public DateTime DecidedAt { get; set; }
 
-    public string? DecidedBy { get; set; }
+	public string? DecidedBy { get; set; }
 }

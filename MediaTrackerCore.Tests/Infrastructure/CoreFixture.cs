@@ -16,13 +16,13 @@ namespace MediaTrackerCore.Tests.Infrastructure;
 /// </summary>
 public sealed class CoreFixture : IAsyncLifetime
 {
-	private readonly PostgreSqlContainer container = new PostgreSqlBuilder("postgres:18.4-alpine").Build();
+	private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18.4-alpine").Build();
 
-	private WebApplicationFactory<Program>? factory;
+	private WebApplicationFactory<Program>? _factory;
 
 	public HttpClient Client { get; private set; } = null!;
 
-	public string ConnectionString => container.GetConnectionString();
+	public string ConnectionString => _container.GetConnectionString();
 
 	public FakeAniList AniList { get; } = new();
 
@@ -34,14 +34,14 @@ public sealed class CoreFixture : IAsyncLifetime
 		Converters = { new JsonStringEnumConverter() }
 	};
 
-	public IServiceProvider Services => factory!.Services;
+	public IServiceProvider Services => _factory!.Services;
 
 	public async Task InitializeAsync()
 	{
-		await container.StartAsync();
+		await _container.StartAsync();
 
-		factory = new WebApplicationFactory<Program>().WithWebHostBuilder(host => host
-			.UseSetting("ConnectionStrings:CoreContext", container.GetConnectionString())
+		_factory = new WebApplicationFactory<Program>().WithWebHostBuilder(host => host
+			.UseSetting("ConnectionStrings:CoreContext", _container.GetConnectionString())
 			// Jobs stay queued: a test asserts what was enqueued, and nothing may call AniList.
 			.UseSetting("BackgroundJobs:Enabled", "false")
 			.ConfigureTestServices(services =>
@@ -50,7 +50,7 @@ public sealed class CoreFixture : IAsyncLifetime
 				services.AddSingleton<IArmServerApi>(ArmServer);
 			}));
 
-		Client = factory.CreateClient();
+		Client = _factory.CreateClient();
 	}
 
 	/// <summary>A context of its own, so a test reads what was committed rather than a cache.</summary>
@@ -58,8 +58,8 @@ public sealed class CoreFixture : IAsyncLifetime
 
 	public async Task DisposeAsync()
 	{
-		if (factory is not null) await factory.DisposeAsync();
-		await container.DisposeAsync();
+		if (_factory is not null) await _factory.DisposeAsync();
+		await _container.DisposeAsync();
 	}
 }
 

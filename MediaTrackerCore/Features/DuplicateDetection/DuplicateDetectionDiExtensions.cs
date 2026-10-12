@@ -5,6 +5,6 @@ namespace MediaTrackerCore.Features.DuplicateDetection;
 
 public static class DuplicateDetectionDiExtensions
 {
-    public static IServiceCollection AddDuplicateDetection(this IServiceCollection services) =>
-        services.AddBackgroundJobHandler<DetectDuplicatesHandler>(BackgroundJobKind.DetectDuplicates);
+	public static IServiceCollection AddDuplicateDetection(this IServiceCollection services) =>
+		services.AddBackgroundJobHandler<DetectDuplicatesHandler>(BackgroundJobKind.DetectDuplicates);
 }

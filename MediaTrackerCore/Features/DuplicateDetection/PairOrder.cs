@@ -9,6 +9,6 @@ namespace MediaTrackerCore.Features.DuplicateDetection;
 /// </remarks>
 public static class PairOrder
 {
-    public static (Guid A, Guid B) Of(Guid x, Guid y) =>
-        string.CompareOrdinal(x.ToString("N"), y.ToString("N")) < 0 ? (x, y) : (y, x);
+	public static (Guid A, Guid B) Of(Guid x, Guid y) =>
+		string.CompareOrdinal(x.ToString("N"), y.ToString("N")) < 0 ? (x, y) : (y, x);
 }

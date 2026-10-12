@@ -22,60 +22,60 @@ namespace MediaTracker.Ai.Infrastructure;
 /// </remarks>
 internal sealed class OpenRouterResponsePolicy : PipelinePolicy
 {
-    public override void Process(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int index)
-    {
-        if (index < pipeline.Count - 1) pipeline[index + 1].Process(message, pipeline, index + 1);
-        Validate(message);
-    }
+	public override void Process(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int index)
+	{
+		if (index < pipeline.Count - 1) pipeline[index + 1].Process(message, pipeline, index + 1);
+		Validate(message);
+	}
 
-    public override async ValueTask ProcessAsync(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int index)
-    {
-        if (index < pipeline.Count - 1) await pipeline[index + 1].ProcessAsync(message, pipeline, index + 1);
-        Validate(message);
-    }
+	public override async ValueTask ProcessAsync(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int index)
+	{
+		if (index < pipeline.Count - 1) await pipeline[index + 1].ProcessAsync(message, pipeline, index + 1);
+		Validate(message);
+	}
 
-    private static void Validate(PipelineMessage message)
-    {
-        var response = message.Response;
+	private static void Validate(PipelineMessage message)
+	{
+		var response = message.Response;
 
-        // Real HTTP errors already carry a status the retry logic understands; leave them alone.
-        if (response is null || response.IsError) return;
+		// Real HTTP errors already carry a status the retry logic understands; leave them alone.
+		if (response is null || response.IsError) return;
 
-        // Streaming responses have no buffered body to inspect, and are read incrementally anyway.
-        if (!message.BufferResponse) return;
+		// Streaming responses have no buffered body to inspect, and are read incrementally anyway.
+		if (!message.BufferResponse) return;
 
-        var content = response.Content;
-        if (content is null || content.ToMemory().IsEmpty) return;
+		var content = response.Content;
+		if (content is null || content.ToMemory().IsEmpty) return;
 
-        JsonElement root;
-        try
-        {
-            root = JsonDocument.Parse(content.ToMemory()).RootElement;
-        }
-        catch (JsonException)
-        {
-            // Not JSON, or not JSON we understand — not this policy's problem.
-            return;
-        }
+		JsonElement root;
+		try
+		{
+			root = JsonDocument.Parse(content.ToMemory()).RootElement;
+		}
+		catch (JsonException)
+		{
+			// Not JSON, or not JSON we understand — not this policy's problem.
+			return;
+		}
 
-        if (root.ValueKind != JsonValueKind.Object) return;
+		if (root.ValueKind != JsonValueKind.Object) return;
 
-        if (root.TryGetProperty("error", out var error))
-        {
-            var detail = error.ValueKind == JsonValueKind.Object && error.TryGetProperty("message", out var m)
-                ? m.GetString()
-                : error.ToString();
+		if (root.TryGetProperty("error", out var error))
+		{
+			var detail = error.ValueKind == JsonValueKind.Object && error.TryGetProperty("message", out var m)
+				? m.GetString()
+				: error.ToString();
 
-            throw new OpenRouterUpstreamException($"OpenRouter returned an error with HTTP 200: {detail}");
-        }
+			throw new OpenRouterUpstreamException($"OpenRouter returned an error with HTTP 200: {detail}");
+		}
 
-        // A completion with no choices is the same failure wearing a different shape: some
-        // providers return an empty array rather than an error object.
-        if (!root.TryGetProperty("choices", out var choices) ||
-            choices.ValueKind != JsonValueKind.Array ||
-            choices.GetArrayLength() == 0)
-        {
-            throw new OpenRouterUpstreamException("OpenRouter returned a completion with no choices.");
-        }
-    }
+		// A completion with no choices is the same failure wearing a different shape: some
+		// providers return an empty array rather than an error object.
+		if (!root.TryGetProperty("choices", out var choices) ||
+			choices.ValueKind != JsonValueKind.Array ||
+			choices.GetArrayLength() == 0)
+		{
+			throw new OpenRouterUpstreamException("OpenRouter returned a completion with no choices.");
+		}
+	}
 }

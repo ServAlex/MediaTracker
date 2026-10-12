@@ -9,7 +9,7 @@ namespace MediaTracker.Ai;
 /// </summary>
 public static class AiTelemetry
 {
-    public const string ActivitySourceName = "MediaTracker.Ai";
+	public const string ActivitySourceName = "MediaTracker.Ai";
 
-    internal static readonly ActivitySource Activities = new(ActivitySourceName);
+	internal static readonly ActivitySource Activities = new(ActivitySourceName);
 }

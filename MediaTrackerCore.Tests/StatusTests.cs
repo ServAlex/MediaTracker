@@ -52,15 +52,15 @@ public sealed class StatusTests(CoreFixture core)
 	/// <param name="completed">Hours from now it finished, for a finished one.</param>
 	private static BackgroundJob Job(
 		BackgroundJobKind kind, BackgroundJobState state, int attempts = 0, Guid? target = null, int? completed = null) => new()
-	{
-		Id = Guid.NewGuid(),
-		Kind = kind,
-		TargetId = target ?? Guid.NewGuid(),
-		CompletedAt = completed is { } hours ? DateTime.UtcNow.AddHours(hours) : null,
-		State = state,
-		Attempts = attempts,
-		NextAttemptAt = DateTime.UtcNow.AddHours(1),
-		HeartbeatAt = state == BackgroundJobState.Running ? DateTime.UtcNow : null,
-		CreatedAt = DateTime.UtcNow
-	};
+		{
+			Id = Guid.NewGuid(),
+			Kind = kind,
+			TargetId = target ?? Guid.NewGuid(),
+			CompletedAt = completed is { } hours ? DateTime.UtcNow.AddHours(hours) : null,
+			State = state,
+			Attempts = attempts,
+			NextAttemptAt = DateTime.UtcNow.AddHours(1),
+			HeartbeatAt = state == BackgroundJobState.Running ? DateTime.UtcNow : null,
+			CreatedAt = DateTime.UtcNow
+		};
 }

@@ -28,11 +28,11 @@ public static class StatusEndpoints
 		var jobs = await db.BackgroundJobs
 			.Where(j => j.State != BackgroundJobState.Succeeded)
 			.Where(j => j.State != BackgroundJobState.Failed
-			            || (!db.BackgroundJobs.Any(later => later.Kind == j.Kind
-			                                                && later.TargetId == j.TargetId
-			                                                && later.State == BackgroundJobState.Succeeded
-			                                                && later.CompletedAt > j.CompletedAt)
-			                && (j.TargetId == null || db.Titles.Any(t => t.Id == j.TargetId))))
+						|| (!db.BackgroundJobs.Any(later => later.Kind == j.Kind
+															&& later.TargetId == j.TargetId
+															&& later.State == BackgroundJobState.Succeeded
+															&& later.CompletedAt > j.CompletedAt)
+							&& (j.TargetId == null || db.Titles.Any(t => t.Id == j.TargetId))))
 			.GroupBy(j => new { j.Kind, j.State, Retry = j.Attempts > 0 })
 			.Select(g => new { g.Key.Kind, g.Key.State, g.Key.Retry, Count = g.Count() })
 			.ToListAsync(ct);

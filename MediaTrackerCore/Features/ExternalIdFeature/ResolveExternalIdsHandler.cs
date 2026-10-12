@@ -11,22 +11,22 @@ namespace MediaTrackerCore.Features.ExternalIdFeature;
 /// alive. Re-resolving an unapproved title simply recomputes the same answer.
 /// </remarks>
 public sealed class ResolveExternalIdsHandler(
-    IExternalIdResolver resolver,
-    IBackgroundJobQueue queue,
-    ILogger<ResolveExternalIdsHandler> logger) : IBackgroundJobHandler
+	IExternalIdResolver resolver,
+	IBackgroundJobQueue queue,
+	ILogger<ResolveExternalIdsHandler> logger) : IBackgroundJobHandler
 {
-    public async Task HandleAsync(BackgroundJob job, CancellationToken cancellationToken)
-    {
-        if (job.TargetId is not { } titleId)
-        {
-            logger.LogWarning("ResolveExternalIds job {JobId} has no target title.", job.Id);
-            return;
-        }
+	public async Task HandleAsync(BackgroundJob job, CancellationToken cancellationToken)
+	{
+		if (job.TargetId is not { } titleId)
+		{
+			logger.LogWarning("ResolveExternalIds job {JobId} has no target title.", job.Id);
+			return;
+		}
 
-        await resolver.ResolveAsync(titleId, cancellationToken);
+		await resolver.ResolveAsync(titleId, cancellationToken);
 
-        // Detection runs whatever the resolution outcome. An unresolved title still has names,
-        // years and parsed seasons to match on — resolution improves detection, it does not gate it.
-        await queue.EnqueueAsync(BackgroundJobKind.DetectDuplicates, titleId, cancellationToken);
-    }
+		// Detection runs whatever the resolution outcome. An unresolved title still has names,
+		// years and parsed seasons to match on — resolution improves detection, it does not gate it.
+		await queue.EnqueueAsync(BackgroundJobKind.DetectDuplicates, titleId, cancellationToken);
+	}
 }

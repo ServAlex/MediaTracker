@@ -13,19 +13,19 @@ namespace MediaTrackerCore.DB.Entities;
 /// </remarks>
 public class ExternalIds
 {
-    public int? AniListId { get; set; }
+	public int? AniListId { get; set; }
 
-    public int? MalId { get; set; }
+	public int? MalId { get; set; }
 
-    public int? AniDbId { get; set; }
+	public int? AniDbId { get; set; }
 
-    public ResolutionState State { get; set; } = ResolutionState.Unresolved;
+	public ResolutionState State { get; set; } = ResolutionState.Unresolved;
 
-    public DateTime? ResolvedAt { get; set; }
+	public DateTime? ResolvedAt { get; set; }
 
-    /// <summary>Who or what approved it, when <see cref="State"/> is Approved.</summary>
-    [StringLength(255)]
-    public string? ApprovedBy { get; set; }
+	/// <summary>Who or what approved it, when <see cref="State"/> is Approved.</summary>
+	[StringLength(255)]
+	public string? ApprovedBy { get; set; }
 }
 
 /// <summary>
@@ -35,29 +35,29 @@ public class ExternalIds
 /// </summary>
 public class ExternalIdCandidate
 {
-    public int AniListId { get; set; }
+	public int AniListId { get; set; }
 
-    [StringLength(500)]
-    public string? RomajiTitle { get; set; }
+	[StringLength(500)]
+	public string? RomajiTitle { get; set; }
 
-    [StringLength(500)]
-    public string? EnglishTitle { get; set; }
+	[StringLength(500)]
+	public string? EnglishTitle { get; set; }
 
-    public int? SeasonYear { get; set; }
+	public int? SeasonYear { get; set; }
 
-    public AiringSeason? Season { get; set; }
+	public AiringSeason? Season { get; set; }
 
-    /// <summary>Set only when AniList knows the full date.</summary>
-    public DateTime? StartDate { get; set; }
+	/// <summary>Set only when AniList knows the full date.</summary>
+	public DateTime? StartDate { get; set; }
 
-    /// <summary>Position in the prequel chain. Not a season label — see the docs.</summary>
-    public int? SequelDepth { get; set; }
+	/// <summary>Position in the prequel chain. Not a season label — see the docs.</summary>
+	public int? SequelDepth { get; set; }
 
-    public int? Episodes { get; set; }
+	public int? Episodes { get; set; }
 
-    /// <summary>Resolver confidence, 0–100.</summary>
-    public int Score { get; set; }
+	/// <summary>Resolver confidence, 0–100.</summary>
+	public int Score { get; set; }
 
-    /// <summary>Human-readable reasons this candidate scored as it did.</summary>
-    public List<string> Evidence { get; set; } = [];
+	/// <summary>Human-readable reasons this candidate scored as it did.</summary>
+	public List<string> Evidence { get; set; } = [];
 }

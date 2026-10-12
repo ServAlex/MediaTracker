@@ -9,21 +9,21 @@ namespace MediaTrackerCore.DB.Entities;
 /// </summary>
 public class Notification
 {
-    public Guid Id { get; set; }
+	public Guid Id { get; set; }
 
-    public NotificationKind Kind { get; set; }
+	public NotificationKind Kind { get; set; }
 
-    [Required]
-    [StringLength(500)]
-    public required string Summary { get; set; }
+	[Required]
+	[StringLength(500)]
+	public required string Summary { get; set; }
 
-    /// <summary>Kind-specific JSON payload — candidate ids, counts, title ids.</summary>
-    public string? Payload { get; set; }
+	/// <summary>Kind-specific JSON payload — candidate ids, counts, title ids.</summary>
+	public string? Payload { get; set; }
 
-    public DateTime CreatedAt { get; set; }
+	public DateTime CreatedAt { get; set; }
 
-    /// <summary>Set when dismissed; a dismissed notification is no longer listed or counted.</summary>
-    public DateTime? DismissedAt { get; set; }
+	/// <summary>Set when dismissed; a dismissed notification is no longer listed or counted.</summary>
+	public DateTime? DismissedAt { get; set; }
 
-    public DateTime? DeliveredToTelegramAt { get; set; }
+	public DateTime? DeliveredToTelegramAt { get; set; }
 }

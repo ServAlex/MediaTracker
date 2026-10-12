@@ -10,7 +10,7 @@ namespace MediaTrackerCore.Features.ExternalIdFeature;
 /// </remarks>
 public readonly record struct SequelDepth(int Value, bool IsExact)
 {
-    public bool Matches(int season) => IsExact && Value == season;
+	public bool Matches(int season) => IsExact && Value == season;
 
-    public override string ToString() => IsExact ? Value.ToString() : $"at least {Value}";
+	public override string ToString() => IsExact ? Value.ToString() : $"at least {Value}";
 }

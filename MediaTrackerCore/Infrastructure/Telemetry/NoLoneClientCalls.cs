@@ -10,6 +10,6 @@ namespace MediaTrackerCore.Infrastructure.Telemetry;
 /// <remarks>For the root of a trace only; wrapped in a <see cref="ParentBasedSampler"/>, a step follows its parent.</remarks>
 public sealed class NoLoneClientCalls : Sampler
 {
-    public override SamplingResult ShouldSample(in SamplingParameters parameters) =>
-        new(parameters.Kind == ActivityKind.Client ? SamplingDecision.Drop : SamplingDecision.RecordAndSample);
+	public override SamplingResult ShouldSample(in SamplingParameters parameters) =>
+		new(parameters.Kind == ActivityKind.Client ? SamplingDecision.Drop : SamplingDecision.RecordAndSample);
 }

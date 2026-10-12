@@ -13,5 +13,5 @@ namespace MediaTrackerCore.Infrastructure.BackgroundJobs;
 /// </remarks>
 public interface IBackgroundJobHandler
 {
-    Task HandleAsync(BackgroundJob job, CancellationToken cancellationToken);
+	Task HandleAsync(BackgroundJob job, CancellationToken cancellationToken);
 }

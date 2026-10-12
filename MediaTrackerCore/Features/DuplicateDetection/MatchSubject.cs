@@ -7,21 +7,21 @@ namespace MediaTrackerCore.Features.DuplicateDetection;
 /// <param name="ParsedSeason">Maximum across sources; <c>1</c> means unspecified.</param>
 /// <param name="Year">AniList's airing year, else the earliest year a source stated.</param>
 public sealed record MatchSubject(
-    IReadOnlyList<string> Names,
-    int? AniListId,
-    ResolutionState IdState,
-    int? SequelDepth,
-    int ParsedSeason,
-    int? Year,
-    IReadOnlyList<string> SourceTags)
+	IReadOnlyList<string> Names,
+	int? AniListId,
+	ResolutionState IdState,
+	int? SequelDepth,
+	int ParsedSeason,
+	int? Year,
+	IReadOnlyList<string> SourceTags)
 {
-    /// <remarks>Needs <see cref="Title.Sources"/> loaded unfiltered.</remarks>
-    public static MatchSubject From(Title title) => new(
-        title.AggregatedNames,
-        title.ExternalIds.AniListId,
-        title.ExternalIds.State,
-        title.SequelDepth,
-        title.Season,
-        title.Year,
-        [.. title.Sources.SelectMany(s => s.Tags)]);
+	/// <remarks>Needs <see cref="Title.Sources"/> loaded unfiltered.</remarks>
+	public static MatchSubject From(Title title) => new(
+		title.AggregatedNames,
+		title.ExternalIds.AniListId,
+		title.ExternalIds.State,
+		title.SequelDepth,
+		title.Season,
+		title.Year,
+		[.. title.Sources.SelectMany(s => s.Tags)]);
 }
