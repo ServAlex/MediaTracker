@@ -106,7 +106,7 @@ public class Title
 	public int? AiringYear { get; set; }
 	public int? SequelDepth { get; set; }
 	public DateTime? AiringStartDate { get; set; }
-	public DateTime CreatedAt { get; set; }               // set on create; titles before 2026-10-02 have none
+	public DateTime CreatedAt { get; set; }
 }
 ```
 
@@ -189,26 +189,17 @@ their order does not matter. Stopping drops what is still queued — Telegram wi
 logs how many were left to forward again. `ForwardQueue`, a singleton the lane updates, counts what
 waits, what runs and what was handled since start; `/queue` shows it beside Core's `GET /status`.
 
-**Adding a command** is one class deriving from `CommandHandler`. **Adding a button** is one
-`ReplyData` variant plus one class deriving from `CallbackHandler<T>`. Both are found by assembly
-scanning in `AddTelegramWorkerFeature`, so neither the dispatchers nor the registration change. A
-test walks the `JsonDerivedType` attributes on `ReplyData` and fails if a variant has no handler.
+What adding a command or a button takes, prompts and redrawing (**Adding to the bot**), and the
+invariants the structure depends on (**Two invariants that the tests cannot defend**) are in
+`practices.md`.
 
-Two rules the structure depends on:
-
-- **`ITelegramBotClient` travels in the context**, never from DI. Capture and the tests both work by
-  substituting the client that arrives from the update loop; resolving it from the container would
-  leave both silently observing nothing, still passing.
-- **Message handler order only matters against a handler that could match the same message.** The
-  command prefixes are mutually exclusive, so they share the default `Order`. A reply to a prompt
-  (`PromptReplyHandler`) matches whatever its text, so it sits after them.
-- **A pick from the bot's suggestions is only text.** The query carries no chat or replied-to
-  message, so suggestions cannot know what they are for. A client with inline mode on will not
-  send `@bot text` at all — Enter starts a new line — only a picked result; hence the text as typed
-  is always the first suggestion, captioned only "As typed" since it may be a search or a new tag.
-  A pick answering a prompt is the prompt's (add tag); any
-  other is searched for by `ViaBotSearchHandler`, after the prompts. The `🔍 Search` button under
-  `/list`, and `/search` alone, put `@bot ` in the input.
+**A pick from the bot's suggestions is only text.** The query carries no chat or replied-to
+message, so suggestions cannot know what they are for. A client with inline mode on will not send
+`@bot text` at all — Enter starts a new line — only a picked result; hence the text as typed is
+always the first suggestion, captioned only "As typed" since it may be a search or a new tag. A
+pick answering a prompt is the prompt's (add tag, find a duplicate); any other is searched for by
+`ViaBotSearchHandler`, after the prompts. The `🔍 Search` button under `/list`, and `/search`
+alone, put `@bot ` in the input.
 
 ## Testing
 
@@ -254,7 +245,7 @@ This document reflects only what has been explicitly defined so far. Not yet cov
 To do:
 - **Kubernetes manifests for the bot.** Exactly one replica with the `Recreate` strategy: Telegram allows a single long-polling consumer, and two pods — even briefly during a rolling update — get conflicts and lose updates. No readiness or startup probe is needed (it takes no traffic, starts in ~2 s). For liveness, have the worker touch a file after every successful poll and use an exec probe on its age (`test $(($(date +%s) - $(stat -c %Y /tmp/alive))) -lt 120`): polling errors go to `HandleErrorAsync` and polling carries on, so a revoked token or a stuck call leaves the process running and idle, which only a probe notices. An HTTP endpoint is only worth adding if the bot moves to webhooks.
 - **Remove a title's own tags from the bot.** Title details' `Add tag ...` adds one; nothing removes one. Adding goes through `PUT /titles/{id}`, which replaces the whole title from what the caller read — the same race `RenameReplyHandler` has with resolution appending names — so add and remove operations on Core are the safer shape.
-- **One way to send title details.** Four places send them — the `Show details` button, approving ids (which edits the message), setting an external id, and `/add` — each loading `TitleDetailsView` and repeating the parse mode, menu and link preview. Review whether one procedure (send or edit, with an optional note on top) can replace them, so the next option added to details is not added four times.
+- **One way to send title details.** Mostly done: details opened from a list, and every redraw after a change (status, primary source, rename, tag, ids), go through `TitleDetailsInList` and come back as a `TitleListMessage` that sends or edits itself. Three places still load `TitleDetailsView` and send on their own — `Show details`, `/add`, and a list of one in `TitleListPresenter`. Folding them in would leave one way.
 
 ## API
 

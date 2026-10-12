@@ -59,8 +59,11 @@ words and carries the title id in a spoiler, and its handler derives from `Promp
 The openings differ, so replies to different prompts can never be confused. Ids are `ShortId`s,
 comma-separated when a prompt is about several titles (adding a tag to both of a duplicate pair);
 a handler takes a prompt about several only when it says `AcceptsSeveral`, so rename and set
-external id still answer one title. After a `|` the spoiler may say where the prompt was asked from (`DetailsOrigin`):
-the details message, and its place in a title list.
+external id still answer one title. After a `|` the spoiler may say where the prompt was asked
+from (`DetailsOrigin`): the details message, and its place in a title list.
+
+A prompt opens a forced reply, so the reply bar is already up; ✕ on it backs out. Not
+`Selective`: that targets only users the prompt mentions or replies to, and a prompt does neither.
 
 **What changes a title redraws the details it was started from.** Title details' buttons carry
 their list position; the menu or prompt they open records the details message as a
@@ -69,8 +72,6 @@ tag, external id). The result redraws those details in place, at the same list p
 title that left the list gives way to the next; the menu becomes a record without buttons, and a
 reply's answer quotes the redrawn details. Started elsewhere — the card's "Set status", the
 duplicate review's tag for both — the answer carries a details button instead.
-A prompt opens a forced reply, so the reply bar is already up; ✕ on it backs out. Not
-`Selective`: that targets only users the prompt mentions or replies to, and a prompt does neither.
 
 **A forced-reply prompt is cleaned up when its operation completes.** Adding one means deciding
 where it is done and deleting it there (`MessageCleanup.TryDeleteAsync`, or `DeletePromptAsync` in a
@@ -101,30 +102,34 @@ the split stops before it.
 - **`ITelegramBotClient` travels in the context, never from DI.** Capture and the tests both
   work by substituting the client that arrives from the update loop. Resolving it from the
   container would leave both silently observing nothing — and still passing.
-- **Every callback query gets answered, in a `finally`.** Telegram spins the button until it
-  is answered, so a handler that throws must not skip it. A failure to answer is logged, not
-  thrown, or it would replace whatever the handler was failing with.
+- **Every callback query gets answered.** Telegram spins the button until it is answered, so a
+  handler that throws must not skip it: the failure is answered with an alert and then rethrown.
+  A failure to answer is logged, not thrown, or it would replace whatever the handler was failing
+  with.
 
 ## Callback payloads carry ids, not display text
 
-Payloads hold the title id and, where it is the point of the button, the target status. Names,
-links and prior states are read at press time.
+Payloads hold ids and what the button is for — a target status, a list position and its filter,
+the message it was opened from. Names, links and prior states are read at press time.
 
 Two reasons, in order of importance. **Correctness:** a name baked into a button is a snapshot
 from when the keyboard was drawn, so renaming a title left buttons reporting a move that never
-happened. **Fit:** `callback_data` is 64 bytes, an id alone is 32, and title names run 16–122
-bytes (avg 55) — a name never had room, so every such payload spilled to `CallbackDataCache`
-and expired after two days. Every payload is now inline, the largest 47 bytes.
+happened. **Fit:** `callback_data` is 64 bytes and title names run 16–122 bytes (avg 55) — a name
+never had room, so every such payload spilled to `CallbackDataCache` and expired after two days.
+A button carrying more than its id writes ids as `ShortId`s (22 characters, not 32 hex), which
+keeps everything but free text inline.
 
 Changing a variant's shape breaks every button already sitting in chat history; they decode to
 nothing and answer "button expired, regenerate". That is acceptable in development and is worth
 a moment's thought before release.
 
-## A handler refreshes only the message it owns
+## A handler refreshes only the messages it was handed
 
-A press rewrites the message its own button sits on, and nothing else. Approving ids rewrites
-that details message; picking a status rewrites that menu. Title cards elsewhere in the chat
-keep showing what they showed when they were sent, and are left alone.
+A press rewrites the message its own button sits on, and the details it was opened from when it
+was given them explicitly (`DetailsOrigin`, carried by the menu's buttons or the prompt's
+spoiler) — nothing else. Picking a status rewrites that menu and the details that opened it.
+Cards, lists and other details elsewhere in the chat keep showing what they showed when they
+were sent, and are left alone.
 
 The alternative — hunting down every message that mentions a title — means tracking message
 ids per title indefinitely, for a chat history the bot does not own.
@@ -178,7 +183,8 @@ in neither image, and left in they cost a full rebuild every time a snapshot cha
 
 ## `CallbackDataCache` stays
 
-Ids never overflow it: a button that needs two of them writes each in 22 characters (`ShortId`)
-instead of 32 hex. What still overflows is free text — a long `/search` or `/duplicates` filter,
-carried by every page and action button of that message — so the table, its sweeper and the `r:`
+Ids never overflow it: a button that carries more than its id writes ids in 22 characters
+(`ShortId`) instead of 32 hex. What still overflows is free text — a long search or tag filter,
+carried by every list, step and details button opened from it, a long `/duplicates` filter, and a
+forwarded release waiting for its title to be picked — so the table, its sweeper and the `r:`
 decode branch stay, and such buttons expire after two days.
