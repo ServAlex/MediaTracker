@@ -1,7 +1,6 @@
 using MediaTrackerCore.DB;
 using MediaTrackerCore.DB.Entities;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace MediaTrackerCore.Infrastructure.BackgroundJobs;
 
@@ -11,9 +10,10 @@ public sealed class BackgroundJobQueue(
     BackgroundJobSignal signal,
     ILogger<BackgroundJobQueue> logger) : IBackgroundJobQueue
 {
-    /// <summary>Postgres unique-violation SQLSTATE.</summary>
-    private const string UniqueViolation = "23505";
-
+    /// <remarks>
+    /// Writes in SQL of its own rather than through the context, so callers save their own changes
+    /// first: nothing they left pending goes with it.
+    /// </remarks>
     public async Task<BackgroundJob?> EnqueueAsync(
         BackgroundJobKind kind,
         Guid? targetId,
@@ -23,6 +23,7 @@ public sealed class BackgroundJobQueue(
 
         var job = new BackgroundJob
         {
+            Id = Guid.NewGuid(),
             Kind = kind,
             TargetId = targetId,
             State = BackgroundJobState.Pending,
@@ -30,20 +31,19 @@ public sealed class BackgroundJobQueue(
             NextAttemptAt = now
         };
 
-        context.BackgroundJobs.Add(job);
+        // Deduplication is enforced by a partial unique index rather than a read-then-write, so
+        // concurrent enqueues collapse correctly instead of racing. Approving an external id and
+        // completing a merge can both ask for detection on the same title at once; the second is a
+        // no-op, not an error — skipped in SQL, so nothing logs a failure for it.
+        var inserted = await context.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO "BackgroundJobs" ("Id", "Kind", "TargetId", "State", "Attempts", "NextAttemptAt", "RequeueRequested", "CreatedAt")
+            VALUES ({job.Id}, {kind.ToString()}, {targetId}, {nameof(BackgroundJobState.Pending)}, 0, {now}, false, {now})
+            ON CONFLICT ("Kind", "TargetId") WHERE "State" IN ('Pending', 'Running') AND "TargetId" IS NOT NULL
+            DO NOTHING
+            """, cancellationToken);
 
-        try
+        if (inserted == 0)
         {
-            await context.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateException ex) when (IsDuplicateEnqueue(ex))
-        {
-            // Deduplication is enforced by a partial unique index rather than a read-then-write,
-            // so concurrent enqueues collapse correctly instead of racing. Approving an external id
-            // and completing a merge can both ask for detection on the same title at once; the
-            // second is a no-op, not an error.
-            context.Entry(job).State = EntityState.Detached;
-
             // A job already exists for this target. Which state it is in changes what we must do:
             //
             //   Pending  — it has not read anything yet, so it will see our change. Nothing to do.
@@ -78,8 +78,4 @@ public sealed class BackgroundJobQueue(
 
         return job;
     }
-
-    private static bool IsDuplicateEnqueue(DbUpdateException ex) =>
-        ex.InnerException is PostgresException { SqlState: UniqueViolation } postgres &&
-        postgres.ConstraintName?.Contains("BackgroundJobs", StringComparison.OrdinalIgnoreCase) == true;
 }

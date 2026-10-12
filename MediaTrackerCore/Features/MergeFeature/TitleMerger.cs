@@ -99,8 +99,7 @@ public sealed class TitleMerger(CoreContext db, IBackgroundJobQueue queue)
             await transaction.CommitAsync(ct);
         }
 
-        // After the commit: the queue saves through this context, and a duplicate enqueue it
-        // swallows would otherwise have aborted the merge's transaction.
+        // After the commit: the signal wakes the processor at once, and it must see the job.
         await queue.EnqueueAsync(BackgroundJobKind.DetectDuplicates, winnerId, ct);
 
         return MergeOutcome.Merged;

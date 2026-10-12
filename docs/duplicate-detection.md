@@ -253,7 +253,7 @@ Sources stay separate and relink to the surviving title:
 
 Entry points: approving an id another title already has approved (automatic, see *Resolution state*), the review buttons in the bot (`POST /duplicates/{id}/merge`), and `POST /titles/{id}/merge-into/{targetId}`.
 
-The whole sequence runs in one transaction; step 8 runs after the commit, because the job queue saves through the same context and a swallowed duplicate-enqueue would abort the transaction. The winner keeps whichever source was already its primary.
+The whole sequence runs in one transaction; step 8 runs after the commit, because the enqueue wakes the processor at once and the job must be visible to it. The winner keeps whichever source was already its primary.
 
 Because `AggregatedNames` is computed from sources, most of the merge is just step 1.
 
@@ -296,7 +296,7 @@ Telegram first; web review comes later.
 Three mechanics worth stating, because they interlock:
 
 - **Claiming** is a single `UPDATE ... WHERE Id = (SELECT ... FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING *`. Atomic, and safe if Core ever runs more than one replica.
-- **Enqueue dedupe** is the partial unique index on `(Kind, TargetId)` filtered to `Pending`/`Running`. A duplicate enqueue is a swallowed unique violation rather than a read-then-write race — which settles the re-entrancy open item for the common case.
+- **Enqueue dedupe** is the partial unique index on `(Kind, TargetId)` filtered to `Pending`/`Running`. A duplicate enqueue is an `INSERT … ON CONFLICT DO NOTHING` against that index rather than a read-then-write race — no exception, so nothing logs a failure for it — — which settles the re-entrancy open item for the common case.
 - **Stale reclaim** returns `Running` jobs with an old heartbeat to `Pending`. This is not optional: the dedupe index covers `Running`, so a job abandoned by a crashed process would otherwise block its target from ever being queued again.
 
 The processor is **event-driven**. An enqueue signals it directly; otherwise it sleeps until the earliest pending `NextAttemptAt`, so a backoff wakes it exactly when due rather than on a fixed tick. A capped idle interval remains as a backstop for the three things no enqueue can signal: a crash leaving a job abandoned, rows already in the table at startup, and — if Core ever runs more than one replica — work enqueued by another instance. Stale sweeping runs on its own slower cadence, since nothing signals a crash but nothing needs it checked every wake either.

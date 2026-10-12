@@ -34,10 +34,6 @@ Each item says where it came from and when, so its context can be found.
 
 ## Bugs and risks
 
-- **A swallowed duplicate enqueue logs as an error.** `BackgroundJobQueue` catches the unique
-  violation on `IX_BackgroundJobs_Kind_TargetId`, but EF still logs `fail:` with a full stack trace,
-  which shows in `start_bot.sh` output. `INSERT ... ON CONFLICT DO NOTHING` would avoid the exception.
-  *(found 2026-10-04)*
 - **ONA-first franchises resolve to the sequel.** *Neko to Ryuu* season 1 is an ONA, its announced
   season 2 a TV entry. The depth walk counts only TV entries, so season 1 gets no depth (and no
   first-season bonus) while season 2 counts itself as depth 1 and gets it; and the normalizer folds
