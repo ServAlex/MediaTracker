@@ -12,13 +12,12 @@ public sealed class ApproveExternalIdsHandler(ICoreApi api, TitleDetailsInList d
 {
 	protected override async Task HandleAsync(ApproveExternalIdsData data, CallbackContext context, CancellationToken ct)
 	{
-		// Read first for its name: in a list the message may go on to show another title.
-		TitleDto title;
 		ApproveExternalIdsResultDto? result = null;
 		string note;
 		try
 		{
-			title = await api.GetTitle(data.Id);
+			// Read first for its name: in a list the message may go on to show another title.
+			var title = await api.GetTitle(data.Id);
 			result = await api.ApproveTitleExternalIdResolution(data.Id, new ApproveExternalIdsDto($"telegram:{context.SenderId}"));
 			note = $"<i>Approved the AniList id of {Escape(title.Shown())}.</i>";
 		}

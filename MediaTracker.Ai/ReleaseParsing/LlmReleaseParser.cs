@@ -10,28 +10,16 @@ using Microsoft.Extensions.Options;
 namespace MediaTracker.Ai.ReleaseParsing;
 
 /// <inheritdoc cref="IReleaseParser"/>
-internal sealed class LlmReleaseParser : IReleaseParser
+internal sealed class LlmReleaseParser(
+	[FromKeyedServices(AiModuleKeys.ChatClient)] IChatClient chatClient,
+	IOptions<AiModuleOptions> options,
+	RequestThrottle throttle,
+	ILogger<LlmReleaseParser> logger) : IReleaseParser
 {
 	private const string PromptName = "ReleaseParsing.md";
 
-	private readonly IChatClient _chatClient;
-	private readonly AiModuleOptions _options;
-	private readonly RequestThrottle _throttle;
-	private readonly ILogger<LlmReleaseParser> _logger;
-	private readonly string _systemPrompt;
-
-	public LlmReleaseParser(
-		[FromKeyedServices(AiModuleKeys.ChatClient)] IChatClient chatClient,
-		IOptions<AiModuleOptions> options,
-		RequestThrottle throttle,
-		ILogger<LlmReleaseParser> logger)
-	{
-		_chatClient = chatClient;
-		_options = options.Value;
-		_throttle = throttle;
-		_logger = logger;
-		_systemPrompt = PromptLoader.Load(PromptName);
-	}
+	private readonly AiModuleOptions _options = options.Value;
+	private readonly string _systemPrompt = PromptLoader.Load(PromptName);
 
 	public async Task<ParsedRelease?> ParseAsync(string channelName, string text, CancellationToken cancellationToken = default)
 	{
@@ -59,11 +47,11 @@ internal sealed class LlmReleaseParser : IReleaseParser
 
 		while (true)
 		{
-			await _throttle.WaitAsync(cancellationToken);
+			await throttle.WaitAsync(cancellationToken);
 
 			try
 			{
-				var response = await _chatClient.GetResponseAsync<ReleaseParseResponse>(
+				var response = await chatClient.GetResponseAsync<ReleaseParseResponse>(
 					messages, chatOptions, cancellationToken: cancellationToken);
 
 				if (!response.TryGetResult(out var parsed) || parsed is null)
@@ -73,7 +61,7 @@ internal sealed class LlmReleaseParser : IReleaseParser
 					parsed = TrySalvage(response.Text);
 					if (parsed is null)
 					{
-						_logger.LogWarning("Release parsing returned no parseable result for channel {Channel}.", channelName);
+						logger.LogWarning("Release parsing returned no parseable result for channel {Channel}.", channelName);
 						return null;
 					}
 				}
@@ -81,11 +69,11 @@ internal sealed class LlmReleaseParser : IReleaseParser
 				var validated = ParsedReleaseValidator.Validate(parsed, text, candidateTags);
 
 				foreach (var warning in validated.Warnings)
-					_logger.LogDebug("Release parsing repaired output for {Channel}: {Warning}", channelName, warning);
+					logger.LogDebug("Release parsing repaired output for {Channel}: {Warning}", channelName, warning);
 
 				if (validated.Value.Names.Count == 0)
 				{
-					_logger.LogInformation("Release parsing found no usable title for channel {Channel}.", channelName);
+					logger.LogInformation("Release parsing found no usable title for channel {Channel}.", channelName);
 					return null;
 				}
 
@@ -98,7 +86,7 @@ internal sealed class LlmReleaseParser : IReleaseParser
 				// exponential — this is a reroute, not congestion.
 				upstreamRetries++;
 
-				_logger.LogWarning(
+				logger.LogWarning(
 					"OpenRouter upstream failure for channel {Channel}; retrying ({Retry}/{Max}). {Message}",
 					channelName, upstreamRetries, _options.MaxUpstreamRetries, ex.Message);
 
@@ -108,11 +96,11 @@ internal sealed class LlmReleaseParser : IReleaseParser
 			{
 				retries++;
 				var penalty = RetryAfter(ex) ?? TimeSpan.FromSeconds(Math.Pow(2, retries) * 5);
-				_logger.LogWarning(
+				logger.LogWarning(
 					"OpenRouter rate limit hit; backing off {Delay}s (retry {Retry}/{Max}).",
 					penalty.TotalSeconds, retries, _options.MaxRateLimitRetries);
 
-				await _throttle.PenaliseAsync(penalty, cancellationToken);
+				await throttle.PenaliseAsync(penalty, cancellationToken);
 			}
 		}
 	}
