@@ -1,0 +1,24 @@
+#!/bin/bash
+# Formats the staged C# files in one dotnet format call, so a commit holds formatted code. One call
+# for all of them: loading the solution is most of the time, whatever the number of files.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+
+mapfile -t files < <(git diff --cached --name-only --diff-filter=ACMR -- '*.cs')
+[[ ${#files[@]} -gt 0 ]] || exit 0
+
+# Re-adding a file staged only in part would sweep its unstaged lines into the commit, so those
+# are checked rather than rewritten.
+mapfile -t partial < <(git diff --name-only -- "${files[@]}")
+if [[ ${#partial[@]} -gt 0 ]]; then
+	if ! dotnet format MediaTracker.slnx --verify-no-changes --include "${files[@]}" >/dev/null 2>&1; then
+		echo "pre-commit: staged C# files need formatting, and some are staged only in part:" >&2
+		printf '  %s\n' "${partial[@]}" >&2
+		echo "Run: dotnet format MediaTracker.slnx --include <files>, stage again, commit." >&2
+		exit 1
+	fi
+	exit 0
+fi
+
+dotnet format MediaTracker.slnx --include "${files[@]}"
+git add -- "${files[@]}"

@@ -11,5 +11,7 @@ Projects should follow vertical slices architecture.
 
 Skills for the common tasks live in `.claude/skills/`: `start-bot` (rebuild images and run),
 `stop-bot`, `run-tests` (including what to do with a changed snapshot), `inspect-code` (ReSharper's
-inspections over the solution). A hook in `.claude/settings.json` runs `dotnet format` on each C# file
-written.
+inspections over the solution).
+
+`.githooks/pre-commit` formats the staged C# files before each commit. Git uses it once a clone has
+run `git config core.hooksPath .githooks`.
