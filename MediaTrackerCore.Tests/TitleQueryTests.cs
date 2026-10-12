@@ -40,6 +40,21 @@ public sealed class TitleQueryTests(CoreFixture core)
 		Assert.Equal([title.Id], (await SearchAsync($"?query={token.ToUpperInvariant()}")).Select(t => t.Id));
 	}
 
+	[Theory]
+	[InlineData("#кіт_і_дракон", "#кіт_і_дракон_MVO", "#кітXіXдракон")]
+	[InlineData("50%", "50% off", "500 off")]
+	[InlineData("a\\b", "a\\b", "ab")]
+	public async Task Search_takes_the_query_literally(string query, string matching, string lookalike)
+	{
+		var token = Token();
+		var wanted = Title($"{matching} {token}");
+		await SaveAsync(wanted, Title($"{lookalike} {token}"));
+
+		var found = await SearchAsync($"?query={Uri.EscapeDataString($"{query}")}");
+
+		Assert.Equal([wanted.Id], found.Where(t => t.Name.EndsWith(token)).Select(t => t.Id));
+	}
+
 	[Fact]
 	public async Task Search_narrows_by_status_and_id_state()
 	{
