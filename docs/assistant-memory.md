@@ -8,6 +8,14 @@ agreements about how to work, and history worth knowing.
 
 ---
 
+## Where open work and this copy live
+
+*Reference, 2026-10-12.*
+
+Open items go into `todo.md`, not into the assistant's memory, and are deleted there once done.
+When the assistant writes or changes a memory, it updates this file to match — the user works from
+more than one computer, and memory stays on one.
+
 ## Working agreement: commit and rebuild after a feature
 
 *Feedback, 2026-10-04.*
