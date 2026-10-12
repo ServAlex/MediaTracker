@@ -10,4 +10,6 @@ Comments should not be too long and should not describe the code, code is the do
 Projects should follow vertical slices architecture.
 
 Skills for the common tasks live in `.claude/skills/`: `start-bot` (rebuild images and run),
-`stop-bot`, `run-tests` (including what to do with a changed snapshot).
+`stop-bot`, `run-tests` (including what to do with a changed snapshot), `inspect-code` (ReSharper's
+inspections over the solution). A hook in `.claude/settings.json` runs `dotnet format` on each C# file
+written.
