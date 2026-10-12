@@ -81,14 +81,16 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 		return KeyboardAsync(rows);
 	}
 
-	/// <summary>A search per tag, removing one, then finding a duplicate by hand.</summary>
-	/// <param name="origin">The details the menu was opened from, which a tag removed redraws.</param>
-	public Task<InlineKeyboardMarkup> ExtrasMenuAsync(TitleDto title, DetailsOrigin origin)
+	/// <summary>A search per tag, removing one, reparsing a source, then finding a duplicate by hand.</summary>
+	/// <param name="origin">The details the menu was opened from, which a tag removed or a source reparsed redraws.</param>
+	public Task<InlineKeyboardMarkup> ExtrasMenuAsync(TitleDto title, int sources, DetailsOrigin origin)
 	{
 		List<(string Text, ReplyData Data)> buttons =
 			[.. title.Tags.Sorted().Select(tag => (TagLabel.Shorten(tag), (ReplyData)new TagSearchData(tag)))];
 		if (buttons.Count > 0)
 			buttons.Add(("Remove tag ...", new RemoveTagMenuData(title.Id, origin)));
+		if (sources > 0)
+			buttons.Add(("Reparse source ...", new ReparseMenuData(title.Id, origin)));
 		buttons.Add(("Find duplicate to absorb", new AbsorbPromptData(title.Id)));
 
 		return ColumnAsync(buttons, button => button);
@@ -142,6 +144,13 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 			entry => (
 				$"{entry.i + 1}. {SourceName.Of(entry.source)}{(entry.source.IsPrimary ? " ★" : "")}",
 				new SetPrimarySourceData(entry.source.Id, origin)));
+
+	/// <summary>Numbered as the message lists them.</summary>
+	/// <param name="origin">The details the menu was opened from, which the reparse redraws.</param>
+	public Task<InlineKeyboardMarkup> ReparseMenuAsync(List<TitleSourceDto> sources, DetailsOrigin? origin) =>
+		ColumnAsync(
+			sources.Select((source, i) => (source, i)),
+			entry => ($"{entry.i + 1}. {SourceName.Of(entry.source)}", new ReparseSourceData(entry.source.Id, origin)));
 
 	public Task<InlineKeyboardMarkup> KeyboardAsync(List<List<(string Text, ReplyData Data)>> rows) =>
 		SaveAsync([.. rows.Select(row => (List<InlineKeyboardButton>)[.. row.Select(Button)])]);

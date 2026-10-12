@@ -13,5 +13,7 @@ public record TitleSourceDto(
 	DateTime? OriginalDate,
 	List<string> Names,
 	List<string> Links,
-	List<string> Tags
+	List<string> Tags,
+	// the post as it was forwarded, for reparsing; single-source reads only
+	string? PostText = null
 );

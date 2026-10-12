@@ -35,7 +35,7 @@ public sealed class TitleExtrasHandler(ICoreApi api, ReplyMarkupFactory markup) 
 			sb.ToString(),
 			parseMode: ParseMode.Html,
 			linkPreviewOptions: new LinkPreviewOptions { IsDisabled = true },
-			replyMarkup: await markup.ExtrasMenuAsync(title, new DetailsOrigin(context.MessageId, data.In)),
+			replyMarkup: await markup.ExtrasMenuAsync(title, sources.Count, new DetailsOrigin(context.MessageId, data.In)),
 			cancellationToken: ct);
 	}
 }

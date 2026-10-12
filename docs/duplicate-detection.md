@@ -152,6 +152,8 @@ A source keeps **the text of its first post** only. Forwarding a later episode f
 
 **Reprocessing does not reproduce the prior parse.** The LLM is non-deterministic and the model and prompt will have changed. The raw record supports human recovery and re-deriving something reasonable; `TitleSource.Names` stays materialized as the record of what was actually decided.
 
+**A source is reparsed by hand** from title details' `Extras` → `Reparse source ...`: a message listing the sources with their names and a button each. The press parses that source's kept post again with its releaser name as the channel, stores the names, season, year and tags it gives through `POST /title-sources/{id}/parsed` — which queues what matching needs, as other edits to matching input do — and turns the message into a record of what changed, redrawing the details. A source with no post kept, or a parse that finds no names, is left as it was. It exists for a parse that dropped a name, as `#Jidou_Hanbaiki_MVO` once did.
+
 Secondary benefit: every imported post becomes a candidate case for the parser eval set, which currently holds 16 hand-copied examples.
 
 ### What a bad merge costs

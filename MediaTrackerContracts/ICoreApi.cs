@@ -82,6 +82,9 @@ public interface ICoreApi
 
 	[Post("/title-sources/{sourceId}/promote")]
 	Task<TitleSourceDto> PromoteSource(Guid sourceId);
+
+	[Post("/title-sources/{sourceId}/parsed")]
+	Task SetSourceParsed(Guid sourceId, [Body] ParsedSourceDto dto);
 	
 	// Duplicates
 	[Get("/duplicates")]

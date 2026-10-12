@@ -26,6 +26,7 @@ public static class TitleSourceEndpoints
             group.MapPut("/{sourceId:guid}", Update);
             group.MapDelete("/{sourceId:guid}", Delete);
             group.MapPost("/{sourceId:guid}/promote", Promote);
+            group.MapPost("/{sourceId:guid}/parsed", SetParsed);
             return group;
         }
     }
@@ -61,7 +62,31 @@ public static class TitleSourceEndpoints
 
         return source is null
             ? TypedResults.NotFound()
-            : TypedResults.Ok(mapper.ToDto(source));
+            : TypedResults.Ok(mapper.ToDto(source) with { PostText = source.PostText });
+    }
+
+    /// <summary>Replaces what the last parse of the post gave, keeping everything else.</summary>
+    private static async Task<Results<NoContent, NotFound>> SetParsed(
+        Guid sourceId,
+        ParsedSourceDto dto,
+        CoreContext db,
+        IBackgroundJobQueue queue,
+        CancellationToken ct)
+    {
+        var titleId = await db.TitleSources.Where(s => s.Id == sourceId).Select(s => (Guid?)s.TitleId).FirstOrDefaultAsync(ct);
+        if (titleId is null) return TypedResults.NotFound();
+
+        await db.TitleSources
+            .Where(s => s.Id == sourceId)
+            .ExecuteUpdateAsync(set => set
+                .SetProperty(s => s.Names, dto.Names)
+                .SetProperty(s => s.ParsedSeason, dto.ParsedSeason)
+                .SetProperty(s => s.Year, dto.Year)
+                .SetProperty(s => s.Tags, dto.Tags), ct);
+
+        await MatchingInputChanged.FollowUpAsync(db, queue, titleId.Value, ct);
+
+        return TypedResults.NoContent();
     }
 
     private static async Task<Results<Created<TitleSourceDto>, NotFound>> Create(

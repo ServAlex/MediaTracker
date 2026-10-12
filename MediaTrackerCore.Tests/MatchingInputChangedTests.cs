@@ -65,6 +65,19 @@ public sealed class MatchingInputChangedTests(CoreFixture core)
 		Assert.Equal([expected], await QueuedAsync(title.Id));
 	}
 
+	[Theory]
+	[InlineData(false, BackgroundJobKind.ResolveExternalIds)]
+	[InlineData(true, BackgroundJobKind.DetectDuplicates)]
+	public async Task Reparsing_a_source(bool approved, BackgroundJobKind expected)
+	{
+		var title = await AddTitleAsync(approved);
+
+		await core.Client.PostAsJsonAsync($"/title-sources/{title.Sources[0].Id}/parsed",
+			new ParsedSourceDto(["Found again"], 2, 2026, ["#again"]), CoreFixture.Json);
+
+		Assert.Equal([expected], await QueuedAsync(title.Id));
+	}
+
 	[Fact]
 	public async Task Changing_a_source_without_touching_its_tags_queues_nothing()
 	{

@@ -61,10 +61,6 @@ Each item says where it came from and when, so its context can be found.
   a change, go through `TitleDetailsInList` and a `TitleListMessage` that sends or edits itself.
   Three places still load `TitleDetailsView` and send on their own — `Show details`, `/add`, and a
   list of one in `TitleListPresenter`. *(project-overview)*
-- **Reparse a source from its retained post.** A parse that drops a name — seen with
-  `#Jidou_Hanbaiki_MVO` — leaves resolution with a poor corpus and no recovery short of deleting and
-  re-adding the title. `TitleSource.PostText` and `ReleaserName` hold everything `ParseAsync` needs.
-  The reparse will not reproduce the original output. *(duplicate-detection)*
 - **Notifications in Telegram.** Raised and listed in Core, never delivered: the bot does not poll
   for them (`DeliveredToTelegramAt` is unused). Planned threshold rule: below *N* detected duplicates
   the message carries the details; at or above *N*, only "detected N duplicates" and a button into

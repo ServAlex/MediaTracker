@@ -37,6 +37,12 @@
             ],
             [
               {
+                "text": "Reparse source ...",
+                "callback_data": "rsm:t9dKCEq320OONR7BH7u4cQ:923"
+              }
+            ],
+            [
+              {
                 "text": "Find duplicate to absorb",
                 "callback_data": "abp:084ad7b7b74a43db8e351ec11fbbb871"
               }

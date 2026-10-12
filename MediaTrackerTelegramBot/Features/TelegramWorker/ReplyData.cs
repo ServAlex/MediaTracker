@@ -26,6 +26,8 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 [JsonDerivedType(typeof(RemoveTagMenuData), typeDiscriminator: "rtm")]
 [JsonDerivedType(typeof(RemoveTagData), typeDiscriminator: "rt")]
 [JsonDerivedType(typeof(CloseMessageData), typeDiscriminator: "cls")]
+[JsonDerivedType(typeof(ReparseMenuData), typeDiscriminator: "rsm")]
+[JsonDerivedType(typeof(ReparseSourceData), typeDiscriminator: "rsp")]
 [JsonDerivedType(typeof(TagSearchData), typeDiscriminator: "tgs")]
 [JsonDerivedType(typeof(AbsorbPromptData), typeDiscriminator: "abp")]
 [JsonDerivedType(typeof(TitleMergeData), typeDiscriminator: "tm")]
@@ -129,6 +131,32 @@ public record RemoveTagData(Guid Id, string Hashtag, DetailsOrigin? Origin = nul
 			? new RemoveTagData(titleId, tail[..n], from)
 			: null;
 	}
+}
+
+/// <summary>A message with a button per source of the title, each parsing its post again.</summary>
+public record ReparseMenuData(Guid Id, DetailsOrigin? Origin = null) : ReplyData
+{
+	public override string[] Values => [ShortId.Write(Id), .. Origin?.Values ?? []];
+
+	public static ReplyData? Parse(string rest) =>
+		rest.Split(':', 2) is [var id, .. var origin]
+		&& ShortId.Read(id) is { } titleId
+		&& DetailsOrigin.ParseOptional(origin.FirstOrDefault()) is (true, var from)
+			? new ReparseMenuData(titleId, from)
+			: null;
+}
+
+/// <summary>Carries the source, not its title, as <see cref="SetPrimarySourceData"/> does.</summary>
+public record ReparseSourceData(Guid SourceId, DetailsOrigin? Origin = null) : ReplyData
+{
+	public override string[] Values => [ShortId.Write(SourceId), .. Origin?.Values ?? []];
+
+	public static ReplyData? Parse(string rest) =>
+		rest.Split(':', 2) is [var source, .. var origin]
+		&& ShortId.Read(source) is { } sourceId
+		&& DetailsOrigin.ParseOptional(origin.FirstOrDefault()) is (true, var from)
+			? new ReparseSourceData(sourceId, from)
+			: null;
 }
 
 /// <summary>Deletes the message it is pressed under.</summary>
