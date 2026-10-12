@@ -79,8 +79,6 @@ Each item says where it came from and when, so its context can be found.
 
 ## Cleanups
 
-- **Dead link properties.** `AniListUrl`, `MalUrl`, `AniDbUrl` on the `ExternalIds` entity; the bot
-  composes links in `ExternalIdLinks`, and `TitleMapper` only ignores them. *(found 2026-09-25)*
 - **Dead registration.** `AddSingleton<TelegramWorker>()` in `TelegramWorkerDiExtension`; only
   `AddHostedService<TelegramWorker>()` in `Program.cs` runs one. Harmless until something injects
   `TelegramWorker` and gets a second poller. *(found 2026-09-25)*

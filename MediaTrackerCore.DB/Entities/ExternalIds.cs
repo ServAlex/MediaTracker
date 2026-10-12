@@ -26,10 +26,6 @@ public class ExternalIds
     /// <summary>Who or what approved it, when <see cref="State"/> is Approved.</summary>
     [StringLength(255)]
     public string? ApprovedBy { get; set; }
-
-    public string? AniListUrl => AniListId is null ? null : $"https://anilist.co/anime/{AniListId}";
-    public string? MalUrl => MalId is null ? null : $"https://myanimelist.net/anime/{MalId}";
-    public string? AniDbUrl => AniDbId is null ? null : $"https://anidb.net/anime/{AniDbId}";
 }
 
 /// <summary>
