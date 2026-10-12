@@ -77,10 +77,9 @@ public class TelegramWorkerUpdateHandler(
 				{ InlineQuery: {} inlineQuery } =>
 					inlineQueries.HandleAsync(botClient, inlineQuery, cancellationToken),
 
-				{ Type: UpdateType.MyChatMember } => 
-					IgnoreUpdate(update),
-				_ => 
-					HandleRestAsync(botClient, update, cancellationToken)
+				// membership changes, edits, and whatever else the bot has no use for
+				_ =>
+					IgnoreUpdate(update)
 			});
 		}
 		catch (Exception e)
@@ -112,11 +111,6 @@ public class TelegramWorkerUpdateHandler(
 		return Task.CompletedTask;
 	}
 
-	private static Task HandleRestAsync(ITelegramBotClient botClient, Update update, CancellationToken cancellationToken)
-	{
-		throw new NotImplementedException();
-	}
-	
 	public Task HandleErrorAsync(
 		ITelegramBotClient botClient, 
 		Exception exception, 
