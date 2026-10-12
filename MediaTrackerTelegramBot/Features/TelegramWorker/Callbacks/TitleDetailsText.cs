@@ -15,7 +15,7 @@ public static class TitleDetailsText
 	public static string Render(TitleDto title, List<TitleSourceDto> sources)
 	{
 		var primarySource = sources.FirstOrDefault(s => s.IsPrimary);
-		var unconfirmed = title.ExternalIds?.State == ResolutionState.Provisional;
+		var unconfirmed = title.ExternalIds.State == ResolutionState.Provisional;
 		string FromAniList(string html) => unconfirmed ? $"<i>{html}</i>" : html;
 
 		var sb = new StringBuilder();
@@ -53,15 +53,12 @@ public static class TitleDetailsText
 			sb.AppendLine(Escape(string.Join("\n", title.ExternalLinks)));
 		}
 
-		if (title.ExternalIds is { } ids)
-		{
-			sb.AppendLine();
-			sb.AppendLine($"external databases ({ids.State}):");
-			foreach (var link in ExternalIdLinks.For(ids))
-				sb.AppendLine(FromAniList(Escape(link)));
-			if (LookupOf(ids) is { } lookup)
-				sb.AppendLine(Escape(lookup));
-		}
+		sb.AppendLine();
+		sb.AppendLine($"external databases ({title.ExternalIds.State}):");
+		foreach (var link in ExternalIdLinks.For(title.ExternalIds))
+			sb.AppendLine(FromAniList(Escape(link)));
+		if (LookupOf(title.ExternalIds) is { } lookup)
+			sb.AppendLine(Escape(lookup));
 
 		if (primarySource is not null)
 		{

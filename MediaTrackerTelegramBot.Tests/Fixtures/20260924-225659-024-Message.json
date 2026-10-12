@@ -399,6 +399,14 @@
           "THE GHOST IN THE SHELL"
         ],
         "externalNames": [],
+        "externalIds": {
+          "aniListId": null,
+          "malId": null,
+          "aniDbId": null,
+          "state": "Unresolved",
+          "resolvedAt": null,
+          "approvedBy": null
+        },
         "tags": [],
         "externalLinks": [],
         "airingStartDate": null,
@@ -423,6 +431,14 @@
           "THE GHOST IN THE SHELL"
         ],
         "externalNames": [],
+        "externalIds": {
+          "aniListId": null,
+          "malId": null,
+          "aniDbId": null,
+          "state": "Unresolved",
+          "resolvedAt": null,
+          "approvedBy": null
+        },
         "tags": [],
         "externalLinks": [],
         "airingStartDate": null,

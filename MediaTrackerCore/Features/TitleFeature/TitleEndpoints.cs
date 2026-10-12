@@ -88,7 +88,7 @@ public static class TitleEndpoints
 
 		var dto = mapper.ToDtoWithSources(title);
 		var lookup = await ExternalIdLookupAsync(dbContext, id, cancellationToken);
-		return TypedResults.Ok(dto with { ExternalIds = dto.ExternalIds! with { Lookup = lookup } });
+		return TypedResults.Ok(dto with { ExternalIds = dto.ExternalIds with { Lookup = lookup } });
 	}
 
 	/// <summary>The title's latest resolution job, unless it succeeded.</summary>

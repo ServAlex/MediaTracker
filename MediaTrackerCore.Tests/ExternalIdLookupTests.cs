@@ -43,7 +43,7 @@ public sealed class ExternalIdLookupTests(CoreFixture core)
 	}
 
 	private async Task<ExternalIdsDto> ExternalIdsAsync(Guid id) =>
-		(await core.Client.GetFromJsonAsync<TitleDto>($"/titles/{id}", CoreFixture.Json))!.ExternalIds!;
+		(await core.Client.GetFromJsonAsync<TitleDto>($"/titles/{id}", CoreFixture.Json))!.ExternalIds;
 
 	private async Task<Guid> AddTitleAsync(ResolutionState state, List<ExternalIdCandidate> candidates)
 	{

@@ -389,6 +389,14 @@
         "alternativeNames": [],
         "aggregatedNames": [],
         "externalNames": [],
+        "externalIds": {
+          "aniListId": null,
+          "malId": null,
+          "aniDbId": null,
+          "state": "Unresolved",
+          "resolvedAt": null,
+          "approvedBy": null
+        },
         "tags": [],
         "externalLinks": [],
         "airingStartDate": null,
@@ -409,6 +417,14 @@
         "alternativeNames": [],
         "aggregatedNames": [],
         "externalNames": [],
+        "externalIds": {
+          "aniListId": null,
+          "malId": null,
+          "aniDbId": null,
+          "state": "Unresolved",
+          "resolvedAt": null,
+          "approvedBy": null
+        },
         "tags": [],
         "externalLinks": [],
         "airingStartDate": null,

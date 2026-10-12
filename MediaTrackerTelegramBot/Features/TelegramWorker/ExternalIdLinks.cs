@@ -8,13 +8,13 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 /// </summary>
 public static class ExternalIdLinks
 {
-	public static List<string> For(ExternalIdsDto? ids) =>
+	public static List<string> For(ExternalIdsDto ids) =>
 	[
 		.. new[]
 		{
-			Link("https://anilist.co/anime/", ids?.AniListId),
-			Link("https://myanimelist.net/anime/", ids?.MalId),
-			Link("https://anidb.net/anime/", ids?.AniDbId)
+			Link("https://anilist.co/anime/", ids.AniListId),
+			Link("https://myanimelist.net/anime/", ids.MalId),
+			Link("https://anidb.net/anime/", ids.AniDbId)
 		}.OfType<string>()
 	];
 

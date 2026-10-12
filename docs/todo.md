@@ -75,8 +75,6 @@ Each item says where it came from and when, so its context can be found.
 
 ## Cleanups
 
-- **`TitleDto.ExternalIds` is nullable** "so the bot still reads a Core that predates it" — nothing
-  that old is left. Make it required and drop the bot's null checks. *(found 2026-10-11)*
 - **`python_api` in Compose** (the `api/` folder, with its own `python_db`) is in no document. Describe
   it in `project-overview.md` or remove it. *(found 2026-10-11)*
 

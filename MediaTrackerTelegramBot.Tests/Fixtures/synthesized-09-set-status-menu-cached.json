@@ -101,6 +101,14 @@
           "Clevatess Season 2"
         ],
         "externalNames": [],
+        "externalIds": {
+          "aniListId": null,
+          "malId": null,
+          "aniDbId": null,
+          "state": "Unresolved",
+          "resolvedAt": null,
+          "approvedBy": null
+        },
         "tags": [
           "#клеватесс",
           "#clevatess"

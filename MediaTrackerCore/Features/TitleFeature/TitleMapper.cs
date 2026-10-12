@@ -4,6 +4,8 @@ using Riok.Mapperly.Abstractions;
 
 namespace MediaTrackerCore.Features.TitleFeature;
 
+// a list left null in a request keeps what the entity has, which is what Mapperly generates
+#pragma warning disable RMG089
 [Mapper]
 public partial class TitleMapper
 {
@@ -25,7 +27,7 @@ public partial class TitleMapper
 			MainSourceLink = primary?.Link,
 			DisplayName = DisplayName(entity.Name, entity.Season, entity.SourceYear, entity.AiringYear,
 				entity.ExternalIds.State == ResolutionState.Approved),
-			ExternalIds = dto.ExternalIds! with
+			ExternalIds = dto.ExternalIds with
 			{
 				Candidates = entity.ResolutionCandidates.Count,
 				BestScore = entity.ResolutionCandidates.Count == 0 ? null : entity.ResolutionCandidates.Max(c => c.Score)

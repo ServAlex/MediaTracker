@@ -53,11 +53,11 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 		List<(string, ReplyData)> ids = [];
 
 		// Nothing to approve unless the resolver guessed and no one has confirmed it yet.
-		if (title.ExternalIds?.State == ResolutionState.Provisional)
+		if (title.ExternalIds.State == ResolutionState.Provisional)
 			ids.Add(("Approve ids", new ApproveExternalIdsData(title.Id, from)));
 
 		// A wrong guess, or none at all, can be overruled until someone has approved the id.
-		if (title.ExternalIds?.State != ResolutionState.Approved)
+		if (title.ExternalIds.State != ResolutionState.Approved)
 			ids.Add(("Set External ID", new SetExternalIdData(title.Id, from)));
 
 		if (ids.Count > 0)
