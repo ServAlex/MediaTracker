@@ -1,7 +1,7 @@
-using MediaTrackerCore.Features.ExternalIds.AniList;
+using MediaTrackerCore.Features.ExternalIdFeature.AniList;
 using MediaTrackerCore.Infrastructure.Matching;
 
-namespace MediaTrackerCore.Features.ExternalIds;
+namespace MediaTrackerCore.Features.ExternalIdFeature;
 
 /// <summary>Scores one AniList candidate against what we parsed from the release posts.</summary>
 public sealed record ResolutionInput

@@ -5,7 +5,7 @@ using MediaTrackerCore.Infrastructure.Http;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 
-namespace MediaTrackerCore.Features.ExternalIds.AniList;
+namespace MediaTrackerCore.Features.ExternalIdFeature.AniList;
 
 /// <inheritdoc cref="IAniListClient"/>
 public sealed class AniListClient(

@@ -1,4 +1,4 @@
-namespace MediaTrackerCore.Features.ExternalIds;
+namespace MediaTrackerCore.Features.ExternalIdFeature;
 
 /// <summary>
 /// Position of an entry in its prequel chain, possibly only bounded below.

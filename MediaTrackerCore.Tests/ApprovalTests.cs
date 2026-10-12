@@ -4,7 +4,7 @@ using System.Net.Http.Json;
 using MediaTrackerContracts.Titles;
 using MediaTrackerCore.DB;
 using MediaTrackerCore.DB.Entities;
-using MediaTrackerCore.Features.ExternalIds;
+using MediaTrackerCore.Features.ExternalIdFeature;
 using MediaTrackerCore.Features.MergeFeature;
 using MediaTrackerCore.Infrastructure.BackgroundJobs;
 using MediaTrackerCore.Tests.Infrastructure;

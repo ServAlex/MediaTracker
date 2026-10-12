@@ -1,12 +1,12 @@
 using MediaTrackerContracts.Titles;
 using MediaTrackerCore.DB;
 using MediaTrackerCore.DB.Entities;
-using MediaTrackerCore.Features.ExternalIds.AniList;
-using MediaTrackerCore.Features.ExternalIds.ArmServer;
+using MediaTrackerCore.Features.ExternalIdFeature.AniList;
+using MediaTrackerCore.Features.ExternalIdFeature.ArmServer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
-namespace MediaTrackerCore.Features.ExternalIds;
+namespace MediaTrackerCore.Features.ExternalIdFeature;
 
 /// <inheritdoc cref="IExternalIdResolver"/>
 public sealed class ExternalIdResolver(

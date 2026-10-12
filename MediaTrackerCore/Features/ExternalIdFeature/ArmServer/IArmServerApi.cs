@@ -1,6 +1,6 @@
 using Refit;
 
-namespace MediaTrackerCore.Features.ExternalIds.ArmServer;
+namespace MediaTrackerCore.Features.ExternalIdFeature.ArmServer;
 
 /// <summary>
 /// Local cross-reference service mapping an AniList id to MAL, AniDB and others.

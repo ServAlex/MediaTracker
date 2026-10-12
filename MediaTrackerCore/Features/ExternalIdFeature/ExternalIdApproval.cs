@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Npgsql;
 
-namespace MediaTrackerCore.Features.ExternalIds;
+namespace MediaTrackerCore.Features.ExternalIdFeature;
 
 public enum ApprovalOutcome
 {

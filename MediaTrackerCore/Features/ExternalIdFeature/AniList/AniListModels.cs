@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace MediaTrackerCore.Features.ExternalIds.AniList;
+namespace MediaTrackerCore.Features.ExternalIdFeature.AniList;
 
 /// <summary>One AniList media entry, trimmed to the fields resolution actually uses.</summary>
 public sealed record AniListMedia

@@ -1,7 +1,7 @@
 using MediaTrackerCore.DB.Entities;
 using MediaTrackerCore.Infrastructure.BackgroundJobs;
 
-namespace MediaTrackerCore.Features.ExternalIds;
+namespace MediaTrackerCore.Features.ExternalIdFeature;
 
 /// <summary>
 /// Runs <see cref="IExternalIdResolver"/> for one title, then hands off to duplicate detection.

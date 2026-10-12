@@ -1,7 +1,7 @@
 using MediaTrackerContracts.Titles;
 using MediaTrackerCore.DB.Entities;
 
-namespace MediaTrackerCore.Features.ExternalIds;
+namespace MediaTrackerCore.Features.ExternalIdFeature;
 
 public interface IExternalIdResolver
 {

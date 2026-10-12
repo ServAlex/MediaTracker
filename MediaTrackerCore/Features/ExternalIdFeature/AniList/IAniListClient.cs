@@ -1,4 +1,4 @@
-namespace MediaTrackerCore.Features.ExternalIds.AniList;
+namespace MediaTrackerCore.Features.ExternalIdFeature.AniList;
 
 public interface IAniListClient
 {

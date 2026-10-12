@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace MediaTrackerCore.Features.ExternalIds.ArmServer;
+namespace MediaTrackerCore.Features.ExternalIdFeature.ArmServer;
 
 /// <summary>
 /// arm-server's id mapping. Only the three ids MediaTracker links to are modelled; the service

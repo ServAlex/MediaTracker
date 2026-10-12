@@ -1,6 +1,6 @@
-using MediaTrackerCore.Features.ExternalIds;
-using MediaTrackerCore.Features.ExternalIds.AniList;
-using MediaTrackerCore.Features.ExternalIds.ArmServer;
+using MediaTrackerCore.Features.ExternalIdFeature;
+using MediaTrackerCore.Features.ExternalIdFeature.AniList;
+using MediaTrackerCore.Features.ExternalIdFeature.ArmServer;
 
 namespace MediaTrackerCore.Tests.Infrastructure;
 

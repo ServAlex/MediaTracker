@@ -1,12 +1,12 @@
 using MediaTrackerCore.DB.Entities;
-using MediaTrackerCore.Features.ExternalIds.AniList;
-using MediaTrackerCore.Features.ExternalIds.ArmServer;
+using MediaTrackerCore.Features.ExternalIdFeature.AniList;
+using MediaTrackerCore.Features.ExternalIdFeature.ArmServer;
 using MediaTrackerCore.Infrastructure.BackgroundJobs;
 using MediaTrackerCore.Infrastructure.Http;
 using Microsoft.Extensions.Options;
 using Refit;
 
-namespace MediaTrackerCore.Features.ExternalIds;
+namespace MediaTrackerCore.Features.ExternalIdFeature;
 
 public static class ExternalIdsDiExtensions
 {

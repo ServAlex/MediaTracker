@@ -3,7 +3,7 @@ using MediaTrackerCore.DB;
 using MediaTrackerCore.Features.StatusFeature;
 using MediaTrackerCore.Features.DevToolsFeature;
 using MediaTrackerCore.Features.DuplicateDetection;
-using MediaTrackerCore.Features.ExternalIds;
+using MediaTrackerCore.Features.ExternalIdFeature;
 using MediaTrackerCore.Features.MergeFeature;
 using MediaTrackerCore.Features.NotificationFeature;
 using MediaTrackerCore.Features.TitleFeature;

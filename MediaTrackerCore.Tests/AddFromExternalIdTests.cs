@@ -2,8 +2,8 @@ using System.Net;
 using System.Net.Http.Json;
 using MediaTrackerContracts.Titles;
 using MediaTrackerCore.DB.Entities;
-using MediaTrackerCore.Features.ExternalIds.AniList;
-using MediaTrackerCore.Features.ExternalIds.ArmServer;
+using MediaTrackerCore.Features.ExternalIdFeature.AniList;
+using MediaTrackerCore.Features.ExternalIdFeature.ArmServer;
 using MediaTrackerCore.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
