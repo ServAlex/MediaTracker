@@ -69,10 +69,9 @@ Each item says where it came from and when, so its context can be found.
   for them (`DeliveredToTelegramAt` is unused). Planned threshold rule: below *N* detected duplicates
   the message carries the details; at or above *N*, only "detected N duplicates" and a button into
   review, so a large sweep doesn't flood the chat. *N* is not chosen. *(duplicate-detection)*
-- **Tests and an in-solution evaluation for `MediaTracker.Ai`.** `MediaTracker.Ai.Tests` exists
-  since 2026-10-12 but covers only a name spelling out a tag; the rest of `ParsedReleaseValidator`
-  and `TagExtractor` are untested. `InternalsVisibleTo` is also declared for `MediaTracker.Ai.Eval`.
-  *(ai-decisions)*
+- **An in-solution evaluation for `MediaTracker.Ai`.** The deterministic stages are tested in
+  `MediaTracker.Ai.Tests`; scoring the model's output against a labelled set needs a project of its own
+  and model access. `InternalsVisibleTo` is already declared for `MediaTracker.Ai.Eval`. *(ai-decisions)*
 
 ## Cleanups
 
@@ -85,6 +84,11 @@ Each item says where it came from and when, so its context can be found.
   it in `project-overview.md` or remove it. *(found 2026-10-11)*
 
 ## To evaluate
+
+- **`TagExtractor` takes a URL fragment for a tag.** `https://example.com/page#section` offers
+  `#section` as a candidate; Telegram itself links a `#` only at the start or after whitespace or
+  punctuation. Harmless so far — the model discards it — but the extractor could require the same.
+  *(found 2026-10-12, writing its tests)*
 
 - **Year should outweigh season.** A stated year is precise and does not trip on how a prequel chain
   is numbered; today year is +10/−15 against season +10 (+8 depth against a stated season)/−20.

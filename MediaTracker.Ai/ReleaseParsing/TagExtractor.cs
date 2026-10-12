@@ -83,17 +83,20 @@ internal static partial class TagExtractor
         return tags.Where(result.Contains).ToList();
     }
 
-    private static string StripReleaseMarkers(string tag)
-    {
-        var parts = tag.TrimStart('#').Split('_', StringSplitOptions.RemoveEmptyEntries);
-        var kept = parts.Where(p =>
-            !DubMarkers.Contains(p, StringComparer.OrdinalIgnoreCase) &&
-            !SubMarkers.Contains(p, StringComparer.OrdinalIgnoreCase));
-        return string.Join('_', kept);
-    }
+    private static string StripReleaseMarkers(string tag) => string.Join('_', Split(tag).Stem);
 
     private static bool HasMarker(string tag, string[] markers) =>
-        tag.TrimStart('#')
-            .Split('_', StringSplitOptions.RemoveEmptyEntries)
-            .Any(p => markers.Contains(p, StringComparer.OrdinalIgnoreCase));
+        Split(tag).Markers.Any(p => markers.Contains(p, StringComparer.OrdinalIgnoreCase));
+
+    /// <summary>The tag's words, and the markers trailing them: "#Sub_Rosa_MVO" is "Sub Rosa" and "MVO".</summary>
+    private static (string[] Stem, string[] Markers) Split(string tag)
+    {
+        var parts = tag.TrimStart('#').Split('_', StringSplitOptions.RemoveEmptyEntries);
+        var stem = parts.Length;
+        while (stem > 1 && (DubMarkers.Contains(parts[stem - 1], StringComparer.OrdinalIgnoreCase) ||
+                            SubMarkers.Contains(parts[stem - 1], StringComparer.OrdinalIgnoreCase)))
+            stem--;
+
+        return (parts[..stem], parts[stem..]);
+    }
 }
