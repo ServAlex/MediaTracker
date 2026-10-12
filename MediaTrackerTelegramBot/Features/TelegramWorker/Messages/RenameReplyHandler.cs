@@ -30,12 +30,13 @@ public sealed class RenameReplyHandler(
 			title.ExternalLinks,
 			title.AiringStartDate));
 
+		// Answered, and the name it shows is the old one now.
+		await DeletePromptAsync(context, logger, ct);
+
 		var renamed = $"Renamed <b>{Escape(title.Name)}</b> -> <b>{Escape(context.Message.Text)}</b>";
 		if (ReplyPrompt.Rename.OriginOf(context.Message) is { } origin
 			&& await details.TryRedrawAsync(context.Bot, context.ChatId, origin, titleId, $"<i>{renamed}</i>", ct))
 		{
-			// The prompt has served its purpose, and its name is the old one now.
-			await DeletePromptAsync(context, ct);
 			await DetailsUpdated.SayAsync(context, origin, renamed, ct);
 			return;
 		}
@@ -46,18 +47,5 @@ public sealed class RenameReplyHandler(
 			parseMode: ParseMode.Html,
 			replyMarkup: await markup.TitleDetailsButtonsAsync(titleId),
 			cancellationToken: ct);
-	}
-
-	private async Task DeletePromptAsync(MessageContext context, CancellationToken ct)
-	{
-		try
-		{
-			await context.Bot.DeleteMessage(context.ChatId, context.Message.ReplyToMessage!.MessageId, ct);
-		}
-		catch (Telegram.Bot.Exceptions.ApiRequestException e)
-		{
-			// already deleted, or too old to delete; it is only clutter
-			logger.LogInformation(e, "could not delete the rename prompt");
-		}
 	}
 }

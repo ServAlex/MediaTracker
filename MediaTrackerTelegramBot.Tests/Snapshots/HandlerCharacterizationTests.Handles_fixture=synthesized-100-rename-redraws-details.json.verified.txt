@@ -1,6 +1,13 @@
 ﻿{
   "outbound": [
     {
+      "method": "deleteMessage",
+      "payload": {
+        "chat_id": -1000000001,
+        "message_id": 931
+      }
+    },
+    {
       "method": "editMessageText",
       "payload": {
         "chat_id": -1000000001,
@@ -56,13 +63,6 @@
             ]
           ]
         }
-      }
-    },
-    {
-      "method": "deleteMessage",
-      "payload": {
-        "chat_id": -1000000001,
-        "message_id": 931
       }
     },
     {

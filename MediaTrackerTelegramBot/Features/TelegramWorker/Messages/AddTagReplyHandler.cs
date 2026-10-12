@@ -2,13 +2,15 @@ using System.Text.RegularExpressions;
 using MediaTrackerContracts;
 using MediaTrackerContracts.Titles;
 using MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
+using Microsoft.Extensions.Logging;
 using Telegram.Bot;
 using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 
 /// <summary>The other half of <see cref="AddTagPrompt"/>: the reply is the tag, for every title the prompt names.</summary>
-public sealed partial class AddTagReplyHandler(ICoreApi api, ReplyMarkupFactory markup, TitleDetailsInList details)
+public sealed partial class AddTagReplyHandler(
+	ICoreApi api, ReplyMarkupFactory markup, TitleDetailsInList details, ILogger<AddTagReplyHandler> logger)
 	: PromptReplyHandler(ReplyPrompt.AddTag)
 {
 	protected override bool AcceptsSeveral => true;
@@ -47,6 +49,8 @@ public sealed partial class AddTagReplyHandler(ICoreApi api, ReplyMarkupFactory 
 
 			tagged.Add(title.Shown());
 		}
+
+		await DeletePromptAsync(context, logger, ct);
 
 		if (titleIds is [var one] && ReplyPrompt.AddTag.OriginOf(context.Message) is { } origin)
 		{
