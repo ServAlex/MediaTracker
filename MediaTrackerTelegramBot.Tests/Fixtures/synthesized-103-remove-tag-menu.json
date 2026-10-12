@@ -1,0 +1,128 @@
+{
+  "capturedAt": "2026-09-24T22:38:18.5355041+00:00",
+  "update": {
+    "update_id": 634679501,
+    "callback_query": {
+      "id": "1810287047277153666",
+      "from": {
+        "id": 100000001,
+        "first_name": "Test",
+        "last_name": "User",
+        "username": "testuser",
+        "language_code": "en"
+      },
+      "message": {
+        "message_id": 940,
+        "from": {
+          "id": 7000000001,
+          "is_bot": true,
+          "first_name": "Personal Media Tracker",
+          "username": "sample_media_tracker_bot"
+        },
+        "date": 1790289362,
+        "chat": {
+          "id": -1000000001,
+          "type": "group",
+          "title": "Test Chat"
+        },
+        "text": "clevatess 2\n\nSearch:",
+        "link_preview_options": {
+          "is_disabled": true
+        },
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "#clevatess",
+                "callback_data": "tgs:#clevatess"
+              }
+            ],
+            [
+              {
+                "text": "#клеватесс",
+                "callback_data": "tgs:#клеватесс"
+              }
+            ],
+            [
+              {
+                "text": "Remove tag ...",
+                "callback_data": "rtm:t9dKCEq320OONR7BH7u4cQ:913:3:Watching::"
+              }
+            ],
+            [
+              {
+                "text": "Find duplicate to absorb",
+                "callback_data": "abp:084ad7b7b74a43db8e351ec11fbbb871"
+              }
+            ]
+          ]
+        }
+      },
+      "chat_instance": "-3466859342716728763",
+      "data": "rtm:t9dKCEq320OONR7BH7u4cQ:913:3:Watching::"
+    }
+  },
+  "botDbBefore": {
+    "chatConfigs": [
+      {
+        "ChatId": -1000000001,
+        "Role": 2,
+        "ChatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": [
+      {
+        "Id": "26a8dbf5-de00-4c49-8b6c-4ac2304c206a",
+        "Payload": "{\"t\":\"tr\",\"Id\":\"80b28c1c-f2df-4620-a51e-af6daf6268ae\",\"Name\":\"\\u041D\\u0435\\u0432\\u043B\\u043E\\u0432\\u0438\\u043C\\u0438\\u0439 \\u0441\\u0430\\u043C\\u0443\\u0440\\u0430\\u0439, 2 \\u0441\\u0435\\u0437\\u043E\\u043D\",\"Link\":\"https://t.me/ck_video_anime/6184\"}",
+        "ExpiresAt": "2099-01-01T00:00:00Z"
+      },
+      {
+        "Id": "693d9bf8-e8a8-456e-b5ab-2258c40f632d",
+        "Payload": "{\"t\":\"tr\",\"Id\":\"084ad7b7-b74a-43db-8e35-1ec11fbbb871\",\"Name\":\"\\u041A\\u043B\\u0435\\u0432\\u0430\\u0442\\u0435\\u0441\\u0441: \\u043B\\u0435\\u0433\\u0435\\u043D\\u0434\\u0430 \\u043F\\u0440\\u043E \\u0432\\u043E\\u043B\\u043E\\u0434\\u0430\\u0440\\u044F \\u0434\\u0435\\u043C\\u043E\\u043D\\u0456\\u0432 \\u0456 \\u0444\\u0430\\u043B\\u044C\\u0448\\u0438\\u0432\\u0443 \\u0433\\u0435\\u0440\\u043E\\u0457\\u043D\\u044E, 2 \\u0441\\u0435\\u0437\\u043E\\u043D\",\"Link\":\"https://t.me/shiwa_anime/677\"}",
+        "ExpiresAt": "2099-01-01T00:00:00Z"
+      }
+    ]
+  },
+  "parserCalls": [],
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": {
+        "id": "084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+        "name": "clevatess 2",
+        "status": "Watching",
+        "alternativeNames": [
+          "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+          "Clevatess Season 2"
+        ],
+        "aggregatedNames": [
+          "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+          "Clevatess Season 2",
+          "Клеватесс: легенда про володаря демонів і фальшиву героїню",
+          "Clevatess"
+        ],
+        "tags": [
+          "#клеватесс",
+          "#clevatess"
+        ],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "mainSourceName": "Shiwa — Аніме українською",
+        "mainSourceLink": "https://t.me/shiwa_anime/677",
+        "externalIds": {
+          "aniListId": 198946,
+          "malId": 62513,
+          "aniDbId": 19581,
+          "state": "Provisional",
+          "resolvedAt": "2026-09-24T22:34:20.113456Z",
+          "approvedBy": null
+        }
+      }
+    }
+  ],
+  "botDbAfter": null,
+  "exception": null
+}

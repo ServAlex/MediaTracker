@@ -34,10 +34,9 @@ Each item says where it came from and when, so its context can be found.
 
 ## Bugs and risks
 
-- **Rename and add tag can lose names.** Both `PUT /titles/{id}` the whole title as they read it
+- **Rename, add tag and remove tag can lose names.** All `PUT /titles/{id}` the whole title as they read it
   moments before, so a resolution job appending `AlternativeNames` in between loses them. Add and
-  remove operations on Core, rather than replacing the title, would fix both — and are what removing
-  tags needs anyway. *(found 2026-10-01; add tag 2026-10-07)*
+  remove operations on Core, rather than replacing the title, would fix them. *(found 2026-10-01; add tag 2026-10-07; remove tag 2026-10-12)*
 - **A swallowed duplicate enqueue logs as an error.** `BackgroundJobQueue` catches the unique
   violation on `IX_BackgroundJobs_Kind_TargetId`, but EF still logs `fail:` with a full stack trace,
   which shows in `start_bot.sh` output. `INSERT ... ON CONFLICT DO NOTHING` would avoid the exception.

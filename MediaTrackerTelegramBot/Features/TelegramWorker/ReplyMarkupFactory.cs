@@ -63,7 +63,7 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 		if (ids.Count > 0)
 			rows.Add(ids);
 
-		rows.Add([("Relations", new TitleRelationsData(title.Id))]);
+		rows.Add([("Extras", new TitleExtrasData(title.Id, from))]);
 
 		if (sources.Count > 1)
 			rows.Add([("Select primary source", new PrimarySourceMenuData(title.Id, from))]);
@@ -81,12 +81,28 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 		return KeyboardAsync(rows);
 	}
 
-	/// <summary>A search per tag, then finding a duplicate by hand.</summary>
-	public Task<InlineKeyboardMarkup> RelationsMenuAsync(TitleDto title) =>
+	/// <summary>A search per tag, removing one, then finding a duplicate by hand.</summary>
+	/// <param name="origin">The details the menu was opened from, which a tag removed redraws.</param>
+	public Task<InlineKeyboardMarkup> ExtrasMenuAsync(TitleDto title, DetailsOrigin origin)
+	{
+		List<(string Text, ReplyData Data)> buttons =
+			[.. title.Tags.Sorted().Select(tag => (TagLabel.Shorten(tag), (ReplyData)new TagSearchData(tag)))];
+		if (buttons.Count > 0)
+			buttons.Add(("Remove tag ...", new RemoveTagMenuData(title.Id, origin)));
+		buttons.Add(("Find duplicate to absorb", new AbsorbPromptData(title.Id)));
+
+		return ColumnAsync(buttons, button => button);
+	}
+
+	private const string Remove = "Remove ";
+
+	/// <param name="origin">See <see cref="ExtrasMenuAsync"/>.</param>
+	public Task<InlineKeyboardMarkup> RemoveTagMenuAsync(TitleDto title, DetailsOrigin? origin) =>
 		ColumnAsync(
 			[
-				.. title.Tags.Sorted().Select(tag => (TagLabel.Shorten(tag), (ReplyData)new TagSearchData(tag))),
-				("Find duplicate to absorb", new AbsorbPromptData(title.Id))
+				.. title.Tags.Sorted().Select(tag =>
+					($"{Remove}{TagLabel.Shorten(tag, TagLabel.MaxLength - Remove.Length)}", (ReplyData)new RemoveTagData(title.Id, tag, origin))),
+				("Close", new CloseMessageData())
 			],
 			button => button);
 

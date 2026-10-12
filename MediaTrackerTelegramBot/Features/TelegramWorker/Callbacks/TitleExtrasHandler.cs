@@ -9,11 +9,11 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 
 /// <summary>
 /// Where a title came from — each source's post — a search per tag for what it is grouped with,
-/// and finding a duplicate detection missed.
+/// removing a tag, and finding a duplicate detection missed.
 /// </summary>
-public sealed class TitleRelationsHandler(ICoreApi api, ReplyMarkupFactory markup) : CallbackHandler<TitleRelationsData>
+public sealed class TitleExtrasHandler(ICoreApi api, ReplyMarkupFactory markup) : CallbackHandler<TitleExtrasData>
 {
-	protected override async Task HandleAsync(TitleRelationsData data, CallbackContext context, CancellationToken ct)
+	protected override async Task HandleAsync(TitleExtrasData data, CallbackContext context, CancellationToken ct)
 	{
 		var title = await api.GetTitle(data.Id);
 		var sources = await api.GetSourcesForTitle(data.Id);
@@ -35,7 +35,7 @@ public sealed class TitleRelationsHandler(ICoreApi api, ReplyMarkupFactory marku
 			sb.ToString(),
 			parseMode: ParseMode.Html,
 			linkPreviewOptions: new LinkPreviewOptions { IsDisabled = true },
-			replyMarkup: await markup.RelationsMenuAsync(title),
+			replyMarkup: await markup.ExtrasMenuAsync(title, new DetailsOrigin(context.MessageId, data.In)),
 			cancellationToken: ct);
 	}
 }
