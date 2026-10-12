@@ -104,24 +104,30 @@ public record TagSearchData(string Hashtag) : ReplyData
 public record AbsorbPromptData(Guid Id) : TitleIdReplyData<AbsorbPromptData>(Id);
 
 /// <summary>Merges one title into another, both picked by hand rather than proposed by detection.</summary>
-public record TitleMergeData(Guid LoserId, Guid WinnerId) : ReplyData
+/// <param name="PromptId">The "find a duplicate" prompt the pick answered, deleted once this is decided.</param>
+public record TitleMergeData(Guid LoserId, Guid WinnerId, int PromptId) : ReplyData
 {
-	public override string[] Values => [ShortId.Write(LoserId), ShortId.Write(WinnerId)];
+	public override string[] Values => [ShortId.Write(LoserId), ShortId.Write(WinnerId), PromptId.ToString()];
 
 	public static ReplyData? Parse(string rest) =>
-		rest.Split(':') is [var loser, var winner] && (ShortId.Read(loser), ShortId.Read(winner)) is ({ } l, { } w)
-			? new TitleMergeData(l, w)
+		rest.Split(':') is [var loser, var winner, var prompt]
+		&& (ShortId.Read(loser), ShortId.Read(winner)) is ({ } l, { } w)
+		&& int.TryParse(prompt, out var promptId)
+			? new TitleMergeData(l, w, promptId)
 			: null;
 }
 
 /// <summary>Drops a merge confirmation, keeping the way to both titles' details.</summary>
-public record TitleMergeCancelData(Guid FirstId, Guid SecondId) : ReplyData
+/// <param name="PromptId">As <see cref="TitleMergeData.PromptId"/>.</param>
+public record TitleMergeCancelData(Guid FirstId, Guid SecondId, int PromptId) : ReplyData
 {
-	public override string[] Values => [ShortId.Write(FirstId), ShortId.Write(SecondId)];
+	public override string[] Values => [ShortId.Write(FirstId), ShortId.Write(SecondId), PromptId.ToString()];
 
 	public static ReplyData? Parse(string rest) =>
-		rest.Split(':') is [var first, var second] && (ShortId.Read(first), ShortId.Read(second)) is ({ } f, { } s)
-			? new TitleMergeCancelData(f, s)
+		rest.Split(':') is [var first, var second, var prompt]
+		&& (ShortId.Read(first), ShortId.Read(second)) is ({ } f, { } s)
+		&& int.TryParse(prompt, out var promptId)
+			? new TitleMergeCancelData(f, s, promptId)
 			: null;
 }
 

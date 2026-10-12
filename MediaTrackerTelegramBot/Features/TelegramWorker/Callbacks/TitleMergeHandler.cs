@@ -1,6 +1,7 @@
 using System.Net;
 using MediaTrackerContracts;
 using MediaTrackerContracts.Titles;
+using Microsoft.Extensions.Logging;
 using Refit;
 using Telegram.Bot;
 using Telegram.Bot.Types.Enums;
@@ -9,10 +10,13 @@ using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 
 /// <summary>Merges as confirmed, and turns the confirmation into the result so it cannot be pressed twice.</summary>
-public sealed class TitleMergeHandler(ICoreApi api, ReplyMarkupFactory markup) : CallbackHandler<TitleMergeData>
+public sealed class TitleMergeHandler(ICoreApi api, ReplyMarkupFactory markup, ILogger<TitleMergeHandler> logger)
+	: CallbackHandler<TitleMergeData>
 {
 	protected override async Task HandleAsync(TitleMergeData data, CallbackContext context, CancellationToken ct)
 	{
+		await MessageCleanup.TryDeleteAsync(context.Bot, context.ChatId, data.PromptId, logger, ct);
+
 		string text;
 		try
 		{

@@ -43,7 +43,7 @@ public sealed class AbsorbReplyHandler(ICoreApi api, ReplyMarkupFactory markup, 
 			context.ChatId,
 			text.ToString(),
 			parseMode: ParseMode.Html,
-			replyMarkup: await markup.MergeConfirmationAsync(pair),
+			replyMarkup: await markup.MergeConfirmationAsync(pair, context.Message.ReplyToMessage!.MessageId),
 			cancellationToken: ct);
 	}
 }

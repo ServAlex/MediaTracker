@@ -11,11 +11,11 @@
             [
               {
                 "text": "Merge 1 \u2190 2",
-                "callback_data": "tm:t9dKCEq320OONR7BH7u4cw:t9dKCEq320OONR7BH7u4cQ"
+                "callback_data": "tm:t9dKCEq320OONR7BH7u4cw:t9dKCEq320OONR7BH7u4cQ:931"
               },
               {
                 "text": "Merge 1 \u2192 2",
-                "callback_data": "tm:t9dKCEq320OONR7BH7u4cQ:t9dKCEq320OONR7BH7u4cw"
+                "callback_data": "tm:t9dKCEq320OONR7BH7u4cQ:t9dKCEq320OONR7BH7u4cw:931"
               }
             ],
             [
@@ -31,7 +31,7 @@
             [
               {
                 "text": "Cancel",
-                "callback_data": "tmc:t9dKCEq320OONR7BH7u4cQ:t9dKCEq320OONR7BH7u4cw"
+                "callback_data": "tmc:t9dKCEq320OONR7BH7u4cQ:t9dKCEq320OONR7BH7u4cw:931"
               }
             ]
           ]

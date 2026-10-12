@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using MediaTrackerContracts;
 using MediaTrackerContracts.Titles;
 using MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
+using Microsoft.Extensions.Logging;
 using Refit;
 using Telegram.Bot;
 using Telegram.Bot.Types;
@@ -15,7 +16,8 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 /// The other half of <see cref="SetExternalIdPromptHandler"/>: the reply is an AniList, MyAnimeList
 /// or AniDB link, or an AniList id, which Core maps to AniList, applies and approves. Answers with the title's details, or with why it could not.
 /// </summary>
-public sealed partial class SetExternalIdReplyHandler(ICoreApi api, TitleDetailsInList details)
+public sealed partial class SetExternalIdReplyHandler(
+	ICoreApi api, TitleDetailsInList details, ILogger<SetExternalIdReplyHandler> logger)
 	: PromptReplyHandler(ReplyPrompt.SetExternalId)
 {
 	protected override async Task HandleAsync(Guid titleId, MessageContext context, CancellationToken ct)
@@ -43,6 +45,8 @@ public sealed partial class SetExternalIdReplyHandler(ICoreApi api, TitleDetails
 			await context.Bot.SendMessage(context.ChatId, Refusal(e.StatusCode, source, id), cancellationToken: ct);
 			return;
 		}
+
+		await DeletePromptAsync(context, logger, ct);
 
 		var name = Escape(title.Shown());
 		var origin = ReplyPrompt.SetExternalId.OriginOf(context.Message);

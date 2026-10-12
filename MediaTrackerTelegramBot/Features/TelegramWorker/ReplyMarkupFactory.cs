@@ -91,15 +91,16 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 			button => button);
 
 	/// <summary>Numbered as <see cref="TitlePair"/> lists them: 1 the title asked about, 2 the one picked.</summary>
-	public Task<InlineKeyboardMarkup> MergeConfirmationAsync(TitlePair pair) =>
+	/// <param name="promptId">The prompt the pick answered, which every way out of this deletes.</param>
+	public Task<InlineKeyboardMarkup> MergeConfirmationAsync(TitlePair pair, int promptId) =>
 		KeyboardAsync(
 		[
 			[
-				("Merge 1 ← 2", new TitleMergeData(pair.Second.Id, pair.First.Id)),
-				("Merge 1 → 2", new TitleMergeData(pair.First.Id, pair.Second.Id))
+				("Merge 1 ← 2", new TitleMergeData(pair.Second.Id, pair.First.Id, promptId)),
+				("Merge 1 → 2", new TitleMergeData(pair.First.Id, pair.Second.Id, promptId))
 			],
 			MergeDetailsRow(pair.First.Id, pair.Second.Id),
-			[("Cancel", new TitleMergeCancelData(pair.First.Id, pair.Second.Id))]
+			[("Cancel", new TitleMergeCancelData(pair.First.Id, pair.Second.Id, promptId))]
 		]);
 
 	public Task<InlineKeyboardMarkup> MergeCanceledAsync(Guid first, Guid second) =>
