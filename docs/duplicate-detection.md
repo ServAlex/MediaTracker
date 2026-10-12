@@ -269,9 +269,7 @@ Because `AggregatedNames` is computed from sources, most of the merge is just st
 - **Dismissed** by `POST /notifications/{id}/dismiss`, which stamps `DismissedAt`. A dismissed notification is neither listed nor counted. Dismissing is the only state a notification has.
 - **Not tied to the candidate.** A pair later merged or rejected leaves its notification until someone dismisses it.
 
-Not built yet: the bot polling for undelivered notifications (`DeliveredToTelegramAt` is unused), and the rule below.
-
-**Threshold rule (planned):** below *N* detected duplicates the Telegram message carries the details. At or above *N* it carries only "detected N duplicates" plus a reply-keyboard button into the review flow, so a large sweep doesn't flood the chat.
+Delivery to Telegram is not built (`DeliveredToTelegramAt` is unused); it and its planned threshold rule are in `todo.md`.
 
 ---
 
@@ -288,8 +286,6 @@ Telegram first; web review comes later.
 **After an action** the message reloads at the same position with the count updated; which pair now sits there does not matter. An action button carries the id of the pair (or verdict) it was drawn for, never just a position, so it acts on what the user is looking at — a pair already resolved elsewhere answers 404 and the message just reloads. An empty list says so and drops its buttons.
 
 **Button data.** Action buttons carry an item id, the position and the list's filter (a title id or the search text); a merge button names the survivor by its side of the pair as Core stores it (`a`/`b`), not by a second id. Ids in these buttons are written in 22 characters (`ShortId`) instead of 32 hex, which keeps them inside Telegram's 64 bytes; only a long search text spills into `CallbackDataCache`.
-
-The message design is a first draft, to be refined.
 
 ---
 
@@ -383,22 +379,8 @@ First run, 2026-10-01 (13 pairs): duplicates score 60 (two titles of one season)
 
 ## Deferred
 
-- **Vector search.** `pgvector` in the existing Postgres over **synopsis** embeddings, not titles — short invented words embed into a crowded region and return confident nonsense, whereas two teams' plot descriptions of one series are genuinely similar across languages. Would require extracting synopsis during parsing. This is the only proposed mechanism that could catch `Пихкиця` / `Кішка-куряга`.
-- **`pg_trgm` + GIN** for fuzzy lexical matching at scale.
-- **LLM tiebreaker** on the `Probable` tier only — constrained to weighing supplied evidence, never generating justifications, never generating candidates. A natural operation #2 for `MediaTracker.Ai`.
-- **Blocking keys** for candidate generation, when all-pairs becomes slow.
-- **Format detection in the parser.** `ParsedRelease` says nothing about whether a post is a series or a film, so `format` is scored from AniList's side only. TV, TV_SHORT and MOVIE are all treated as first-class; only SPECIAL and MUSIC are penalised.
+Mechanisms for later — vector search, `pg_trgm`, an LLM tiebreaker, blocking keys, format detection — are in **`todo.md`** under *To evaluate*.
 
 ## Open items
 
-- **`ParsedSeason` conflates "season 1" with "not stated".** A release text that explicitly says season 1 is indistinguishable from one that says nothing, so the explicit statement is discarded. Making `Season` nullable through the parser, contracts and entity would separate them and let an explicit 1 score as a confirmed match. Ripples through `MediaTracker.Ai`, the eval set, `MediaTrackerContracts` and a migration.
-- **Bare trailing digits are not read as seasons by the parser.** `Оші но ко 3` parses as season 1. A prompt rule is risky in general — `Steins;Gate 0` and `Mob Psycho 100` end in numbers that belong to the title — so this needs an eval case before a rule.
-- **Reparse a source from its retained post.** A parse that drops a name — observed with `#Jidou_Hanbaiki_MVO`, where the romaji name reached `Names` on one attempt and not the next — leaves resolution with an impoverished corpus and no way to recover short of deleting and re-adding the title. `TitleSource.PostText` and `ReleaserName` hold everything `ParseAsync` needs, so this is an endpoint over data already stored. Note the reparse will not reproduce the original output: the model is non-deterministic and the prompt will have moved on.
-- **A title with no candidates is indistinguishable from one never resolved.** `ResolutionState.NoMatch` with an empty candidate list is the correct outcome when the only name is Ukrainian — AniList holds none — but it looks identical to a job that failed silently. Worth surfacing in the approval UI as "searched, found nothing" versus "not yet attempted".
-- **ONA-first franchises resolve to the sequel.** *Neko to Ryuu* season 1 is an ONA, its announced season 2 a TV entry. The depth walk counts only TV entries, so season 1 gets no depth (and no first-season bonus) while season 2 counts itself as depth 1 and gets it; and the normalizer folds "…Season 2" to a trailing digit, so "The Cat and the Dragon" vs "The Cat and the Dragon Season 2" scores 95 %, near-exact. Season 2 won, 60 to 55. Candidate fixes: count ONA/TV_SHORT in the depth walk; do not treat a trailing season number as a one-character typo; penalise entries that are `NOT_YET_RELEASED` or start after the source's `OriginalDate` — a team cannot have finished releasing a season that has not aired. Case kept in `MediaTrackerCore.Tests/Data/titles-2026-10-01.json`.
-- **Supporting evidence alone proposes unrelated pairs.** Season, year and tag agreement add weight even when names and ids say nothing. A shared season alone no longer does it — since 2026-10-08 a season agreement counts once, +10 — but a shared season and year still reach `Weak` at 20. Possible fix: let those signals count *for* a pair only when names match at least loosely or the AniList ids match, while still counting *against* it always.
-- **Year should outweigh season.** A stated year is precise and does not trip on how a franchise's prequel chain is numbered, so it should count for more than `SequelDepth`/`ParsedSeason` — today they are +10/−15 against +10 (+8 depth against a stated season)/−20. Retune with the labelled set. When the year becomes editable, an edit should queue both external-id resolution and detection.
-- **Job re-entrancy.** Approval triggers recalculation; merge changes titles, which is also a reason to recalculate. Not believed to be a problem at current scale — revisit if odd behaviour appears. Likely fixes if so: dedupe pending `DetectDuplicates` per title on enqueue, and enqueue only for the merge winner.
-- Cost of recalculation on ID approval — `ExternalIds:DetectDuplicatesOnApproval` until measured.
-- Value of *N* for the notification threshold.
-- Whether `Title` keeps a denormalized column of `AggregatedNames` for search indexing, or computes the union on read. Computed is fine at current scale but cannot be indexed.
+In **`todo.md`**.

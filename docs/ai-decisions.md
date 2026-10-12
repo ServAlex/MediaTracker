@@ -240,7 +240,4 @@ A tests/eval project for `MediaTracker.Ai` itself is deferred. `InternalsVisible
 
 ## Open items
 
-- Tests and an in-solution evaluation routine for `MediaTracker.Ai`.
-- Whether `Core` will consume `MediaTracker.Ai` directly or via the bot.
-- Cost/rate-limit ceiling before moving off `:free` slugs; a paid slug would also let `RequireStructuredOutputProvider` be turned on.
-- Whether to expose validator repairs to callers (currently `Debug` logs only) if the bot ever needs to flag low-confidence parses to the user.
+In **`todo.md`**.

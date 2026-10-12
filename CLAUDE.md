@@ -1,5 +1,7 @@
 
 There is some documentation for the project in docs/ directory.
+Open work — to do, to evaluate, to check — is in `docs/todo.md`; new items go there. `docs/assistant-memory.md`
+is a copy of the assistant's memory about this project: keep it in step when that memory changes.
 
 Be concise.
 

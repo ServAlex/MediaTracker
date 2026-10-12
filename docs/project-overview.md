@@ -13,6 +13,8 @@ This file is the map. Detailed decisions live alongside it:
 | `working-rules.md` | How multi-step work is planned — steps, acceptance criteria, ordering, and keeping the solution runnable at every step |
 | `practices.md` | How the work is done — commit discipline, the snapshot workflow, what adding a command or button takes, the constraints Telegram imposes and the measurements behind several decisions |
 | `duplicate-detection.md` | External-ID resolution (AniList + arm-server), the three season fields, duplicate scoring and tiers, merge semantics, post-text retention, review in Telegram, notifications and background jobs |
+| `todo.md` | Everything open — to do, to evaluate, to check — in one list |
+| `assistant-memory.md` | A copy of what the coding assistant remembers about working on this project |
 
 ## Components
 
@@ -240,12 +242,8 @@ driven into (an expired button, the parser returning nothing), and features adde
 capture session, whose Core answers are written rather than recorded.
 
 ## Open Items
-This document reflects only what has been explicitly defined so far. Not yet covered: authentication, frontend structure, CI/CD, k8s manifests.
 
-To do:
-- **Kubernetes manifests for the bot.** Exactly one replica with the `Recreate` strategy: Telegram allows a single long-polling consumer, and two pods — even briefly during a rolling update — get conflicts and lose updates. No readiness or startup probe is needed (it takes no traffic, starts in ~2 s). For liveness, have the worker touch a file after every successful poll and use an exec probe on its age (`test $(($(date +%s) - $(stat -c %Y /tmp/alive))) -lt 120`): polling errors go to `HandleErrorAsync` and polling carries on, so a revoked token or a stuck call leaves the process running and idle, which only a probe notices. An HTTP endpoint is only worth adding if the bot moves to webhooks.
-- **Remove a title's own tags from the bot.** Title details' `Add tag ...` adds one; nothing removes one. Adding goes through `PUT /titles/{id}`, which replaces the whole title from what the caller read — the same race `RenameReplyHandler` has with resolution appending names — so add and remove operations on Core are the safer shape.
-- **One way to send title details.** Mostly done: details opened from a list, and every redraw after a change (status, primary source, rename, tag, ids), go through `TitleDetailsInList` and come back as a `TitleListMessage` that sends or edits itself. Three places still load `TitleDetailsView` and send on their own — `Show details`, `/add`, and a list of one in `TitleListPresenter`. Folding them in would leave one way.
+Open work — to do, to evaluate, to check — is in **`todo.md`**.
 
 ## API
 
@@ -314,7 +312,7 @@ Sources are listed/created under their parent title, but read/updated/deleted as
 
 ### `DevTools`
 
-Development convenience endpoints for clearing/inspecting state while iterating. Not currently environment-gated — reachable in any environment this API runs in. **Revisit before a real/production deployment** (e.g. gate behind `app.Environment.IsDevelopment()`), since `/dev/reset` is destructive.
+Development convenience endpoints for clearing/inspecting state while iterating. Not environment-gated — reachable in any environment this API runs in; gating them is in `todo.md`, since `/dev/reset` is destructive.
 
 | Method | Route | Purpose |
 |---|---|---|

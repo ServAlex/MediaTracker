@@ -120,8 +120,8 @@ A button carrying more than its id writes ids as `ShortId`s (22 characters, not 
 keeps everything but free text inline.
 
 Changing a variant's shape breaks every button already sitting in chat history; they decode to
-nothing and answer "button expired, regenerate". That is acceptable in development and is worth
-a moment's thought before release.
+nothing and answer "button expired, regenerate". That is acceptable in development; before a
+release, see `todo.md`.
 
 ## A handler refreshes only the messages it was handed
 

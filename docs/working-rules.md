@@ -103,8 +103,9 @@ not the answer:
 A step that changes a recorded decision updates the relevant companion doc **within that step**. The docs
 are the state of the design; a plan that lands behaviour and leaves a doc stale has not finished.
 
-New unknowns surfaced by a step go into that doc's **Open items** section, not into the plan. Plans hold
-work that is decided; open items hold questions that are not.
+New unknowns surfaced by a step go into **`todo.md`**, not into the plan. Plans hold work that is
+decided; `todo.md` holds what is not — to do, to evaluate, to check. When an item there is done, it
+is deleted and its outcome recorded in the doc it concerns.
 
 ---
 
