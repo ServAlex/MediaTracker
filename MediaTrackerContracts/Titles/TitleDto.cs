@@ -1,5 +1,6 @@
 namespace MediaTrackerContracts.Titles;
 
+/// <param name="DisplayName">Name with the season and year: "Пихкиця, s2 2026".</param>
 public record TitleDto(
 	Guid Id,
 	string Name,
@@ -13,7 +14,6 @@ public record TitleDto(
 	string? MainSourceLink = null,
 	// optional so the bot still reads a Core that predates it
 	ExternalIdsDto? ExternalIds = null,
-	/// <summary>Name with the season and year: "Пихкиця, s2 2026".</summary>
 	string? DisplayName = null,
 	AiringSeason? AiringSeason = null,
 	int? AiringYear = null
