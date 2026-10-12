@@ -10,7 +10,8 @@ internal sealed record ValidationOutcome(ParsedRelease Value, IReadOnlyList<stri
 /// <summary>
 /// Deterministic guardrails applied after the model responds:
 /// 1. Tags must be a subset of the candidates we supplied — anything else is dropped.
-/// 2. Names are normalized: trailing punctuation and season markers stripped.
+/// 2. Names are normalized: trailing punctuation and season markers stripped, and a name that
+///    spells out a tag, release marker included, becomes the tag's title.
 /// 3. Every name must be *grounded* in the body text or a kept tag. A near-miss (the model
 ///    mistranscribed a tag) is snapped back to the tag's text rather than discarded.
 /// 4. A name wholly contained in another name is a short form and is dropped.
@@ -71,6 +72,15 @@ internal static partial class ParsedReleaseValidator
             var name = Tidy(rawName);
             if (name != rawName.Trim())
                 warnings.Add($"Tidied name '{rawName}' to '{name}'.");
+
+            // The body holds the tag verbatim, so the tag's own text would pass as grounded with
+            // its marker still on: "Neko to Ryuu MVO" from #Neko_to_Ryuu_MVO.
+            if (SpelledOutTag(name, candidateTags) is { } tag)
+            {
+                var title = TagToTitle(tag);
+                warnings.Add($"Stripped tag metadata from name '{name}' to '{title}'.");
+                name = title;
+            }
 
             if (IsGrounded(name, haystack, tagTitles.Values))
             {
@@ -140,6 +150,17 @@ internal static partial class ParsedReleaseValidator
     /// <summary>Strips a trailing season marker and trailing punctuation from a name.</summary>
     public static string Tidy(string name) =>
         SeasonSuffix.Replace(name.Trim(), string.Empty).TrimEnd(TrailingPunctuation);
+
+    /// <summary>The tag whose whole text the name is, when that text holds more than the title.</summary>
+    private static string? SpelledOutTag(string name, IEnumerable<string> candidateTags)
+    {
+        var form = Compact(name);
+
+        return candidateTags.FirstOrDefault(tag =>
+            Compact(tag.Split('@')[0]) == form && Compact(TagToTitle(tag)) != form);
+    }
+
+    private static string Compact(string value) => Normalize(value).Replace(" ", "");
 
     private static bool IsGrounded(string name, string haystack, IEnumerable<string> tagTitles)
     {

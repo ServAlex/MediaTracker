@@ -58,3 +58,10 @@ was commented out. Recording behaviour first made each a visible, separate decis
 **Still applies:** snapshots must be scrubbed of `Guid.NewGuid()` and `DateTime.UtcNow`, which
 `ReplyDataCodec` uses when a payload overflows 64 bytes into `CallbackDataCache` (the `r:` form). A
 snapshot diff during a structural change means the change is wrong unless consciously accepted.
+
+## The frontend is left to the user
+
+*User, 2026-10-12.*
+
+Disregard `frontend/`: the user will rewrite it themselves, later, to learn React. Don't change it,
+don't keep Core endpoints alive or shaped for it, and don't add to-dos about it.

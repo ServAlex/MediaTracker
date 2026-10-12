@@ -188,7 +188,7 @@ The rest of the field-level rationale is unchanged: a single ordered `names` lis
 1. **Name location** — often the first line, not reliably. May have to be derived from a tag. Release-filename lines (`[ Team ] Title - 01 [Author]`) put the title between the bracket groups.
 2. **Language priority** — `ukr > rus > en > jp`, applied to the ordering of `Names`. Holds regardless of whether a name came from the body or a tag.
 3. **Most complete form wins** — tags are frequently abbreviations. A name contained within another is the same name; only the longer survives. This precedes language priority: a short tag form never outranks a longer form of the same name.
-4. **Tag-derived names** — strip `#`, replace `_` with spaces, split Pascal/camel case, then strip release markers (`MVO`/`DUB`/`SUB`/`даб`/`саб`) and any trailing season digit. Copy the tag's letters exactly; never re-spell into another language's orthography.
+4. **Tag-derived names** — strip `#`, replace `_` with spaces, split Pascal/camel case, then strip release markers (`MVO`/`DUB`/`SUB`/`даб`/`саб`) and any trailing season digit. Copy the tag's letters exactly; never re-spell into another language's orthography. The validator enforces the stripping: the body holds the tag verbatim, so a name spelling out a whole tag would otherwise pass as grounded with its marker on, as `Neko to Ryuu MVO` did.
 5. **Season** — default `1`. `S2`, `2 сезон`, trailing `_2` on a tag all mean `2`. Episode counts (`серія 1 з 12`, `24/24`) never set it.
 6. **Capitalization** — sentence case, proper nouns preserved.
 7. **Trailing punctuation stripped**; internal punctuation kept (`Тасуукецу. Доля більшості`).

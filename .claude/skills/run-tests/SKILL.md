@@ -11,9 +11,10 @@ description: Run the bot's characterization suite and Core's tests and report th
 
 Extra arguments go to `dotnet test`, e.g. `./run_tests.sh --filter "FullyQualifiedName~Merge"`.
 
-Two lines come back, one per project: `MediaTrackerTelegramBot.Tests` (characterization
-snapshots) and `MediaTrackerCore.Tests` (Core in-process against Postgres). Report both as
-they come. Both need Docker — each starts its own Postgres.
+Three lines come back, one per project: `MediaTrackerTelegramBot.Tests` (characterization
+snapshots), `MediaTrackerCore.Tests` (Core in-process against Postgres) and
+`MediaTracker.Ai.Tests` (the parser's deterministic parts, no model). Report all three as they
+come. The first two need Docker — each starts its own Postgres.
 
 ## When a snapshot fails
 

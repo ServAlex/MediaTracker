@@ -257,7 +257,7 @@ Built with .NET Minimal APIs (route groups, static classes, static handler metho
 | `GET` | `/titles/{id}` | get one title |
 | `GET` | `/titles/same-release?names=&names=&season=` | titles a forwarded release already belongs to: a name equal after normalization, and the same highest source season. The bot's ingest-time check |
 | `POST` | `/titles` | create a title, optionally with its first sources nested. The first source is primary. Enqueues external-ID resolution after commit — nesting exists so the job cannot read a title that has no sources yet |
-| `PUT` | `/titles/{id}` | update a title, replacing every field with what was sent: the frontend's edit form. The bot uses the single-field endpoints below, since a whole title read moments before overwrites what a job wrote meanwhile |
+| `PUT` | `/titles/{id}` | update a title, replacing every field with what was sent. The bot uses the single-field endpoints below, since a whole title read moments before overwrites what a job wrote meanwhile |
 | `DELETE` | `/titles/{id}` | delete a title |
 | `POST` | `/titles/{id}/status` | set a title's status only, via `SetTitleStatusDto { Status }`; dedicated action endpoint for a frequent single-field change, same pattern as `TitleSources` promote |
 | `POST` | `/titles/{id}/name` | rename only, via `RenameTitleDto { Name }`; a changed name queues what matching needs, as `PUT` does |

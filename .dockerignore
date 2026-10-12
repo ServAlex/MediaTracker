@@ -29,6 +29,7 @@ README.md
 # invalidates COPY . . and costs a full 25s rebuild
 MediaTrackerTelegramBot.Tests
 MediaTrackerCore.Tests
+MediaTracker.Ai.Tests
 docs
 frontend
 .claude

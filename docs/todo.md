@@ -34,9 +34,6 @@ Each item says where it came from and when, so its context can be found.
 
 ## Bugs and risks
 
-- **The frontend's edit form can lose names.** It still `PUT`s the whole title as it read it, so a
-  resolution job appending `AlternativeNames` while the form is open loses them. The bot moved to
-  single-field endpoints; the form could send only what changed. *(found 2026-10-01; bot fixed 2026-10-12)*
 - **A swallowed duplicate enqueue logs as an error.** `BackgroundJobQueue` catches the unique
   violation on `IX_BackgroundJobs_Kind_TargetId`, but EF still logs `fail:` with a full stack trace,
   which shows in `start_bot.sh` output. `INSERT ... ON CONFLICT DO NOTHING` would avoid the exception.
