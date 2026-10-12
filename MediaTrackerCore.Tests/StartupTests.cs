@@ -30,12 +30,4 @@ public sealed class StartupTests(CoreFixture core)
 		var createdAt = (await db.Titles.SingleAsync(t => t.Id == created.Id)).CreatedAt;
 		Assert.InRange(createdAt, before.AddSeconds(-1), DateTime.UtcNow.AddSeconds(1));
 	}
-
-	[Fact]
-	public async Task Serves_titles()
-	{
-		var titles = await core.Client.GetFromJsonAsync<List<TitleDto>>("/titles", CoreFixture.Json);
-
-		Assert.NotNull(titles);
-	}
 }

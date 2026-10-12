@@ -1,0 +1,120 @@
+using MediaTrackerContracts.Titles;
+using MediaTrackerCore.DB.Entities;
+using MediaTrackerCore.Features.ExternalIdFeature;
+using MediaTrackerCore.Features.ExternalIdFeature.AniList;
+using MediaTrackerCore.Tests.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace MediaTrackerCore.Tests;
+
+/// <summary>The resolution job's own decisions; scoring itself is weighed in DuplicateScorerTests' labelled pairs.</summary>
+[Collection(nameof(CoreCollection))]
+public sealed class ExternalIdResolverTests(CoreFixture core)
+{
+	[Fact]
+	public async Task Writes_the_entry_found_provisionally_and_keeps_what_it_considered()
+	{
+		var name = $"Hikaru ga Shinda Natsu {Guid.NewGuid():N}"[..32];
+		var entry = AddEntry(name, 2025);
+		var title = await AddTitleAsync(ResolutionState.Unresolved, sourceNames: [name]);
+
+		await ResolveAsync(title.Id);
+
+		var resolved = await ReadAsync(title.Id);
+		Assert.Equal((ResolutionState.Provisional, entry), (resolved.ExternalIds.State, resolved.ExternalIds.AniListId));
+		Assert.Equal((2025, AiringSeason.Summer), (resolved.AiringYear, resolved.AiringSeason));
+		Assert.Equal(entry, Assert.Single(resolved.ResolutionCandidates).AniListId);
+	}
+
+	[Fact]
+	public async Task Finding_no_match_forgets_everything_the_previous_match_brought()
+	{
+		var title = await AddTitleAsync(ResolutionState.Provisional, aniListId: 1, malId: 5,
+			alternativeNames: ["Typed by hand"], externalNames: ["Wrong Guess"]);
+		await using (var seed = core.NewContext())
+		{
+			var stored = await seed.Titles.SingleAsync(t => t.Id == title.Id);
+			(stored.AiringYear, stored.AiringSeason, stored.SequelDepth, stored.AiringStartDate) = (2020, AiringSeason.Fall, 3, DateTime.UtcNow);
+			await seed.SaveChangesAsync();
+		}
+
+		await ResolveAsync(title.Id);
+
+		var resolved = await ReadAsync(title.Id);
+		Assert.Equal(ResolutionState.NoMatch, resolved.ExternalIds.State);
+		Assert.Equal(
+			(null, null, null, null, null, null, (DateTime?)null),
+			(resolved.ExternalIds.AniListId, resolved.ExternalIds.MalId, resolved.ExternalIds.AniDbId,
+				resolved.AiringYear, resolved.AiringSeason, resolved.SequelDepth, resolved.AiringStartDate));
+		Assert.Empty(resolved.ExternalNames);
+		Assert.Equal(["Typed by hand"], resolved.AlternativeNames);
+	}
+
+	[Fact]
+	public async Task Leaves_an_approved_id_alone()
+	{
+		var name = $"Kaoru Hana wa Rin to Saku {Guid.NewGuid():N}"[..36];
+		AddEntry(name, 2025);
+		var title = await AddTitleAsync(ResolutionState.Approved, aniListId: 7, sourceNames: [name]);
+
+		await ResolveAsync(title.Id);
+
+		var after = await ReadAsync(title.Id);
+		Assert.Equal((ResolutionState.Approved, 7), (after.ExternalIds.State, after.ExternalIds.AniListId));
+	}
+
+	private async Task ResolveAsync(Guid titleId)
+	{
+		await using var scope = core.Services.CreateAsyncScope();
+		await scope.ServiceProvider.GetRequiredService<IExternalIdResolver>().ResolveAsync(titleId);
+	}
+
+	private async Task<Title> ReadAsync(Guid id)
+	{
+		await using var db = core.NewContext();
+		return await db.Titles.AsNoTracking().SingleAsync(t => t.Id == id);
+	}
+
+	private int AddEntry(string romaji, int year)
+	{
+		var id = Random.Shared.Next(100_000, int.MaxValue);
+		core.AniList.Entries[id] = new AniListMedia
+		{
+			Id = id,
+			Title = new AniListTitle { Romaji = romaji },
+			Format = "TV",
+			SeasonYear = year,
+			Season = "SUMMER",
+			StartDate = new AniListDate { Year = year, Month = 7, Day = 5 }
+		};
+		return id;
+	}
+
+	private async Task<Title> AddTitleAsync(
+		ResolutionState state,
+		int? aniListId = null,
+		int? malId = null,
+		List<string>? alternativeNames = null,
+		List<string>? externalNames = null,
+		List<string>? sourceNames = null)
+	{
+		var title = new Title
+		{
+			Id = Guid.NewGuid(),
+			Name = sourceNames?[0] ?? "Unfindable",
+			AlternativeNames = alternativeNames ?? [],
+			ExternalNames = externalNames ?? [],
+			ExternalIds = new ExternalIds { AniListId = aniListId, MalId = malId, State = state },
+			Sources = [new TitleSource
+			{
+				Id = Guid.NewGuid(), IsPrimary = true, Names = sourceNames ?? ["Unfindable"], RegisteredDate = DateTime.UtcNow
+			}]
+		};
+
+		await using var db = core.NewContext();
+		db.Titles.Add(title);
+		await db.SaveChangesAsync();
+		return title;
+	}
+}

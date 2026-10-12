@@ -37,32 +37,6 @@ public sealed class SetExternalIdTests(CoreFixture core)
 	}
 
 	[Fact]
-	public async Task Finding_no_match_forgets_everything_the_previous_match_brought()
-	{
-		var title = await AddTitleAsync(ResolutionState.Provisional, aniListId: NewId(), malId: 5,
-			alternativeNames: ["Typed by hand"], externalNames: ["Wrong Guess"]);
-		await using (var seed = core.NewContext())
-		{
-			var stored = await seed.Titles.SingleAsync(t => t.Id == title.Id);
-			(stored.AiringYear, stored.AiringSeason, stored.SequelDepth, stored.AiringStartDate) = (2020, AiringSeason.Fall, 3, DateTime.UtcNow);
-			await seed.SaveChangesAsync();
-		}
-
-		await using (var scope = core.Services.CreateAsyncScope())
-			await scope.ServiceProvider.GetRequiredService<IExternalIdResolver>().ResolveAsync(title.Id);
-
-		await using var db = core.NewContext();
-		var resolved = await db.Titles.SingleAsync(t => t.Id == title.Id);
-		Assert.Equal(ResolutionState.NoMatch, resolved.ExternalIds.State);
-		Assert.Equal(
-			(null, null, null, null, null, null, (DateTime?)null),
-			(resolved.ExternalIds.AniListId, resolved.ExternalIds.MalId, resolved.ExternalIds.AniDbId,
-				resolved.AiringYear, resolved.AiringSeason, resolved.SequelDepth, resolved.AiringStartDate));
-		Assert.Empty(resolved.ExternalNames);
-		Assert.Equal(["Typed by hand"], resolved.AlternativeNames);
-	}
-
-	[Fact]
 	public async Task The_title_is_shown_with_its_season_and_airing_year()
 	{
 		var chosen = AddEntry("Neko to Ryuu", 2026);

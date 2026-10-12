@@ -9,8 +9,13 @@ public sealed class FakeAniList : IAniListClient
 {
 	public Dictionary<int, AniListMedia> Entries { get; } = [];
 
+	/// <summary>Entries whose romaji or English title is the search, ignoring case.</summary>
 	public Task<IReadOnlyList<AniListMedia>> SearchAsync(string search, CancellationToken cancellationToken = default) =>
-		Task.FromResult<IReadOnlyList<AniListMedia>>([]);
+		Task.FromResult<IReadOnlyList<AniListMedia>>([
+			.. Entries.Values.Where(e =>
+				string.Equals(e.Title?.Romaji, search, StringComparison.OrdinalIgnoreCase) ||
+				string.Equals(e.Title?.English, search, StringComparison.OrdinalIgnoreCase))
+		]);
 
 	public Task<AniListMedia?> GetWithRelationsAsync(int id, CancellationToken cancellationToken = default) =>
 		Task.FromResult(Entries.GetValueOrDefault(id));
