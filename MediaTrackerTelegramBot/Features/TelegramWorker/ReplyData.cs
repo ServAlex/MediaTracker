@@ -164,7 +164,7 @@ public record CloseMessageData : ReplyData
 {
 	public override string[] Values => [];
 
-	public static ReplyData? Parse(string rest) => new CloseMessageData();
+	public static ReplyData Parse(string rest) => new CloseMessageData();
 }
 
 /// <summary>Searches for titles carrying a tag. The tag is free text, so it is the only value.</summary>
@@ -560,7 +560,7 @@ public record NoopData : ReplyData
 {
 	public override string[] Values => [];
 
-	public static ReplyData? Parse(string rest) => new NoopData();
+	public static ReplyData Parse(string rest) => new NoopData();
 }
 
 internal static class Value
@@ -568,9 +568,9 @@ internal static class Value
 	public static Guid? Id(string raw) => Guid.TryParseExact(raw, "N", out var id) ? id : null;
 
 	// TryParse alone accepts any number, so a tampered "999" would become a status
-	public static T? Enum<T>(string raw) where T : struct, System.Enum =>
+	public static T? Enum<T>(string raw) where T : struct, Enum =>
 		System.Enum.TryParse<T>(raw, out var value) && System.Enum.IsDefined(value) ? value : null;
 
-	public static (bool Ok, T? Value) OptionalEnum<T>(string raw) where T : struct, System.Enum =>
+	public static (bool Ok, T? Value) OptionalEnum<T>(string raw) where T : struct, Enum =>
 		raw.Length == 0 ? (true, null) : (Enum<T>(raw) is not null, Enum<T>(raw));
 }

@@ -45,11 +45,11 @@ public static class DevToolsEndpoints
 		var pending = (await db.Database.GetPendingMigrationsAsync(ct)).ToList();
 
 		var summary = $"""
-		               Applied ({applied.Count()}):
+		               Applied ({applied.Count}):
 		               {string.Join('\n', applied.Select(m => $"  - {m}"))}
 
-		               Pending ({pending.Count()}):
-		               {(pending.Any() ? string.Join('\n', pending.Select(m => $"  - {m}")) : "  (none)")}
+		               Pending ({pending.Count}):
+		               {(pending.Count > 0 ? string.Join('\n', pending.Select(m => $"  - {m}")) : "  (none)")}
 		               """;
 
 		return TypedResults.Text(summary);

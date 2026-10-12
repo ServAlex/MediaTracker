@@ -53,7 +53,7 @@ public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup)
 
 		List<(string Text, ReplyData Data)> numbers =
 		[
-			.. onPage.Select((title, index) => ($"{firstNumber + index}", (ReplyData)new TitleDetailsFromListData(new ListPosition(firstNumber - 1 + index, filter)))),
+			.. onPage.Select((_, index) => ($"{firstNumber + index}", (ReplyData)new TitleDetailsFromListData(new ListPosition(firstNumber - 1 + index, filter)))),
 			// a short last page keeps the grid, so the rows below it do not move
 			.. Enumerable.Repeat(Pager.Empty, PageSize - onPage.Count)
 		];

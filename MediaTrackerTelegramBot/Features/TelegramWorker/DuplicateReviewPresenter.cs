@@ -1,6 +1,5 @@
 using System.Text;
 using MediaTrackerContracts;
-using MediaTrackerContracts.Duplicates;
 using Telegram.Bot.Types.ReplyMarkups;
 using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
 

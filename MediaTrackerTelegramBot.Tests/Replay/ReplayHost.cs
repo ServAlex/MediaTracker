@@ -7,7 +7,6 @@ using MediaTrackerTelegramBot.DB.Entities;
 using MediaTrackerTelegramBot.Features.TelegramWorker;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using Refit;
 using Telegram.Bot;
 using Telegram.Bot.Types;

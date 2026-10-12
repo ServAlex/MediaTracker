@@ -1,12 +1,10 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using MediaTrackerCore.DB;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using MediaTrackerCore.Features.ExternalIdFeature.AniList;
 using MediaTrackerCore.Features.ExternalIdFeature.ArmServer;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.PostgreSql;
 
@@ -18,9 +16,7 @@ namespace MediaTrackerCore.Tests.Infrastructure;
 /// </summary>
 public sealed class CoreFixture : IAsyncLifetime
 {
-	private readonly PostgreSqlContainer container = new PostgreSqlBuilder()
-		.WithImage("postgres:18.4-alpine")
-		.Build();
+	private readonly PostgreSqlContainer container = new PostgreSqlBuilder("postgres:18.4-alpine").Build();
 
 	private WebApplicationFactory<Program>? factory;
 

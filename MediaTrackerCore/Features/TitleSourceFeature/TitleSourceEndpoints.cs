@@ -1,8 +1,6 @@
 using MediaTrackerCore.Features.DuplicateDetection;
-using MediaTrackerContracts.Titles;
 using MediaTrackerContracts.TitleSources;
 using MediaTrackerCore.DB;
-using MediaTrackerCore.DB.Entities;
 using MediaTrackerCore.Infrastructure.BackgroundJobs;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;

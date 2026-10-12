@@ -27,8 +27,9 @@ public sealed class RecordingBotClient : ITelegramBotClient
 	public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(100);
 	public IExceptionParser ExceptionsParser { get; set; } = new DefaultExceptionParser();
 
-	public event AsyncEventHandler<ApiRequestEventArgs>? OnMakingApiRequest;
-	public event AsyncEventHandler<ApiResponseEventArgs>? OnApiResponseReceived;
+	// nothing is sent, so nothing raises them
+	public event AsyncEventHandler<ApiRequestEventArgs>? OnMakingApiRequest { add { } remove { } }
+	public event AsyncEventHandler<ApiResponseEventArgs>? OnApiResponseReceived { add { } remove { } }
 
 	public Task<TResponse> SendRequest<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
 	{

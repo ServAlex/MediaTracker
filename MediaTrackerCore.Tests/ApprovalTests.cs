@@ -144,14 +144,14 @@ public sealed class ApprovalTests(CoreFixture core)
 		private bool done;
 
 		public override async ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
-			DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken ct)
+			DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken ct = default)
 		{
 			await ApproveRivalOnceAsync(command, ct);
 			return await base.ReaderExecutingAsync(command, eventData, result, ct);
 		}
 
 		public override async ValueTask<InterceptionResult<int>> NonQueryExecutingAsync(
-			DbCommand command, CommandEventData eventData, InterceptionResult<int> result, CancellationToken ct)
+			DbCommand command, CommandEventData eventData, InterceptionResult<int> result, CancellationToken ct = default)
 		{
 			await ApproveRivalOnceAsync(command, ct);
 			return await base.NonQueryExecutingAsync(command, eventData, result, ct);

@@ -10,6 +10,6 @@ public static partial class TelegramUrl
 {
 	public static string Redact(string url) => Token().Replace(url, "/bot<redacted>/");
 
-	[GeneratedRegex(@"/bot[^/]+/")]
+	[GeneratedRegex("/bot[^/]+/")]
 	private static partial Regex Token();
 }

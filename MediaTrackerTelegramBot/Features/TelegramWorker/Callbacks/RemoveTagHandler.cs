@@ -1,5 +1,4 @@
 using MediaTrackerContracts;
-using MediaTrackerContracts.Titles;
 using Telegram.Bot;
 using Telegram.Bot.Types.Enums;
 using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;

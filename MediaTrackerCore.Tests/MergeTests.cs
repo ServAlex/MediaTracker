@@ -278,13 +278,13 @@ public sealed class MergeTests(CoreFixture core)
 	private sealed class FailOnMergeRecord : DbCommandInterceptor
 	{
 		public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
-			DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken ct) =>
+			DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken ct = default) =>
 			command.CommandText.Contains("INSERT INTO \"TitleMergeRecords\"", StringComparison.Ordinal)
 				? throw new InvalidOperationException("injected failure")
 				: base.ReaderExecutingAsync(command, eventData, result, ct);
 
 		public override ValueTask<InterceptionResult<int>> NonQueryExecutingAsync(
-			DbCommand command, CommandEventData eventData, InterceptionResult<int> result, CancellationToken ct) =>
+			DbCommand command, CommandEventData eventData, InterceptionResult<int> result, CancellationToken ct = default) =>
 			command.CommandText.Contains("INSERT INTO \"TitleMergeRecords\"", StringComparison.Ordinal)
 				? throw new InvalidOperationException("injected failure")
 				: base.NonQueryExecutingAsync(command, eventData, result, ct);

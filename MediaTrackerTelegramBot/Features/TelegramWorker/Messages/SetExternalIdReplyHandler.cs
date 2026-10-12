@@ -6,8 +6,6 @@ using MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 using Microsoft.Extensions.Logging;
 using Refit;
 using Telegram.Bot;
-using Telegram.Bot.Types;
-using Telegram.Bot.Types.Enums;
 using static MediaTrackerTelegramBot.Features.TelegramWorker.TelegramHtml;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;

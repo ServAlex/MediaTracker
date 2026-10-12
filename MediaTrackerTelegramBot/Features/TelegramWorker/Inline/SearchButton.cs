@@ -6,5 +6,5 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker.Inline;
 public static class SearchButton
 {
 	public static InlineKeyboardMarkup Keyboard =>
-		new(InlineKeyboardButton.WithSwitchInlineQueryCurrentChat("🔍 Search", ""));
+		new(InlineKeyboardButton.WithSwitchInlineQueryCurrentChat("🔍 Search"));
 }

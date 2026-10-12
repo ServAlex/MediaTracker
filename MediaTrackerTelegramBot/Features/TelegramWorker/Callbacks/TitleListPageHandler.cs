@@ -1,4 +1,3 @@
-using Telegram.Bot;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 

@@ -10,12 +10,10 @@ public sealed class AiTelemetryTests
 	public async Task A_wait_on_the_rate_limit_is_a_span_of_its_own()
 	{
 		var spans = new List<Activity>();
-		using var listener = new ActivityListener
-		{
-			ShouldListenTo = source => source.Name == AiTelemetry.ActivitySourceName,
-			Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
-			ActivityStopped = spans.Add
-		};
+		using var listener = new ActivityListener();
+		listener.ShouldListenTo = source => source.Name == AiTelemetry.ActivitySourceName;
+		listener.Sample = (ref _) => ActivitySamplingResult.AllDataAndRecorded;
+		listener.ActivityStopped = spans.Add;
 		ActivitySource.AddActivityListener(listener);
 		var throttle = new RequestThrottle(requestsPerMinute: 600); // 100 ms apart
 

@@ -1,7 +1,6 @@
 using MediaTrackerContracts.Duplicates;
 using System.Text.Json;
 using MediaTrackerContracts.Titles;
-using MediaTrackerCore.DB.Entities;
 using MediaTrackerCore.Features.DuplicateDetection;
 using MediaTrackerCore.Tests.Infrastructure;
 

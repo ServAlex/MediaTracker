@@ -44,7 +44,7 @@ public sealed class ExternalIdResolverTests(CoreFixture core)
 		var resolved = await ReadAsync(title.Id);
 		Assert.Equal(ResolutionState.NoMatch, resolved.ExternalIds.State);
 		Assert.Equal(
-			(null, null, null, null, null, null, (DateTime?)null),
+			(null, null, null, null, null, null, null),
 			(resolved.ExternalIds.AniListId, resolved.ExternalIds.MalId, resolved.ExternalIds.AniDbId,
 				resolved.AiringYear, resolved.AiringSeason, resolved.SequelDepth, resolved.AiringStartDate));
 		Assert.Empty(resolved.ExternalNames);

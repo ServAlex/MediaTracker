@@ -1,5 +1,4 @@
 using MediaTrackerContracts.Titles;
-using Telegram.Bot;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 

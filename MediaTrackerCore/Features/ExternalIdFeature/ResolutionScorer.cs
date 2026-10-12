@@ -47,9 +47,7 @@ public static class ResolutionScorer
 
         // Append rather than replace: plenty of sequel entries carry no season marker in any
         // title field, and those still have to match the bare form.
-        return names
-            .Concat(names.Select(n => $"{n} {input.ParsedSeason}"))
-            .ToList();
+        return [.. names, .. names.Select(n => $"{n} {input.ParsedSeason}")];
     }
 
     /// <summary>

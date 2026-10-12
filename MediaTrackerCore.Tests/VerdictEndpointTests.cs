@@ -3,7 +3,6 @@ using System.Net.Http.Json;
 using MediaTrackerContracts.Duplicates;
 using MediaTrackerCore.DB.Entities;
 using MediaTrackerCore.Features.DuplicateDetection;
-using MediaTrackerCore.Infrastructure.BackgroundJobs;
 using MediaTrackerCore.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 

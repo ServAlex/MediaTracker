@@ -1,4 +1,3 @@
-using Telegram.Bot.Types;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 

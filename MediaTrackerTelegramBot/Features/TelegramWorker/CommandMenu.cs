@@ -2,7 +2,6 @@ using MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 using Microsoft.Extensions.DependencyInjection;
 using Telegram.Bot;
 using Telegram.Bot.Types;
-using Telegram.Bot.Types.ReplyMarkups;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 

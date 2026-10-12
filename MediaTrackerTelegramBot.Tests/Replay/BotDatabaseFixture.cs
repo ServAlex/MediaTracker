@@ -10,9 +10,7 @@ namespace MediaTrackerTelegramBot.Tests.Replay;
 /// </summary>
 public sealed class BotDatabaseFixture : IAsyncLifetime
 {
-	private readonly PostgreSqlContainer container = new PostgreSqlBuilder()
-		.WithImage("postgres:18.4-alpine")
-		.Build();
+	private readonly PostgreSqlContainer container = new PostgreSqlBuilder("postgres:18.4-alpine").Build();
 
 	public string ConnectionString => container.GetConnectionString();
 
