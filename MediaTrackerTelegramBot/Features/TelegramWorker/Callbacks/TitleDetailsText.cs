@@ -44,12 +44,12 @@ public static class TitleDetailsText
 			sb.AppendLine(Escape(string.Join("\n", title.ExternalLinks)));
 		}
 
-		var externalIdLinks = ExternalIdLinks.For(title.ExternalIds);
-		if (externalIdLinks.Count > 0)
+		if (title.ExternalIds is { } ids)
 		{
 			sb.AppendLine();
-			sb.AppendLine($"external databases ({title.ExternalIds!.State}):");
-			sb.AppendLine(Escape(string.Join("\n", externalIdLinks)));
+			sb.AppendLine($"external databases ({ids.State}):");
+			foreach (var line in ExternalIdLinks.For(ids).Append(LookupOf(ids)).OfType<string>())
+				sb.AppendLine(Escape(line));
 		}
 
 		if (primarySource is not null)
@@ -70,6 +70,29 @@ public static class TitleDetailsText
 		}
 
 		return sb.ToString();
+	}
+
+	/// <summary>
+	/// How the AniList lookup went, where the ids alone do not say: "searched, nothing found" and
+	/// "not searched yet" otherwise look the same.
+	/// </summary>
+	private static string? LookupOf(ExternalIdsDto ids)
+	{
+		var error = ids.Lookup?.Error?.Split('\n')[0];
+
+		return (ids.Lookup?.State, ids.State) switch
+		{
+			// a queued job with an error is waiting out a retry
+			(ExternalIdLookupState.Queued, _) when error is not null => $"AniList lookup failed, will retry: {error}",
+			(ExternalIdLookupState.Queued, _) => "AniList lookup queued",
+			(ExternalIdLookupState.Running, _) => "AniList lookup running",
+			(ExternalIdLookupState.Failed, _) => $"AniList lookup failed: {error}",
+			(_, ResolutionState.NoMatch) when ids.Candidates == 0 => "searched AniList: nothing found",
+			(_, ResolutionState.NoMatch) =>
+				$"searched AniList: {ids.Candidates} candidates, none close enough (best {ids.BestScore} %)",
+			(_, ResolutionState.Unresolved) => "not looked up on AniList yet",
+			_ => null
+		};
 	}
 
 	/// <summary>

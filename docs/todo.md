@@ -69,9 +69,6 @@ Each item says where it came from and when, so its context can be found.
   for them (`DeliveredToTelegramAt` is unused). Planned threshold rule: below *N* detected duplicates
   the message carries the details; at or above *N*, only "detected N duplicates" and a button into
   review, so a large sweep doesn't flood the chat. *N* is not chosen. *(duplicate-detection)*
-- **"Searched, found nothing" vs "not yet attempted".** `NoMatch` with no candidates is correct for
-  a Ukrainian-only title (AniList holds no Ukrainian names) but looks the same as a job that failed
-  silently. Show the difference in the approval UI. *(duplicate-detection)*
 - **Tests and an in-solution evaluation for `MediaTracker.Ai`.** `MediaTracker.Ai.Tests` exists
   since 2026-10-12 but covers only a name spelling out a tag; the rest of `ParsedReleaseValidator`
   and `TagExtractor` are untested. `InternalsVisibleTo` is also declared for `MediaTracker.Ai.Eval`.

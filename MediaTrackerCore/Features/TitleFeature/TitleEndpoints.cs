@@ -85,8 +85,28 @@ public static class TitleEndpoints
 			.FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
 		
 		if (title is null) return TypedResults.NotFound();
-		
-		return TypedResults.Ok(mapper.ToDtoWithSources(title));
+
+		var dto = mapper.ToDtoWithSources(title);
+		var lookup = await ExternalIdLookupAsync(dbContext, id, cancellationToken);
+		return TypedResults.Ok(dto with { ExternalIds = dto.ExternalIds! with { Lookup = lookup } });
+	}
+
+	/// <summary>The title's latest resolution job, unless it succeeded.</summary>
+	private static async Task<ExternalIdLookupDto?> ExternalIdLookupAsync(CoreContext db, Guid titleId, CancellationToken ct)
+	{
+		var job = await db.BackgroundJobs
+			.Where(j => j.Kind == BackgroundJobKind.ResolveExternalIds && j.TargetId == titleId)
+			.OrderByDescending(j => j.CreatedAt)
+			.Select(j => new { j.State, j.Error })
+			.FirstOrDefaultAsync(ct);
+
+		return job?.State switch
+		{
+			BackgroundJobState.Pending => new ExternalIdLookupDto(ExternalIdLookupState.Queued, job.Error),
+			BackgroundJobState.Running => new ExternalIdLookupDto(ExternalIdLookupState.Running, job.Error),
+			BackgroundJobState.Failed => new ExternalIdLookupDto(ExternalIdLookupState.Failed, job.Error),
+			_ => null
+		};
 	}
 
 	/// <summary>

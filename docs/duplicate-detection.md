@@ -48,6 +48,8 @@ The top-scoring AniList candidate is written immediately with `ResolutionState =
 
 **A title can be added from a link** (`POST /titles/from-external-id`, the bot's `/add`): an AniList, MAL or AniDB id, the latter two mapped to AniList through arm-server. A title already holding that entry approved is the answer and nothing is added. Otherwise a new title is named after the entry (English, else romaji), applied as above and approved — approval still merges into a holder approved in the meantime, so the unique index is never hit. A title holding the entry only provisionally does not stop the add: its guess may be wrong, and if it is right, detection pairs the two on the shared id. The new title has no sources, so its season shows as unspecified until a post joins it.
 
+**Title details say how the lookup went** where the ids alone do not: `NoMatch` with nothing found (correct for a Ukrainian-only title — AniList holds no Ukrainian names) reads differently from `NoMatch` over candidates too weak to write, which gives their count and the best score; `Unresolved` reads as not looked up yet, unless the latest resolution job is queued, running, retrying or failed, which is shown with its error. `GET /titles/{id}` carries this as `ExternalIdsDto.Candidates`, `BestScore` and `Lookup`; `Lookup` is the latest resolution job unless it succeeded, so a failure a later run made good is not shown.
+
 Approving a provisional ID re-enqueues duplicate detection for that title. Behind `ExternalIds:DetectDuplicatesOnApproval` (on by default), until the cost is measured in practice.
 
 ---
