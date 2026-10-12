@@ -72,6 +72,13 @@ duplicate review's tag for both — the answer carries a details button instead.
 A prompt opens a forced reply, so the reply bar is already up; ✕ on it backs out. Not
 `Selective`: that targets only users the prompt mentions or replies to, and a prompt does neither.
 
+**A forced-reply prompt is cleaned up when its operation completes.** Adding one means deciding
+where it is done and deleting it there (`MessageCleanup.TryDeleteAsync`, or `DeletePromptAsync` in a
+`PromptReplyHandler`): on the reply that completes it, or — when the reply only leads to a further
+choice, as finding a duplicate leads to a merge confirmation — on every way out of that choice,
+which carries the prompt's message id. A reply that fails validation keeps the prompt, so it can be
+answered again.
+
 ## Reflection: once at startup, never per call
 
 Avoid reflection. Where it earns its place is removing a second place to edit — a table that
