@@ -61,8 +61,6 @@ Each item says where it came from and when, so its context can be found.
 
 ## To build
 
-- **Remove a title's own tags from the bot.** Title details' `Add tag ...` adds one; nothing removes
-  one. See the rename/add-tag race above for the safer Core shape. *(project-overview)*
 - **One way to send title details.** Mostly done: details opened from a list, and every redraw after
   a change, go through `TitleDetailsInList` and a `TitleListMessage` that sends or edits itself.
   Three places still load `TitleDetailsView` and send on their own — `Show details`, `/add`, and a
@@ -78,9 +76,10 @@ Each item says where it came from and when, so its context can be found.
 - **"Searched, found nothing" vs "not yet attempted".** `NoMatch` with no candidates is correct for
   a Ukrainian-only title (AniList holds no Ukrainian names) but looks the same as a job that failed
   silently. Show the difference in the approval UI. *(duplicate-detection)*
-- **Tests and an in-solution evaluation for `MediaTracker.Ai`.** Deterministic stages
-  (`TagExtractor`, `ParsedReleaseValidator`) tested the ordinary way; `InternalsVisibleTo` is already
-  declared for `MediaTracker.Ai.Tests` and `MediaTracker.Ai.Eval`. *(ai-decisions)*
+- **Tests and an in-solution evaluation for `MediaTracker.Ai`.** `MediaTracker.Ai.Tests` exists
+  since 2026-10-12 but covers only a name spelling out a tag; the rest of `ParsedReleaseValidator`
+  and `TagExtractor` are untested. `InternalsVisibleTo` is also declared for `MediaTracker.Ai.Eval`.
+  *(ai-decisions)*
 
 ## Cleanups
 
