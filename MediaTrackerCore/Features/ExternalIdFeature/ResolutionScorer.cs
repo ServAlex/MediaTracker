@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using MediaTrackerCore.Features.ExternalIdFeature.AniList;
 using MediaTrackerCore.Infrastructure.Matching;
 
@@ -15,8 +16,43 @@ public sealed record ResolutionInput
 	public required int? Year { get; init; }
 }
 
-public static class ResolutionScorer
+public static partial class ResolutionScorer
 {
+	// Only explicit markers: a bare trailing number belongs to "Mob Psycho 100", and "Final Season
+	// Part 2" names no season at all.
+	[GeneratedRegex(@"\bseason\s+(?<n>\d{1,2})\b|\b(?<n>\d{1,2})(?:st|nd|rd|th)\s+season\b|第\s*(?<n>[0-9０-９]{1,2}|[一二三四五六七八九十]{1,3})\s*[期季]",
+		RegexOptions.IgnoreCase)]
+	private static partial Regex SeasonMarker { get; }
+
+	/// <summary>
+	/// The season an entry's titles and synonyms state: "3rd Season", "Season 7", "第2期", "第六季".
+	/// Null when none does, or when they disagree.
+	/// </summary>
+	public static int? StatedSeason(AniListMedia media)
+	{
+		var stated = media.AllTitles()
+			.SelectMany(t => SeasonMarker.Matches(t))
+			.Select(m => SeasonNumber(m.Groups["n"].Value))
+			.Distinct()
+			.ToList();
+
+		return stated is [var season] ? season : null;
+	}
+
+	private static int SeasonNumber(string digits)
+	{
+		if (digits.All(char.IsDigit)) return digits.Aggregate(0, (n, c) => n * 10 + (int)char.GetNumericValue(c));
+
+		// Chinese numerals up to 99: 六, 十, 十二, 二十
+		var ten = digits.IndexOf('十');
+		if (ten < 0) return Digit(digits[0]);
+		var tens = ten == 0 ? 1 : Digit(digits[0]);
+		var units = ten == digits.Length - 1 ? 0 : Digit(digits[^1]);
+		return tens * 10 + units;
+
+		static int Digit(char c) => "一二三四五六七八九".IndexOf(c) + 1;
+	}
+
 	/// <summary>
 	/// Our names, plus a season-augmented variant of each when the season is known.
 	/// </summary>
@@ -141,11 +177,39 @@ public static class ResolutionScorer
 		}
 
 		// --- Season ---
-		// Only equality matters here, never the depth value itself — which is why the walk is
-		// allowed to stop early and report "at least N". An inexact depth is still conclusive
-		// for a mismatch: "at least 3" cannot equal 2.
-		if (sequelDepth is { } depth)
+		// What the entry says of itself comes first: it needs no AniList query, and the depth walk
+		// counts only TV entries, so a chain of ONAs has no depth at all.
+		if (StatedSeason(media) is { } stated)
 		{
+			if (input.ParsedSeason > 1)
+			{
+				if (stated == input.ParsedSeason)
+				{
+					score += 20;
+					evidence.Add($"Entry states season {stated}, as the release does.");
+				}
+				else
+				{
+					score -= 15;
+					evidence.Add($"Entry states season {stated}; the release says {input.ParsedSeason}.");
+				}
+			}
+			else if (stated == 1)
+			{
+				score += 10;
+				evidence.Add("Entry states season 1, consistent with no season stated in the release text.");
+			}
+			else
+			{
+				score -= 5;
+				evidence.Add($"Entry states season {stated} against no season stated; weak evidence against.");
+			}
+		}
+		else if (sequelDepth is { } depth)
+		{
+			// Only equality matters here, never the depth value itself — which is why the walk is
+			// allowed to stop early and report "at least N". An inexact depth is still conclusive
+			// for a mismatch: "at least 3" cannot equal 2.
 			if (input.ParsedSeason > 1)
 			{
 				if (depth.Matches(input.ParsedSeason))
