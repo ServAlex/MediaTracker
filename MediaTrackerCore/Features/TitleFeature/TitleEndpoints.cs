@@ -20,7 +20,6 @@ public static class TitleEndpoints
 		group.MapGet("/{id:guid}", GetById);
 		group.MapPost("/", Create);
 		group.MapPost("/from-external-id", AddFromExternalId);
-		group.MapPut("/{id:guid}", Update);
 		group.MapGet("/status-counts", GetStatusCounts);
 		group.MapGet("/tags", GetTags);
 		group.MapGet("/same-release", FindSameRelease);
@@ -200,32 +199,6 @@ public static class TitleEndpoints
 		// Approval catches a holder approved since the check above, and merges into it.
 		var result = await approval.ApproveAsync(id, dto.AddedBy, ct);
 		return TypedResults.Ok(new AddedTitleDto(result.MergedInto ?? id, AlreadyTracked: result.MergedInto is not null));
-	}
-
-	private static async Task<Results<NoContent, NotFound>> Update(
-		Guid id,
-		UpdateTitleDto dto,
-		CoreContext dbContext,
-		TitleMapper mapper,
-		IBackgroundJobQueue queue,
-		CancellationToken ct)
-	{
-		var entity = await dbContext.Titles
-			.Include(title => title.ExternalIds)
-			.FirstOrDefaultAsync(t => t.Id == id, ct);
-		if (entity is null) return TypedResults.NotFound();
-
-		var namesChanged =
-			!string.Equals(entity.Name, dto.Name, StringComparison.Ordinal) ||
-			(dto.AlternativeNames is not null && !entity.AlternativeNames.SequenceEqual(dto.AlternativeNames, StringComparer.Ordinal));
-
-		mapper.UpdateEntity(dto, entity);
-		await dbContext.SaveChangesAsync(ct);
-
-		if (namesChanged)
-			await MatchingInputChanged.FollowUpAsync(dbContext, queue, entity.Id, ct);
-
-		return TypedResults.NoContent();
 	}
 
 	// Rename and the tag edits write one column each, so a job changing another meanwhile keeps its write.

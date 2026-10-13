@@ -64,9 +64,4 @@ public partial class TitleMapper
 	[MapperIgnoreSource(nameof(CreateTitleDto.Sources))]
 	[MapperRequiredMapping(RequiredMappingStrategy.Source)] // the rest of the entity is Core's to fill
 	public partial Title ToEntity(CreateTitleDto dto);
-
-	[MapperIgnoreTarget(nameof(Title.Id))]           // Id comes from the route, not the body — untouched by update
-	[MapperIgnoreTarget(nameof(Title.Sources))]      // Sources managed via the TitleSources feature, not through Title update
-	[MapperRequiredMapping(RequiredMappingStrategy.Source)]
-	public partial void UpdateEntity(UpdateTitleDto dto, Title entity);
 }

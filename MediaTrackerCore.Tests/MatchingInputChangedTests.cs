@@ -17,19 +17,6 @@ public sealed class MatchingInputChangedTests(CoreFixture core)
 	[Theory]
 	[InlineData(false, BackgroundJobKind.ResolveExternalIds)]
 	[InlineData(true, BackgroundJobKind.DetectDuplicates)]
-	public async Task Renaming_a_title(bool approved, BackgroundJobKind expected)
-	{
-		var title = await AddTitleAsync(approved);
-
-		await core.Client.PutAsJsonAsync($"/titles/{title.Id}",
-			new UpdateTitleDto("Renamed", TitleStatus.NotDecided, ["Other name"], [], [], null), CoreFixture.Json);
-
-		Assert.Equal([expected], await QueuedAsync(title.Id));
-	}
-
-	[Theory]
-	[InlineData(false, BackgroundJobKind.ResolveExternalIds)]
-	[InlineData(true, BackgroundJobKind.DetectDuplicates)]
 	public async Task Renaming_only_the_name(bool approved, BackgroundJobKind expected)
 	{
 		var title = await AddTitleAsync(approved);
