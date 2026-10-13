@@ -14,6 +14,9 @@ public sealed record ResolutionInput
 	public required int ParsedSeason { get; init; }
 
 	public required int? Year { get; init; }
+
+	/// <summary>The names a release's own tags spell out: short, but chosen to name the title.</summary>
+	public IReadOnlyList<string> TagNames { get; init; } = [];
 }
 
 public static partial class ResolutionScorer
@@ -87,6 +90,33 @@ public static partial class ResolutionScorer
 	}
 
 	/// <summary>
+	/// A short name that still names the title outright, scored as near-exact rather than as a
+	/// truncation: the main title before a subtitle ("Romelia Senki" of "Romelia Senki: Maou wo…"),
+	/// or a release's tag of two words or more that starts the entry's title ("Jidou Hanbaiki").
+	/// </summary>
+	/// <remarks>A prefix matches every season alike; telling those apart is left to the season evidence.</remarks>
+	private static (int Score, string? Evidence) ShortForm(ResolutionInput input, List<string> theirNames)
+	{
+		foreach (var theirs in theirNames)
+		{
+			var colon = theirs.IndexOf(':');
+			if (colon > 0 && input.Names.FirstOrDefault(ours => NameNormalizer.Matches(ours, theirs[..colon])) is { } main)
+				return (45, $"Name is the main title of '{theirs}': '{main}'.");
+		}
+
+		foreach (var tagName in input.TagNames)
+		{
+			var form = NameNormalizer.Normalize(tagName);
+			if (!form.Contains(' ')) continue;
+
+			if (theirNames.FirstOrDefault(theirs => NameNormalizer.Normalize(theirs).StartsWith(form + " ", StringComparison.Ordinal)) is { } title)
+				return (45, $"Name from the release's tag starts '{title}': '{tagName}'.");
+		}
+
+		return (0, null);
+	}
+
+	/// <summary>
 	/// Produces a 0–100 score plus the facts behind it. Sequel depth is passed in rather than
 	/// fetched, because computing it costs an AniList query per candidate.
 	/// </summary>
@@ -135,7 +165,14 @@ public static partial class ResolutionScorer
 			_ => (0, "no")
 		};
 
-		if (similarityScore >= containmentScore)
+		var (shortFormScore, shortFormEvidence) = ShortForm(input, theirNames);
+
+		if (shortFormScore > Math.Max(similarityScore, containmentScore))
+		{
+			score += shortFormScore;
+			evidence.Add(shortFormEvidence!);
+		}
+		else if (similarityScore >= containmentScore)
 		{
 			score += similarityScore;
 

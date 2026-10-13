@@ -147,6 +147,8 @@ public sealed class ExternalIdResolver(
 		// rescue the comparison rather than being averaged away by silent ones.
 		ParsedSeason = title.Season,
 
+		TagNames = TagNames(title),
+
 		// Earliest, not first. FirstOrDefault over an unordered set is whichever row EF happened
 		// to return. Earliest is also the better answer on the merits: AniList reports the
 		// original airing year, so a later re-release or a back-catalogue repost should not
@@ -157,6 +159,20 @@ public sealed class ExternalIdResolver(
 			.DefaultIfEmpty(null)
 			.Min()
 	};
+
+	/// <summary>Source names that start one of the sources' tags, which add release markers and seasons after them.</summary>
+	private static List<string> TagNames(Title title)
+	{
+		var tags = title.Sources
+			.SelectMany(s => s.Tags)
+			.Select(t => NameNormalizer.NormalizeCompact(t.TrimStart('#').Split('@')[0]))
+			.ToList();
+
+		return [.. title.Sources
+			.SelectMany(s => s.Names)
+			.Where(n => NameNormalizer.NormalizeCompact(n) is { Length: > 0 } form && tags.Any(t => t.StartsWith(form, StringComparison.Ordinal)))
+			.Distinct(StringComparer.OrdinalIgnoreCase)];
+	}
 
 	/// <summary>
 	/// Searches, then scores in two passes: cheaply for everything, then again with sequel depth

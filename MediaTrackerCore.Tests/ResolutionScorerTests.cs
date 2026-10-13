@@ -59,6 +59,39 @@ public sealed class ResolutionScorerTests
 		Assert.True(Score(release, TenseiShitaraKenDeshita2) > Score(release, TenseiShitaraKenDeshita));
 	}
 
+	[Fact]
+	public void A_release_tag_naming_the_start_of_the_title_is_near_exact()
+	{
+		var release = Release(3, "Я переродився в торговий автомат", "Jidou Hanbaiki") with { TagNames = ["Jidou Hanbaiki"] };
+
+		var (score, evidence) = ResolutionScorer.Score(release, JidouHanbaiki3, null);
+
+		Assert.StartsWith("Name from the release's tag", evidence[0]);
+		Assert.True(score >= 50, $"{score}: {string.Join(" ", evidence)}");
+	}
+
+	[Fact]
+	public void A_one_word_tag_is_no_more_than_a_truncation()
+	{
+		var release = Release(1, "Frieren") with { TagNames = ["Frieren"] };
+
+		var (_, evidence) = ResolutionScorer.Score(release, Entry(4, "TV", 2023, "Frieren wa Mada Kaeranai"), null);
+
+		Assert.DoesNotContain(evidence, e => e.StartsWith("Name from the release's tag"));
+	}
+
+	[Fact]
+	public void The_main_title_before_a_subtitle_is_near_exact()
+	{
+		var entry = Entry(169582, "TV", 2026,
+			"Saikyou Degarashi Ouji no Anyaku Teii Arasoi: Munou wo Enjiru SS Rank Ouji wa Koui Keishou-sen wo Kage kara Shihai suru");
+
+		var (score, evidence) = ResolutionScorer.Score(Release(1, "Saikyou Degarashi Ouji no Anyaku Teii Arasoi"), entry, null);
+
+		Assert.StartsWith("Name is the main title", evidence[0]);
+		Assert.True(score >= 50, $"{score}: {string.Join(" ", evidence)}");
+	}
+
 	private static int Score(ResolutionInput release, AniListMedia entry) => ResolutionScorer.Score(release, entry, null).Score;
 
 	private static ResolutionInput Release(int season, params string[] names) =>
