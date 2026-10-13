@@ -64,6 +64,18 @@ public sealed class ExternalIdResolverTests(CoreFixture core)
 		Assert.Equal((ResolutionState.Approved, 7), (after.ExternalIds.State, after.ExternalIds.AniListId));
 	}
 
+	[Fact]
+	public async Task Searches_only_with_names_AniList_can_hold()
+	{
+		var name = $"Jidou Hanbaiki {Guid.NewGuid():N}"[..30];
+		var title = await AddTitleAsync(ResolutionState.Unresolved, sourceNames: ["Я переродився в торговий автомат", name]);
+
+		await ResolveAsync(title.Id);
+
+		Assert.Contains(name, core.AniList.Searches);
+		Assert.DoesNotContain(core.AniList.Searches, s => s.StartsWith("Я переродився"));
+	}
+
 	private async Task ResolveAsync(Guid titleId)
 	{
 		await using var scope = core.Services.CreateAsyncScope();

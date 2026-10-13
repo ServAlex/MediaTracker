@@ -174,7 +174,7 @@ public sealed class ExternalIdResolver(
 	{
 		var found = new Dictionary<int, AniListMedia>();
 
-		foreach (var name in input.Names.Take(_options.MaxSearchNames))
+		foreach (var name in input.Names.Where(IsSearchable).Take(_options.MaxSearchNames))
 		{
 			foreach (var media in await SearchWithFallbackAsync(name, cancellationToken))
 				found.TryAdd(media.Id, media);
@@ -235,6 +235,9 @@ public sealed class ExternalIdResolver(
 
 		return candidates;
 	}
+
+	/// <summary>AniList holds no Cyrillic titles, so such a name only spends a query.</summary>
+	private static bool IsSearchable(string name) => !name.Any(c => c is >= '\u0400' and <= '\u04FF');
 
 	/// <summary>
 	/// Searches with progressively shorter forms of a name until something comes back.

@@ -170,7 +170,7 @@ candidate generation → scoring → evidence + score + tier → review → merg
 
 ### Retrieval
 
-AniList's own search tolerates fuzziness poorly on long strings — `Futsutsuka na Akujo dewa Gozaimasu ga: …` returns nothing because AniList writes `… de wa …`, and one space suppresses the whole entry. Resolution therefore retries with progressively shorter forms of the name: the full string, then the part before a colon or dash, then the first three words. Scoring still runs on the full name, so a loose query widens what gets considered without letting it produce a confident wrong answer.
+AniList's own search tolerates fuzziness poorly on long strings — `Futsutsuka na Akujo dewa Gozaimasu ga: …` returns nothing because AniList writes `… de wa …`, and one space suppresses the whole entry. Resolution therefore retries with progressively shorter forms of the name: the full string, then the part before a colon or dash, then the first three words. Scoring still runs on the full name, so a loose query widens what gets considered without letting it produce a confident wrong answer. A name with Cyrillic letters is not searched at all: AniList holds no Ukrainian or Russian titles, so it only spent a query; it still takes part in scoring.
 
 ### Ingest-time check
 
