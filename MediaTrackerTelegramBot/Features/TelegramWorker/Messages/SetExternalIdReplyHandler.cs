@@ -46,7 +46,7 @@ public sealed partial class SetExternalIdReplyHandler(
 
 		await DeletePromptAsync(context, logger, ct);
 
-		var name = Escape(title.Shown());
+		var name = Escape(title.DisplayName);
 		var origin = ReplyPrompt.SetExternalId.OriginOf(context.Message);
 		var done = $"<i>Set the AniList id of {name}.</i>";
 

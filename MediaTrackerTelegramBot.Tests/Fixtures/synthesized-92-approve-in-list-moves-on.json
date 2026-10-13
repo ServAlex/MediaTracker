@@ -86,6 +86,7 @@
       "responseBody": {
         "id": "084ad7b7-b74a-43db-8e35-1ec11fbbb871",
         "name": "clevatess 2",
+        "displayName": "clevatess 2",
         "status": "Watching",
         "alternativeNames": [
           "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
@@ -165,7 +166,7 @@
             "resolvedAt": "2026-09-24T22:34:20.113456Z",
             "approvedBy": "telegram:100000001"
           },
-          "displayName": null
+          "displayName": "aa 1"
         },
         {
           "id": "00000000-0000-4000-8000-000000000011",
@@ -198,7 +199,7 @@
             "resolvedAt": "2026-09-24T22:34:20.113456Z",
             "approvedBy": "telegram:100000001"
           },
-          "displayName": null
+          "displayName": "aa 2"
         },
         {
           "id": "00000000-0000-4000-8000-000000000012",
@@ -231,7 +232,7 @@
             "resolvedAt": "2026-09-24T22:34:20.113456Z",
             "approvedBy": "telegram:100000001"
           },
-          "displayName": null
+          "displayName": "aa 3"
         },
         {
           "id": "00000000-0000-4000-8000-000000000013",
@@ -264,7 +265,7 @@
             "resolvedAt": "2026-09-24T22:34:20.113456Z",
             "approvedBy": "telegram:100000001"
           },
-          "displayName": null
+          "displayName": "zz 1"
         },
         {
           "id": "00000000-0000-4000-8000-000000000014",
@@ -297,7 +298,7 @@
             "resolvedAt": "2026-09-24T22:34:20.113456Z",
             "approvedBy": "telegram:100000001"
           },
-          "displayName": null
+          "displayName": "zz 2"
         }
       ]
     },
@@ -337,7 +338,7 @@
           "resolvedAt": "2026-09-24T22:34:20.113456Z",
           "approvedBy": "telegram:100000001"
         },
-        "displayName": null
+        "displayName": "zz 1"
       }
     },
     {

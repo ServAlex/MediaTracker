@@ -21,7 +21,7 @@ public sealed partial class SetExternalIdPromptHandler(ICoreApi api) : CallbackH
 			context.ChatId,
 			// The details the button was pressed on are where the answer goes.
 			$"{ReplyPrompt.SetExternalId.Heading([data.Id], new DetailsOrigin(context.MessageId, data.In))}\n" +
-			$"<b>{Escape(title.Shown())}</b>\n" +
+			$"<b>{Escape(title.DisplayName)}</b>\n" +
 			"\n" +
 			"Reply to this message with an AniList, MyAnimeList or AniDB link, or an AniList id, to set it\n" +
 			$"<a href=\"https://anilist.co/search/anime?search={Uri.EscapeDataString(search)}\">Search AniList for “{Escape(search)}”</a>",

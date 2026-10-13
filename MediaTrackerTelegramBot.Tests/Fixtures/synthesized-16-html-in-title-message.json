@@ -108,6 +108,7 @@
         {
           "id": "80b28c1c-f2df-4620-a51e-af6daf6268ae",
           "name": "Fate/stay night: UBW & <Heaven's Feel>",
+          "displayName": "Fate/stay night: UBW & <Heaven's Feel>",
           "status": "ToWatch",
           "alternativeNames": [
             "Nige Jouzu no Wakagimi 2nd Season",
@@ -162,7 +163,7 @@
           "airingStartDate": null,
           "mainSourceName": "Team <A&B>",
           "mainSourceLink": "https://t.me/ck_video_anime/6184",
-          "displayName": null
+          "displayName": "Zoku <Owarimonogatari> & more"
         }
       ]
     }

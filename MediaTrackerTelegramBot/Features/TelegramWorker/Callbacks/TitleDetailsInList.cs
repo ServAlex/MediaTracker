@@ -48,7 +48,7 @@ public sealed class TitleDetailsInList(
 		{
 			if (mergedInto is { } survivor)
 			{
-				var merged = $"<i>Merged into {Escape((await api.GetTitle(survivor)).Shown())}, which already had that id approved.</i>";
+				var merged = $"<i>Merged into {Escape((await api.GetTitle(survivor)).DisplayName)}, which already had that id approved.</i>";
 				change = new ChangeNote(change.Note is null ? merged : $"{change.Note}\n{merged}");
 			}
 

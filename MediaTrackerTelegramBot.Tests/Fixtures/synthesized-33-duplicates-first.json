@@ -151,6 +151,7 @@
       "responseBody": {
         "id": "b35f1d23-8294-46d6-b449-1f23d31a05f1",
         "name": "Вітаємо в пеклі, Ірумо, 4 сезон",
+        "displayName": "Вітаємо в пеклі, Ірумо, 4 сезон",
         "status": "NotDecided",
         "alternativeNames": [],
         "aggregatedNames": [
@@ -180,6 +181,7 @@
       "responseBody": {
         "id": "dffcb70b-bae5-444f-aa5f-9963484aef6a",
         "name": "Ласкаво просимо до школи демонів Ірумо, 4 сезон",
+        "displayName": "Ласкаво просимо до школи демонів Ірумо, 4 сезон",
         "status": "NotDecided",
         "alternativeNames": [],
         "aggregatedNames": [

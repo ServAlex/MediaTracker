@@ -32,7 +32,7 @@ internal static class StatusMenu
 
 		await context.Bot.SendMessage(
 			context.ChatId,
-			$"Set status for\n<b>{Escape(title.Shown())}</b>",
+			$"Set status for\n<b>{Escape(title.DisplayName)}</b>",
 			parseMode: ParseMode.Html,
 			replyMarkup: await markup.SetStatusMenuAsync(titleId, origin),
 			cancellationToken: ct);

@@ -48,8 +48,8 @@ public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup)
 		var heading = FilterHeading(filter) is { } line ? new[] { line, "" } : [];
 		var lines = onPage.Select((title, index) =>
 			status is null
-				? $"{firstNumber + index}. <b>{Escape(title.Shown())}</b> (<b>{title.Status}</b>)"
-				: $"{firstNumber + index}. <b>{Escape(title.Shown())}</b>");
+				? $"{firstNumber + index}. <b>{Escape(title.DisplayName)}</b> (<b>{title.Status}</b>)"
+				: $"{firstNumber + index}. <b>{Escape(title.DisplayName)}</b>");
 
 		List<(string Text, ReplyData Data)> numbers =
 		[
@@ -71,7 +71,7 @@ public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup)
 
 	/// <summary>The list's titles in the order it numbers them; details step through the same order.</summary>
 	public async Task<List<TitleDto>> LoadAsync(TitleListFilter filter) =>
-		(await api.GetTitles(filter.Query, filter.Status, filter.State)).OrderBy(t => t.Shown(), Alphabetical.Comparer).ToList();
+		(await api.GetTitles(filter.Query, filter.Status, filter.State)).OrderBy(t => t.DisplayName, Alphabetical.Comparer).ToList();
 
 	/// <summary>What a list is, for title details opened from it: its heading, or the search or "all" it lacks.</summary>
 	public static string Heading(TitleListFilter filter) =>

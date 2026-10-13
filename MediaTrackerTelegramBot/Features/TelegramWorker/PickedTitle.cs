@@ -12,7 +12,7 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 public static class PickedTitle
 {
 	public static string Html(TitleDto title) =>
-		$"<b>{Escape(title.Shown())}</b> <tg-spoiler>{ShortId.Write(title.Id)}</tg-spoiler>";
+		$"<b>{Escape(title.DisplayName)}</b> <tg-spoiler>{ShortId.Write(title.Id)}</tg-spoiler>";
 
 	public static Guid? Of(Message message)
 	{

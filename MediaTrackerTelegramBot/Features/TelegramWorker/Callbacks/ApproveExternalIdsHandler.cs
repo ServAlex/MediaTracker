@@ -19,7 +19,7 @@ public sealed class ApproveExternalIdsHandler(ICoreApi api, TitleDetailsInList d
 			// Read first for its name: in a list the message may go on to show another title.
 			var title = await api.GetTitle(data.Id);
 			result = await api.ApproveTitleExternalIdResolution(data.Id, new ApproveExternalIdsDto($"telegram:{context.SenderId}"));
-			note = $"<i>Approved the AniList id of {Escape(title.Shown())}.</i>";
+			note = $"<i>Approved the AniList id of {Escape(title.DisplayName)}.</i>";
 		}
 		catch (ApiException e) when (e.StatusCode == HttpStatusCode.Conflict)
 		{

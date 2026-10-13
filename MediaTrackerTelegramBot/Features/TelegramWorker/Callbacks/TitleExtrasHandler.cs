@@ -18,7 +18,7 @@ public sealed class TitleExtrasHandler(ICoreApi api, ReplyMarkupFactory markup) 
 		var title = await api.GetTitle(data.Id);
 		var sources = await api.GetSourcesForTitle(data.Id);
 
-		var sb = new StringBuilder($"<b>{Escape(title.Shown())}</b>\n");
+		var sb = new StringBuilder($"<b>{Escape(title.DisplayName)}</b>\n");
 		foreach (var source in sources.OrderByDescending(s => s.IsPrimary).ThenBy(s => s.RegisteredDate))
 		{
 			sb.Append($"\n{Escape(SourceName.Of(source))}\n");

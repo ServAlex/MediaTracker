@@ -19,7 +19,7 @@ public sealed class ReparseMenuHandler(ICoreApi api, ReplyMarkupFactory markup) 
 
 		var text = new StringBuilder();
 		text.AppendLine("Parse a source's post again, for");
-		text.AppendLine($"<b>{Escape(title.Shown())}</b>");
+		text.AppendLine($"<b>{Escape(title.DisplayName)}</b>");
 		text.AppendLine();
 		foreach (var (source, i) in sources.Select((s, i) => (s, i)))
 		{

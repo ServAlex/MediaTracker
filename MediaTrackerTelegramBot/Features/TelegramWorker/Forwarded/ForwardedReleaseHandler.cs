@@ -45,8 +45,8 @@ public sealed class ForwardedReleaseHandler(
 
 		if (matches.Count > 1)
 		{
-			var titles = matches.OrderBy(m => m.Shown(), Alphabetical.Comparer).ToList();
-			var lines = titles.Select((t, i) => $"{i + 1}. <b>{Escape(t.Shown())}</b> (<b>{t.Status}</b>)");
+			var titles = matches.OrderBy(m => m.DisplayName, Alphabetical.Comparer).ToList();
+			var lines = titles.Select((t, i) => $"{i + 1}. <b>{Escape(t.DisplayName)}</b> (<b>{t.Status}</b>)");
 
 			List<List<(string, ReplyData)>> rows =
 			[

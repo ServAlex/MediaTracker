@@ -23,7 +23,7 @@ public sealed class AddTagPrompt(BotIdentity identity)
 		await bot.SendMessage(
 			chatId,
 			$"{ReplyPrompt.AddTag.Heading(titles.Select(t => t.Id), origin)}\n" +
-			string.Concat(titles.Select(t => $"<b>{Escape(t.Shown())}</b>\n")) +
+			string.Concat(titles.Select(t => $"<b>{Escape(t.DisplayName)}</b>\n")) +
 			"\n" +
 			$"Reply with @{me.Username} #, then the start of a tag, to pick an existing one, or type a new tag",
 			parseMode: ParseMode.Html,

@@ -19,7 +19,7 @@ public static class TitleDetailsText
 		string FromAniList(string html) => unconfirmed ? $"<i>{html}</i>" : html;
 
 		var sb = new StringBuilder();
-		sb.AppendLine($"<b>{Escape(title.Shown())}</b>");
+		sb.AppendLine($"<b>{Escape(title.DisplayName)}</b>");
 		sb.AppendLine($"status: <b>{title.Status}</b>");
 		if (title.AiringYear is { } year)
 		{

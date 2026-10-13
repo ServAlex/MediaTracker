@@ -188,6 +188,7 @@
       "responseBody": {
         "id": "a1155294-be2e-4032-a399-18141b322243",
         "name": "Сто дівчат, які дуже-дуже-дуже мене кохають, 3 сезон",
+        "displayName": "Сто дівчат, які дуже-дуже-дуже мене кохають, 3 сезон",
         "status": "NotDecided",
         "alternativeNames": [],
         "aggregatedNames": [
@@ -217,6 +218,7 @@
       "responseBody": {
         "id": "0d39aabe-d7b8-432c-998b-3651700ceaa4",
         "name": "100 дівчат, які дуже, дуже, дуже, дуже, дуже тебе кохають, 3 сезон",
+        "displayName": "100 дівчат, які дуже, дуже, дуже, дуже, дуже тебе кохають, 3 сезон",
         "status": "NotDecided",
         "alternativeNames": [],
         "aggregatedNames": [

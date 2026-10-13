@@ -18,7 +18,7 @@ public sealed class AbsorbPromptHandler(ICoreApi api, BotIdentity identity) : Ca
 		await context.Bot.SendMessage(
 			context.ChatId,
 			$"{ReplyPrompt.Absorb.Heading(data.Id)}\n" +
-			$"<b>{Escape(title.Shown())}</b>\n" +
+			$"<b>{Escape(title.DisplayName)}</b>\n" +
 			"\n" +
 			$"Reply with @{me.Username} %, then the start of its name, and pick the duplicate",
 			parseMode: ParseMode.Html,

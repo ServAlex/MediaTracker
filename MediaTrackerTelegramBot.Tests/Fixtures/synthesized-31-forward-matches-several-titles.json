@@ -389,6 +389,7 @@
         {
           "id": "5e1f0000-0000-4000-8000-000000000001",
           "name": "Клеватесс, 2 сезон",
+          "displayName": "Клеватесс, 2 сезон",
           "status": "NotDecided",
           "alternativeNames": [],
           "aggregatedNames": [
@@ -417,6 +418,7 @@
         {
           "id": "5e1f0000-0000-4000-8000-000000000002",
           "name": "Clevatess, другий переклад",
+          "displayName": "Clevatess, другий переклад",
           "status": "NotDecided",
           "alternativeNames": [],
           "aggregatedNames": [

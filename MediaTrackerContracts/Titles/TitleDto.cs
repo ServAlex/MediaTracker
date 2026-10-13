@@ -13,9 +13,9 @@ public record TitleDto(
 	List<string> ExternalLinks,
 	DateTime? AiringStartDate,
 	ExternalIdsDto ExternalIds,
+	string DisplayName,
 	string? MainSourceName = null,
 	string? MainSourceLink = null,
-	string? DisplayName = null,
 	AiringSeason? AiringSeason = null,
 	int? AiringYear = null
 );

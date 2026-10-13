@@ -12,7 +12,7 @@ public partial class TitleMapper
 	[MapperIgnoreSource(nameof(Title.Sources))]      // Sources not exposed on TitleDto — deliberate, not yet needed there
 	[MapperIgnoreTarget(nameof(TitleDto.MainSourceName))]
 	[MapperIgnoreTarget(nameof(TitleDto.MainSourceLink))]
-	[MapperIgnoreTarget(nameof(TitleDto.DisplayName))]
+	[MapPropertyFromSource(nameof(TitleDto.DisplayName), Use = nameof(DisplayNameOf))]
 	[MapperRequiredMapping(RequiredMappingStrategy.Target)] // the DTO shows part of the entity
 	private partial TitleDto ToDto(Title entity);
 
@@ -25,8 +25,6 @@ public partial class TitleMapper
 		{
 			MainSourceName = primary?.ReleaserName,
 			MainSourceLink = primary?.Link,
-			DisplayName = DisplayName(entity.Name, entity.Season, entity.SourceYear, entity.AiringYear,
-				entity.ExternalIds.State == ResolutionState.Approved),
 			ExternalIds = dto.ExternalIds with
 			{
 				Candidates = entity.ResolutionCandidates.Count,
@@ -34,6 +32,9 @@ public partial class TitleMapper
 			}
 		};
 	}
+
+	private static string DisplayNameOf(Title entity) => DisplayName(entity.Name, entity.Season,
+		entity.SourceYear, entity.AiringYear, entity.ExternalIds.State == ResolutionState.Approved);
 
 	/// <summary>
 	/// "Пихкиця, s2 2026"; season 1 means unspecified, so it is left out. An AniList year not yet

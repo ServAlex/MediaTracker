@@ -271,7 +271,7 @@ Built with .NET Minimal APIs (route groups, static classes, static handler metho
 | `GET` | `/titles/tags?query=` | tags containing `query`: curated first, then the sources', distinct ignoring case. The bot's inline suggestions |
 | `GET` | `/titles/status-counts` | returns `TitleStatusCountDto { Status, Count }` for every `TitleStatus` value (zero-filled for statuses with no titles) |
 
-`TitleDto` also includes read-only `MainSourceName` and `MainSourceLink` (both nullable), populated from the title's primary `TitleSource` and not present on the entity — set manually in the endpoint after mapping, ignored by Mapperly. `AggregatedNames` comes from the entity's computed property, so the endpoints `Include` every source, not just the primary.
+`TitleDto` also includes read-only `MainSourceName` and `MainSourceLink` (both nullable), populated from the title's primary `TitleSource` and not present on the entity — set manually in the endpoint after mapping, ignored by Mapperly. `DisplayName` is the name with season and year, the year marked "2026?" while it comes from an unapproved AniList id. `AggregatedNames` comes from the entity's computed property, so the endpoints `Include` every source, not just the primary.
 
 `TitleDto.ExternalIds` carries the resolved AniList/MAL/AniDB ids and their `ResolutionState`. Ids, not URLs: the link shape is a display concern, and the bot composes it in `ExternalIdLinks`. It is nullable on the DTO so the bot still reads a Core that predates the field, although Core always sends it.
 

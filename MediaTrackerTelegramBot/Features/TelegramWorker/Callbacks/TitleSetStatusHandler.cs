@@ -18,7 +18,7 @@ public sealed class TitleSetStatusHandler(ICoreApi api, ReplyMarkupFactory marku
 
 		// In a list by status the title leaves it, and the details move on to the next.
 		var move = $"{title.Status} -> <b>{data.S}</b>";
-		var record = $"<b>{Escape(title.Shown())}</b>\n{move}";
+		var record = $"<b>{Escape(title.DisplayName)}</b>\n{move}";
 		var redrawn = data.Origin is { } origin
 			&& await details.TryRedrawAsync(
 				context.Bot, context.ChatId, origin, title.Id, new ChangeNote($"<i>{record}</i>", $"<i>{move}</i>"), ct);

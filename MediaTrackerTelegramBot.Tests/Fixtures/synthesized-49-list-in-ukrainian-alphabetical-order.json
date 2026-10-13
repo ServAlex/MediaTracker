@@ -48,6 +48,7 @@
         {
           "id": "e1000000-0000-4000-8000-000000000000",
           "name": "Їжак",
+          "displayName": "Їжак",
           "status": "NotDecided",
           "alternativeNames": [],
           "aggregatedNames": [
@@ -71,6 +72,7 @@
         {
           "id": "e1000000-0000-4000-8000-000000000001",
           "name": "Ірумо, 10 сезон",
+          "displayName": "Ірумо, 10 сезон",
           "status": "NotDecided",
           "alternativeNames": [],
           "aggregatedNames": [
@@ -94,6 +96,7 @@
         {
           "id": "e1000000-0000-4000-8000-000000000002",
           "name": "Apple",
+          "displayName": "Apple",
           "status": "NotDecided",
           "alternativeNames": [],
           "aggregatedNames": [
@@ -117,6 +120,7 @@
         {
           "id": "e1000000-0000-4000-8000-000000000003",
           "name": "Ґанок",
+          "displayName": "Ґанок",
           "status": "NotDecided",
           "alternativeNames": [],
           "aggregatedNames": [
@@ -140,6 +144,7 @@
         {
           "id": "e1000000-0000-4000-8000-000000000004",
           "name": "Ірумо, 2 сезон",
+          "displayName": "Ірумо, 2 сезон",
           "status": "NotDecided",
           "alternativeNames": [],
           "aggregatedNames": [
@@ -163,6 +168,7 @@
         {
           "id": "e1000000-0000-4000-8000-000000000005",
           "name": "Гора",
+          "displayName": "Гора",
           "status": "NotDecided",
           "alternativeNames": [],
           "aggregatedNames": [
@@ -186,6 +192,7 @@
         {
           "id": "e1000000-0000-4000-8000-000000000006",
           "name": "Єва",
+          "displayName": "Єва",
           "status": "NotDecided",
           "alternativeNames": [],
           "aggregatedNames": [

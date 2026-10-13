@@ -37,7 +37,7 @@ public sealed partial class AddTagReplyHandler(
 		{
 			var title = await api.GetTitle(titleId);
 			await api.AddTitleTag(titleId, new TitleTagDto(tag));
-			tagged.Add(title.Shown());
+			tagged.Add(title.DisplayName);
 		}
 
 		await DeletePromptAsync(context, logger, ct);

@@ -83,6 +83,7 @@
       "responseBody": {
         "id": "a1155294-be2e-4032-a399-18141b322243",
         "name": "Сто дівчат, які дуже-дуже-дуже мене кохають, 3 сезон",
+        "displayName": "Сто дівчат, які дуже-дуже-дуже мене кохають, 3 сезон",
         "status": "NotDecided",
         "alternativeNames": [],
         "aggregatedNames": [
@@ -112,6 +113,7 @@
       "responseBody": {
         "id": "2b09ad9d-c4be-49b6-bcd7-f020c5572050",
         "name": "Я переродився в торговий автомат і тепер блукаю підземеллям, 3 сезон",
+        "displayName": "Я переродився в торговий автомат і тепер блукаю підземеллям, 3 сезон",
         "status": "NotDecided",
         "alternativeNames": [],
         "aggregatedNames": [

@@ -68,8 +68,8 @@ public sealed class InlineQueryHandler(ICoreApi api)
 			? []
 			: [
 				.. (await api.GetTitles(query: text))
-					.OrderBy(t => t.Shown(), Alphabetical.Comparer)
-					.Select(t => new InlineQueryResultArticle(t.Id.ToString("N"), t.Shown(), posted(t)) { Description = Description(t) })
+					.OrderBy(t => t.DisplayName, Alphabetical.Comparer)
+					.Select(t => new InlineQueryResultArticle(t.Id.ToString("N"), t.DisplayName, posted(t)) { Description = Description(t) })
 			];
 
 	// With inline mode on, clients send "@bot text" only as a picked result, so the text is one.

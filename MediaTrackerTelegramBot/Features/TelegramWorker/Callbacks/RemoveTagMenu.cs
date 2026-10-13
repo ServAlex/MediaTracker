@@ -13,7 +13,7 @@ public sealed class RemoveTagMenu(ReplyMarkupFactory markup)
 	/// <param name="note">An HTML line saying what the last press did.</param>
 	public async Task<(string Text, InlineKeyboardMarkup Markup)> RenderAsync(TitleDto title, DetailsOrigin? origin, string? note = null)
 	{
-		var text = $"Remove a tag from <b>{Escape(title.Shown())}</b>";
+		var text = $"Remove a tag from <b>{Escape(title.DisplayName)}</b>";
 		if (title.Tags.Count == 0)
 			text += "\n\nNo tags left.";
 		if (note is not null)

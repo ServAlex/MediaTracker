@@ -40,7 +40,7 @@ public sealed class ReparseSourceHandler(ICoreApi api, IReleaseParser parser, Re
 				: $"reparsed {name}: nothing changed";
 		}
 
-		var record = $"<b>{Escape(title.Shown())}</b>\n{outcome}";
+		var record = $"<b>{Escape(title.DisplayName)}</b>\n{outcome}";
 		var redrawn = changed && data.Origin is { } origin
 			&& await details.TryRedrawAsync(
 				context.Bot, context.ChatId, origin, title.Id, new ChangeNote($"<i>{record}</i>", $"<i>{outcome}</i>"), ct);

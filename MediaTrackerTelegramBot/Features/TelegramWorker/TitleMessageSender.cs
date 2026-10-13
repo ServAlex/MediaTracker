@@ -12,7 +12,7 @@ public sealed class TitleMessageSender(ReplyMarkupFactory markup)
 	public async Task SendAsync(ITelegramBotClient botClient, long chatId, TitleDto title, CancellationToken ct, string? note = null) =>
 		await new TitleListMessage(
 			(note is null ? "" : $"{note}\n\n") +
-			$"<b>{Escape(title.Shown())}</b> (<b>{title.Status}</b>)\n" +
+			$"<b>{Escape(title.DisplayName)}</b> (<b>{title.Status}</b>)\n" +
 			$"{Escape(title.MainSourceName)}\n" +
 			$"{Escape(title.MainSourceLink)}",
 			await markup.TitleAsync(title),

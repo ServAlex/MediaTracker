@@ -83,6 +83,7 @@
       "responseBody": {
         "id": "2b09ad9d-c4be-49b6-bcd7-f020c5572050",
         "name": "Я переродився в торговий автомат і тепер блукаю підземеллям, 3 сезон",
+        "displayName": "Я переродився в торговий автомат і тепер блукаю підземеллям, 3 сезон",
         "status": "NotDecided",
         "alternativeNames": [],
         "aggregatedNames": [
@@ -112,6 +113,7 @@
       "responseBody": {
         "id": "98e24de6-a1d6-4162-b6dc-239c70095b1c",
         "name": "Неосяжна блакить, 3 сезон",
+        "displayName": "Неосяжна блакить, 3 сезон",
         "status": "NotDecided",
         "alternativeNames": [],
         "aggregatedNames": [

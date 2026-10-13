@@ -152,6 +152,7 @@
         {
           "id": "80b28c1c-f2df-4620-a51e-af6daf6268ae",
           "name": "Невловимий самурай, 2 сезон",
+          "displayName": "Невловимий самурай, 2 сезон",
           "status": "ToWatch",
           "alternativeNames": [
             "Nige Jouzu no Wakagimi 2nd Season",
@@ -216,6 +217,7 @@
       "responseBody": {
         "id": "80b28c1c-f2df-4620-a51e-af6daf6268ae",
         "name": "Невловимий самурай, 2 сезон",
+        "displayName": "Невловимий самурай, 2 сезон",
         "status": "ToWatch",
         "alternativeNames": [
           "Nige Jouzu no Wakagimi 2nd Season",

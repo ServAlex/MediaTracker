@@ -22,7 +22,7 @@ public sealed class TitleMergeHandler(ICoreApi api, ReplyMarkupFactory markup, I
 		{
 			var loser = await api.GetTitle(data.LoserId);
 			var winner = await api.MergeTitle(data.LoserId, data.WinnerId, new MergeTitlesDto($"telegram:{context.SenderId}"));
-			text = $"Merged <b>{Escape(loser.Shown())}</b> into <b>{Escape(winner.Shown())}</b>.";
+			text = $"Merged <b>{Escape(loser.DisplayName)}</b> into <b>{Escape(winner.DisplayName)}</b>.";
 		}
 		catch (ApiException e) when (e.StatusCode == HttpStatusCode.NotFound)
 		{
