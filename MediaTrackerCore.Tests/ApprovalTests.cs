@@ -128,7 +128,11 @@ public sealed class ApprovalTests(CoreFixture core)
 			},
 			Sources =
 			[
-				new TitleSource { Id = Guid.NewGuid(), IsPrimary = true, Names = ["Approval"], RegisteredDate = DateTime.UtcNow }
+				new TitleSource
+				{
+					Id = Guid.NewGuid(), IsPrimary = true, Names = ["Approval"], RegisteredDate = DateTime.UtcNow,
+					Link = "https://t.me/team/1", ReleaserName = "team", ChannelId = "team", OriginalDate = DateTime.UtcNow
+				}
 			]
 		};
 

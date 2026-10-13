@@ -134,7 +134,18 @@ public sealed class TitleQueryTests(CoreFixture core)
 		new() { Id = Guid.NewGuid(), Name = name, Status = status, ExternalIds = new ExternalIds { State = state } };
 
 	private static TitleSource Source(List<string> names, int parsedSeason = 1, List<string>? tags = null) =>
-		new() { Id = Guid.NewGuid(), Names = names, ParsedSeason = parsedSeason, Tags = tags ?? [], RegisteredDate = DateTime.UtcNow };
+		new()
+		{
+			Id = Guid.NewGuid(),
+			Names = names,
+			ParsedSeason = parsedSeason,
+			Tags = tags ?? [],
+			RegisteredDate = DateTime.UtcNow,
+			Link = "https://t.me/team/1",
+			ReleaserName = "team",
+			ChannelId = "team",
+			OriginalDate = DateTime.UtcNow
+		};
 
 	private async Task SaveAsync(params Title[] titles)
 	{

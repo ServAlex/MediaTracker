@@ -31,18 +31,21 @@ public class TitleSource
 	/// <summary>Release year from the post, if stated.</summary>
 	public int? Year { get; set; }
 
-	public string? Link { get; set; }
+	/// <summary>The post: <c>t.me/&lt;username&gt;/&lt;id&gt;</c>, or <c>t.me/c/…</c> for a chat without a public username.</summary>
+	public required string Link { get; set; }
 
 	/// <summary>
 	/// The forwarded post's text or caption, as the parser read it. With <see cref="ReleaserName"/>
 	/// it is the parser's whole input, so a source can be re-derived after a bad merge.
 	/// </summary>
 	public string? PostText { get; set; }
-	public string? ReleaserName { get; set; }
-	public string? ChannelId { get; set; }
+	public required string ReleaserName { get; set; }
+
+	/// <summary>The chat's public username, else its numeric id.</summary>
+	public required string ChannelId { get; set; }
 
 	public DateTime RegisteredDate { get; set; }
-	public DateTime? OriginalDate { get; set; }
+	public required DateTime OriginalDate { get; set; }
 
 	public List<string> Links { get; set; } = [];
 

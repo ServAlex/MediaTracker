@@ -14,7 +14,7 @@ public sealed class TitleCreateTests(CoreFixture core)
 	[Fact]
 	public async Task Keeps_what_the_nested_sources_carry()
 	{
-		var source = new CreateTitleSourceDto("https://t.me/team/1", "team", "team", 2, 2026, null,
+		var source = new CreateTitleSourceDto("https://t.me/team/1", "team", "team", 2, 2026, DateTime.UtcNow,
 			["Name"], ["https://example.com/episode"], ["#tag"], "post");
 
 		var response = await core.Client.PostAsJsonAsync("/titles",

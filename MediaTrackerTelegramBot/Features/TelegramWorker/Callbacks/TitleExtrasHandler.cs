@@ -21,9 +21,7 @@ public sealed class TitleExtrasHandler(ICoreApi api, ReplyMarkupFactory markup) 
 		var sb = new StringBuilder($"<b>{Escape(title.DisplayName)}</b>\n");
 		foreach (var source in sources.OrderByDescending(s => s.IsPrimary).ThenBy(s => s.RegisteredDate))
 		{
-			sb.Append($"\n{Escape(SourceName.Of(source))}\n");
-			if (source.Link is { } link)
-				sb.Append($"{Escape(link)}\n");
+			sb.Append($"\n{Escape(source.ReleaserName)}\n{Escape(source.Link)}\n");
 		}
 
 		// The buttons are bare tags, to leave them room; this line says what they do.

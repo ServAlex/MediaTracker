@@ -18,7 +18,7 @@ public sealed class ReparseSourceHandler(ICoreApi api, IReleaseParser parser, Re
 	{
 		var source = await api.GetSource(data.SourceId);
 		var title = await api.GetTitle(source.TitleId);
-		var name = $"<b>{Escape(SourceName.Of(source))}</b>";
+		var name = $"<b>{Escape(source.ReleaserName)}</b>";
 
 		string outcome;
 		var changed = false;

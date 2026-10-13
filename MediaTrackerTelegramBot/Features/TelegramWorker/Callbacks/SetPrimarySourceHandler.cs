@@ -15,7 +15,7 @@ public sealed class SetPrimarySourceHandler(ICoreApi api, ReplyMarkupFactory mar
 		var title = await api.GetTitle(source.TitleId);
 		var previous = (await api.GetSourcesForTitle(source.TitleId)).FirstOrDefault(s => s.IsPrimary);
 
-		var chosen = Escape(SourceName.Of(source));
+		var chosen = Escape(source.ReleaserName);
 		string outcome;
 		if (source.IsPrimary)
 		{
@@ -24,7 +24,7 @@ public sealed class SetPrimarySourceHandler(ICoreApi api, ReplyMarkupFactory mar
 		else
 		{
 			await api.PromoteSource(source.Id);
-			outcome = $"primary source: {Escape(previous is null ? "none" : SourceName.Of(previous))} -> <b>{chosen}</b>";
+			outcome = $"primary source: {Escape(previous is null ? "none" : previous.ReleaserName)} -> <b>{chosen}</b>";
 		}
 
 		var record = $"<b>{Escape(title.DisplayName)}</b>\n{outcome}";

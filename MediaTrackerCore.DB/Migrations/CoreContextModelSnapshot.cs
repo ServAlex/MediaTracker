@@ -282,12 +282,14 @@ namespace MediaTrackerCore.DB.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("ChannelId")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<bool>("IsPrimary")
                         .HasColumnType("boolean");
 
                     b.Property<string>("Link")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.PrimitiveCollection<List<string>>("Links")
@@ -298,7 +300,7 @@ namespace MediaTrackerCore.DB.Migrations
                         .IsRequired()
                         .HasColumnType("text[]");
 
-                    b.Property<DateTime?>("OriginalDate")
+                    b.Property<DateTime>("OriginalDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("ParsedSeason")
@@ -311,6 +313,7 @@ namespace MediaTrackerCore.DB.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("ReleaserName")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.PrimitiveCollection<List<string>>("Tags")

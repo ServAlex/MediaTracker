@@ -156,7 +156,8 @@ public sealed class SetExternalIdTests(CoreFixture core)
 			ExternalIds = new ExternalIds { AniListId = aniListId, MalId = malId, State = state },
 			Sources = [new TitleSource
 			{
-				Id = Guid.NewGuid(), IsPrimary = true, Names = ["Chosen"], ParsedSeason = parsedSeason, RegisteredDate = DateTime.UtcNow
+				Id = Guid.NewGuid(), IsPrimary = true, Names = ["Chosen"], ParsedSeason = parsedSeason, RegisteredDate = DateTime.UtcNow,
+				Link = "https://t.me/team/1", ReleaserName = "team", ChannelId = "team", OriginalDate = DateTime.UtcNow
 			}]
 		};
 

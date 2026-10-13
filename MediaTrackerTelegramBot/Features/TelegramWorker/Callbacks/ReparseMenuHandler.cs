@@ -23,8 +23,7 @@ public sealed class ReparseMenuHandler(ICoreApi api, ReplyMarkupFactory markup) 
 		text.AppendLine();
 		foreach (var (source, i) in sources.Select((s, i) => (s, i)))
 		{
-			var name = Escape(SourceName.Of(source));
-			var group = source.Link is null ? name : $"<a href=\"{Escape(source.Link)}\">{name}</a>";
+			var group = $"<a href=\"{Escape(source.Link)}\">{Escape(source.ReleaserName)}</a>";
 			text.AppendLine($"{i + 1}. {group}: {Escape(string.Join(", ", source.Names))}");
 		}
 

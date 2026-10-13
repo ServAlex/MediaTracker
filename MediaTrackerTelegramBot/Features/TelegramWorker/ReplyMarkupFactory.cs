@@ -142,7 +142,7 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 		ColumnAsync(
 			sources.Select((source, i) => (source, i)),
 			entry => (
-				$"{entry.i + 1}. {SourceName.Of(entry.source)}{(entry.source.IsPrimary ? " ★" : "")}",
+				$"{entry.i + 1}. {entry.source.ReleaserName}{(entry.source.IsPrimary ? " ★" : "")}",
 				new SetPrimarySourceData(entry.source.Id, origin)));
 
 	/// <summary>Numbered as the message lists them.</summary>
@@ -150,7 +150,7 @@ public sealed class ReplyMarkupFactory(BotContext dbContext)
 	public Task<InlineKeyboardMarkup> ReparseMenuAsync(List<TitleSourceDto> sources, DetailsOrigin? origin) =>
 		ColumnAsync(
 			sources.Select((source, i) => (source, i)),
-			entry => ($"{entry.i + 1}. {SourceName.Of(entry.source)}", new ReparseSourceData(entry.source.Id, origin)));
+			entry => ($"{entry.i + 1}. {entry.source.ReleaserName}", new ReparseSourceData(entry.source.Id, origin)));
 
 	public Task<InlineKeyboardMarkup> KeyboardAsync(List<List<(string Text, ReplyData Data)>> rows) =>
 		SaveAsync([.. rows.Select(row => (List<InlineKeyboardButton>)[.. row.Select(Button)])]);

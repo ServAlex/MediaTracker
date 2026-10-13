@@ -4,7 +4,7 @@
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,
-        "text": "\u003Cb\u003Eclevatess 2\u003C/b\u003E\n\nShiwa \u2014 \u0410\u043D\u0456\u043C\u0435 \u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u043E\u044E\nhttps://t.me/shiwa_anime/677\n\nFanVoxUA\nhttps://t.me/fanvoxua_re/6438\n\nNo \u0026lt;link\u0026gt; team\n\nSearch:",
+        "text": "\u003Cb\u003Eclevatess 2\u003C/b\u003E\n\nShiwa \u2014 \u0410\u043D\u0456\u043C\u0435 \u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u043E\u044E\nhttps://t.me/shiwa_anime/677\n\nFanVoxUA\nhttps://t.me/fanvoxua_re/6438\n\nNo \u0026lt;link\u0026gt; team\nhttps://t.me/c/1506989708/12\n\nSearch:",
         "parse_mode": "Html",
         "link_preview_options": {
           "is_disabled": true

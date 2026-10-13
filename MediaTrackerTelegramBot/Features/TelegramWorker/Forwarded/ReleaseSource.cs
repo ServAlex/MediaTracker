@@ -36,7 +36,7 @@ public static class ReleaseSource
 	public static string Name(Message message, CreateTitleSourceDto source) =>
 		source.Names.FirstOrDefault()
 		?? Hashtags(message).FirstOrDefault()?[1..].Replace('_', ' ')
-		?? source.Link!;
+		?? source.Link;
 
 	public static string ChannelName(Chat originChat) => originChat.Title ?? originChat.Username!;
 

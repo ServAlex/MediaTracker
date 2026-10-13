@@ -118,7 +118,7 @@ public sealed class AddFromExternalIdTests(CoreFixture core)
 			Id = Guid.NewGuid(),
 			Name = "Existing",
 			ExternalIds = new ExternalIds { AniListId = aniListId, State = state },
-			Sources = [new TitleSource { Id = Guid.NewGuid(), IsPrimary = true, Names = ["Existing"], RegisteredDate = DateTime.UtcNow }]
+			Sources = [new TitleSource { Id = Guid.NewGuid(), IsPrimary = true, Names = ["Existing"], RegisteredDate = DateTime.UtcNow, Link = "https://t.me/team/1", ReleaserName = "team", ChannelId = "team", OriginalDate = DateTime.UtcNow }]
 		};
 
 		await using var db = core.NewContext();

@@ -53,7 +53,10 @@ public sealed class ExportedTitles(Dictionary<Guid, Title> titles)
 				ParsedSeason = s.ParsedSeason,
 				Year = s.Year,
 				Tags = s.Tags,
-				ReleaserName = s.ReleaserName
+				Link = s.Link,
+				ReleaserName = s.ReleaserName,
+				ChannelId = s.ChannelId,
+				OriginalDate = s.OriginalDate
 			})]
 		};
 	}
@@ -62,7 +65,10 @@ public sealed class ExportedTitles(Dictionary<Guid, Title> titles)
 
 	private sealed record ExportedSource(
 		Guid Id,
-		string? ReleaserName,
+		string Link,
+		string ReleaserName,
+		string ChannelId,
+		DateTime OriginalDate,
 		List<string> Names,
 		int ParsedSeason,
 		int? Year,

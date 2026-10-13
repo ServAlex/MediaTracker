@@ -299,7 +299,14 @@ public sealed class DetectDuplicatesTests(CoreFixture core)
 				AniListId = aniListId,
 				State = aniListId is null ? ResolutionState.Unresolved : ResolutionState.Provisional
 			},
-			Sources = [new TitleSource { Id = Guid.NewGuid(), IsPrimary = true, Names = [show], RegisteredDate = DateTime.UtcNow }]
+			Sources =
+			[
+				new TitleSource
+				{
+					Id = Guid.NewGuid(), IsPrimary = true, Names = [show], RegisteredDate = DateTime.UtcNow,
+					Link = "https://t.me/team/1", ReleaserName = "team", ChannelId = "team", OriginalDate = DateTime.UtcNow
+				}
+			]
 		};
 
 		await AddAsync(title);

@@ -269,8 +269,11 @@ public sealed class MergeTests(CoreFixture core)
 				Id = Guid.NewGuid(),
 				IsPrimary = i == 0,
 				Names = [name],
+				Link = $"https://t.me/team{i}/1",
 				ReleaserName = $"team {i}",
-				RegisteredDate = DateTime.UtcNow
+				ChannelId = $"team{i}",
+				RegisteredDate = DateTime.UtcNow,
+				OriginalDate = DateTime.UtcNow
 			})]
 		};
 

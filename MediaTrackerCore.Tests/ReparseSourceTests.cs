@@ -57,6 +57,8 @@ public sealed class ReparseSourceTests(CoreFixture core)
 			IsPrimary = true,
 			ReleaserName = "Рідний Голос",
 			Link = "https://t.me/ridnyiholos/10803",
+			ChannelId = "ridnyiholos",
+			OriginalDate = DateTime.UtcNow,
 			Names = ["Кіт і Дракон", "Neko to Ryuu MVO"],
 			ParsedSeason = 1,
 			Tags = ["#Кіт_і_Дракон_MVO"],

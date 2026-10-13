@@ -4,7 +4,7 @@
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,
-        "text": "Select primary source for\n\u003Cb\u003Eclevatess 2\u003C/b\u003E\n\n1. \u003Ca href=\u0022https://t.me/shiwa_anime/677\u0022\u003EShiwa \u2014 \u0410\u043D\u0456\u043C\u0435 \u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u043E\u044E\u003C/a\u003E \u2605\n2. \u003Ca href=\u0022https://t.me/second_releaser/1\u0022\u003ESecond Releaser\u003C/a\u003E\n3. Fish \u0026amp; \u0026lt;Chips\u0026gt;\n",
+        "text": "Select primary source for\n\u003Cb\u003Eclevatess 2\u003C/b\u003E\n\n1. \u003Ca href=\u0022https://t.me/shiwa_anime/677\u0022\u003EShiwa \u2014 \u0410\u043D\u0456\u043C\u0435 \u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u043E\u044E\u003C/a\u003E \u2605\n2. \u003Ca href=\u0022https://t.me/second_releaser/1\u0022\u003ESecond Releaser\u003C/a\u003E\n3. \u003Ca href=\u0022https://t.me/fish_chips/3\u0022\u003EFish \u0026amp; \u0026lt;Chips\u0026gt;\u003C/a\u003E\n",
         "parse_mode": "Html",
         "link_preview_options": {
           "is_disabled": true

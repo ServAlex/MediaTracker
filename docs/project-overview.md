@@ -127,17 +127,18 @@ public class TitleSource
 	public List<string> Names { get; set; } = [];     // priority-ordered, never carries a season
 	public int ParsedSeason { get; set; } = 1;        // 1 means UNSPECIFIED
 	public int? Year { get; set; }
-	public string? Link { get; set; }
-	public string? PostText { get; set; }             // the forwarded post's text, as parsed
-	public string? ReleaserName { get; set; }
-	public string? ChannelId { get; set; }
+	public required string Link { get; set; }         // t.me/<username>/<id>, or t.me/c/<chat id>/<id>
+	public string? PostText { get; set; }             // the forwarded post's text, as parsed; none for a bare media post
+	public required string ReleaserName { get; set; } // the chat's title
+	public required string ChannelId { get; set; }    // the chat's username, else its numeric id
 	public DateTime RegisteredDate { get; set; }
-	public DateTime? OriginalDate { get; set; }
+	public required DateTime OriginalDate { get; set; }
 	public List<string> Links { get; set; } = [];
 	public List<string> Tags { get; set; } = [];      // as published by the release team
 }
 ```
 
+- Every source is a forwarded post, so it always has a link, releaser, channel and date. A chat without a public username is linked as `t.me/c/<chat id less -100>/<message id>`, which opens only for its members, and identified by its numeric id.
 - `TitleId` is the explicit FK used for querying/filtering without loading `Title`.
 - `Title` is a nullable navigation property (not `required`) — the relationship is driven by `TitleId`; `Title` is populated only when explicitly `Include`d.
 - Exactly one `TitleSource` per `Title` may have `IsPrimary = true`, enforced by:

@@ -34,7 +34,7 @@ public sealed class MatchingInputChangedTests(CoreFixture core)
 		var title = await AddTitleAsync(approved);
 
 		await core.Client.PostAsJsonAsync($"/titles/{title.Id}/sources",
-			new CreateTitleSourceDto(null, "team", null, 1, null, null, ["Another"], [], [], null), CoreFixture.Json);
+			new CreateTitleSourceDto("https://t.me/team/2", "team", "team", 1, null, DateTime.UtcNow, ["Another"], [], [], null), CoreFixture.Json);
 
 		Assert.Equal([expected], await QueuedAsync(title.Id));
 	}
@@ -58,7 +58,7 @@ public sealed class MatchingInputChangedTests(CoreFixture core)
 		var title = await AddTitleAsync(approved: true);
 
 		await core.Client.PostAsJsonAsync($"/title-sources/{title.Sources[0].Id}/post",
-			new SourcePostDto("https://elsewhere", "renamed team", null), CoreFixture.Json);
+			new SourcePostDto("https://elsewhere", "renamed team", DateTime.UtcNow), CoreFixture.Json);
 
 		Assert.Empty(await QueuedAsync(title.Id));
 	}
@@ -109,8 +109,11 @@ public sealed class MatchingInputChangedTests(CoreFixture core)
 				IsPrimary = i == 0,
 				Names = ["Edited"],
 				Tags = ["#tag"],
+				Link = $"https://t.me/team/{i}",
 				ReleaserName = "team",
-				RegisteredDate = DateTime.UtcNow.AddMinutes(i)
+				ChannelId = "team",
+				RegisteredDate = DateTime.UtcNow.AddMinutes(i),
+				OriginalDate = DateTime.UtcNow
 			})]
 		};
 
