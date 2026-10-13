@@ -18,5 +18,7 @@ public static class ExternalIdLinks
 		}.OfType<string>()
 	];
 
+	public static string AniList(int id) => Link("https://anilist.co/anime/", id)!;
+
 	private static string? Link(string prefix, int? id) => id is null ? null : prefix + id;
 }

@@ -116,6 +116,13 @@
           "approvedBy": null
         }
       }
+    },
+    {
+      "method": "GET",
+      "path": "/titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871/external-id-candidates",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": []
     }
   ],
   "botDbAfter": null,

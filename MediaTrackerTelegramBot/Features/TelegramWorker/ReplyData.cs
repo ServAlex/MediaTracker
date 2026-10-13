@@ -34,6 +34,7 @@ namespace MediaTrackerTelegramBot.Features.TelegramWorker;
 [JsonDerivedType(typeof(TitleMergeCancelData), typeDiscriminator: "tmc")]
 [JsonDerivedType(typeof(ApproveExternalIdsData), typeDiscriminator: "aei")]
 [JsonDerivedType(typeof(SetExternalIdData), typeDiscriminator: "sei")]
+[JsonDerivedType(typeof(PickExternalIdData), typeDiscriminator: "pei")]
 [JsonDerivedType(typeof(TitleListPageData), typeDiscriminator: "tlp")]
 [JsonDerivedType(typeof(TitleListByExternalIdPageData), typeDiscriminator: "tlpx")]
 [JsonDerivedType(typeof(ExternalIdListData), typeDiscriminator: "lxs")]
@@ -214,6 +215,20 @@ public record ApproveExternalIdsData(Guid Id, ListPosition? In = null) : TitleIn
 public record SetExternalIdData(Guid Id, ListPosition? In = null) : TitleInListReplyData(Id, In)
 {
 	public static ReplyData? Parse(string rest) => Read(rest) is var (id, at) ? new SetExternalIdData(id, at) : null;
+}
+
+/// <summary>One of the entries resolution considered, picked under the "Set External ID" prompt.</summary>
+public record PickExternalIdData(Guid Id, int AniListId, DetailsOrigin? Origin = null) : ReplyData
+{
+	public override string[] Values => [ShortId.Write(Id), AniListId.ToString(), .. Origin?.Values ?? []];
+
+	public static ReplyData? Parse(string rest) =>
+		rest.Split(':', 3) is [var id, var aniList, .. var origin]
+		&& ShortId.Read(id) is { } titleId
+		&& int.TryParse(aniList, out var aniListId)
+		&& DetailsOrigin.ParseOptional(origin.FirstOrDefault()) is (true, var from)
+			? new PickExternalIdData(titleId, aniListId, from)
+			: null;
 }
 
 /// <summary>The card's "Set status": no details to come back to.</summary>

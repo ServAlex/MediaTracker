@@ -96,6 +96,7 @@ public static class TitleDetailsText
 			(ExternalIdLookupState.Running, _) => "AniList lookup running",
 			(ExternalIdLookupState.Failed, _) => $"AniList lookup failed: {error}",
 			(_, ResolutionState.NoMatch) when ids.Candidates == 0 => "searched AniList: nothing found",
+			(_, ResolutionState.NoMatch) when ids.Tied => $"searched AniList: {ids.Candidates} candidates, the best tied at {ids.BestScore} %",
 			(_, ResolutionState.NoMatch) =>
 				$"searched AniList: {ids.Candidates} candidates, none close enough (best {ids.BestScore} %)",
 			(_, ResolutionState.Unresolved) => "not looked up on AniList yet",
