@@ -55,6 +55,7 @@ public static partial class NameNormalizer
 
 		text = StripDiacritics(text);      // ō -> o, before anything else reads the letters
 		text = FoldSeasonMarker(text);
+		text = text.Replace("&", " and ", StringComparison.Ordinal); // "Off & Monster" is "Off and Monster"
 		text = StripPunctuation(text);
 		text = FoldLongVowels(text);
 

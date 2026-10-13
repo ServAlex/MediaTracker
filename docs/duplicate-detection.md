@@ -343,7 +343,7 @@ Applied before any name comparison:
 - **Fold** any trailing season marker to a bare number rather than stripping it: `Season 5`, `5 сезон`, `S5` and the Roman numeral `V` all become `… 5`. Both branches must produce the same shape or they never meet — *Date A Live V* is AniList's title and *Date A Live Season 5* exists only in its synonyms.
 - The number is kept, not deleted. Deleting it would make season 1 and season 5 normalize identically, and `ParsedSeason` cannot be relied on to separate them: it defaults to 1 whenever the release text is silent.
 - **Compare compact forms** (whitespace removed) as well: romaji word segmentation is unstandardised, and `Futsutsuka na Akujo dewa` vs `… de wa` differs by one space.
-- Romaji folding: macrons (`ō` → `o`, `ū` → `u`), long vowels (`ou`/`oo` → `o`, `uu` → `u`), hyphens and honorific separators (`Kishi-sama` → `Kishi sama`).
+- Romaji folding: macrons (`ō` → `o`, `ū` → `u`), long vowels (`ou`/`oo` → `o`, `uu` → `u`), hyphens and honorific separators (`Kishi-sama` → `Kishi sama`), and `&` as `and` (`Off & Monster Season` → `Off and Monster Season`, which left *Monogatari* at a 91 % "close" match).
 
 Aggressive folding is safe for romaji: false collisions between distinct series are rare.
 
