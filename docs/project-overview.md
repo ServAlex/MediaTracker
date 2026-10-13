@@ -320,6 +320,6 @@ Development convenience endpoints for clearing/inspecting state while iterating.
 
 | Method | Route | Purpose |
 |---|---|---|
-| `POST` | `/dev/reset` | delete all titles and sources |
+| `POST` | `/dev/reset` | delete every title with its sources, duplicate candidates and verdicts, merge records, notifications and background jobs, in one transaction |
 | `GET` | `/dev/db-info` | plain-text summary: title/source counts, count of titles missing a primary source (integrity check) |
 | `GET` | `/dev/migrations` | plain-text list of applied vs. pending EF Core migrations |

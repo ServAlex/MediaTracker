@@ -14,10 +14,20 @@ public static class DevToolsEndpoints
 		return group;
 	}
 
+	/// <summary>Every title and all that is about one: what detection, review, merging and the job queue kept.</summary>
 	private static async Task<NoContent> Reset(CoreContext db, CancellationToken ct)
 	{
+		await using var transaction = await db.Database.BeginTransactionAsync(ct);
+
+		await db.BackgroundJobs.ExecuteDeleteAsync(ct);
+		await db.Notifications.ExecuteDeleteAsync(ct);
+		await db.TitleMatchVerdicts.ExecuteDeleteAsync(ct);
+		await db.TitleMatchCandidates.ExecuteDeleteAsync(ct);
+		await db.TitleMergeRecords.ExecuteDeleteAsync(ct);
 		await db.TitleSources.ExecuteDeleteAsync(ct);
 		await db.Titles.ExecuteDeleteAsync(ct);
+
+		await transaction.CommitAsync(ct);
 
 		return TypedResults.NoContent();
 	}

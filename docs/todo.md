@@ -13,7 +13,7 @@ Each item says where it came from and when, so its context can be found.
 ## Before a real deployment
 
 - **`/dev` endpoints are not gated.** `MediaTrackerCore/Program.cs` maps `/dev` outside the
-  `IsDevelopment()` block, so `POST /dev/reset` — which deletes every title — is reachable in any
+  `IsDevelopment()` block, so `POST /dev/reset` — which deletes every title and all kept about them — is reachable in any
   environment. Gate it, or drop it. *(found 2026-09-25)*
 - **Rotate the secrets.** The Telegram bot token and the OpenRouter key were pasted into a chat in
   plain text, and the bot token also showed up in traces on 2026-10-03. They live in the gitignored

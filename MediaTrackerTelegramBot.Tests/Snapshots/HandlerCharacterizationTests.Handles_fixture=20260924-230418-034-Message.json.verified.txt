@@ -4,7 +4,7 @@
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,
-        "text": "Every title deleted"
+        "text": "Every title deleted, with its duplicates, verdicts, merges, notifications and jobs"
       }
     }
   ],
