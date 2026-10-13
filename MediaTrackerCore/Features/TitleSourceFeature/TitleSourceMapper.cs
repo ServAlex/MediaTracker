@@ -20,12 +20,4 @@ public partial class TitleSourceMapper
 	[MapperIgnoreTarget(nameof(TitleSource.IsPrimary))]      // decided server-side (first source = primary), not client input
 	[MapperIgnoreTarget(nameof(TitleSource.RegisteredDate))] // set manually by handler (DateTime.UtcNow)
 	public partial TitleSource ToEntity(CreateTitleSourceDto dto);
-
-	[MapperIgnoreTarget(nameof(TitleSource.Id))]             // identity, never updated
-	[MapperIgnoreTarget(nameof(TitleSource.Title))]          // relationship untouched by a field update
-	[MapperIgnoreTarget(nameof(TitleSource.TitleId))]        // relationship untouched by a field update
-	[MapperIgnoreTarget(nameof(TitleSource.IsPrimary))]      // only changed via the promote endpoint
-	[MapperIgnoreTarget(nameof(TitleSource.RegisteredDate))] // set once at creation, immutable afterward
-	[MapperRequiredMapping(RequiredMappingStrategy.Source)] // what parsing gave is set through its own endpoint
-	public partial void UpdateEntity(UpdateTitleSourceDto dto, TitleSource entity);
 }

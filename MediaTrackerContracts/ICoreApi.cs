@@ -71,8 +71,8 @@ public interface ICoreApi
 	[Get("/title-sources/{sourceId}")]
 	Task<TitleSourceDto> GetSource(Guid sourceId);
 
-	[Put("/title-sources/{sourceId}")]
-	Task UpdateSource(Guid sourceId, [Body] UpdateTitleSourceDto dto);
+	[Post("/title-sources/{sourceId}/post")]
+	Task SetSourcePost(Guid sourceId, [Body] SourcePostDto dto);
 
 	[Delete("/title-sources/{sourceId}")]
 	Task DeleteSource(Guid sourceId);

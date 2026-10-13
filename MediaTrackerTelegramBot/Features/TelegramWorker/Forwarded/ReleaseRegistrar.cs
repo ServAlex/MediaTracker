@@ -44,13 +44,10 @@ public sealed class ReleaseRegistrar(ICoreApi api, TitleMessageSender titleMessa
 				}
 				else
 				{
-					await api.UpdateSource(known.Id, new UpdateTitleSourceDto(
+					await api.SetSourcePost(known.Id, new SourcePostDto(
 						source.Link,
 						source.ReleaserName ?? known.ReleaserName,
-						known.ChannelId,
-						source.OriginalDate,
-						known.Links,
-						known.Tags));
+						source.OriginalDate));
 					notes.Add("<i>Updated the post from this channel.</i>");
 				}
 			}

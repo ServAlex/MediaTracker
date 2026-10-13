@@ -283,7 +283,7 @@ Sources are listed/created under their parent title, but read/updated/deleted as
 | `GET` | `/titles/{titleId}/sources` | list sources for a title |
 | `POST` | `/titles/{titleId}/sources` | create a source under a title (`IsPrimary` decided server-side: first source for a title is always primary) |
 | `GET` | `/title-sources/{sourceId}` | get one source, with the post it was parsed from (`PostText`), which lists leave out |
-| `PUT` | `/title-sources/{sourceId}` | update a source's data fields (does not touch `IsPrimary`) |
+| `POST` | `/title-sources/{sourceId}/post` | point the source at a newer post from its channel, via `SourcePostDto { Link, ReleaserName, OriginalDate }`; what was parsed, the tags and the kept post text stay |
 | `DELETE` | `/title-sources/{sourceId}` | delete a source (if it was primary, the oldest remaining source is auto-promoted) |
 | `POST` | `/title-sources/{sourceId}/promote` | make this source primary, demoting the current primary; idempotent |
 | `POST` | `/title-sources/{sourceId}/parsed` | replace what parsing gave the source — names, season, year, tags — via `ParsedSourceDto`, after the bot reparses its post; queues what matching needs |

@@ -59,6 +59,11 @@ Each item says where it came from and when, so its context can be found.
   is risky — `Steins;Gate 0` and `Mob Psycho 100` end in numbers that belong to the title — so this
   needs an eval case before a rule. *(duplicate-detection)*
 
+- **A source pointed at a newer post keeps the old post's text.** `POST /title-sources/{id}/post`
+  changes the link, releaser and date, as the `PUT` it replaced did, but not `PostText`, names or
+  tags, so Extras → Reparse source parses the old post. Send the new post's text too, and decide
+  whether its parse should replace the old one. *(found 2026-10-13)*
+
 ## To build
 
 - **One way to send title details.** Mostly done: details opened from a list, and every redraw after

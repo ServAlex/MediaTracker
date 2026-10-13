@@ -42,19 +42,6 @@ public sealed class MatchingInputChangedTests(CoreFixture core)
 	[Theory]
 	[InlineData(false, BackgroundJobKind.ResolveExternalIds)]
 	[InlineData(true, BackgroundJobKind.DetectDuplicates)]
-	public async Task Changing_a_sources_tags(bool approved, BackgroundJobKind expected)
-	{
-		var title = await AddTitleAsync(approved);
-
-		await core.Client.PutAsJsonAsync($"/title-sources/{title.Sources[0].Id}",
-			new UpdateTitleSourceDto(null, "team", null, null, [], ["#new"]), CoreFixture.Json);
-
-		Assert.Equal([expected], await QueuedAsync(title.Id));
-	}
-
-	[Theory]
-	[InlineData(false, BackgroundJobKind.ResolveExternalIds)]
-	[InlineData(true, BackgroundJobKind.DetectDuplicates)]
 	public async Task Reparsing_a_source(bool approved, BackgroundJobKind expected)
 	{
 		var title = await AddTitleAsync(approved);
@@ -66,12 +53,12 @@ public sealed class MatchingInputChangedTests(CoreFixture core)
 	}
 
 	[Fact]
-	public async Task Changing_a_source_without_touching_its_tags_queues_nothing()
+	public async Task Pointing_a_source_at_a_newer_post_queues_nothing()
 	{
 		var title = await AddTitleAsync(approved: true);
 
-		await core.Client.PutAsJsonAsync($"/title-sources/{title.Sources[0].Id}",
-			new UpdateTitleSourceDto("https://elsewhere", "renamed team", null, null, [], ["#tag"]), CoreFixture.Json);
+		await core.Client.PostAsJsonAsync($"/title-sources/{title.Sources[0].Id}/post",
+			new SourcePostDto("https://elsewhere", "renamed team", null), CoreFixture.Json);
 
 		Assert.Empty(await QueuedAsync(title.Id));
 	}

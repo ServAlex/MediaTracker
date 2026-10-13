@@ -21,7 +21,7 @@ public static class TitleSourceEndpoints
 		public RouteGroupBuilder MapTitleSourceItemEndpoints()
 		{
 			group.MapGet("/{sourceId:guid}", GetById);
-			group.MapPut("/{sourceId:guid}", Update);
+			group.MapPost("/{sourceId:guid}/post", SetPost);
 			group.MapDelete("/{sourceId:guid}", Delete);
 			group.MapPost("/{sourceId:guid}/promote", Promote);
 			group.MapPost("/{sourceId:guid}/parsed", SetParsed);
@@ -114,26 +114,21 @@ public static class TitleSourceEndpoints
 		return TypedResults.Created($"/title-sources/{entity.Id}", mapper.ToDto(entity));
 	}
 
-	private static async Task<Results<NoContent, NotFound>> Update(
+	/// <summary>Points the source at a newer post from its channel; what was parsed and its tags stay.</summary>
+	private static async Task<Results<NoContent, NotFound>> SetPost(
 		Guid sourceId,
-		UpdateTitleSourceDto dto,
+		SourcePostDto dto,
 		CoreContext db,
-		TitleSourceMapper mapper,
-		IBackgroundJobQueue queue,
 		CancellationToken ct)
 	{
-		var entity = await db.TitleSources.FirstOrDefaultAsync(s => s.Id == sourceId, ct);
-		if (entity is null) return TypedResults.NotFound();
+		var updated = await db.TitleSources
+			.Where(s => s.Id == sourceId)
+			.ExecuteUpdateAsync(set => set
+				.SetProperty(s => s.Link, dto.Link)
+				.SetProperty(s => s.ReleaserName, dto.ReleaserName)
+				.SetProperty(s => s.OriginalDate, dto.OriginalDate), ct);
 
-		List<string> tagsBefore = [.. entity.Tags];
-		mapper.UpdateEntity(dto, entity);
-		await db.SaveChangesAsync(ct);
-
-		// Tags are the only field here that matching reads.
-		if (!tagsBefore.SequenceEqual(entity.Tags, StringComparer.Ordinal))
-			await MatchingInputChanged.FollowUpAsync(db, queue, entity.TitleId, ct);
-
-		return TypedResults.NoContent();
+		return updated == 0 ? TypedResults.NotFound() : TypedResults.NoContent();
 	}
 
 	private static async Task<Results<NoContent, NotFound>> Delete(

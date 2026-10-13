@@ -36,14 +36,11 @@
       "body": null
     },
     {
-      "call": "PUT /title-sources/5e1f0000-0000-4000-8000-0000000000a1",
+      "call": "POST /title-sources/5e1f0000-0000-4000-8000-0000000000a1/post",
       "body": {
         "link": "https://t.me/shiwa_anime/677",
         "releaserName": "Shiwa \u2014 \u0410\u043D\u0456\u043C\u0435 \u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u043E\u044E",
-        "channelId": "shiwa_anime",
-        "originalDate": "2026-07-15T06:34:50Z",
-        "links": [],
-        "tags": []
+        "originalDate": "2026-07-15T06:34:50Z"
       }
     },
     {
