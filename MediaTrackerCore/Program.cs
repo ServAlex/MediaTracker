@@ -31,6 +31,9 @@ builder.Services.AddHealthChecks().AddNpgSql(settings.ConnectionStrings.CoreCont
 builder.Services.ConfigureHttpJsonOptions(opts =>
 {
 	opts.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+	// a request can only leave out what its contract marks nullable or defaulted; anything else is a 400
+	opts.SerializerOptions.RespectNullableAnnotations = true;
+	opts.SerializerOptions.RespectRequiredConstructorParameters = true;
 });
 
 builder.Services.AddTitleServices();

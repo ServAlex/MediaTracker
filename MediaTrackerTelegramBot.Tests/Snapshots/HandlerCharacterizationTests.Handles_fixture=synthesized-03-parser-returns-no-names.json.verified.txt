@@ -36,10 +36,9 @@
       "body": {
         "name": "\u0434\u0443\u0445 \u0432 \u043E\u0431\u043E\u043B\u043E\u043D\u0446\u0456",
         "status": "notDecided",
-        "alternativeNames": null,
-        "tags": null,
-        "externalLinks": null,
-        "airingStartDate": null,
+        "alternativeNames": [],
+        "tags": [],
+        "externalLinks": [],
         "sources": [
           {
             "link": "https://t.me/fanvoxua_re/8138",

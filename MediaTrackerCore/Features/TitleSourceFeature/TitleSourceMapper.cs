@@ -4,8 +4,6 @@ using Riok.Mapperly.Abstractions;
 
 namespace MediaTrackerCore.Features.TitleSourceFeature;
 
-// a list left null in a request keeps what the entity has, which is what Mapperly generates
-#pragma warning disable RMG089
 [Mapper]
 public partial class TitleSourceMapper
 {

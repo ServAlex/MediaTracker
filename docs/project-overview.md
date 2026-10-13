@@ -256,7 +256,7 @@ Built with .NET Minimal APIs (route groups, static classes, static handler metho
 | `GET` | `/titles?query=&status=` | list titles; both params optional. `query` matches (case-insensitive, substring, taken literally: `%`, `_` and `\` are not wildcards) against title name, alternative names, any source's names, title tags, or any source's tags. `status` filters by exact `TitleStatus`. Combined filters are AND'd. |
 | `GET` | `/titles/{id}` | get one title; its `ExternalIds.Lookup` is the latest external-id resolution job unless it succeeded (queued, running or failed, with the error), which lists do not carry |
 | `GET` | `/titles/same-release?names=&names=&season=` | titles a forwarded release already belongs to: a name equal after normalization, and the same highest source season. The bot's ingest-time check |
-| `POST` | `/titles` | create a title, optionally with its first sources nested. The first source is primary. Enqueues external-ID resolution after commit — nesting exists so the job cannot read a title that has no sources yet |
+| `POST` | `/titles` | create a title, optionally with its first sources nested. The first source is primary. There is no whole-title update: each change below is its own endpoint (see `practices.md`, *Null means the value does not exist*). Enqueues external-ID resolution after commit — nesting exists so the job cannot read a title that has no sources yet |
 | `DELETE` | `/titles/{id}` | delete a title |
 | `POST` | `/titles/{id}/status` | set a title's status only, via `SetTitleStatusDto { Status }`; dedicated action endpoint for a frequent single-field change, same pattern as `TitleSources` promote |
 | `POST` | `/titles/{id}/name` | rename only, via `RenameTitleDto { Name }`; a changed name queues what matching needs |
@@ -272,7 +272,7 @@ Built with .NET Minimal APIs (route groups, static classes, static handler metho
 
 `TitleDto` also includes read-only `MainSourceName` and `MainSourceLink` (both nullable), populated from the title's primary `TitleSource` and not present on the entity — set manually in the endpoint after mapping, ignored by Mapperly. `DisplayName` is the name with season and year, the year marked "2026?" while it comes from an unapproved AniList id. `AggregatedNames` comes from the entity's computed property, so the endpoints `Include` every source, not just the primary.
 
-`TitleDto.ExternalIds` carries the resolved AniList/MAL/AniDB ids and their `ResolutionState`. Ids, not URLs: the link shape is a display concern, and the bot composes it in `ExternalIdLinks`. It is nullable on the DTO so the bot still reads a Core that predates the field, although Core always sends it.
+`TitleDto.ExternalIds` carries the resolved AniList/MAL/AniDB ids and their `ResolutionState`. Ids, not URLs: the link shape is a display concern, and the bot composes it in `ExternalIdLinks`. It is always there; the ids are null until a match is applied, and `State` says why.
 
 ### `TitleSources`
 

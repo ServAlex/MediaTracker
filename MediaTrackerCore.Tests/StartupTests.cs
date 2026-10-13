@@ -23,7 +23,7 @@ public sealed class StartupTests(CoreFixture core)
 		var before = DateTime.UtcNow;
 
 		var response = await core.Client.PostAsJsonAsync("/titles",
-			new CreateTitleDto("Created", TitleStatus.NotDecided, null, null, null, null, []), CoreFixture.Json);
+			new CreateTitleDto("Created", TitleStatus.NotDecided, [], [], [], []), CoreFixture.Json);
 		var created = (await response.Content.ReadFromJsonAsync<TitleDto>(CoreFixture.Json))!;
 
 		await using var db = core.NewContext();

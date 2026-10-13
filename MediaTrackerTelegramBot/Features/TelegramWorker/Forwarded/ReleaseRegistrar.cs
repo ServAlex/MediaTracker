@@ -60,7 +60,7 @@ public sealed class ReleaseRegistrar(ICoreApi api, TitleMessageSender titleMessa
 		else
 		{
 			var created = await api.CreateTitle(
-				new CreateTitleDto(name, status ?? TitleStatus.NotDecided, null, null, null, null, [source]));
+				new CreateTitleDto(name, status ?? TitleStatus.NotDecided, [], [], [], [source]));
 			id = created.Id;
 			notes.Add("<i>Registered as a new title.</i>");
 		}

@@ -134,6 +134,23 @@ were sent, and are left alone.
 The alternative — hunting down every message that mentions a title — means tracking message
 ids per title indefinitely, for a chat history the bot does not own.
 
+## Null means the value does not exist
+
+In the contracts, a list is never null — empty says "none" — and a single field is null only when
+the value is absent or unknown: a source with no link, a title with no AniList match. Core's JSON
+enforces it (`RespectNullableAnnotations`, `RespectRequiredConstructorParameters`): a request that
+leaves out or nulls what its contract does not allow gets a 400 instead of reaching the database.
+
+What made null mean something else was the full update: null for "leave it as it is". There are
+none left. A change is an endpoint for one intent — rename, add a tag, point a source at a newer
+post — which writes only its own columns, so a job writing another meanwhile keeps its write. A
+whole object read and sent back overwrites what changed since it was read.
+
+**What would break the rule:** a request that sends only some fields, such as a general edit form.
+Then "not sent" has to differ from "cleared", and null cannot carry both. Give that request an
+`Optional<T>` field (a JSON Merge Patch), not a nullable one, and revisit this section. A list in
+such a request is still replaced whole, so lists keep their add/remove endpoints.
+
 ## Lists of names and tags are shown in Ukrainian alphabetical order
 
 Every displayed list of title names or tags goes through `Alphabetical.Comparer`: `uk-UA`
