@@ -14,8 +14,10 @@ internal sealed record ValidationOutcome(ParsedRelease Value, IReadOnlyList<stri
 ///    spells out a tag, release marker included, becomes the tag's title.
 /// 3. Every name must be *grounded* in the body text or a kept tag. A near-miss (the model
 ///    mistranscribed a tag) is snapped back to the tag's text rather than discarded.
-/// 4. A name wholly contained in another name is a short form and is dropped.
-/// 5. Candidate tags that abbreviate a surviving name are recovered if the model dropped them.
+/// 4. A name or tag spelling out the channel's name is the team's, not the title's, and is dropped
+///    unless it is the only name.
+/// 5. A name wholly contained in another name is a short form and is dropped.
+/// 6. Candidate tags that abbreviate a surviving name are recovered if the model dropped them.
 /// </summary>
 internal static partial class ParsedReleaseValidator
 {
@@ -39,7 +41,8 @@ internal static partial class ParsedReleaseValidator
 	public static ValidationOutcome Validate(
 		ReleaseParseResponse candidate,
 		string bodyText,
-		IReadOnlyList<string> candidateTags)
+		IReadOnlyList<string> candidateTags,
+		string channelName)
 	{
 		var warnings = new List<string>();
 
@@ -103,6 +106,7 @@ internal static partial class ParsedReleaseValidator
 			warnings.Add($"Dropped ungrounded name: '{name}'");
 		}
 
+		(names, keptTags) = DropChannel(names, keptTags, channelName, warnings);
 		names = DropShortForms(names, warnings);
 		names = SortByLanguagePriority(names, warnings);
 
@@ -161,6 +165,24 @@ internal static partial class ParsedReleaseValidator
 	}
 
 	private static string Compact(string value) => Normalize(value).Replace(" ", "");
+
+	/// <summary>
+	/// A post often names its team in the body ("«В лапках»") and its tags (#Влапках). Kept when it
+	/// is the only name: a channel may be named after the one show it releases.
+	/// </summary>
+	private static (List<string> Names, List<string> Tags) DropChannel(
+		List<string> names, List<string> tags, string channelName, List<string> warnings)
+	{
+		var channel = Compact(channelName);
+		if (channel.Length == 0 || names.All(n => Compact(n) == channel)) return (names, tags);
+
+		var keptNames = names.Where(n => Compact(n) != channel).ToList();
+		var keptTags = tags.Where(t => Compact(TagToTitle(t)) != channel).ToList();
+		foreach (var name in names.Except(keptNames)) warnings.Add($"Dropped the channel's name '{name}'.");
+		foreach (var tag in tags.Except(keptTags)) warnings.Add($"Dropped the channel's tag '{tag}'.");
+
+		return (keptNames, keptTags);
+	}
 
 	private static bool IsGrounded(string name, string haystack, IEnumerable<string> tagTitles)
 	{

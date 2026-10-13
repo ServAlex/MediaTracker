@@ -141,10 +141,27 @@ public sealed class ParsedReleaseValidatorTests
 	public void TagToTitle_spells_a_tag_out(string tag, string title) =>
 		Assert.Equal(title, ParsedReleaseValidator.TagToTitle(tag));
 
+	[Fact]
+	public void The_channels_name_and_tag_are_not_the_titles()
+	{
+		string[] tags = ["#Влапках", "#KillAo", "#УбитиАо"];
+		var outcome = Validate(["В лапках", "Убити Ао", "Kill Ao"],
+			"Навіть кілери іноді опиняються «В лапках»\n🔫Убити Ао! (Kill Ao)\n#Влапках #KillAo #УбитиАо", tags, channel: "В Лапках");
+
+		Assert.Equal(["Убити Ао", "Kill Ao"], outcome.Value.Names);
+		Assert.Equal(["#KillAo", "#УбитиАо"], outcome.Value.Tags);
+	}
+
+	[Fact]
+	public void A_channel_named_after_its_only_title_keeps_the_name() =>
+		Assert.Equal(["Фрірен"], Validate(["Фрірен"], "Фрірен #Фрірен", ["#Фрірен"], channel: "Фрірен").Value.Names);
+
 	private static ValidationOutcome Validate(
-		string[] names, string body, string[] candidateTags, string[]? tags = null, int season = 1, string? year = null) =>
+		string[] names, string body, string[] candidateTags, string[]? tags = null, int season = 1, string? year = null,
+		string channel = "Команда") =>
 		ParsedReleaseValidator.Validate(
 			new ReleaseParseResponse { Names = names, Season = season, Year = year, Tags = tags ?? candidateTags },
 			body,
-			candidateTags);
+			candidateTags,
+			channel);
 }

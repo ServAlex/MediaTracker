@@ -66,7 +66,7 @@ internal sealed class LlmReleaseParser(
 					}
 				}
 
-				var validated = ParsedReleaseValidator.Validate(parsed, text, candidateTags);
+				var validated = ParsedReleaseValidator.Validate(parsed, text, candidateTags, channelName);
 
 				foreach (var warning in validated.Warnings)
 					logger.LogDebug("Release parsing repaired output for {Channel}: {Warning}", channelName, warning);

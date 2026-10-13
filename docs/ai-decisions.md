@@ -205,17 +205,18 @@ raw text
   → TagExtractor            regex; @channel variants collapsed, SUB duplicates dropped
   → RequestThrottle         shared per-minute gate
   → LLM                     text + candidate tag list in, ParsedRelease out
-  → ParsedReleaseValidator  tidy → ground/snap → collapse → sort → recover tags
+  → ParsedReleaseValidator  tidy → ground/snap → drop the channel → collapse → sort → recover tags
 ```
 
 The validator, in order:
 
 1. **Tidy** — strip trailing punctuation and season markers.
 2. **Ground or snap** — a name must normalize-match the body or a kept tag. A near miss (within a small edit distance) is **snapped to the source spelling** rather than dropped. This repairs the observed failure where a model re-spells a Ukrainian name in Russian orthography while reading it off a tag (`Заснежена` → `Засніжена`). Tags are tried first: their spelling is authoritative and the candidate set is tiny. The body pass uses a tighter tolerance and a minimum length, since the body offers thousands of candidate spans rather than a handful.
-3. **Collapse short forms** — a name contained in another is dropped; the longest wins.
-4. **Sort by language priority** — as far as script allows. Cyrillic before Latin covers the ukr/rus > en/jp boundary outright; `їієґ` vs `ыэъё` separates Ukrainian from Russian. English and Japanese romaji are indistinguishable by script, so those keep the model's relative order (stable sort). Verified consistent with all 16 labelled cases.
-5. **Recover tags** — a candidate tag whose text is contained in a surviving name is re-added if the model dropped it. Precision-safe: a channel tag or a generic `#Озвучення` is never a substring of the title. This depends on the `@channel` collapse having run first.
-6. **Sanity-check** season and year.
+3. **Drop the channel** — a name or kept tag that spells out the channel's name (case, spaces and punctuation aside) is the team's: a post can call itself «В лапках» in the body and tag `#Влапках`, and the model took both for the title. Kept when it is the only name, since a channel may be named after the one show it releases.
+4. **Collapse short forms** — a name contained in another is dropped; the longest wins.
+5. **Sort by language priority** — as far as script allows. Cyrillic before Latin covers the ukr/rus > en/jp boundary outright; `їієґ` vs `ыэъё` separates Ukrainian from Russian. English and Japanese romaji are indistinguishable by script, so those keep the model's relative order (stable sort). Verified consistent with all 16 labelled cases.
+6. **Recover tags** — a candidate tag whose text is contained in a surviving name is re-added if the model dropped it. Precision-safe: a channel tag or a generic `#Озвучення` is never a substring of the title. This depends on the `@channel` collapse having run first.
+7. **Sanity-check** season and year.
 
 Rationale for the split:
 
@@ -223,7 +224,7 @@ Rationale for the split:
 - **Repair beats rejection.** The first version of the validator dropped anything ungrounded, which turned a one-character transcription slip into a lost name and a wrong primary. Snapping recovers the name and the ordering.
 - **Ordering is mechanically decidable** at the script boundary, so it shouldn't be left to the model.
 
-**Every repair is logged at `Debug`.** This matters: steps 2 and 4 mean the module now corrects two things the model can get wrong, so output quality overstates model quality. The volume of repair logs is the real signal that a prompt or model needs attention.
+**Every repair is logged at `Debug`.** This matters: steps 2, 3 and 5 mean the module now corrects three things the model can get wrong, so output quality overstates model quality. The volume of repair logs is the real signal that a prompt or model needs attention.
 
 ## Evaluation
 
