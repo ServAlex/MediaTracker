@@ -14,9 +14,10 @@ public sealed class QueueHandler(ICoreApi api, ForwardQueue forwards, IOptions<A
 {
 	public override bool Suggested => true;
 
-	// Measured 2026-10-08: 78 lookups in a row, 9.96 s each on average (median 7.5 s). Core runs
-	// one job at a time, and AniList's rate limit sets most of it.
-	private static readonly TimeSpan PerLookup = TimeSpan.FromSeconds(10);
+	// Measured 2026-10-13: 76 lookups in a row, 5.9 s each on average (median 4.5 s), down from 10 s
+	// once Cyrillic names went unsearched. Core runs one job at a time, and AniList's rate limit
+	// sets most of it.
+	private static readonly TimeSpan PerLookup = TimeSpan.FromSeconds(6);
 
 	public override async Task HandleAsync(MessageContext context, CancellationToken ct)
 	{

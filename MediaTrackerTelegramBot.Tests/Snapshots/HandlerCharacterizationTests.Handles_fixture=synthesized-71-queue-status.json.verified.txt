@@ -4,7 +4,7 @@
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,
-        "text": "\u003Cb\u003ETelegram bot\u003C/b\u003E\nforwards ingest: 0 queued, 0 running, 0 failed\nhandled since start: 0\n\n\u003Cb\u003ECore background jobs\u003C/b\u003E\nexternal id lookups: 40 queued, 1 running, 2 failed, ~7min\nduplicate detection: 5 queued, 0 running, 0 failed\n\n\u003Cb\u003ETitles total\u003C/b\u003E: 231\nexternal id: 150 provisional, 10 approved, 31 no match\nduplicate candidates: 4 total, 1 strong, 2 probable, 1 weak",
+        "text": "\u003Cb\u003ETelegram bot\u003C/b\u003E\nforwards ingest: 0 queued, 0 running, 0 failed\nhandled since start: 0\n\n\u003Cb\u003ECore background jobs\u003C/b\u003E\nexternal id lookups: 40 queued, 1 running, 2 failed, ~5min\nduplicate detection: 5 queued, 0 running, 0 failed\n\n\u003Cb\u003ETitles total\u003C/b\u003E: 231\nexternal id: 150 provisional, 10 approved, 31 no match\nduplicate candidates: 4 total, 1 strong, 2 probable, 1 weak",
         "parse_mode": "Html",
         "reply_markup": {
           "inline_keyboard": [
