@@ -4,6 +4,7 @@ using MediaTrackerCore.DB.Entities;
 using MediaTrackerCore.Features.DuplicateDetection;
 using MediaTrackerCore.Features.ExternalIdFeature;
 using MediaTrackerCore.Features.ExternalIdFeature.ArmServer;
+using MediaTrackerCore.Features.TitleSourceFeature;
 using MediaTrackerCore.Infrastructure.BackgroundJobs;
 using MediaTrackerCore.Infrastructure.Matching;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -143,6 +144,7 @@ public static class TitleEndpoints
 		CreateTitleDto dto,
 		CoreContext dbContext,
 		TitleMapper mapper,
+		TitleSourceMapper sourceMapper,
 		IBackgroundJobQueue queue,
 		CancellationToken ct)
 	{
@@ -152,22 +154,10 @@ public static class TitleEndpoints
 
 		for (var i = 0; i < dto.Sources.Count; i++)
 		{
-			var source = dto.Sources[i];
-
-			entity.Sources.Add(new TitleSource
-			{
-				IsPrimary = i == 0,
-				Names = [.. source.Names],
-				ParsedSeason = source.ParsedSeason,
-				Year = source.Year,
-				Tags = [.. source.Tags ?? []],
-				Link = source.Link,
-				ReleaserName = source.ReleaserName,
-				ChannelId = source.ChannelId,
-				RegisteredDate = DateTime.UtcNow,
-				OriginalDate = source.OriginalDate,
-				PostText = source.PostText
-			});
+			var source = sourceMapper.ToEntity(dto.Sources[i]);
+			source.IsPrimary = i == 0;
+			source.RegisteredDate = DateTime.UtcNow;
+			entity.Sources.Add(source);
 		}
 
 		dbContext.Titles.Add(entity);
