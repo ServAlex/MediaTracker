@@ -17,9 +17,9 @@ public static class ReleaseSource
 		var text = message.Text ?? message.Caption;
 
 		return new CreateTitleSourceDto(
-			$"https://t.me/{originChat.Username}/{messageId}",
+			Link(originChat, messageId),
 			ChannelName(originChat),
-			originChat.Username!,
+			originChat.Username ?? originChat.Id.ToString(),
 			parsed?.Season ?? 1,
 			parsed?.Year,
 			message.ForwardDate ?? message.Date,
@@ -39,6 +39,15 @@ public static class ReleaseSource
 		?? source.Link!;
 
 	public static string ChannelName(Chat originChat) => originChat.Title ?? originChat.Username!;
+
+	/// <summary>A chat without a public username is linked by its id, less the -100 a channel's carries; it opens for members.</summary>
+	private static string Link(Chat chat, int messageId)
+	{
+		if (chat.Username is { } username) return $"https://t.me/{username}/{messageId}";
+
+		var id = chat.Id.ToString();
+		return $"https://t.me/c/{(id.StartsWith("-100") ? id[4..] : id.TrimStart('-'))}/{messageId}";
+	}
 
 	private static IEnumerable<string> Hashtags(Message message)
 	{
