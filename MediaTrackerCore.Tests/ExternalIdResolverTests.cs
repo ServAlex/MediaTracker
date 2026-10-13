@@ -76,6 +76,20 @@ public sealed class ExternalIdResolverTests(CoreFixture core)
 		Assert.DoesNotContain(core.AniList.Searches, s => s.StartsWith("Я переродився"));
 	}
 
+	[Fact]
+	public async Task Searches_with_the_season_the_release_states()
+	{
+		var name = $"Kaiju Story {Guid.NewGuid():N}"[..28];
+		AddEntry(name, 2023);
+		var third = AddEntry($"{name} 3", 2026, english: $"{name} Season 3");
+		var title = await AddTitleAsync(ResolutionState.Unresolved, sourceNames: [name], parsedSeason: 3);
+
+		await ResolveAsync(title.Id);
+
+		Assert.Contains($"{name} 3", core.AniList.Searches);
+		Assert.Equal(third, (await ReadAsync(title.Id)).ExternalIds.AniListId);
+	}
+
 	private async Task ResolveAsync(Guid titleId)
 	{
 		await using var scope = core.Services.CreateAsyncScope();
@@ -88,13 +102,13 @@ public sealed class ExternalIdResolverTests(CoreFixture core)
 		return await db.Titles.AsNoTracking().SingleAsync(t => t.Id == id);
 	}
 
-	private int AddEntry(string romaji, int year)
+	private int AddEntry(string romaji, int year, string? english = null)
 	{
 		var id = Random.Shared.Next(100_000, int.MaxValue);
 		core.AniList.Entries[id] = new AniListMedia
 		{
 			Id = id,
-			Title = new AniListTitle { Romaji = romaji },
+			Title = new AniListTitle { Romaji = romaji, English = english },
 			Format = "TV",
 			SeasonYear = year,
 			Season = "SUMMER",
@@ -109,7 +123,8 @@ public sealed class ExternalIdResolverTests(CoreFixture core)
 		int? malId = null,
 		List<string>? alternativeNames = null,
 		List<string>? externalNames = null,
-		List<string>? sourceNames = null)
+		List<string>? sourceNames = null,
+		int parsedSeason = 1)
 	{
 		var title = new Title
 		{
@@ -120,8 +135,8 @@ public sealed class ExternalIdResolverTests(CoreFixture core)
 			ExternalIds = new ExternalIds { AniListId = aniListId, MalId = malId, State = state },
 			Sources = [new TitleSource
 			{
-				Id = Guid.NewGuid(), IsPrimary = true, Names = sourceNames ?? ["Unfindable"], RegisteredDate = DateTime.UtcNow,
-				Link = "https://t.me/team/1", ReleaserName = "team", ChannelId = "team", OriginalDate = DateTime.UtcNow
+				Id = Guid.NewGuid(), IsPrimary = true, Names = sourceNames ?? ["Unfindable"], ParsedSeason = parsedSeason,
+				RegisteredDate = DateTime.UtcNow, Link = "https://t.me/team/1", ReleaserName = "team", ChannelId = "team", OriginalDate = DateTime.UtcNow
 			}]
 		};
 

@@ -3,6 +3,7 @@ using MediaTrackerCore.DB;
 using MediaTrackerCore.DB.Entities;
 using MediaTrackerCore.Features.ExternalIdFeature.AniList;
 using MediaTrackerCore.Features.ExternalIdFeature.ArmServer;
+using MediaTrackerCore.Infrastructure.Matching;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -174,15 +175,25 @@ public sealed class ExternalIdResolver(
 	{
 		var found = new Dictionary<int, AniListMedia>();
 
+		// A clean hit on the first name is the common case; stop rather than burning queries on the
+		// remaining names to rediscover the same entry. Compared against the pre-depth score, since
+		// depth has not been computed yet.
+		bool GoodEnough() => found.Values.Any(m => ResolutionScorer.Score(input, m, null).Score >= _options.GoodEnoughScore);
+
 		foreach (var name in input.Names.Where(IsSearchable).Take(_options.MaxSearchNames))
 		{
+			// "Jidou Hanbaiki 3" finds the one season the bare name shares with two others.
+			if (input.ParsedSeason > 1 && !NameNormalizer.Normalize(name).EndsWith($" {input.ParsedSeason}", StringComparison.Ordinal))
+			{
+				foreach (var media in await aniList.SearchAsync($"{name} {input.ParsedSeason}", cancellationToken))
+					found.TryAdd(media.Id, media);
+				if (GoodEnough()) break;
+			}
+
 			foreach (var media in await SearchWithFallbackAsync(name, cancellationToken))
 				found.TryAdd(media.Id, media);
 
-			// A clean hit on the first name is the common case; stop rather than burning queries
-			// on the remaining names to rediscover the same entry. Compared against the pre-depth
-			// score, since depth has not been computed yet.
-			if (found.Values.Any(m => ResolutionScorer.Score(input, m, null).Score >= _options.GoodEnoughScore))
+			if (GoodEnough())
 				break;
 		}
 
