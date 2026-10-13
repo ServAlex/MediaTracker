@@ -36,7 +36,7 @@ Resolution therefore costs **one AniList query**; every other ID is a local look
 
 **Decision: resolution is provisional by default.**
 
-The top-scoring AniList candidate is written immediately with `ResolutionState = Provisional`; the full candidate set is retained. An unresolved title contributes nothing to detection, whereas a wrong-but-flagged ID is visible and recoverable.
+The top-scoring AniList candidate is written immediately with `ResolutionState = Provisional`; the full candidate set is retained. **A tie for first is no match:** the pick would be whichever AniList listed first, so the title is left at `NoMatch` with its candidates (`ExternalIdsDto.Tied`), and "Set External ID" offers them as buttons. *Date A Bullet*'s two films both scored 50 as the main title `Date A Bullet:`; before the season markers, seasons of one show tied the same way. An unresolved title contributes nothing to detection, whereas a wrong-but-flagged ID is visible and recoverable.
 
 `ResolutionState` is **load-bearing evidence**, not metadata. A shared provisional id is strong evidence that still goes to review — otherwise two titles resolved to the same wrong entry would merge silently, which is the one failure that is expensive to undo.
 

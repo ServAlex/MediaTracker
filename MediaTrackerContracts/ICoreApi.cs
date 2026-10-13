@@ -19,6 +19,9 @@ public interface ICoreApi
 	[Get("/titles/{id}")]
 	Task<TitleDto> GetTitle(Guid id);
 
+	[Get("/titles/{id}/external-id-candidates")]
+	Task<List<ExternalIdCandidateDto>> GetExternalIdCandidates(Guid id);
+
 	[Post("/titles")]
 	Task<TitleDto> CreateTitle([Body] CreateTitleDto dto);
 

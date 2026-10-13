@@ -57,7 +57,8 @@ public sealed class ExternalIdResolver(
 
 		var winner = title.ResolutionCandidates.FirstOrDefault();
 
-		if (winner is null || winner.Score < _options.MinimumScoreToWrite)
+		// A tie would be settled by the order AniList listed them in; a human picks instead.
+		if (winner is null || winner.Score < _options.MinimumScoreToWrite || IsTie(title.ResolutionCandidates))
 		{
 			// Candidates are still stored: a human reviewing this title should not have to trigger
 			// a re-query just to see what was considered and rejected.
@@ -66,8 +67,8 @@ public sealed class ExternalIdResolver(
 			ForgetPreviousMatch(title);
 
 			logger.LogInformation(
-				"No confident AniList match for title {TitleId}; best score {Score}.",
-				titleId, winner?.Score ?? 0);
+				"No confident AniList match for title {TitleId}; best score {Score}, tied {Tied}.",
+				titleId, winner?.Score ?? 0, IsTie(title.ResolutionCandidates));
 		}
 		else
 		{
@@ -76,6 +77,10 @@ public sealed class ExternalIdResolver(
 
 		await context.SaveChangesAsync(cancellationToken);
 	}
+
+	/// <summary>Whether the best two candidates scored the same.</summary>
+	public static bool IsTie(IEnumerable<ExternalIdCandidate> candidates) =>
+		candidates.OrderByDescending(c => c.Score).Take(2).ToList() is [var first, var second] && first.Score == second.Score;
 
 	public async Task<bool> SetAsync(Guid titleId, int aniListId, CancellationToken cancellationToken = default)
 	{

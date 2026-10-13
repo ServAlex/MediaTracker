@@ -1,3 +1,4 @@
+using System.Net.Http.Json;
 using MediaTrackerContracts.Titles;
 using MediaTrackerCore.DB.Entities;
 using MediaTrackerCore.Features.ExternalIdFeature;
@@ -88,6 +89,25 @@ public sealed class ExternalIdResolverTests(CoreFixture core)
 
 		Assert.Contains($"{name} 3", core.AniList.Searches);
 		Assert.Equal(third, (await ReadAsync(title.Id)).ExternalIds.AniListId);
+	}
+
+	[Fact]
+	public async Task A_tie_for_first_is_left_for_a_human_with_its_candidates()
+	{
+		var name = $"Date A Bullet {Guid.NewGuid():N}"[..28];
+		var first = AddEntry(name, 2020);
+		var second = AddEntry(name, 2020);
+		var title = await AddTitleAsync(ResolutionState.Unresolved, sourceNames: [name]);
+
+		await ResolveAsync(title.Id);
+
+		var dto = (await core.Client.GetFromJsonAsync<TitleDto>($"/titles/{title.Id}", CoreFixture.Json))!;
+		Assert.Equal((ResolutionState.NoMatch, true), (dto.ExternalIds.State, dto.ExternalIds.Tied));
+
+		var candidates = (await core.Client.GetFromJsonAsync<List<ExternalIdCandidateDto>>(
+			$"/titles/{title.Id}/external-id-candidates", CoreFixture.Json))!;
+		Assert.Equal(new[] { first, second }.Order(), candidates.Select(c => c.AniListId).Order());
+		Assert.Equal(candidates[0].Score, candidates[1].Score);
 	}
 
 	private async Task ResolveAsync(Guid titleId)

@@ -1,5 +1,6 @@
 using MediaTrackerContracts.Titles;
 using MediaTrackerCore.DB.Entities;
+using MediaTrackerCore.Features.ExternalIdFeature;
 using Riok.Mapperly.Abstractions;
 
 namespace MediaTrackerCore.Features.TitleFeature;
@@ -26,7 +27,8 @@ public partial class TitleMapper
 			ExternalIds = dto.ExternalIds with
 			{
 				Candidates = entity.ResolutionCandidates.Count,
-				BestScore = entity.ResolutionCandidates.Count == 0 ? null : entity.ResolutionCandidates.Max(c => c.Score)
+				BestScore = entity.ResolutionCandidates.Count == 0 ? null : entity.ResolutionCandidates.Max(c => c.Score),
+				Tied = entity.ExternalIds.State == ResolutionState.NoMatch && ExternalIdResolver.IsTie(entity.ResolutionCandidates)
 			}
 		};
 	}
@@ -54,6 +56,7 @@ public partial class TitleMapper
 	// what the resolution considered lives on the title, and a lookup on the job queue
 	[MapperIgnoreTarget(nameof(ExternalIdsDto.Candidates))]
 	[MapperIgnoreTarget(nameof(ExternalIdsDto.BestScore))]
+	[MapperIgnoreTarget(nameof(ExternalIdsDto.Tied))]
 	[MapperIgnoreTarget(nameof(ExternalIdsDto.Lookup))]
 	private partial ExternalIdsDto ToDto(ExternalIds entity);
 

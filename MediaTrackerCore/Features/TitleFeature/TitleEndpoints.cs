@@ -18,6 +18,7 @@ public static class TitleEndpoints
 	{
 		group.MapGet("/", GetAll);
 		group.MapGet("/{id:guid}", GetById);
+		group.MapGet("/{id:guid}/external-id-candidates", GetExternalIdCandidates);
 		group.MapPost("/", Create);
 		group.MapPost("/from-external-id", AddFromExternalId);
 		group.MapGet("/status-counts", GetStatusCounts);
@@ -89,6 +90,23 @@ public static class TitleEndpoints
 		var dto = mapper.ToDtoWithSources(title);
 		var lookup = await ExternalIdLookupAsync(dbContext, id, cancellationToken);
 		return TypedResults.Ok(dto with { ExternalIds = dto.ExternalIds with { Lookup = lookup } });
+	}
+
+	/// <summary>What the last resolution considered, best first; the five a human would choose among.</summary>
+	private static async Task<Results<Ok<List<ExternalIdCandidateDto>>, NotFound>> GetExternalIdCandidates(
+		Guid id,
+		CoreContext db,
+		CancellationToken ct)
+	{
+		var title = await db.Titles.AsNoTracking().FirstOrDefaultAsync(t => t.Id == id, ct);
+		if (title is null) return TypedResults.NotFound();
+
+		return TypedResults.Ok(title.ResolutionCandidates
+			.OrderByDescending(c => c.Score)
+			.Take(5)
+			.Select(c => new ExternalIdCandidateDto(
+				c.AniListId, c.RomajiTitle ?? c.EnglishTitle ?? $"AniList {c.AniListId}", c.SeasonYear, c.Score))
+			.ToList());
 	}
 
 	/// <summary>The title's latest resolution job, unless it succeeded.</summary>
