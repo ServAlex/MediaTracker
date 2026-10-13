@@ -13,13 +13,13 @@
           "inline_keyboard": [
             [
               {
-                "text": "1. Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+                "text": "1. 2025. 50. Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
                 "callback_data": "pei:t9dKCEq320OONR7BH7u4cQ:198946:923"
               }
             ],
             [
               {
-                "text": "2. Clevatess: Majuu no Ou to Akago to Shikabane no Yuusha",
+                "text": "2. 2025. 50. Clevatess: Majuu no Ou to Akago to Shikabane no Yuusha",
                 "callback_data": "pei:t9dKCEq320OONR7BH7u4cQ:178281:923"
               }
             ]

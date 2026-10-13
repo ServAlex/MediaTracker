@@ -36,7 +36,7 @@ public sealed partial class SetExternalIdPromptHandler(ICoreApi api, ReplyMarkup
 			? new ForceReplyMarkup { InputFieldPlaceholder = "AniList, MAL or AniDB link" }
 			: await markup.KeyboardAsync([
 				.. candidates.Select((c, i) => new List<(string, ReplyData)>
-					{ ($"{i + 1}. {c.Name}", new PickExternalIdData(data.Id, c.AniListId, origin)) })
+					{ ($"{i + 1}. {c.Year?.ToString() ?? "?"}. {c.Score}. {c.Name}", new PickExternalIdData(data.Id, c.AniListId, origin)) })
 			]);
 
 		if (candidates.Count > 0)
