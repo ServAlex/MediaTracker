@@ -92,6 +92,28 @@ public sealed class ResolutionScorerTests
 		Assert.True(score >= 50, $"{score}: {string.Join(" ", evidence)}");
 	}
 
+	[Theory]
+	[InlineData(2026, 2026, 10)]
+	[InlineData(2027, 2026, 10)]
+	[InlineData(2026, 2016, 0)]
+	[InlineData(2026, 2027, 0)]
+	[InlineData(2026, 2028, -20)]
+	public void The_post_year_weighs_when_no_year_is_stated(int posted, int aired, int weight)
+	{
+		var release = Release(1, "Quanzhi Fashi");
+		var entry = QuanzhiFashi with { SeasonYear = aired };
+
+		Assert.Equal(weight, Score(release with { PostYear = posted }, entry) - Score(release, entry));
+	}
+
+	[Fact]
+	public void A_stated_year_outranks_the_post_year()
+	{
+		var release = Release(1, "Quanzhi Fashi") with { Year = 2016 };
+
+		Assert.Equal(Score(release, QuanzhiFashi), Score(release with { PostYear = 2026 }, QuanzhiFashi));
+	}
+
 	private static int Score(ResolutionInput release, AniListMedia entry) => ResolutionScorer.Score(release, entry, null).Score;
 
 	private static ResolutionInput Release(int season, params string[] names) =>

@@ -15,6 +15,9 @@ public sealed record ResolutionInput
 
 	public required int? Year { get; init; }
 
+	/// <summary>Year of the earliest post; weak evidence when no post states a year.</summary>
+	public int? PostYear { get; init; }
+
 	/// <summary>The names a release's own tags spell out: short, but chosen to name the title.</summary>
 	public IReadOnlyList<string> TagNames { get; init; } = [];
 }
@@ -210,6 +213,21 @@ public static partial class ResolutionScorer
 					score -= 20;
 					evidence.Add($"Year differs by {difference}: {ourYear} vs {theirYear}.");
 					break;
+			}
+		}
+		else if (input.Year is null && input.PostYear is { } posted && mediaYear is { } aired)
+		{
+			// A release follows its airing, often within the year; a dub of an old show is common,
+			// so an earlier airing is no evidence against.
+			if (aired == posted || aired == posted - 1)
+			{
+				score += 10;
+				evidence.Add($"Aired {aired}, as the release was posted in {posted}.");
+			}
+			else if (aired > posted + 1)
+			{
+				score -= 20;
+				evidence.Add($"Aired {aired}, after the release was posted in {posted}.");
 			}
 		}
 

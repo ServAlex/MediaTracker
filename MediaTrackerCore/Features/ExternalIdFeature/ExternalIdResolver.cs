@@ -149,6 +149,8 @@ public sealed class ExternalIdResolver(
 
 		TagNames = TagNames(title),
 
+		PostYear = title.Sources.Select(s => (int?)s.OriginalDate.Year).Min(),
+
 		// Earliest, not first. FirstOrDefault over an unordered set is whichever row EF happened
 		// to return. Earliest is also the better answer on the merits: AniList reports the
 		// original airing year, so a later re-release or a back-catalogue repost should not
