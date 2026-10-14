@@ -10,7 +10,6 @@ using Refit;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using MediaTrackerTelegramBot.Messaging.Updates;
-using MediaTrackerTelegramBot.Messaging;
 
 namespace MediaTrackerTelegramBot.Tests.Replay;
 
@@ -42,7 +41,7 @@ public static class ReplayHost
 		services.AddSingleton<IReleaseParser>(parser);
 		// The bot's own registration, so a new service cannot be missing here. The worker and
 		// the cache sweeper it also adds are never resolved or started without a host.
-		services.AddTelegramWorkerFeature();
+		services.AddBot();
 		services.AddDbContext<BotContext>(o => o.UseNpgsql(connectionString));
 		services
 			.AddRefitGeneratedClient<ICoreApi>()

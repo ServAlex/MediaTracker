@@ -7,7 +7,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Refit;
 using MediaTrackerTelegramBot.Messaging.Commands;
 using MediaTrackerTelegramBot.Messaging.Updates;
-using MediaTrackerTelegramBot.Messaging;
 
 namespace MediaTrackerTelegramBot.Tests;
 
@@ -42,7 +41,7 @@ public sealed class CommandGroupTests
 		services.AddLogging();
 		services.AddSingleton(new UserWhitelist([1]));
 		services.AddSingleton<IReleaseParser>(new RecordedReleaseParser([]));
-		services.AddTelegramWorkerFeature();
+		services.AddBot();
 		// Constructed, never connected to.
 		services.AddDbContext<BotContext>(o => o.UseNpgsql("Host=unused"));
 		services.AddRefitGeneratedClient<ICoreApi>().ConfigureHttpClient(c => c.BaseAddress = new Uri("http://unused"));

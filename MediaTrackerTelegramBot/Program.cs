@@ -1,5 +1,6 @@
 using MediaTracker.Ai;
 using MediaTrackerContracts;
+using MediaTrackerTelegramBot;
 using MediaTrackerTelegramBot.DB;
 using MediaTrackerTelegramBot.Infrastructure;
 using MediaTrackerTelegramBot.Infrastructure.Capture;
@@ -11,7 +12,6 @@ using Microsoft.Extensions.Hosting;
 using Telegram.Bot;
 using Refit;
 using MediaTrackerTelegramBot.Messaging.Updates;
-using MediaTrackerTelegramBot.Messaging;
 
 // load environment and configuration
 var environmentName = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT");
@@ -55,8 +55,8 @@ serviceCollection.AddHostedService<TelegramWorker>();
 
 serviceCollection.AddAiModule(builder.Configuration.GetSection(AiModuleOptions.SectionName));
 
-// add features
-serviceCollection.AddTelegramWorkerFeature();
+// messaging and features
+serviceCollection.AddBot();
 
 serviceCollection.AddTelemetry(builder.Configuration);
 
