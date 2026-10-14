@@ -22,7 +22,7 @@ This file is the map. Detailed decisions live alongside it:
 - Built with .NET 10.
 - Source of data for both the frontend and the Telegram bot.
 - Has its own PostgreSQL database: `core_db`, accessed via EF Core `DbContext` named `CoreContext`.
-- Has its own EF Core migrations, applied on container start.
+- Has its own EF Core migrations, applied on container start. When they still fail after three attempts Core exits rather than serve an old schema, which its health check would not notice.
 - API organized as vertical slices per feature (e.g. `Titles`, `TitleSources`), each with its own DTOs, mapper, and endpoints.
 
 ### 2. Frontend

@@ -5,9 +5,15 @@ namespace MediaTrackerCore.Infrastructure;
 
 public static class DatabaseMigration
 {
+	private const int Attempts = 3;
+
+	/// <summary>
+	/// Applies pending migrations, retrying briefly. The last failure is thrown: Core started on an
+	/// old schema would pass its health check and fail on every request that reaches the change.
+	/// </summary>
 	public static void ApplyDatabaseMigrations(IServiceProvider services)
 	{
-		for (var i = 0; i < 3; i++)
+		for (var attempt = 1; ; attempt++)
 		{
 			try
 			{
@@ -16,14 +22,11 @@ public static class DatabaseMigration
 				var db = scope.ServiceProvider.GetRequiredService<CoreContext>();
 				db.Database.Migrate();
 				Console.WriteLine("Database migrations applied:");
-				var list = db.Database.GetAppliedMigrations();
-				foreach (var item in list)
-				{
+				foreach (var item in db.Database.GetAppliedMigrations())
 					Console.WriteLine(item);
-				}
-				break;
+				return;
 			}
-			catch (Exception ex)
+			catch (Exception ex) when (attempt < Attempts)
 			{
 				Console.WriteLine($"Error migrating database: {ex.Message}");
 				Console.WriteLine("Retrying...");

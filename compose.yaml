@@ -57,7 +57,8 @@
         # than letting Core come up against an empty database and record null mappings.
         condition: service_healthy
     healthcheck:
-      # /health checks Core's database too, and answers only once migrations have run.
+      # /health checks Core's database too, and answers only once migrations have run; Core exits
+      # when they fail, so the bot never starts against an old schema.
       test: [ "CMD", "curl", "-fsS", "http://localhost:8080/health" ]
       interval: 10s
       timeout: 5s

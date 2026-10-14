@@ -1,3 +1,6 @@
+using Microsoft.Extensions.DependencyInjection;
+using MediaTrackerCore.Infrastructure;
+using MediaTrackerCore.DB;
 using System.Net.Http.Json;
 using MediaTrackerContracts.Titles;
 using MediaTrackerCore.Tests.Infrastructure;
@@ -15,6 +18,16 @@ public sealed class StartupTests(CoreFixture core)
 
 		Assert.Empty(await db.Database.GetPendingMigrationsAsync());
 		Assert.NotEmpty(await db.Database.GetAppliedMigrationsAsync());
+	}
+
+	[Fact]
+	public void Fails_to_start_when_the_migrations_cannot_be_applied()
+	{
+		using var services = new ServiceCollection()
+			.AddDbContext<CoreContext>(o => o.UseNpgsql("Host=127.0.0.1;Port=1;Timeout=1", b => b.MigrationsAssembly("MediaTrackerCore.DB")))
+			.BuildServiceProvider();
+
+		Assert.ThrowsAny<Exception>(() => DatabaseMigration.ApplyDatabaseMigrations(services));
 	}
 
 	[Fact]
