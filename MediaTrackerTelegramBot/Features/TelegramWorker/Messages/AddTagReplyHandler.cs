@@ -45,7 +45,7 @@ public sealed partial class AddTagReplyHandler(
 		if (titleIds is [var one] && ReplyPrompt.AddTag.OriginOf(context.Message) is { } origin)
 		{
 			var added = $"{Escape(tag)} added to <b>{Escape(tagged[0])}</b>";
-			if (await details.TryRedrawAsync(context.Bot, context.ChatId, origin, one, $"<i>{added}</i>", ct))
+			if (await details.TryRedrawAsync(context.Bot, context.ChatId, origin, one, $"<i>{Escape(tag)} added to {Escape(tagged[0])}</i>", ct))
 			{
 				await DetailsUpdated.SayAsync(context, origin, added, ct);
 				return;

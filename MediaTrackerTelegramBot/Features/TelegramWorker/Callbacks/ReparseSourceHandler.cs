@@ -43,7 +43,7 @@ public sealed class ReparseSourceHandler(ICoreApi api, IReleaseParser parser, Re
 		var record = $"<b>{Escape(title.DisplayName)}</b>\n{outcome}";
 		var redrawn = changed && data.Origin is { } origin
 			&& await details.TryRedrawAsync(
-				context.Bot, context.ChatId, origin, title.Id, new ChangeNote($"<i>{record}</i>", $"<i>{outcome}</i>"), ct);
+				context.Bot, context.ChatId, origin, title.Id, new ChangeNote($"<i>{Escape(title.DisplayName)}\n{outcome}</i>", $"<i>{outcome}</i>"), ct);
 
 		// The record of what the press did, like the primary source menu: no source buttons left to press.
 		await context.Bot.EditMessageText(

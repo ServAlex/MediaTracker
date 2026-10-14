@@ -24,7 +24,7 @@ public sealed class RemoveTagHandler(ICoreApi api, RemoveTagMenu menu, TitleDeta
 			if (data.Origin is { } origin)
 				await details.TryRedrawAsync(
 					context.Bot, context.ChatId, origin, title.Id,
-					new ChangeNote($"<i>{tag} removed from <b>{Escape(title.DisplayName)}</b></i>", $"<i>{outcome}</i>"), ct);
+					new ChangeNote($"<i>{tag} removed from {Escape(title.DisplayName)}</i>", $"<i>{outcome}</i>"), ct);
 		}
 		else
 		{

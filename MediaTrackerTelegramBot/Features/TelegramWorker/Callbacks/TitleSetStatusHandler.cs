@@ -21,7 +21,7 @@ public sealed class TitleSetStatusHandler(ICoreApi api, ReplyMarkupFactory marku
 		var record = $"<b>{Escape(title.DisplayName)}</b>\n{move}";
 		var redrawn = data.Origin is { } origin
 			&& await details.TryRedrawAsync(
-				context.Bot, context.ChatId, origin, title.Id, new ChangeNote($"<i>{record}</i>", $"<i>{move}</i>"), ct);
+				context.Bot, context.ChatId, origin, title.Id, new ChangeNote($"<i>{Escape(title.DisplayName)}\n{move}</i>", $"<i>{move}</i>"), ct);
 
 		// The menu has done its job; it becomes the record of the move, without buttons that
 		// would set a status the message no longer describes — only the way to the title, unless

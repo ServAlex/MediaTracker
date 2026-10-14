@@ -30,11 +30,12 @@ public sealed class PickExternalIdHandler(ICoreApi api, ReplyMarkupFactory marku
 			return;
 		}
 
-		var record = $"<b>{Escape(title.DisplayName)}</b>\nAniList id set: {ExternalIdLinks.AniList(data.AniListId)}";
+		var set = $"AniList id set: {ExternalIdLinks.AniList(data.AniListId)}";
+		var record = $"<b>{Escape(title.DisplayName)}</b>\n{set}";
 		var current = result.MergedInto ?? data.Id;
 		var redrawn = data.Origin is { } origin
 			&& await details.TryRedrawAsync(context.Bot, context.ChatId, origin, data.Id,
-				new ChangeNote($"<i>{record}</i>", "<i>AniList id set.</i>"), ct, result.MergedInto);
+				new ChangeNote($"<i>{Escape(title.DisplayName)}\n{set}</i>", "<i>AniList id set.</i>"), ct, result.MergedInto);
 
 		await RecordAsync(context, record, redrawn ? null : await markup.TitleDetailsButtonsAsync(current), ct);
 	}
