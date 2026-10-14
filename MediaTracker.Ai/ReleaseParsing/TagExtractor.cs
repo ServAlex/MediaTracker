@@ -10,9 +10,14 @@ namespace MediaTracker.Ai.ReleaseParsing;
 internal static partial class TagExtractor
 {
 	// A tag body is letters/digits/underscore. An optional @channel suffix may follow.
-	// Trailing punctuation (e.g. "#Засніжена_земля.") is deliberately excluded.
-	[GeneratedRegex(@"#[\p{L}\p{N}_]+(?:@[A-Za-z0-9_]+)?", RegexOptions.Compiled)]
+	// Trailing punctuation (e.g. "#Засніжена_земля.") is deliberately excluded. As in Telegram, a
+	// '#' glued to a word ("page#section") starts no tag.
+	[GeneratedRegex(@"(?<![\p{L}\p{N}_])#[\p{L}\p{N}_]+(?:@[A-Za-z0-9_]+)?", RegexOptions.Compiled)]
 	private static partial Regex TagPattern { get; }
+
+	// A link's fragment is part of the link, not a tag: "https://example.com/#section".
+	[GeneratedRegex(@"(?:https?://|www\.|t\.me/)\S+", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+	private static partial Regex Link { get; }
 
 	// Only markers that appear as a *suffix token* on an otherwise identical tag.
 	// Whole-tag generic words like "#Озвучення" are the model's problem, not the regex's.
@@ -21,7 +26,7 @@ internal static partial class TagExtractor
 
 	public static IReadOnlyList<string> Extract(string text)
 	{
-		var raw = TagPattern.Matches(text)
+		var raw = TagPattern.Matches(Link.Replace(text, " "))
 			.Select(m => m.Value)
 			.Distinct(StringComparer.Ordinal)
 			.ToList();

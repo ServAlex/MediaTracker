@@ -14,6 +14,13 @@ public sealed class TagExtractorTests
 	public void Leaves_trailing_punctuation_out() =>
 		Assert.Equal(["#Засніжена_земля", "#Frieren"], TagExtractor.Extract("Дивіться #Засніжена_земля. Або #Frieren!"));
 
+	[Theory]
+	[InlineData("Дивитися: https://example.com/page#section #Frieren", "#Frieren")]
+	[InlineData("https://t.me/c/123/45#comments (#Frieren)", "#Frieren")]
+	[InlineData("C#Sharp #Frieren", "#Frieren")]
+	public void Takes_no_tag_from_a_link_or_the_middle_of_a_word(string text, string tag) =>
+		Assert.Equal([tag], TagExtractor.Extract(text));
+
 	[Fact]
 	public void Keeps_the_bare_tag_when_a_channel_variant_repeats_it() =>
 		Assert.Equal(["#Frieren"], TagExtractor.Extract("#Frieren@fanvoxua_re #Frieren"));

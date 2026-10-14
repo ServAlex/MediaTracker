@@ -89,11 +89,6 @@ Each item says where it came from and when, so its context can be found.
 
 ## To evaluate
 
-- **`TagExtractor` takes a URL fragment for a tag.** `https://example.com/page#section` offers
-  `#section` as a candidate; Telegram itself links a `#` only at the start or after whitespace or
-  punctuation. Harmless so far — the model discards it — but the extractor could require the same.
-  *(found 2026-10-12, writing its tests)*
-
 - **Year should outweigh season.** A stated year is precise and does not trip on how a prequel chain
   is numbered; today year is +10/−15 against season +10 (+8 depth against a stated season)/−20.
   Retune with the labelled set. When the year becomes editable, an edit should queue both resolution

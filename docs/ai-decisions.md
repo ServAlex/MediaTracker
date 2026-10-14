@@ -202,7 +202,7 @@ Deterministic work is done in C#, not by the model:
 
 ```
 raw text
-  → TagExtractor            regex; @channel variants collapsed, SUB duplicates dropped
+  → TagExtractor            regex, as Telegram reads tags (not in links, not mid-word); @channel variants collapsed, SUB duplicates dropped
   → RequestThrottle         shared per-minute gate
   → LLM                     text + candidate tag list in, ParsedRelease out
   → ParsedReleaseValidator  tidy → ground/snap → drop the channel → collapse → sort → recover tags
