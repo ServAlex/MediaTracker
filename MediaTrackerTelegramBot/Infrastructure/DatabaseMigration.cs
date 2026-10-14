@@ -6,9 +6,12 @@ namespace MediaTrackerTelegramBot.Infrastructure;
 
 public static class DatabaseMigration
 {
+	private const int Attempts = 3;
+
+	/// <summary>Applies pending migrations, retrying briefly. The last failure is thrown rather than run on an old schema.</summary>
 	public static void ApplyDatabaseMigrations(IServiceProvider services)
 	{
-		for (var i = 0; i < 3; i++)
+		for (var attempt = 1; ; attempt++)
 		{
 			try
 			{
@@ -17,14 +20,11 @@ public static class DatabaseMigration
 				var db = scope.ServiceProvider.GetRequiredService<BotContext>();
 				db.Database.Migrate();
 				Console.WriteLine("Database migrations applied:");
-				var list = db.Database.GetAppliedMigrations();
-				foreach (var item in list)
-				{
+				foreach (var item in db.Database.GetAppliedMigrations())
 					Console.WriteLine(item);
-				}
-				break;
+				return;
 			}
-			catch (Exception ex)
+			catch (Exception ex) when (attempt < Attempts)
 			{
 				Console.WriteLine($"Error migrating database: {ex.Message}");
 				Console.WriteLine("Retrying...");
