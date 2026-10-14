@@ -1,8 +1,8 @@
 using System.Text.Json;
-using MediaTrackerTelegramBot.Features.TelegramWorker;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot;
 using Telegram.Bot.Types;
+using MediaTrackerTelegramBot.Messaging.Updates;
 
 namespace MediaTrackerTelegramBot.Tests;
 

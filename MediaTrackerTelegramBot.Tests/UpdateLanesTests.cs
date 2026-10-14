@@ -1,9 +1,10 @@
 using System.Text.Json;
-using MediaTrackerTelegramBot.Features.TelegramWorker;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Telegram.Bot;
 using Telegram.Bot.Types;
+using MediaTrackerTelegramBot.Features.Releases;
+using MediaTrackerTelegramBot.Messaging.Updates;
 
 namespace MediaTrackerTelegramBot.Tests;
 

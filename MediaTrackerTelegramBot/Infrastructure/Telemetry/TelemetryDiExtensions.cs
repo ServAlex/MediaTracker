@@ -1,4 +1,3 @@
-using MediaTrackerTelegramBot.Features.TelegramWorker;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -7,6 +6,7 @@ using OpenTelemetry.Instrumentation.Http;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using MediaTrackerTelegramBot.Messaging.Updates;
 
 namespace MediaTrackerTelegramBot.Infrastructure.Telemetry;
 

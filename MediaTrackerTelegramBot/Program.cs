@@ -1,7 +1,6 @@
-﻿using MediaTracker.Ai;
+using MediaTracker.Ai;
 using MediaTrackerContracts;
 using MediaTrackerTelegramBot.DB;
-using MediaTrackerTelegramBot.Features.TelegramWorker;
 using MediaTrackerTelegramBot.Infrastructure;
 using MediaTrackerTelegramBot.Infrastructure.Capture;
 using MediaTrackerTelegramBot.Infrastructure.Telemetry;
@@ -11,6 +10,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Telegram.Bot;
 using Refit;
+using MediaTrackerTelegramBot.Messaging.Updates;
+using MediaTrackerTelegramBot.Messaging;
 
 // load environment and configuration
 var environmentName = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT");

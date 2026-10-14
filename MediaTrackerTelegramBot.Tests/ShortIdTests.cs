@@ -1,4 +1,4 @@
-using MediaTrackerTelegramBot.Features.TelegramWorker;
+using MediaTrackerTelegramBot.Messaging.Buttons;
 
 namespace MediaTrackerTelegramBot.Tests;
 

@@ -1,8 +1,8 @@
 using MediaTrackerTelegramBot.DB;
 using MediaTrackerTelegramBot.DB.Entities;
-using MediaTrackerTelegramBot.Features.TelegramWorker;
 using MediaTrackerTelegramBot.Tests.Replay;
 using Microsoft.EntityFrameworkCore;
+using MediaTrackerTelegramBot.Messaging.Buttons;
 
 namespace MediaTrackerTelegramBot.Tests;
 

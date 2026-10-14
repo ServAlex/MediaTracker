@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Text.Json.Serialization;
-using MediaTrackerTelegramBot.Features.TelegramWorker;
-using MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
+using MediaTrackerTelegramBot.Messaging.Buttons;
+using MediaTrackerTelegramBot.Messaging.Callbacks;
 
 namespace MediaTrackerTelegramBot.Tests;
 

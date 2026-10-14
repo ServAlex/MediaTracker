@@ -1,5 +1,5 @@
 using MediaTrackerContracts.Titles;
-using MediaTrackerTelegramBot.Features.TelegramWorker;
+using MediaTrackerTelegramBot.Features.ExternalIds;
 
 namespace MediaTrackerTelegramBot.Tests;
 

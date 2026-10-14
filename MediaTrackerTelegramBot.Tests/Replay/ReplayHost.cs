@@ -4,12 +4,13 @@ using MediaTracker.Ai.ReleaseParsing;
 using MediaTrackerContracts;
 using MediaTrackerTelegramBot.DB;
 using MediaTrackerTelegramBot.DB.Entities;
-using MediaTrackerTelegramBot.Features.TelegramWorker;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Refit;
 using Telegram.Bot;
 using Telegram.Bot.Types;
+using MediaTrackerTelegramBot.Messaging.Updates;
+using MediaTrackerTelegramBot.Messaging;
 
 namespace MediaTrackerTelegramBot.Tests.Replay;
 

@@ -1,6 +1,6 @@
-using MediaTrackerTelegramBot.Features.TelegramWorker.Forwarded;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
+using MediaTrackerTelegramBot.Features.Releases;
 
 namespace MediaTrackerTelegramBot.Tests;
 
