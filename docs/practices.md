@@ -35,8 +35,9 @@ required `/start` to gain an `else`; that fix was its own commit before the disp
 ## Adding to the bot
 
 A new command is one class deriving from `CommandHandler`. A new button is one `ReplyData`
-variant plus one class deriving from `CallbackHandler<T>`. Both are found by assembly scanning
-in `AddTelegramWorkerFeature`, so neither the dispatchers nor the registration change. `/help`
+variant, named by its `[ButtonTag]`, plus one class deriving from `CallbackHandler<T>`; the
+variant goes in the `Buttons.cs` beside its handler. All are found by assembly scanning
+(`AddMessaging`, `ReplyDataFormat`), so neither the dispatchers nor the registration change. `/help`
 is read from the command handlers too: it lists every one in alphabetical order, with the
 parameter hint passed to the base (`"name"`, `"[name]"`), unless it overrides `Listed`.
 
@@ -46,9 +47,8 @@ a `CommandGroupHandler` naming its commands in the order it lists them, so a new
 also goes into one group, unless it is `Suggested` on the menu itself; `CommandGroupTests` fails
 until it does. The menu is published at startup and on `/start`.
 
-A test walks the `JsonDerivedType` attributes on `ReplyData` and fails if a variant has no
-handler — the closed hierarchy makes exhaustiveness checkable, which the old `switch` could
-only discover when someone pressed the button.
+A test walks the variants `ReplyDataFormat` found and fails if one has no handler, or two share
+a tag — exhaustiveness the old `switch` could only discover when someone pressed the button.
 
 Message handler order only matters between handlers that could match the same message. The
 command prefixes are mutually exclusive and share the default `Order`; a reply to a prompt
@@ -86,10 +86,11 @@ Avoid reflection. Where it earns its place is removing a second place to edit �
 would otherwise be maintained by hand and drift — and then it runs once, at startup, not on
 every call.
 
-`ReplyDataFormat` is the example. Its static constructor reads the `JsonDerivedType`
-attributes, which already name every variant, and builds tag and reader tables from them, so
-adding a variant is still just adding a record. A variant with no `Parse` throws while that
-table is built, rather than when someone presses the button. `TitleIdReplyData<TSelf>` does
+`ReplyDataFormat` is the example. Its static constructor finds every `ReplyData` variant in the
+assembly, each named by its `[ButtonTag]`, and builds tag and reader tables from them — and the
+type list the callback cache's JSON is written and read with — so adding a variant is adding a
+record beside its handler, and the base never lists them. A variant with no tag or no `Parse`
+throws while that table is built, rather than when someone presses the button. `TitleIdReplyData<TSelf>` does
 the same for construction: C# has no constructor constraint with arguments, so the primary
 constructor is compiled to a delegate once per closed type.
 

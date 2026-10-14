@@ -35,6 +35,15 @@ This file is the map. Detailed decisions live alongside it:
 - Consumes data from the backend (`Core`) via a Refit-generated client, using the shared `MediaTrackerContracts` project.
 - Has its own PostgreSQL database: `bot_db`, accessed via EF Core `DbContext` named `BotContext`.
 - Has its own EF Core migrations, applied on container start.
+- Arranged by feature. `Messaging/` is how updates arrive and replies go out: `Updates/` (the polling
+  worker, routing, lanes, telemetry, the whitelist), `Commands/` and `Callbacks/` (dispatchers, the
+  handler bases, prompts, `/help` and `/start`) and `Buttons/` (button data, its codec and cache, and
+  `Keyboards`, which only turns rows of buttons into a keyboard). `Features/` holds one folder per
+  feature — `Titles/` (`Details/`, `Lists/`, `Status/`, `Rename/`, `Tags/`, `Extras/`), `Sources/`,
+  `ExternalIds/`, `Duplicates/` (with `Verdicts/` and `Absorb/`), `Releases/`, `ChatRoles/`,
+  `Inline/`, `Queue/`, `DevTools/` — each with its handlers, its button data (`Buttons.cs`) and the
+  menus only it builds; one used by several (title details, their menu and buttons) sits in the
+  feature that owns it. Each registers its own services; `AddBot` composes them.
 
 ### 4. Shared Contracts — `MediaTrackerContracts`
 - Class library referenced by both `Core` and the Telegram Bot.
@@ -178,10 +187,10 @@ press, something deliberately ignored, or unknown — and unknown still throws.
 
 | Kind | Goes to |
 |---|---|
-| Forwarded post | `Forwarded/ForwardedReleaseHandler`, which registers the release in every chat: it looks for the same release (see `duplicate-detection.md`, *Ingest-time check*) and adds a source to it, or creates a title. When that channel is already a source, a later post moves the source's link and date to it — the post forwarded last is where watching resumes — and the same post changes nothing. Several matches ask which title it is for, with a button per title and one for a new title (`RegisterReleaseData`, carried through the callback cache). A chat whose `ChatRole` is a status then sets that status, lowering one too; a `Default` chat leaves it and shows what the model parsed. A post the model found no names in is still registered, named after its first hashtag or else its link, so it can be found and given its external id by hand. Handled from a queue of its own, below |
-| Message | `Messages/MessageDispatcher` → the first `IMessageHandler` whose `Matches` holds |
-| Button press | `Callbacks/CallbackDispatcher` → the `ICallbackHandler` registered for the decoded `ReplyData` type |
-| Inline query (`@bot text`) | `Inline/InlineQueryHandler`: the text as typed first, then matching titles and tags; `#text` suggests tags only; `%text` titles only, each posting its id as well (`PickedTitle`) — `%`, not `!`, which phone keyboards detach from the bot's name. Inline mode must be on in BotFather |
+| Forwarded post | `Features/Releases/ForwardedReleaseHandler`, which registers the release in every chat: it looks for the same release (see `duplicate-detection.md`, *Ingest-time check*) and adds a source to it, or creates a title. When that channel is already a source, a later post moves the source's link and date to it — the post forwarded last is where watching resumes — and the same post changes nothing. Several matches ask which title it is for, with a button per title and one for a new title (`RegisterReleaseData`, carried through the callback cache). A chat whose `ChatRole` is a status then sets that status, lowering one too; a `Default` chat leaves it and shows what the model parsed. A post the model found no names in is still registered, named after its first hashtag or else its link, so it can be found and given its external id by hand. Handled from a queue of its own, below |
+| Message | `Messaging/Commands/MessageDispatcher` → the first `IMessageHandler` whose `Matches` holds |
+| Button press | `Messaging/Callbacks/CallbackDispatcher` → the `ICallbackHandler` registered for the decoded `ReplyData` type |
+| Inline query (`@bot text`) | `Features/Inline/InlineQueryHandler`: the text as typed first, then matching titles and tags; `#text` suggests tags only; `%text` titles only, each posting its id as well (`PickedTitle`) — `%`, not `!`, which phone keyboards detach from the bot's name. Inline mode must be on in BotFather |
 
 **Forwards do not hold up anything else.** `TelegramWorker` passes each update through
 `UpdateLanes`: a forwarded release goes to a queue handled one at a time, everything else is
@@ -221,7 +230,7 @@ files land in `./captures`. `tools/scrub_captures.py` remaps real ids before fix
 
 On replay, Core is faked *below* Refit via `ConfigurePrimaryHttpMessageHandler`, so the real
 `ICoreApi` and the DTO contract stay under test; the bot DB is a real Postgres container running the
-real migrations, and services come from the bot's own `AddTelegramWorkerFeature`, so a new one cannot
+real migrations, and services come from the bot's own `AddBot`, so a new one cannot
 be missing from the tests. The snapshot holds the outbound calls, the Core call sequence, the resulting DB rows
 and any exception. Values that cannot repeat — the `CallbackDataCache` Guid and expiry the handler
 writes when a payload overflows Telegram's 64-byte `callback_data` limit — are replaced with
