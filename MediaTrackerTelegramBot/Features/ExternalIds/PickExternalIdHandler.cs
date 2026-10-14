@@ -14,7 +14,7 @@ using static MediaTrackerTelegramBot.Messaging.TelegramHtml;
 namespace MediaTrackerTelegramBot.Features.ExternalIds;
 
 /// <summary>Sets and approves the entry picked, and turns the prompt into the record of the pick.</summary>
-public sealed class PickExternalIdHandler(ICoreApi api, ReplyMarkupFactory markup, TitleDetailsInList details)
+public sealed class PickExternalIdHandler(ICoreApi api, Keyboards keyboards, TitleDetailsInList details)
 	: CallbackHandler<PickExternalIdData>
 {
 	protected override async Task HandleAsync(PickExternalIdData data, CallbackContext context, CancellationToken ct)
@@ -40,7 +40,7 @@ public sealed class PickExternalIdHandler(ICoreApi api, ReplyMarkupFactory marku
 			&& await details.TryRedrawAsync(context.Bot, context.ChatId, origin, data.Id,
 				new ChangeNote($"<i>{Escape(title.DisplayName)}\n{set}</i>", "<i>AniList id set.</i>"), ct, result.MergedInto);
 
-		await RecordAsync(context, record, redrawn ? null : await markup.TitleDetailsButtonsAsync(current), ct);
+		await RecordAsync(context, record, redrawn ? null : await keyboards.RowAsync(TitleDetailsButtons.Row(current)), ct);
 	}
 
 	private static Task RecordAsync(

@@ -9,7 +9,7 @@ using static MediaTrackerTelegramBot.Messaging.TelegramHtml;
 
 namespace MediaTrackerTelegramBot.Features.Sources;
 
-public sealed class PrimarySourceMenuHandler(ICoreApi api, ReplyMarkupFactory markup)
+public sealed class PrimarySourceMenuHandler(ICoreApi api, Keyboards keyboards)
 	: CallbackHandler<PrimarySourceMenuData>
 {
 	protected override async Task HandleAsync(PrimarySourceMenuData data, CallbackContext context, CancellationToken ct)
@@ -34,7 +34,11 @@ public sealed class PrimarySourceMenuHandler(ICoreApi api, ReplyMarkupFactory ma
 			context.ChatId,
 			text.ToString(),
 			parseMode: ParseMode.Html,
-			replyMarkup: await markup.PrimarySourceMenuAsync(sources, new DetailsOrigin(context.MessageId, data.In)),
+			replyMarkup: await keyboards.ColumnAsync(
+				// numbered to match the message's list, since groups can repeat
+				sources.Select((source, i) => (
+					$"{i + 1}. {source.ReleaserName}{(source.IsPrimary ? " ★" : "")}",
+					(ReplyData)new SetPrimarySourceData(source.Id, new DetailsOrigin(context.MessageId, data.In))))),
 			linkPreviewOptions: new LinkPreviewOptions { IsDisabled = true },
 			cancellationToken: ct);
 	}

@@ -10,7 +10,7 @@ namespace MediaTrackerTelegramBot.Features.Duplicates;
 /// One duplicate candidate as a message: both titles, why they look alike, and buttons to step
 /// through the rest of the list.
 /// </summary>
-public sealed class DuplicateReviewPresenter(ICoreApi api, ReplyMarkupFactory markup)
+public sealed class DuplicateReviewPresenter(ICoreApi api, Keyboards keyboards)
 {
 	public async Task<(string Text, InlineKeyboardMarkup? Markup)> RenderAsync(int at, ReviewScope scope)
 	{
@@ -49,6 +49,6 @@ public sealed class DuplicateReviewPresenter(ICoreApi api, ReplyMarkupFactory ma
 			Pager.Row(at, candidates.Count, position => new DuplicatePageData(position, scope))
 		];
 
-		return (text.ToString(), await markup.KeyboardAsync(rows));
+		return (text.ToString(), await keyboards.KeyboardAsync(rows));
 	}
 }

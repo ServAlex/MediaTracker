@@ -21,7 +21,7 @@ public sealed class ForwardedReleaseHandler(
 	ICoreApi api,
 	IReleaseParser parser,
 	ReleaseRegistrar registrar,
-	ReplyMarkupFactory markup)
+	Keyboards keyboards)
 {
 	public async Task HandleAsync(
 		ITelegramBotClient botClient,
@@ -64,7 +64,7 @@ public sealed class ForwardedReleaseHandler(
 				message.Chat.Id,
 				$"Matches several titles. Which one is this post for?\n\n{string.Join("\n", lines)}",
 				parseMode: ParseMode.Html,
-				replyMarkup: await markup.KeyboardAsync(rows),
+				replyMarkup: await keyboards.KeyboardAsync(rows),
 				cancellationToken: ct);
 			return;
 		}

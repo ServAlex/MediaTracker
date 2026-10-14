@@ -10,7 +10,7 @@ using static MediaTrackerTelegramBot.Messaging.TelegramHtml;
 namespace MediaTrackerTelegramBot.Features.Titles.Tags;
 
 /// <summary>
-/// Asks for a tag for one title or several; <see cref="Messages.AddTagReplyHandler"/> takes the
+/// Asks for a tag for one title or several; <see cref="AddTagReplyHandler"/> takes the
 /// reply, <see cref="InlineQueryHandler"/> suggests one.
 /// </summary>
 public sealed class AddTagPrompt(BotIdentity identity)

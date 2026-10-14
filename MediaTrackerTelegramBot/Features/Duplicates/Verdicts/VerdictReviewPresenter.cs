@@ -10,7 +10,7 @@ namespace MediaTrackerTelegramBot.Features.Duplicates.Verdicts;
 /// One "not a duplicate" verdict as a message. The only action is undoing it — no merge, so a
 /// verdict list cannot merge anything by accident.
 /// </summary>
-public sealed class VerdictReviewPresenter(ICoreApi api, ReplyMarkupFactory markup)
+public sealed class VerdictReviewPresenter(ICoreApi api, Keyboards keyboards)
 {
 	public async Task<(string Text, InlineKeyboardMarkup? Markup)> RenderAsync(int at, Guid titleId)
 	{
@@ -35,6 +35,6 @@ public sealed class VerdictReviewPresenter(ICoreApi api, ReplyMarkupFactory mark
 			Pager.Row(at, verdicts.Count, position => new VerdictPageData(position, titleId))
 		];
 
-		return (text.ToString(), await markup.KeyboardAsync(rows));
+		return (text.ToString(), await keyboards.KeyboardAsync(rows));
 	}
 }

@@ -6,12 +6,13 @@ using Telegram.Bot;
 using Telegram.Bot.Types.Enums;
 using MediaTrackerTelegramBot.Messaging.Buttons;
 using MediaTrackerTelegramBot.Messaging.Callbacks;
+using MediaTrackerTelegramBot.Features.Titles.Details;
 using static MediaTrackerTelegramBot.Messaging.TelegramHtml;
 
 
 namespace MediaTrackerTelegramBot.Features.Duplicates;
 
-public sealed class DuplicateMergeHandler(ICoreApi api, DuplicateReviewPresenter presenter, ReplyMarkupFactory markup)
+public sealed class DuplicateMergeHandler(ICoreApi api, DuplicateReviewPresenter presenter, Keyboards keyboards)
 	: CallbackHandler<DuplicateMergeData>
 {
 	protected override async Task HandleAsync(DuplicateMergeData data, CallbackContext context, CancellationToken ct)
@@ -33,7 +34,7 @@ public sealed class DuplicateMergeHandler(ICoreApi api, DuplicateReviewPresenter
 					context.ChatId,
 					$"Merged <b>{Escape(loser.Name)}</b> into <b>{Escape(winner.Name)}</b>.",
 					parseMode: ParseMode.Html,
-					replyMarkup: await markup.TitleDetailsButtonsAsync(winner.Id),
+					replyMarkup: await keyboards.RowAsync(TitleDetailsButtons.Row(winner.Id)),
 					cancellationToken: ct);
 			}
 			catch (ApiException e) when (e.StatusCode == HttpStatusCode.NotFound)

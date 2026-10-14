@@ -12,7 +12,7 @@ namespace MediaTrackerTelegramBot.Features.Titles.Lists;
 /// numbers, and a row to move between pages. A list of one is that title's details instead, since
 /// the list would only offer a button to them.
 /// </summary>
-public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup)
+public sealed class TitleListPresenter(ICoreApi api, Keyboards keyboards, TitleDetailsView details)
 {
 	public const int PageSize = 5;
 
@@ -34,7 +34,7 @@ public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup)
 
 		var titles = await LoadAsync(filter);
 		if (titles.Count == 0) return new("No titles found", null);
-		if (titles is [var only]) return await TitleDetailsView.MessageAsync(api, markup, only.Id, OnlyOneNote);
+		if (titles is [var only]) return await details.MessageAsync(only.Id, OnlyOneNote);
 
 		var pageCount = (titles.Count + PageSize - 1) / PageSize;
 		page = Math.Clamp(page, 0, pageCount - 1);
@@ -64,7 +64,7 @@ public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup)
 				: new TitleListPageData(target, query, status))
 		];
 
-		return new(string.Join("\n", heading.Concat(lines)), await markup.KeyboardAsync(rows));
+		return new(string.Join("\n", heading.Concat(lines)), await keyboards.KeyboardAsync(rows));
 	}
 
 	/// <summary>The list's titles in the order it numbers them; details step through the same order.</summary>

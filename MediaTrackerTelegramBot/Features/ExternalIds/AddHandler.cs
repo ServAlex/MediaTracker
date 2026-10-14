@@ -5,7 +5,6 @@ using Refit;
 using Telegram.Bot;
 using MediaTrackerTelegramBot.Features.Titles;
 using MediaTrackerTelegramBot.Features.Titles.Details;
-using MediaTrackerTelegramBot.Messaging.Buttons;
 using MediaTrackerTelegramBot.Messaging.Commands;
 
 namespace MediaTrackerTelegramBot.Features.ExternalIds;
@@ -14,7 +13,7 @@ namespace MediaTrackerTelegramBot.Features.ExternalIds;
 /// Adds a title from an AniList, MyAnimeList or AniDB link and shows its details; a title already
 /// tracked gets its short card, with details a button away.
 /// </summary>
-public sealed class AddHandler(ICoreApi api, ReplyMarkupFactory markup, TitleMessageSender titleMessages)
+public sealed class AddHandler(ICoreApi api, TitleDetailsView view, TitleMessageSender titleMessages)
 	: CommandHandler("/add", "Add a title from an AniList, MyAnimeList or AniDB link", "link")
 {
 	public override async Task HandleAsync(MessageContext context, CancellationToken ct)
@@ -47,6 +46,6 @@ public sealed class AddHandler(ICoreApi api, ReplyMarkupFactory markup, TitleMes
 			return;
 		}
 
-		await (await TitleDetailsView.MessageAsync(api, markup, added.TitleId, "<i>Added.</i>")).SendAsync(context.Bot, context.ChatId, ct);
+		await (await view.MessageAsync(added.TitleId, "<i>Added.</i>")).SendAsync(context.Bot, context.ChatId, ct);
 	}
 }

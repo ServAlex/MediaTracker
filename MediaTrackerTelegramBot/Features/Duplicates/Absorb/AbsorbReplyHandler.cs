@@ -9,10 +9,10 @@ using MediaTrackerTelegramBot.Messaging.Commands;
 namespace MediaTrackerTelegramBot.Features.Duplicates.Absorb;
 
 /// <summary>
-/// The other half of <see cref="Callbacks.AbsorbPromptHandler"/>: the reply must be a title picked
+/// The other half of <see cref="AbsorbPromptHandler"/>: the reply must be a title picked
 /// from the suggestions. Nothing merges yet; it asks which way.
 /// </summary>
-public sealed class AbsorbReplyHandler(ICoreApi api, ReplyMarkupFactory markup, BotIdentity identity)
+public sealed class AbsorbReplyHandler(ICoreApi api, Keyboards keyboards, BotIdentity identity)
 	: PromptReplyHandler(ReplyPrompt.Absorb)
 {
 	protected override async Task HandleAsync(Guid titleId, MessageContext context, CancellationToken ct)
@@ -45,7 +45,7 @@ public sealed class AbsorbReplyHandler(ICoreApi api, ReplyMarkupFactory markup, 
 			context.ChatId,
 			text.ToString(),
 			parseMode: ParseMode.Html,
-			replyMarkup: await markup.MergeConfirmationAsync(pair, context.Message.ReplyToMessage!.MessageId),
+			replyMarkup: await keyboards.KeyboardAsync(MergeButtons.Confirmation(pair, context.Message.ReplyToMessage!.MessageId)),
 			cancellationToken: ct);
 	}
 }

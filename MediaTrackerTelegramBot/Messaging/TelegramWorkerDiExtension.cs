@@ -26,7 +26,8 @@ public static class TelegramWorkerDiExtension
 			UpdateTelemetry.DefaultSlowThreshold));
 		// scoped: one handler, and one BotContext, per update
 		servicecollection.AddScoped<TelegramWorkerUpdateHandler>();
-		servicecollection.AddScoped<ReplyMarkupFactory>();
+		servicecollection.AddScoped<Keyboards>();
+		servicecollection.AddScoped<TitleDetailsView>();
 		servicecollection.AddScoped<TitleMessageSender>();
 		servicecollection.AddScoped<TitleListPresenter>();
 		servicecollection.AddScoped<TitleDetailsInList>();

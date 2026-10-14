@@ -42,7 +42,7 @@ public sealed class UpdateTelemetry(ILogger<UpdateTelemetry> logger, TimeSpan sl
 	}
 
 	/// <summary>
-	/// Coarse enough to group by: a button by its <see cref="ReplyData"/> tag, a command by its word.
+	/// Coarse enough to group by: a button by its <see cref="Buttons.ReplyData"/> tag, a command by its word.
 	/// Never the text a user typed.
 	/// </summary>
 	public static string NameOf(Update update) => update switch

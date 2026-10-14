@@ -8,7 +8,7 @@ using static MediaTrackerTelegramBot.Messaging.TelegramHtml;
 
 namespace MediaTrackerTelegramBot.Features.Sources;
 
-public sealed class SetPrimarySourceHandler(ICoreApi api, ReplyMarkupFactory markup, TitleDetailsInList details)
+public sealed class SetPrimarySourceHandler(ICoreApi api, Keyboards keyboards, TitleDetailsInList details)
 	: CallbackHandler<SetPrimarySourceData>
 {
 	protected override async Task HandleAsync(SetPrimarySourceData data, CallbackContext context, CancellationToken ct)
@@ -42,7 +42,7 @@ public sealed class SetPrimarySourceHandler(ICoreApi api, ReplyMarkupFactory mar
 			context.MessageId,
 			record,
 			parseMode: ParseMode.Html,
-			replyMarkup: redrawn ? null : await markup.TitleDetailsButtonsAsync(title.Id),
+			replyMarkup: redrawn ? null : await keyboards.RowAsync(TitleDetailsButtons.Row(title.Id)),
 			cancellationToken: ct);
 	}
 }

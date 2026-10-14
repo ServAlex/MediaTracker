@@ -13,10 +13,10 @@ using static MediaTrackerTelegramBot.Messaging.TelegramHtml;
 namespace MediaTrackerTelegramBot.Features.ExternalIds;
 
 /// <summary>
-/// Asks for the entry by an AniList, MyAnimeList or AniDB link; <see cref="Messages.SetExternalIdReplyHandler"/> takes the reply.
+/// Asks for the entry by an AniList, MyAnimeList or AniDB link; <see cref="SetExternalIdReplyHandler"/> takes the reply.
 /// The entries resolution considered are offered as buttons, <see cref="PickExternalIdHandler"/> taking the press.
 /// </summary>
-public sealed partial class SetExternalIdPromptHandler(ICoreApi api, ReplyMarkupFactory markup) : CallbackHandler<SetExternalIdData>
+public sealed partial class SetExternalIdPromptHandler(ICoreApi api, Keyboards keyboards) : CallbackHandler<SetExternalIdData>
 {
 	protected override async Task HandleAsync(SetExternalIdData data, CallbackContext context, CancellationToken ct)
 	{
@@ -37,7 +37,7 @@ public sealed partial class SetExternalIdPromptHandler(ICoreApi api, ReplyMarkup
 		// A message carries buttons or a forced reply, not both; a reply to it is still taken.
 		ReplyMarkup replyMarkup = candidates.Count == 0
 			? new ForceReplyMarkup { InputFieldPlaceholder = "AniList, MAL or AniDB link" }
-			: await markup.KeyboardAsync([
+			: await keyboards.KeyboardAsync([
 				.. candidates.Select((c, i) => new List<(string, ReplyData)>
 					{ ($"{i + 1}. {c.Year?.ToString() ?? "?"}. {c.Score}. {c.Name}", new PickExternalIdData(data.Id, c.AniListId, origin)) })
 			]);

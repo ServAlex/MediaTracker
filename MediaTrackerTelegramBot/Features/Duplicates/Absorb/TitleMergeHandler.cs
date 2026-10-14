@@ -13,7 +13,7 @@ using static MediaTrackerTelegramBot.Messaging.TelegramHtml;
 namespace MediaTrackerTelegramBot.Features.Duplicates.Absorb;
 
 /// <summary>Merges as confirmed, and turns the confirmation into the result so it cannot be pressed twice.</summary>
-public sealed class TitleMergeHandler(ICoreApi api, ReplyMarkupFactory markup, ILogger<TitleMergeHandler> logger)
+public sealed class TitleMergeHandler(ICoreApi api, Keyboards keyboards, ILogger<TitleMergeHandler> logger)
 	: CallbackHandler<TitleMergeData>
 {
 	protected override async Task HandleAsync(TitleMergeData data, CallbackContext context, CancellationToken ct)
@@ -37,7 +37,7 @@ public sealed class TitleMergeHandler(ICoreApi api, ReplyMarkupFactory markup, I
 			context.MessageId,
 			text,
 			parseMode: ParseMode.Html,
-			replyMarkup: await markup.KeyboardAsync([[("Details", new TitleDetailsData(data.WinnerId))]]),
+			replyMarkup: await keyboards.KeyboardAsync([[("Details", new TitleDetailsData(data.WinnerId))]]),
 			cancellationToken: ct);
 	}
 }

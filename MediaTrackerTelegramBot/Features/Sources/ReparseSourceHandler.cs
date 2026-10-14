@@ -14,7 +14,7 @@ namespace MediaTrackerTelegramBot.Features.Sources;
 /// Parses a source's kept post again and stores what it gives, for a parse that dropped a name.
 /// The model is not deterministic, so the result may differ from the first parse in other ways too.
 /// </summary>
-public sealed class ReparseSourceHandler(ICoreApi api, IReleaseParser parser, ReplyMarkupFactory markup, TitleDetailsInList details)
+public sealed class ReparseSourceHandler(ICoreApi api, IReleaseParser parser, Keyboards keyboards, TitleDetailsInList details)
 	: CallbackHandler<ReparseSourceData>
 {
 	protected override async Task HandleAsync(ReparseSourceData data, CallbackContext context, CancellationToken ct)
@@ -54,7 +54,7 @@ public sealed class ReparseSourceHandler(ICoreApi api, IReleaseParser parser, Re
 			context.MessageId,
 			record,
 			parseMode: ParseMode.Html,
-			replyMarkup: redrawn ? null : await markup.TitleDetailsButtonsAsync(title.Id),
+			replyMarkup: redrawn ? null : await keyboards.RowAsync(TitleDetailsButtons.Row(title.Id)),
 			cancellationToken: ct);
 	}
 

@@ -13,7 +13,7 @@ namespace MediaTrackerTelegramBot.Features.Titles.Tags;
 
 /// <summary>The other half of <see cref="AddTagPrompt"/>: the reply is the tag, for every title the prompt names.</summary>
 public sealed partial class AddTagReplyHandler(
-	ICoreApi api, ReplyMarkupFactory markup, TitleDetailsInList details, ILogger<AddTagReplyHandler> logger)
+	ICoreApi api, Keyboards keyboards, TitleDetailsInList details, ILogger<AddTagReplyHandler> logger)
 	: PromptReplyHandler(ReplyPrompt.AddTag)
 {
 	protected override bool AcceptsSeveral => true;
@@ -60,7 +60,7 @@ public sealed partial class AddTagReplyHandler(
 			? $"{tag} added to {only}"
 			: $"{tag} added to:\n{string.Join("\n", tagged.Select((name, i) => $"{i + 1}. {name}"))}";
 		await context.Bot.SendMessage(
-			context.ChatId, text, replyMarkup: await markup.TitleDetailsButtonsAsync(titleIds), cancellationToken: ct);
+			context.ChatId, text, replyMarkup: await keyboards.RowAsync(TitleDetailsButtons.Row(titleIds)), cancellationToken: ct);
 	}
 
 	/// <summary>

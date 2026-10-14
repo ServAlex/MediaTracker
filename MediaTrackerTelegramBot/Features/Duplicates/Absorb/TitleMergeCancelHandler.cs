@@ -7,7 +7,7 @@ using MediaTrackerTelegramBot.Messaging.Callbacks;
 namespace MediaTrackerTelegramBot.Features.Duplicates.Absorb;
 
 /// <summary>Takes the merge buttons away, so none can be pressed by mistake later.</summary>
-public sealed class TitleMergeCancelHandler(ReplyMarkupFactory markup, ILogger<TitleMergeCancelHandler> logger)
+public sealed class TitleMergeCancelHandler(Keyboards keyboards, ILogger<TitleMergeCancelHandler> logger)
 	: CallbackHandler<TitleMergeCancelData>
 {
 	protected override async Task HandleAsync(TitleMergeCancelData data, CallbackContext context, CancellationToken ct)
@@ -18,7 +18,7 @@ public sealed class TitleMergeCancelHandler(ReplyMarkupFactory markup, ILogger<T
 			context.ChatId,
 			context.MessageId,
 			"Merge canceled",
-			replyMarkup: await markup.MergeCanceledAsync(data.FirstId, data.SecondId),
+			replyMarkup: await keyboards.RowAsync(MergeButtons.Details(data.FirstId, data.SecondId)),
 			cancellationToken: ct);
 	}
 }

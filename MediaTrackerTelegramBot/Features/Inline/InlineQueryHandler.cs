@@ -11,9 +11,9 @@ namespace MediaTrackerTelegramBot.Features.Inline;
 
 /// <summary>
 /// "@bot text" suggests titles, then tags, containing the text; "@bot #text" suggests tags only,
-/// for <see cref="AddTagReplyHandler"/>; "@bot %text" titles only, for <see cref="AbsorbReplyHandler"/>. The query carries no chat or replied-to message, so a pick
+/// for <see cref="Titles.Tags.AddTagReplyHandler"/>; "@bot %text" titles only, for <see cref="Duplicates.Absorb.AbsorbReplyHandler"/>. The query carries no chat or replied-to message, so a pick
 /// only posts text: a tag, the text as typed, or a title's name — with its id after '%', see
-/// <see cref="PickedTitle"/>. Unless it answers a prompt, <see cref="ViaBotSearchHandler"/> searches for it.
+/// <see cref="PickedTitle"/>. Unless it answers a prompt, <see cref="Titles.Lists.ViaBotSearchHandler"/> searches for it.
 /// </summary>
 public sealed class InlineQueryHandler(ICoreApi api)
 {

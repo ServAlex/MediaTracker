@@ -8,7 +8,7 @@ using static MediaTrackerTelegramBot.Messaging.TelegramHtml;
 namespace MediaTrackerTelegramBot.Features.Titles;
 
 /// <summary>One title, as the bot shows it in a list or after a change.</summary>
-public sealed class TitleMessageSender(ReplyMarkupFactory markup)
+public sealed class TitleMessageSender(Keyboards keyboards)
 {
 	/// <param name="note">An HTML line above the card, saying why it is shown.</param>
 	public async Task SendAsync(ITelegramBotClient botClient, long chatId, TitleDto title, CancellationToken ct, string? note = null) =>
@@ -17,6 +17,9 @@ public sealed class TitleMessageSender(ReplyMarkupFactory markup)
 			$"<b>{Escape(title.DisplayName)}</b> (<b>{title.Status}</b>)\n" +
 			$"{Escape(title.MainSourceName)}\n" +
 			$"{Escape(title.MainSourceLink)}",
-			await markup.TitleAsync(title),
+			await keyboards.RowAsync([
+				("Show details", new TitleDetailsData(title.Id)),
+				("Set status ...", new TitleSetStatusShowMenuData(title.Id))
+			]),
 			new LinkPreviewOptions { IsDisabled = true }).SendAsync(botClient, chatId, ct);
 }

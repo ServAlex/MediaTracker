@@ -12,7 +12,7 @@ using MediaTrackerTelegramBot.Messaging.Commands;
 namespace MediaTrackerTelegramBot.Features.Queue;
 
 /// <summary>How far a batch of forwards has got: the bot's own queue, then what Core still has to do.</summary>
-public sealed class QueueHandler(ICoreApi api, ForwardQueue forwards, IOptions<AiModuleOptions> ai, ReplyMarkupFactory markup)
+public sealed class QueueHandler(ICoreApi api, ForwardQueue forwards, IOptions<AiModuleOptions> ai, Keyboards keyboards)
 	: CommandHandler("/queue", "Show forwards waiting and background work left")
 {
 	public override bool Suggested => true;
@@ -55,7 +55,7 @@ public sealed class QueueHandler(ICoreApi api, ForwardQueue forwards, IOptions<A
 		];
 
 		// Where the counts above are worked off.
-		var buttons = await markup.KeyboardAsync(
+		var buttons = await keyboards.KeyboardAsync(
 		[
 			[("Review Ext ids", new ExternalIdListData(ResolutionState.Provisional))],
 			[("Fill Ext ids", new ExternalIdListData(ResolutionState.NoMatch))],

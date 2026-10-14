@@ -10,7 +10,7 @@ using static MediaTrackerTelegramBot.Messaging.TelegramHtml;
 
 namespace MediaTrackerTelegramBot.Features.Duplicates.Absorb;
 
-/// <summary>Asks for the title to merge with this one; <see cref="Messages.AbsorbReplyHandler"/> takes the reply.</summary>
+/// <summary>Asks for the title to merge with this one; <see cref="AbsorbReplyHandler"/> takes the reply.</summary>
 public sealed class AbsorbPromptHandler(ICoreApi api, BotIdentity identity) : CallbackHandler<AbsorbPromptData>
 {
 	protected override async Task HandleAsync(AbsorbPromptData data, CallbackContext context, CancellationToken ct)

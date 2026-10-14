@@ -9,7 +9,7 @@ using static MediaTrackerTelegramBot.Messaging.TelegramHtml;
 
 namespace MediaTrackerTelegramBot.Features.Titles.Status;
 
-public sealed class TitleSetStatusHandler(ICoreApi api, ReplyMarkupFactory markup, TitleDetailsInList details)
+public sealed class TitleSetStatusHandler(ICoreApi api, Keyboards keyboards, TitleDetailsInList details)
 	: CallbackHandler<TitleSetStatusData>
 {
 	protected override async Task HandleAsync(TitleSetStatusData data, CallbackContext context, CancellationToken ct)
@@ -34,7 +34,7 @@ public sealed class TitleSetStatusHandler(ICoreApi api, ReplyMarkupFactory marku
 			context.MessageId,
 			record,
 			parseMode: ParseMode.Html,
-			replyMarkup: redrawn ? null : await markup.TitleDetailsButtonsAsync(title.Id),
+			replyMarkup: redrawn ? null : await keyboards.RowAsync(TitleDetailsButtons.Row(title.Id)),
 			cancellationToken: ct);
 	}
 }

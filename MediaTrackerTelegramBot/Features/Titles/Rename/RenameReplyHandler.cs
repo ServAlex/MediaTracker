@@ -10,9 +10,9 @@ using static MediaTrackerTelegramBot.Messaging.TelegramHtml;
 
 namespace MediaTrackerTelegramBot.Features.Titles.Rename;
 
-/// <summary>The other half of <see cref="Callbacks.TitleRenameHandler"/>: the reply is the new name.</summary>
+/// <summary>The other half of <see cref="TitleRenameHandler"/>: the reply is the new name.</summary>
 public sealed class RenameReplyHandler(
-	ICoreApi api, ReplyMarkupFactory markup, TitleDetailsInList details, ILogger<RenameReplyHandler> logger)
+	ICoreApi api, Keyboards keyboards, TitleDetailsInList details, ILogger<RenameReplyHandler> logger)
 	: PromptReplyHandler(ReplyPrompt.Rename)
 {
 	protected override async Task HandleAsync(Guid titleId, MessageContext context, CancellationToken ct)
@@ -41,7 +41,7 @@ public sealed class RenameReplyHandler(
 			context.ChatId,
 			renamed,
 			parseMode: ParseMode.Html,
-			replyMarkup: await markup.TitleDetailsButtonsAsync(titleId),
+			replyMarkup: await keyboards.RowAsync(TitleDetailsButtons.Row(titleId)),
 			cancellationToken: ct);
 	}
 }

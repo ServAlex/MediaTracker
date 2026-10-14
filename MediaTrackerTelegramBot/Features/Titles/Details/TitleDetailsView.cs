@@ -8,24 +8,23 @@ using MediaTrackerTelegramBot.Messaging.Buttons;
 namespace MediaTrackerTelegramBot.Features.Titles.Details;
 
 /// <summary>A title's details message as it is right now: text and menu.</summary>
-public static class TitleDetailsView
+public sealed class TitleDetailsView(ICoreApi api, Keyboards keyboards)
 {
 	/// <summary>Heads the survivor's details when an id the user approved or set merged two titles.</summary>
 	public const string MergedNote = "<i>Merged into this title, which already had the same id approved.</i>";
 
 	/// <summary>A title's details on their own, under a note when there is one.</summary>
 	/// <param name="note">HTML, above the details.</param>
-	public static async Task<TitleListMessage> MessageAsync(ICoreApi api, ReplyMarkupFactory markup, Guid titleId, string? note = null)
+	public async Task<TitleListMessage> MessageAsync(Guid titleId, string? note = null)
 	{
-		var (_, text, menu, preview) = await LoadAsync(api, markup, titleId);
+		var (_, text, menu, preview) = await LoadAsync(titleId);
 		return new(note is null ? text : $"{note}\n\n{text}", menu, preview);
 	}
 
-	/// <param name="from">See <see cref="ReplyMarkupFactory.TitleDetailsMenuAsync"/>.</param>
-	/// <param name="footer">See <see cref="ReplyMarkupFactory.TitleDetailsMenuAsync"/>.</param>
-	public static async Task<(TitleDto Title, string Text, InlineKeyboardMarkup Markup, LinkPreviewOptions Preview)> LoadAsync(
-		ICoreApi api, ReplyMarkupFactory markup, Guid titleId,
-		ListPosition? from = null, List<(string Text, ReplyData Data)>? footer = null)
+	/// <param name="from">See <see cref="TitleDetailsMenu.Rows"/>.</param>
+	/// <param name="footer">See <see cref="TitleDetailsMenu.Rows"/>.</param>
+	public async Task<(TitleDto Title, string Text, InlineKeyboardMarkup Markup, LinkPreviewOptions Preview)> LoadAsync(
+		Guid titleId, ListPosition? from = null, List<(string Text, ReplyData Data)>? footer = null)
 	{
 		var title = await api.GetTitle(titleId);
 		var sources = await api.GetSourcesForTitle(titleId);
@@ -35,7 +34,7 @@ public static class TitleDetailsView
 		return (
 			title,
 			TitleDetailsText.Render(title, sources),
-			await markup.TitleDetailsMenuAsync(title, sources, candidates.Count, verdicts.Count, from, footer),
+			await keyboards.KeyboardAsync(TitleDetailsMenu.Rows(title, sources, candidates.Count, verdicts.Count, from, footer)),
 			TitleDetailsText.Preview);
 	}
 }

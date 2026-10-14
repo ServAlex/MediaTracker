@@ -2,10 +2,11 @@ using MediaTrackerContracts;
 using Telegram.Bot;
 using MediaTrackerTelegramBot.Messaging.Buttons;
 using MediaTrackerTelegramBot.Messaging.Commands;
+using MediaTrackerContracts.Titles;
 
 namespace MediaTrackerTelegramBot.Features.Titles.Lists;
 
-public sealed class ListWithStatusHandler(ICoreApi api, ReplyMarkupFactory markup)
+public sealed class ListWithStatusHandler(ICoreApi api, Keyboards keyboards)
 	: CommandHandler("/listWithStatus", "List titles by status")
 {
 	public override async Task HandleAsync(MessageContext context, CancellationToken ct)
@@ -15,7 +16,9 @@ public sealed class ListWithStatusHandler(ICoreApi api, ReplyMarkupFactory marku
 		await context.Bot.SendMessage(
 			context.ChatId,
 			"Pick status of titles to list:",
-			replyMarkup: await markup.ListWithStatusAsync(statusCounts),
+			replyMarkup: await keyboards.ColumnAsync(Enum.GetValues<TitleStatus>().Select(status => (
+				$"{Enum.GetName(status) ?? "noname"} ({statusCounts.GetValueOrDefault(status, 0)})",
+				(ReplyData)new ListTitlesWithStatusData(status)))),
 			cancellationToken: ct);
 	}
 }

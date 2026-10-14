@@ -13,7 +13,7 @@ namespace MediaTrackerTelegramBot.Features.Titles.Details;
 /// to the titles around it. The list is read again on every step, so it is what is there now.
 /// </summary>
 public sealed class TitleDetailsInList(
-	ICoreApi api, ReplyMarkupFactory markup, TitleListPresenter lists, ILogger<TitleDetailsInList> logger)
+	ICoreApi api, TitleDetailsView view, TitleListPresenter lists, ILogger<TitleDetailsInList> logger)
 {
 	/// <param name="note">An HTML line under the heading saying what was just done.</param>
 	public Task<TitleListMessage> RenderAsync(ListPosition position, string? note = null) =>
@@ -33,7 +33,7 @@ public sealed class TitleDetailsInList(
 		var notes = Lines(change.For(titles[at].Id));
 
 		var steps = Pager.Row(at, titles.Count, target => new TitleDetailsPageData(new ListPosition(target, filter)));
-		var (_, text, menu, preview) = await TitleDetailsView.LoadAsync(api, markup, titles[at].Id, here, steps);
+		var (_, text, menu, preview) = await view.LoadAsync(titles[at].Id, here, steps);
 
 		return new($"{heading}\n\n{notes}{text}", menu, preview);
 	}
@@ -57,7 +57,7 @@ public sealed class TitleDetailsInList(
 			return await RenderAsync(from, change with { Title = titleId });
 		}
 
-		return await TitleDetailsView.MessageAsync(api, markup, mergedInto ?? titleId,
+		return await view.MessageAsync(mergedInto ?? titleId,
 			mergedInto is null ? change.For(titleId) : TitleDetailsView.MergedNote);
 	}
 
