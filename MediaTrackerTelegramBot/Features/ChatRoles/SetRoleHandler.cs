@@ -1,7 +1,6 @@
 using MediaTrackerTelegramBot.DB;
 using MediaTrackerTelegramBot.DB.Entities;
 using Telegram.Bot;
-using MediaTrackerTelegramBot.Messaging.Buttons;
 using MediaTrackerTelegramBot.Messaging.Callbacks;
 
 namespace MediaTrackerTelegramBot.Features.ChatRoles;

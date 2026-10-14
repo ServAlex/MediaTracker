@@ -1,6 +1,14 @@
 using MediaTrackerContracts.Titles;
 using MediaTrackerContracts.TitleSources;
 using MediaTrackerTelegramBot.Messaging.Buttons;
+using MediaTrackerTelegramBot.Features.Duplicates;
+using MediaTrackerTelegramBot.Features.Duplicates.Verdicts;
+using MediaTrackerTelegramBot.Features.ExternalIds;
+using MediaTrackerTelegramBot.Features.Sources;
+using MediaTrackerTelegramBot.Features.Titles.Extras;
+using MediaTrackerTelegramBot.Features.Titles.Rename;
+using MediaTrackerTelegramBot.Features.Titles.Status;
+using MediaTrackerTelegramBot.Features.Titles.Tags;
 
 namespace MediaTrackerTelegramBot.Features.Titles.Details;
 

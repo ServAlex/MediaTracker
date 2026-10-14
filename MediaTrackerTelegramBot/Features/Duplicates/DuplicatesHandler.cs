@@ -1,6 +1,5 @@
 using Telegram.Bot;
 using Telegram.Bot.Types.Enums;
-using MediaTrackerTelegramBot.Messaging.Buttons;
 using MediaTrackerTelegramBot.Messaging.Commands;
 
 namespace MediaTrackerTelegramBot.Features.Duplicates;

@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using MediaTrackerTelegramBot.DB;
 using MediaTrackerTelegramBot.DB.Entities;
 
@@ -16,7 +17,10 @@ public static class ReplyDataCodec
 	private const char Separator = ':';
 	private const string ReferencePrefix = "r";
 
-	private static readonly JsonSerializerOptions JsonOptions = new();
+	private static readonly JsonSerializerOptions JsonOptions = new()
+	{
+		TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { ReplyDataFormat.Polymorphism } }
+	};
 
 	/// <summary>
 	/// Encodes into valid callback_data, queueing a cache row when it will not fit. The

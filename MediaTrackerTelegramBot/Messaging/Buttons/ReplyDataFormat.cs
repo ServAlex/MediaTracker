@@ -1,13 +1,13 @@
 using System.Reflection;
-using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 
 namespace MediaTrackerTelegramBot.Messaging.Buttons;
 
 /// <summary>
 /// Maps each <see cref="ReplyData"/> variant to its tag and its reader. Built once from the
-/// JsonDerivedType attributes, which already name every variant, so adding one is still just
-/// adding a record. Reflection runs here and nowhere else; a variant missing its
-/// <c>Parse</c> fails at startup rather than when someone presses the button.
+/// variants themselves, each named by its <see cref="ButtonTagAttribute"/>, so adding one is
+/// adding a record beside its handler. Reflection runs here and nowhere else; a variant missing its
+/// tag or its <c>Parse</c>, or two sharing a tag, fail at startup rather than when someone presses the button.
 /// </summary>
 public static class ReplyDataFormat
 {
@@ -16,22 +16,36 @@ public static class ReplyDataFormat
 
 	static ReplyDataFormat()
 	{
-		TagByType = typeof(ReplyData).GetCustomAttributes<JsonDerivedTypeAttribute>()
-			.ToDictionary(a => a.DerivedType, a => (string)a.TypeDiscriminator!);
+		TagByType = typeof(ReplyData).Assembly.GetTypes()
+			.Where(t => t is { IsAbstract: false } && t.IsSubclassOf(typeof(ReplyData)))
+			.ToDictionary(t => t, t => t.GetCustomAttribute<ButtonTagAttribute>()?.Tag
+				?? throw new InvalidOperationException($"{t.Name} has no [ButtonTag]"));
 
 		ReaderByTag = TagByType.ToDictionary(entry => entry.Value, entry => Reader(entry.Key));
 	}
+
+	public static IEnumerable<Type> Variants => TagByType.Keys;
 
 	public static string TagOf(Type variant) => TagByType[variant];
 
 	public static ReplyData? Parse(string tag, string rest) =>
 		ReaderByTag.TryGetValue(tag, out var read) ? read(rest) : null;
 
+	/// <summary>Writes and reads a variant as JSON under its tag, for the cache.</summary>
+	public static void Polymorphism(JsonTypeInfo info)
+	{
+		if (info.Type != typeof(ReplyData)) return;
+
+		info.PolymorphismOptions = new JsonPolymorphismOptions { TypeDiscriminatorPropertyName = "t" };
+		foreach (var (type, tag) in TagByType)
+			info.PolymorphismOptions.DerivedTypes.Add(new JsonDerivedType(type, tag));
+	}
+
 	private static Func<string, ReplyData?> Reader(Type variant)
 	{
 		// FlattenHierarchy: the id-only variants inherit Parse from their generic base.
 		var parse = variant.GetMethod(
-			nameof(NoopData.Parse),
+			"Parse",
 			BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy,
 			[typeof(string)]);
 

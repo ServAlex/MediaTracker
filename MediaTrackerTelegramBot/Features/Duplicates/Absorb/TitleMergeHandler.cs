@@ -9,6 +9,7 @@ using MediaTrackerTelegramBot.Messaging;
 using MediaTrackerTelegramBot.Messaging.Buttons;
 using MediaTrackerTelegramBot.Messaging.Callbacks;
 using static MediaTrackerTelegramBot.Messaging.TelegramHtml;
+using MediaTrackerTelegramBot.Features.Titles.Details;
 
 namespace MediaTrackerTelegramBot.Features.Duplicates.Absorb;
 

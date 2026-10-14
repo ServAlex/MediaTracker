@@ -2,7 +2,6 @@ using System.Net;
 using MediaTrackerContracts;
 using MediaTrackerContracts.Duplicates;
 using Refit;
-using MediaTrackerTelegramBot.Messaging.Buttons;
 using MediaTrackerTelegramBot.Messaging.Callbacks;
 
 namespace MediaTrackerTelegramBot.Features.Duplicates;

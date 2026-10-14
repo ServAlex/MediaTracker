@@ -1,4 +1,5 @@
 using MediaTrackerTelegramBot.Messaging.Buttons;
+using MediaTrackerTelegramBot.Features.Titles.Details;
 
 namespace MediaTrackerTelegramBot.Features.Duplicates.Absorb;
 

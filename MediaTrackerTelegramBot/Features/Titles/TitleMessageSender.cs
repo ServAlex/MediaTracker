@@ -4,6 +4,8 @@ using Telegram.Bot.Types;
 using MediaTrackerTelegramBot.Features.Titles.Lists;
 using MediaTrackerTelegramBot.Messaging.Buttons;
 using static MediaTrackerTelegramBot.Messaging.TelegramHtml;
+using MediaTrackerTelegramBot.Features.Titles.Details;
+using MediaTrackerTelegramBot.Features.Titles.Status;
 
 namespace MediaTrackerTelegramBot.Features.Titles;
 

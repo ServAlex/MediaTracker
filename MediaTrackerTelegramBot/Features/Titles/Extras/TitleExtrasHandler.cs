@@ -9,6 +9,9 @@ using MediaTrackerTelegramBot.Messaging;
 using MediaTrackerContracts.Titles;
 using MediaTrackerTelegramBot.Messaging.Callbacks;
 using static MediaTrackerTelegramBot.Messaging.TelegramHtml;
+using MediaTrackerTelegramBot.Features.Duplicates.Absorb;
+using MediaTrackerTelegramBot.Features.Sources;
+using MediaTrackerTelegramBot.Features.Titles.Lists;
 
 namespace MediaTrackerTelegramBot.Features.Titles.Extras;
 

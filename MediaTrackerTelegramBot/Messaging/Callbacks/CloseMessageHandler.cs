@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Logging;
-using MediaTrackerTelegramBot.Messaging.Buttons;
 
 namespace MediaTrackerTelegramBot.Messaging.Callbacks;
 

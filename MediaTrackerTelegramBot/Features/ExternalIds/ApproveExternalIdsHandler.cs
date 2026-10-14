@@ -4,7 +4,6 @@ using MediaTrackerContracts.Titles;
 using Refit;
 using Telegram.Bot;
 using MediaTrackerTelegramBot.Features.Titles.Details;
-using MediaTrackerTelegramBot.Messaging.Buttons;
 using MediaTrackerTelegramBot.Messaging.Callbacks;
 using static MediaTrackerTelegramBot.Messaging.TelegramHtml;
 

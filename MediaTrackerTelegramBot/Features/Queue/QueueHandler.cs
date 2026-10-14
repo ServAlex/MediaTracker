@@ -8,6 +8,8 @@ using Telegram.Bot.Types.Enums;
 using MediaTrackerTelegramBot.Features.Releases;
 using MediaTrackerTelegramBot.Messaging.Buttons;
 using MediaTrackerTelegramBot.Messaging.Commands;
+using MediaTrackerTelegramBot.Features.Duplicates;
+using MediaTrackerTelegramBot.Features.Titles.Lists;
 
 namespace MediaTrackerTelegramBot.Features.Queue;
 

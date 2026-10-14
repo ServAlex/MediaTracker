@@ -1,7 +1,6 @@
 using MediaTrackerContracts;
 using MediaTrackerContracts.Duplicates;
 using MediaTrackerTelegramBot.Features.Titles.Tags;
-using MediaTrackerTelegramBot.Messaging.Buttons;
 using MediaTrackerTelegramBot.Messaging.Callbacks;
 
 namespace MediaTrackerTelegramBot.Features.Duplicates;

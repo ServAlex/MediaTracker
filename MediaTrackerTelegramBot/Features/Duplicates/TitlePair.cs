@@ -4,6 +4,7 @@ using MediaTrackerContracts.Titles;
 using MediaTrackerTelegramBot.Messaging;
 using MediaTrackerTelegramBot.Messaging.Buttons;
 using static MediaTrackerTelegramBot.Messaging.TelegramHtml;
+using MediaTrackerTelegramBot.Features.Titles.Details;
 
 namespace MediaTrackerTelegramBot.Features.Duplicates;
 

@@ -1,13 +1,11 @@
-using System.Reflection;
-using System.Text.Json.Serialization;
 using MediaTrackerTelegramBot.Messaging.Buttons;
 using MediaTrackerTelegramBot.Messaging.Callbacks;
 
 namespace MediaTrackerTelegramBot.Tests;
 
 /// <summary>
-/// ReplyData is a closed hierarchy, so a variant nobody handles is knowable here rather
-/// than when someone presses the button.
+/// Every ReplyData variant is found at startup by its tag, so a variant nobody handles is
+/// knowable here rather than when someone presses the button.
 /// </summary>
 public sealed class CallbackHandlerCoverageTests
 {
@@ -19,8 +17,7 @@ public sealed class CallbackHandlerCoverageTests
 		.Select(b => b.GetGenericArguments()[0])
 		.ToList();
 
-	private static readonly Type[] Declared =
-		[.. typeof(ReplyData).GetCustomAttributes<JsonDerivedTypeAttribute>().Select(a => a.DerivedType)];
+	private static readonly Type[] Declared = [.. ReplyDataFormat.Variants];
 
 	public static TheoryData<Type> Variants => [.. Declared];
 
@@ -32,6 +29,10 @@ public sealed class CallbackHandlerCoverageTests
 	[Fact]
 	public void No_handler_answers_to_an_undeclared_variant() =>
 		Assert.Empty(Handled.Except(Declared));
+
+	[Fact]
+	public void Every_tag_is_one_variants() =>
+		Assert.Equal(Declared.Length, Declared.Select(ReplyDataFormat.TagOf).Distinct().Count());
 
 	[Theory]
 	[MemberData(nameof(Variants))]
