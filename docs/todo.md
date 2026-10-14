@@ -46,6 +46,12 @@ Each item says where it came from and when, so its context can be found.
   season position, and an "s2" title was once resolved to season 1 (2022). How it was found is
   unknown — the title's sources hold only "Моє переродження в меч", which AniList does not find.
   *(found 2026-10-13)*
+  Counting ONA in the depth walk was tried on 2026-10-14 and not kept. Season markers already settle
+  the ONA chains that state a season, so it fixed no match among 69 titles; it gave 11 a depth and
+  made two worse: *Monogatari Off & Monster Season* and *False Memory* are continuations of long ONA
+  chains, so the depth of 2 and more cost −5 against an unstated season, and a 2026 "Shin Episode"
+  won the first (tag name starting its title, +10 for the post year) while the second tied. Both
+  point at the −5 for depth against silence rather than at counting ONA.
 - **Supporting evidence alone proposes unrelated pairs.** Season, year and tag agreement add weight
   even when names and ids say nothing. A shared season alone no longer does it — since 2026-10-08 a
   season agreement counts once, +10 — but a shared season and year still reach `Weak` at 20. Possible
