@@ -55,9 +55,8 @@ public sealed class TitleDetailsInList(
 			return await RenderAsync(from, change with { Title = titleId });
 		}
 
-		var note = mergedInto is null ? change.For(titleId) : TitleDetailsView.MergedNote;
-		var (_, text, menu, preview) = await TitleDetailsView.LoadAsync(api, markup, mergedInto ?? titleId);
-		return new($"{Lines(note)}{text}", menu, preview);
+		return await TitleDetailsView.MessageAsync(api, markup, mergedInto ?? titleId,
+			mergedInto is null ? change.For(titleId) : TitleDetailsView.MergedNote);
 	}
 
 	/// <summary>

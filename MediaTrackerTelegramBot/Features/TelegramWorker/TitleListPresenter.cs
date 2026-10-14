@@ -32,11 +32,7 @@ public sealed class TitleListPresenter(ICoreApi api, ReplyMarkupFactory markup)
 
 		var titles = await LoadAsync(filter);
 		if (titles.Count == 0) return new("No titles found", null);
-		if (titles is [var only])
-		{
-			var (_, text, menu, preview) = await TitleDetailsView.LoadAsync(api, markup, only.Id);
-			return new($"{OnlyOneNote}\n\n{text}", menu, preview);
-		}
+		if (titles is [var only]) return await TitleDetailsView.MessageAsync(api, markup, only.Id, OnlyOneNote);
 
 		var pageCount = (titles.Count + PageSize - 1) / PageSize;
 		page = Math.Clamp(page, 0, pageCount - 1);

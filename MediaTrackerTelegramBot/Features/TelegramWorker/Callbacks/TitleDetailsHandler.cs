@@ -1,6 +1,4 @@
 using MediaTrackerContracts;
-using Telegram.Bot;
-using Telegram.Bot.Types.Enums;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 
@@ -8,14 +6,6 @@ public sealed class TitleDetailsHandler(ICoreApi api, ReplyMarkupFactory markup)
 {
 	protected override async Task HandleAsync(TitleDetailsData data, CallbackContext context, CancellationToken ct)
 	{
-		var (_, text, menu, preview) = await TitleDetailsView.LoadAsync(api, markup, data.Id);
-
-		await context.Bot.SendMessage(
-			context.ChatId,
-			text,
-			parseMode: ParseMode.Html,
-			linkPreviewOptions: preview,
-			replyMarkup: menu,
-			cancellationToken: ct);
+		await (await TitleDetailsView.MessageAsync(api, markup, data.Id)).SendAsync(context.Bot, context.ChatId, ct);
 	}
 }

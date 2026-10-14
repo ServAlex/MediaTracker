@@ -70,10 +70,6 @@ Each item says where it came from and when, so its context can be found.
   the candidates; a winner only a few points ahead is as arbitrary. Choose the margin from the
   stored candidates of real titles before adding it. *(found 2026-10-13)*
 
-- **One way to send title details.** Mostly done: details opened from a list, and every redraw after
-  a change, go through `TitleDetailsInList` and a `TitleListMessage` that sends or edits itself.
-  Three places still load `TitleDetailsView` and send on their own — `Show details`, `/add`, and a
-  list of one in `TitleListPresenter`. *(project-overview)*
 - **Notifications in Telegram.** Raised and listed in Core, never delivered: the bot does not poll
   for them (`DeliveredToTelegramAt` is unused). Planned threshold rule: below *N* detected duplicates
   the message carries the details; at or above *N*, only "detected N duplicates" and a button into

@@ -4,7 +4,6 @@ using MediaTrackerContracts.Titles;
 using MediaTrackerTelegramBot.Features.TelegramWorker.Callbacks;
 using Refit;
 using Telegram.Bot;
-using Telegram.Bot.Types.Enums;
 
 namespace MediaTrackerTelegramBot.Features.TelegramWorker.Messages;
 
@@ -45,7 +44,6 @@ public sealed class AddHandler(ICoreApi api, ReplyMarkupFactory markup, TitleMes
 			return;
 		}
 
-		var (_, text, menu, preview) = await TitleDetailsView.LoadAsync(api, markup, added.TitleId);
-		await context.Bot.SendMessage(context.ChatId, $"<i>Added.</i>\n\n{text}", parseMode: ParseMode.Html, linkPreviewOptions: preview, replyMarkup: menu, cancellationToken: ct);
+		await (await TitleDetailsView.MessageAsync(api, markup, added.TitleId, "<i>Added.</i>")).SendAsync(context.Bot, context.ChatId, ct);
 	}
 }
