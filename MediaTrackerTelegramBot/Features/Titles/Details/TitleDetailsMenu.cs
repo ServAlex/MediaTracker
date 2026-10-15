@@ -42,7 +42,7 @@ public static class TitleDetailsMenu
 		if (ids.Count > 0)
 			rows.Add(ids);
 
-		rows.Add([("Extras", new TitleExtrasData(title.Id, from))]);
+		rows.Add([("Extras", new TitleExtrasData(title.Id, from)), ("Add source ...", new AddSourceData(title.Id, from))]);
 
 		if (sources.Count > 1)
 			rows.Add([("Select primary source", new PrimarySourceMenuData(title.Id, from))]);

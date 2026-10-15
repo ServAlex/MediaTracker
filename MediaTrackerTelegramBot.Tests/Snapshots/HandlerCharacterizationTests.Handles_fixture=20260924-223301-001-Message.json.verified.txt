@@ -4,7 +4,7 @@
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,
-        "text": "/add link\n\n/admin\n\n/dbInfo\n\n/duplicates [name]\n\n/getChatRole\n\n/help\n\n/list\n\n/listAll\n\n/listNoId\n\n/listPendingId\n\n/listWithStatus\n\n/migrations\n\n/queue\n\n/register\n\n/search name\n\n/setChatRole"
+        "text": "/add name or link\n\n/admin\n\n/dbInfo\n\n/duplicates [name]\n\n/getChatRole\n\n/help\n\n/list\n\n/listAll\n\n/listNoId\n\n/listPendingId\n\n/listWithStatus\n\n/migrations\n\n/queue\n\n/register\n\n/search name\n\n/setChatRole"
       }
     }
   ],

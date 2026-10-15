@@ -37,6 +37,10 @@
               {
                 "text": "Extras",
                 "callback_data": "tx:AAAAAAAAAECAAAAAAAAAEw:3::NoMatch:"
+              },
+              {
+                "text": "Add source ...",
+                "callback_data": "asr:AAAAAAAAAECAAAAAAAAAEw:3::NoMatch:"
               }
             ],
             [

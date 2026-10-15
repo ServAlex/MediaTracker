@@ -23,6 +23,8 @@ public sealed record ReplyPrompt(string Opening)
 
 	public static readonly ReplyPrompt SetExternalId = new("Set external id for title ");
 
+	public static readonly ReplyPrompt AddSource = new("Add source to title ");
+
 	/// <summary>The first line, in HTML. Ids are short, so a list of them stays short too.</summary>
 	public string Heading(params IEnumerable<Guid> titleIds) => Heading(titleIds, null);
 

@@ -40,6 +40,21 @@ public static class NameSimilarity
 	}
 
 	/// <summary>
+	/// <see cref="Compare"/> without its cheap reject: a search ranks a short query against
+	/// names several times its length.
+	/// </summary>
+	public static double CompareAnyLength(string? left, string? right)
+	{
+		var a = NameNormalizer.NormalizeCompact(left);
+		var b = NameNormalizer.NormalizeCompact(right);
+
+		if (a.Length == 0 || b.Length == 0) return 0;
+
+		var longest = Math.Max(a.Length, b.Length);
+		return 1.0 - (double)EditDistance(a, b, longest) / longest;
+	}
+
+	/// <summary>
 	/// Shortest compact form that may be considered a truncation. Below this, containment is
 	/// coincidence: three or four letters are a prefix of far too many unrelated titles.
 	/// </summary>

@@ -49,3 +49,10 @@ public record SetPrimarySourceData(Guid SourceId, DetailsOrigin? Origin = null) 
 			? new SetPrimarySourceData(sourceId, from)
 			: null;
 }
+
+/// <summary>Asks for a link to add as a source of the title.</summary>
+[ButtonTag("asr")]
+public record AddSourceData(Guid Id, ListPosition? In = null) : TitleInListReplyData(Id, In)
+{
+	public static ReplyData? Parse(string rest) => Read(rest) is var (id, at) ? new AddSourceData(id, at) : null;
+}

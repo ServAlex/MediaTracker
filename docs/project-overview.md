@@ -40,7 +40,7 @@ This file is the map. Detailed decisions live alongside it:
   handler bases, prompts, `/help` and `/start`) and `Buttons/` (button data, its codec and cache, and
   `Keyboards`, which only turns rows of buttons into a keyboard). `Features/` holds one folder per
   feature — `Titles/` (`Details/`, `Lists/`, `Status/`, `Rename/`, `Tags/`, `Extras/`), `Sources/`,
-  `ExternalIds/`, `Duplicates/` (with `Verdicts/` and `Absorb/`), `Releases/`, `ChatRoles/`,
+  `ExternalIds/` (with `Add/`), `Duplicates/` (with `Verdicts/` and `Absorb/`), `Releases/`, `ChatRoles/`,
   `Inline/`, `Queue/`, `DevTools/` — each with its handlers, its button data (`Buttons.cs`) and the
   menus only it builds; one used by several (title details, their menu and buttons) sits in the
   feature that owns it. Each registers its own services; `AddBot` composes them.
@@ -298,6 +298,12 @@ Sources are listed/created under their parent title, but read/updated/deleted as
 | `DELETE` | `/title-sources/{sourceId}` | delete a source (if it was primary, the oldest remaining source is auto-promoted) |
 | `POST` | `/title-sources/{sourceId}/promote` | make this source primary, demoting the current primary; idempotent |
 | `POST` | `/title-sources/{sourceId}/parsed` | replace what parsing gave the source — names, season, year, tags — via `ParsedSourceDto`, after the bot reparses its post; queues what matching needs |
+
+### `AniList`
+
+| Method | Route | Purpose |
+|---|---|---|
+| `GET` | `/anilist/search?query=` | AniList searched by hand: the five entries whose names are closest to the query, best first, as `AniListEntryDto { AniListId, Name, Year, Format, TrackedBy }`. Closeness is edit similarity over normalized names, plus 0.5 when a name begins with the query; AniList's own order settles a tie. `TrackedBy` is the title that has the entry approved. The bot's `/add` with a name |
 
 ### `Duplicates`
 

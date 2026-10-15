@@ -32,7 +32,7 @@ public sealed partial class SetExternalIdPromptHandler(ICoreApi api, Keyboards k
 			"\n" +
 			(candidates.Count > 0 ? "Pick one, or reply" : "Reply") +
 			" to this message with an AniList, MyAnimeList or AniDB link, or an AniList id, to set it\n" +
-			$"<a href=\"https://anilist.co/search/anime?search={Uri.EscapeDataString(search)}\">Search AniList for “{Escape(search)}”</a>";
+			$"<a href=\"{ExternalIdLinks.AniListSearch(search)}\">Search AniList for “{Escape(search)}”</a>";
 
 		// A message carries buttons or a forced reply, not both; a reply to it is still taken.
 		ReplyMarkup replyMarkup = candidates.Count == 0

@@ -4,7 +4,11 @@
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,
-        "text": "AniList has no entry for that AniDb link"
+        "text": "AniList has no entry for that AniDb link",
+        "parse_mode": "Html",
+        "link_preview_options": {
+          "is_disabled": true
+        }
       }
     }
   ],

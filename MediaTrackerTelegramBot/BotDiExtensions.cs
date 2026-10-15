@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using MediaTrackerTelegramBot.Features.Duplicates;
+using MediaTrackerTelegramBot.Features.ExternalIds;
 using MediaTrackerTelegramBot.Features.Inline;
 using MediaTrackerTelegramBot.Features.Releases;
 using MediaTrackerTelegramBot.Features.Titles;
@@ -15,6 +16,7 @@ public static class BotDiExtensions
 		services.AddMessaging();
 		services.AddTitles();
 		services.AddDuplicates();
+		services.AddExternalIds();
 		services.AddReleases();
 		services.AddInline();
 	}

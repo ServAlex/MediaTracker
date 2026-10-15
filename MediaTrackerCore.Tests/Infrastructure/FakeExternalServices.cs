@@ -11,10 +11,16 @@ public sealed class FakeAniList : IAniListClient
 
 	public List<string> Searches { get; } = [];
 
+	/// <summary>What a search answers, in AniList's order, where the name match below is too strict.</summary>
+	public Dictionary<string, List<int>> SearchResults { get; } = [];
+
 	/// <summary>Entries whose romaji or English title is the search, ignoring case.</summary>
 	public Task<IReadOnlyList<AniListMedia>> SearchAsync(string search, CancellationToken cancellationToken = default)
 	{
 		Searches.Add(search);
+		if (SearchResults.TryGetValue(search, out var ids))
+			return Task.FromResult<IReadOnlyList<AniListMedia>>([.. ids.Select(id => Entries[id])]);
+
 		return Task.FromResult<IReadOnlyList<AniListMedia>>([
 			.. Entries.Values.Where(e =>
 				string.Equals(e.Title?.Romaji, search, StringComparison.OrdinalIgnoreCase) ||

@@ -4,11 +4,42 @@
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,
-        "text": "Send /add with a link like https://anilist.co/anime/12345, https://myanimelist.net/anime/12345 or https://anidb.net/anime/12345"
+        "text": "Add a title:\n\u003Cb\u003ENeko to Ryuu\u003C/b\u003E\n\nPick one, or reply to this message with an AniList, MyAnimeList or AniDB link, or another name to search for\n\u003Ca href=\u0022https://anilist.co/search/anime?search=Neko%20to%20Ryuu\u0022\u003ESearch AniList for \u201CNeko to Ryuu\u201D\u003C/a\u003E\n\n1. https://anilist.co/anime/162804\n2. https://anilist.co/anime/199999\n3. https://anilist.co/anime/21000",
+        "parse_mode": "Html",
+        "link_preview_options": {
+          "is_disabled": true
+        },
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "1. 2026. ONA. Neko to Ryuu",
+                "callback_data": "ape:162804"
+              }
+            ],
+            [
+              {
+                "text": "2. 2027. TV. Neko to Ryuu 2nd Season (tracked)",
+                "callback_data": "ape:199999"
+              }
+            ],
+            [
+              {
+                "text": "3. 2002. MOVIE. Neko no Ongaeshi",
+                "callback_data": "ape:21000"
+              }
+            ]
+          ]
+        }
       }
     }
   ],
-  "coreCalls": [],
+  "coreCalls": [
+    {
+      "call": "GET /anilist/search?query=Neko%20to%20Ryuu",
+      "body": null
+    }
+  ],
   "parserCalls": [],
   "botDbAfter": {
     "chatConfigs": [

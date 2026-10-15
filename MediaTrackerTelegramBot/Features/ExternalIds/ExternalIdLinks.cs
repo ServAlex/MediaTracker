@@ -20,5 +20,14 @@ public static class ExternalIdLinks
 
 	public static string AniList(int id) => Link("https://anilist.co/anime/", id)!;
 
+	public static string AniListSearch(string? query = null) =>
+		"https://anilist.co/search/anime" + (string.IsNullOrEmpty(query) ? "" : $"?search={Uri.EscapeDataString(query)}");
+
+	public static string AniDbSearch(string? query = null) =>
+		"https://anidb.net/anime/" + (string.IsNullOrEmpty(query) ? "" : $"?adb.search={Uri.EscapeDataString(query)}&do.search=1");
+
+	public static string MyAnimeListSearch(string? query = null) =>
+		"https://myanimelist.net/anime.php" + (string.IsNullOrEmpty(query) ? "" : $"?q={Uri.EscapeDataString(query)}&cat=anime");
+
 	private static string? Link(string prefix, int? id) => id is null ? null : prefix + id;
 }

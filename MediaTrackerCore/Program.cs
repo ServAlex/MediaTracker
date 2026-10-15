@@ -62,6 +62,7 @@ app.UseHttpsRedirection();
 
 app.MapGroup("/titles").WithTags("Titles").MapTitleEndpoints();
 app.MapGroup("/titles").WithTags("Merge").MapMergeEndpoints();
+app.MapGroup("/anilist").WithTags("AniList").MapAniListSearchEndpoints();
 
 app.MapGroup("/titles/{titleId:guid}/sources").WithTags("TitleSources").MapTitleSourceListEndpoints();
 app.MapGroup("/title-sources").WithTags("TitleSources").MapTitleSourceItemEndpoints();

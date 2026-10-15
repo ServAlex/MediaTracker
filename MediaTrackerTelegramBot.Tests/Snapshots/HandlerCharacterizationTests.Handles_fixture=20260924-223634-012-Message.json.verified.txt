@@ -35,6 +35,10 @@
               {
                 "text": "Extras",
                 "callback_data": "tx:HIyygN_yIEalHq9tr2Jorg"
+              },
+              {
+                "text": "Add source ...",
+                "callback_data": "asr:HIyygN_yIEalHq9tr2Jorg"
               }
             ]
           ]

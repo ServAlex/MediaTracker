@@ -64,6 +64,10 @@ public interface ICoreApi
 	[Post("/titles/{id}/approve-external-id-resolution")]
 	Task<ApproveExternalIdsResultDto> ApproveTitleExternalIdResolution(Guid id, [Body] ApproveExternalIdsDto dto);
 
+	// AniList
+	[Get("/anilist/search")]
+	Task<List<AniListEntryDto>> SearchAniList([Query] string query);
+
 	// TitleSources
 	[Get("/titles/{titleId}/sources")]
 	Task<List<TitleSourceDto>> GetSourcesForTitle(Guid titleId);

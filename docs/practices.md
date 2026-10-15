@@ -62,6 +62,9 @@ a handler takes a prompt about several only when it says `AcceptsSeveral`, so re
 external id still answer one title. After a `|` the spoiler may say where the prompt was asked
 from (`DetailsOrigin`): the details message, and its place in a title list.
 
+`/add`'s entries to pick from are about no title yet, so they are not a `ReplyPrompt`: a reply to a
+message opening `Add a title:` is `AddReplyHandler`'s, which has the same `Order`.
+
 A prompt opens a forced reply, so the reply bar is already up; ✕ on it backs out. Not
 `Selective`: that targets only users the prompt mentions or replies to, and a prompt does neither.
 

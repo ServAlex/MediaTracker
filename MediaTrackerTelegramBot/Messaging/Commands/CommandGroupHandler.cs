@@ -4,7 +4,7 @@ using Telegram.Bot.Types.ReplyMarkups;
 using MediaTrackerTelegramBot.Features.ChatRoles;
 using MediaTrackerTelegramBot.Features.DevTools;
 using MediaTrackerTelegramBot.Features.Duplicates;
-using MediaTrackerTelegramBot.Features.ExternalIds;
+using MediaTrackerTelegramBot.Features.ExternalIds.Add;
 using MediaTrackerTelegramBot.Features.Inline;
 using MediaTrackerTelegramBot.Features.Titles.Lists;
 

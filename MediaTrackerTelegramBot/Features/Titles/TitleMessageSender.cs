@@ -14,7 +14,11 @@ public sealed class TitleMessageSender(Keyboards keyboards)
 {
 	/// <param name="note">An HTML line above the card, saying why it is shown.</param>
 	public async Task SendAsync(ITelegramBotClient botClient, long chatId, TitleDto title, CancellationToken ct, string? note = null) =>
-		await new TitleListMessage(
+		await (await MessageAsync(title, note)).SendAsync(botClient, chatId, ct);
+
+	/// <inheritdoc cref="SendAsync"/>
+	public async Task<TitleListMessage> MessageAsync(TitleDto title, string? note = null) =>
+		new(
 			(note is null ? "" : $"{note}\n\n") +
 			$"<b>{Escape(title.DisplayName)}</b> (<b>{title.Status}</b>)\n" +
 			$"{Escape(title.MainSourceName)}\n" +
@@ -23,5 +27,5 @@ public sealed class TitleMessageSender(Keyboards keyboards)
 				("Show details", new TitleDetailsData(title.Id)),
 				("Set status ...", new TitleSetStatusShowMenuData(title.Id))
 			]),
-			new LinkPreviewOptions { IsDisabled = true }).SendAsync(botClient, chatId, ct);
+			new LinkPreviewOptions { IsDisabled = true });
 }
