@@ -37,12 +37,14 @@
             ],
             [
               {
-                "text": "Extras",
-                "callback_data": "tx:t9dKCEq320OONR7BH7u4cQ:3:Watching::"
-              },
-              {
                 "text": "Add source ...",
                 "callback_data": "asr:t9dKCEq320OONR7BH7u4cQ:3:Watching::"
+              }
+            ],
+            [
+              {
+                "text": "Extras",
+                "callback_data": "tx:t9dKCEq320OONR7BH7u4cQ:3:Watching::"
               }
             ],
             [

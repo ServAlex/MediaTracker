@@ -45,12 +45,14 @@
             ],
             [
               {
-                "text": "Extras",
-                "callback_data": "tx:t9dKCEq320OONR7BH7u4cQ"
-              },
-              {
                 "text": "Add source ...",
                 "callback_data": "asr:t9dKCEq320OONR7BH7u4cQ"
+              }
+            ],
+            [
+              {
+                "text": "Extras",
+                "callback_data": "tx:t9dKCEq320OONR7BH7u4cQ"
               }
             ],
             [

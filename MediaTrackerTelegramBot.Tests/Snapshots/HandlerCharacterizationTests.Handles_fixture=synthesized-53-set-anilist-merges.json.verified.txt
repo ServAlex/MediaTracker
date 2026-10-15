@@ -34,12 +34,14 @@
             ],
             [
               {
-                "text": "Extras",
-                "callback_data": "tx:AAAfXgAAAECAAAAAAAAAqg"
-              },
-              {
                 "text": "Add source ...",
                 "callback_data": "asr:AAAfXgAAAECAAAAAAAAAqg"
+              }
+            ],
+            [
+              {
+                "text": "Extras",
+                "callback_data": "tx:AAAfXgAAAECAAAAAAAAAqg"
               }
             ]
           ]
