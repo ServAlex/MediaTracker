@@ -65,7 +65,7 @@ public static class TitleDetailsText
 		if (primarySource is not null)
 		{
 			sb.AppendLine();
-			sb.AppendLine($"main source: {Escape(primarySource.ReleaserName)}");
+			sb.AppendLine($"main source: {Unlinked(primarySource.ReleaserName)}");
 			sb.AppendLine(Escape(primarySource.Link));
 			sb.AppendLine();
 			sb.AppendLine(Escape(string.Join(", ", primarySource.Tags.Sorted())));
@@ -74,7 +74,7 @@ public static class TitleDetailsText
 		if (sources.Any(s => !s.IsPrimary))
 		{
 			sb.AppendLine();
-			sb.AppendLine($"other sources: {Escape(string.Join(", ", sources
+			sb.AppendLine($"other sources: {Unlinked(string.Join(", ", sources
 				.Where(s => !s.IsPrimary)
 				.Select(s => s.ReleaserName)))}");
 		}

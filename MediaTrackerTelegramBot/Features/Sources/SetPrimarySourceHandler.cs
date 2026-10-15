@@ -18,7 +18,7 @@ public sealed class SetPrimarySourceHandler(ICoreApi api, Keyboards keyboards, T
 		var title = await api.GetTitle(source.TitleId);
 		var previous = (await api.GetSourcesForTitle(source.TitleId)).FirstOrDefault(s => s.IsPrimary);
 
-		var chosen = Escape(source.ReleaserName);
+		var chosen = Unlinked(source.ReleaserName);
 		string outcome;
 		if (source.IsPrimary)
 		{
@@ -27,7 +27,7 @@ public sealed class SetPrimarySourceHandler(ICoreApi api, Keyboards keyboards, T
 		else
 		{
 			await api.PromoteSource(source.Id);
-			outcome = $"primary source: {Escape(previous is null ? "none" : previous.ReleaserName)} -> <b>{chosen}</b>";
+			outcome = $"primary source: {Unlinked(previous is null ? "none" : previous.ReleaserName)} -> <b>{chosen}</b>";
 		}
 
 		var record = $"<b>{Escape(title.DisplayName)}</b>\n{outcome}";

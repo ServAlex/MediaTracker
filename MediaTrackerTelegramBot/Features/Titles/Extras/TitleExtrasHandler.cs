@@ -29,7 +29,7 @@ public sealed class TitleExtrasHandler(ICoreApi api, Keyboards keyboards) : Call
 		var sb = new StringBuilder($"<b>{Escape(title.DisplayName)}</b>\n");
 		foreach (var source in sources.OrderByDescending(s => s.IsPrimary).ThenBy(s => s.RegisteredDate))
 		{
-			sb.Append($"\n{Escape(source.ReleaserName)}\n{Escape(source.Link)}\n");
+			sb.Append($"\n{Unlinked(source.ReleaserName)}\n{Escape(source.Link)}\n");
 		}
 
 		// The buttons are bare tags, to leave them room; this line says what they do.

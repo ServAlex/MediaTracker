@@ -21,7 +21,7 @@ public sealed class TitleMessageSender(Keyboards keyboards)
 		new(
 			(note is null ? "" : $"{note}\n\n") +
 			$"<b>{Escape(title.DisplayName)}</b> (<b>{title.Status}</b>)\n" +
-			$"{Escape(title.MainSourceName)}\n" +
+			$"{Unlinked(title.MainSourceName)}\n" +
 			$"{Escape(title.MainSourceLink)}",
 			await keyboards.RowAsync([
 				("Show details", new TitleDetailsData(title.Id)),

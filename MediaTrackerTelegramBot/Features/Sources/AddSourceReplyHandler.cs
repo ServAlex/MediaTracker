@@ -38,8 +38,8 @@ public sealed class AddSourceReplyHandler(
 		await DeletePromptAsync(context, logger, ct);
 
 		var name = Escape(title.DisplayName);
-		var added = $"{Escape(source.ReleaserName)} added as a source of <b>{name}</b>";
-		var done = $"<i>{Escape(source.ReleaserName)} added as a source of {name}.</i>";
+		var added = $"{Unlinked(source.ReleaserName)} added as a source of <b>{name}</b>";
+		var done = $"<i>{Unlinked(source.ReleaserName)} added as a source of {name}.</i>";
 		var origin = ReplyPrompt.AddSource.OriginOf(context.Message);
 
 		if (origin is not null && await details.TryRedrawAsync(context.Bot, context.ChatId, origin, titleId, done, ct))
