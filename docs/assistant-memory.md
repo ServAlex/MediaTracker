@@ -65,3 +65,6 @@ snapshot diff during a structural change means the change is wrong unless consci
 
 Disregard `frontend/`: the user will rewrite it themselves, later, to learn React. Don't change it,
 don't keep Core endpoints alive or shaped for it, and don't add to-dos about it.
+
+**How to apply:** when a Core change affects what the frontend calls, decide for the bot alone and
+don't mention the frontend. Leave the rewrite to the user unless they ask for help with it.
