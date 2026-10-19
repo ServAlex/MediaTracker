@@ -1,11 +1,10 @@
 using System.Text.Json.Serialization;
+using FastEndpoints;
+using FastEndpoints.OpenApi;
 using MediaTrackerCore.DB;
-using MediaTrackerCore.Features.StatusFeature;
-using MediaTrackerCore.Features.DevToolsFeature;
 using MediaTrackerCore.Features.DuplicateDetection;
 using MediaTrackerCore.Features.ExternalIdFeature;
 using MediaTrackerCore.Features.MergeFeature;
-using MediaTrackerCore.Features.NotificationFeature;
 using MediaTrackerCore.Features.TitleFeature;
 using MediaTrackerCore.Features.TitleSourceFeature;
 using MediaTrackerCore.Infrastructure;
@@ -28,6 +27,7 @@ builder.Services.AddDbContext<CoreContext>(options =>
 });
 builder.Services.AddHealthChecks().AddNpgSql(settings.ConnectionStrings.CoreContext);
 
+// FastEndpoints reads request bodies with these options, and typed results write with them
 builder.Services.ConfigureHttpJsonOptions(opts =>
 {
 	opts.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
@@ -35,6 +35,8 @@ builder.Services.ConfigureHttpJsonOptions(opts =>
 	opts.SerializerOptions.RespectNullableAnnotations = true;
 	opts.SerializerOptions.RespectRequiredConstructorParameters = true;
 });
+
+builder.Services.AddFastEndpoints();
 
 builder.Services.AddTitleServices();
 builder.Services.AddTitleSourceServices();
@@ -44,8 +46,8 @@ builder.Services.AddBackgroundJobs(builder.Configuration.GetSection(BackgroundJo
 builder.Services.AddExternalIds(builder.Configuration.GetSection(ExternalIdOptions.SectionName));
 builder.Services.AddDuplicateDetection();
 
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+// tags come from each feature's group, not from the path
+builder.Services.OpenApiDocument(o => o.AutoTagPathSegmentIndex = 0);
 
 var app = builder.Build();
 
@@ -60,18 +62,12 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.MapGroup("/titles").WithTags("Titles").MapTitleEndpoints();
-app.MapGroup("/titles").WithTags("Merge").MapMergeEndpoints();
-app.MapGroup("/anilist").WithTags("AniList").MapAniListSearchEndpoints();
-
-app.MapGroup("/titles/{titleId:guid}/sources").WithTags("TitleSources").MapTitleSourceListEndpoints();
-app.MapGroup("/title-sources").WithTags("TitleSources").MapTitleSourceItemEndpoints();
-
-app.MapGroup("/duplicates").WithTags("Duplicates").MapDuplicateEndpoints();
-app.MapGroup("/notifications").WithTags("Notifications").MapNotificationEndpoints();
-
-app.MapGroup("/status").WithTags("Status").MapStatusEndpoints();
-app.MapGroup("/dev").WithTags("DevTools").MapDevToolsEndpoints();
+app.UseFastEndpoints(c =>
+{
+	// Core has no authentication, and FastEndpoints otherwise requires it on every endpoint
+	c.Endpoints.Configurator = ep => ep.AllowAnonymous();
+	c.Errors.UseProblemDetails();
+});
 
 app.MapHealthChecks("/health");
 

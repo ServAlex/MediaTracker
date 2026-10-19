@@ -1,3 +1,4 @@
+using FastEndpoints;
 using MediaTrackerContracts.Titles;
 using MediaTrackerCore.DB;
 using MediaTrackerCore.Features.ExternalIdFeature.AniList;
@@ -7,27 +8,32 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MediaTrackerCore.Features.ExternalIdFeature;
 
-/// <summary>AniList searched by hand, for someone picking the entry to add a title for.</summary>
-public static class AniListSearchEndpoints
+public sealed record SearchAniListRequest
+{
+	[QueryParam(IsRequired = true)] public string Query { get; init; } = "";
+}
+
+/// <summary>
+/// AniList searched by hand, for someone picking the entry to add a title for: the entries closest
+/// to the query by name, best first, each with the title tracking it.
+/// </summary>
+public sealed class SearchAniListEndpoint(IAniListClient aniList, CoreContext db)
+	: Endpoint<SearchAniListRequest, Ok<List<AniListEntryDto>>>
 {
 	private const int Shown = 5;
 
 	// A name the query begins is likelier what was meant than one merely spelled close to it.
 	private const double PrefixBonus = 0.5;
 
-	public static RouteGroupBuilder MapAniListSearchEndpoints(this RouteGroupBuilder group)
+	public override void Configure()
 	{
-		group.MapGet("/search", Search);
-		return group;
+		Get("/anilist/search");
+		Description(d => d.WithTags("AniList"));
 	}
 
-	/// <summary>The entries closest to the query by name, best first, each with the title tracking it.</summary>
-	private static async Task<Ok<List<AniListEntryDto>>> Search(
-		string query,
-		IAniListClient aniList,
-		CoreContext db,
-		CancellationToken ct)
+	public override async Task<Ok<List<AniListEntryDto>>> ExecuteAsync(SearchAniListRequest req, CancellationToken ct)
 	{
+		var query = req.Query;
 		var found = await aniList.SearchAsync(query, ct);
 
 		// Stable, so AniList's own order settles a tie.

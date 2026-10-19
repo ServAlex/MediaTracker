@@ -23,7 +23,7 @@ This file is the map. Detailed decisions live alongside it:
 - Source of data for both the frontend and the Telegram bot.
 - Has its own PostgreSQL database: `core_db`, accessed via EF Core `DbContext` named `CoreContext`.
 - Has its own EF Core migrations, applied on container start. When they still fail after three attempts Core exits rather than serve an old schema, which its health check would not notice.
-- API organized as vertical slices per feature (e.g. `Titles`, `TitleSources`), each with its own DTOs, mapper, and endpoints.
+- API organized as vertical slices per feature (e.g. `Titles`, `TitleSources`), each with its own DTOs, mapper, and endpoints — one FastEndpoints class per endpoint.
 
 ### 2. Frontend
 - Built with React 18.3.
@@ -257,7 +257,18 @@ Open work — to do, to evaluate, to check — is in **`todo.md`**.
 
 ## API
 
-Built with .NET Minimal APIs (route groups, static classes, static handler methods, method/parameter-level DI — not controllers). DTOs are C# records, separate from EF entities. Mapping between entities and DTOs via Mapperly. OpenAPI via the built-in `AddOpenApi()`/`MapOpenApi()`, served at `/openapi/v1.json` in Development only. No UI is installed yet (Scalar was intended, but the package was never added). No authentication yet.
+Built with [FastEndpoints](https://fast-endpoints.com) (REPR: one class per endpoint, found by assembly
+scanning). Each endpoint file holds its request DTO and the endpoint: routes and the feature's `Group`
+(prefix and OpenAPI tag) in `Configure()`, dependencies through the primary constructor, and a handler
+returning typed results (`Results<Ok<T>, NotFound>`), so responses are written exactly as before. A
+request DTO binds route values to its properties and the contract DTO from the body with `[FromBody]`;
+a required query value is `[QueryParam(IsRequired = true)]` — C#'s `required` does not make FastEndpoints
+reject a missing one. Request bodies are read with the `ConfigureHttpJsonOptions` settings. Binding and
+validation failures answer 400 as problem details. Every endpoint allows anonymous access through the
+global configurator, since FastEndpoints otherwise requires authentication. `CoreApiRouteTests` checks
+that every `ICoreApi` call has an endpoint. DTOs are C# records, separate from EF entities. Mapping
+between entities and DTOs via Mapperly. OpenAPI via `FastEndpoints.OpenApi` (over
+`Microsoft.AspNetCore.OpenApi`), served at `/openapi/v1.json` in Development only. No UI is installed yet (Scalar was intended, but the package was never added). No authentication yet.
 
 ### `Titles`
 

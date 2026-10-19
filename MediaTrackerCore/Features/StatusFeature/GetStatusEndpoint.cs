@@ -1,3 +1,4 @@
+using FastEndpoints;
 using MediaTrackerContracts.Status;
 using MediaTrackerContracts.Titles;
 using MediaTrackerCore.DB;
@@ -8,15 +9,15 @@ using Microsoft.EntityFrameworkCore;
 namespace MediaTrackerCore.Features.StatusFeature;
 
 /// <summary>For watching a large batch of forwards work its way through.</summary>
-public static class StatusEndpoints
+public sealed class GetStatusEndpoint(CoreContext db) : EndpointWithoutRequest<Ok<CoreStatusDto>>
 {
-	public static RouteGroupBuilder MapStatusEndpoints(this RouteGroupBuilder group)
+	public override void Configure()
 	{
-		group.MapGet("/", GetStatus);
-		return group;
+		Get("/status");
+		Description(d => d.WithTags("Status"));
 	}
 
-	private static async Task<Ok<CoreStatusDto>> GetStatus(CoreContext db, CancellationToken ct)
+	public override async Task<Ok<CoreStatusDto>> ExecuteAsync(CancellationToken ct)
 	{
 		var idStates = await db.Titles
 			.GroupBy(t => t.ExternalIds.State)
