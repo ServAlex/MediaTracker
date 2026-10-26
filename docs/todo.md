@@ -14,10 +14,10 @@ Each item says where it came from and when, so its context can be found.
 
 - **`/dev` endpoints are not gated.** `DevToolsGroup` maps `/dev` in every environment, so `POST /dev/reset` — which deletes every title and all kept about them — is reachable in any
   environment. Gate it, or drop it. *(found 2026-09-25)*
-- **Rotate the secrets.** The Telegram bot token and the OpenRouter key were pasted into a chat in
-  plain text, and the bot token also showed up in traces on 2026-10-03. They live in the gitignored
-  `MediaTrackerTelegramBot/appsettings.Development.json`. Rotate both before anything real.
-  *(found 2026-09-25)*
+- **Rotate the OpenRouter key.** It was pasted into a chat in plain text, and production uses it too
+  (the secret `media-tracker` in cluster-configs). The production bot's token was rotated on
+  2026-10-26; development now runs its own bot, @media_tracker_bot, whose token is in the
+  gitignored `MediaTrackerTelegramBot/appsettings.Development.json`. *(found 2026-09-25)*
 - **Not designed yet:** authentication, frontend structure, CI/CD. *(project-overview)*
 - **Buttons in chat history.** Changing a `ReplyData` variant's shape breaks every button already
   sent; they answer "button expired, regenerate". Fine in development; think before a release
