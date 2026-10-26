@@ -30,6 +30,15 @@ bot. When a commit is not wanted, it is said explicitly ("don't commit yet").
 **How to apply:** the last steps of a finished change are tests pass → commit → `start-bot` for
 user-facing bot changes. Skip the commit only when told to.
 
+## Working agreement: amend follow-up rework
+
+*Feedback, 2026-10-27.*
+
+When a change just committed is revised in the same piece of work (e.g. simplified after review),
+amend it into that commit rather than adding a second one, as long as it is not pushed.
+
+**Why:** history should show the final change, not the iterations on it.
+
 ## History: the characterization test net for the Telegram handler
 
 *Project, agreed 2026-09-24; the refactor it guarded is done.*
