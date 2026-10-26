@@ -10,6 +10,7 @@ using MediaTrackerCore.Features.TitleSourceFeature;
 using MediaTrackerCore.Infrastructure;
 using MediaTrackerCore.Infrastructure.BackgroundJobs;
 using MediaTrackerCore.Infrastructure.Telemetry;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -70,6 +71,8 @@ app.UseFastEndpoints(c =>
 });
 
 app.MapHealthChecks("/health");
+// Liveness: the process answers, whatever the state of its database.
+app.MapHealthChecks("/alive", new HealthCheckOptions { Predicate = _ => false });
 
 app.Run();
 public partial class Program;

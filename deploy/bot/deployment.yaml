@@ -27,6 +27,11 @@ spec:
       containers:
         - name: bot
           image: registry.obelisk/media-tracker-telegram-bot
+          # The heartbeat file is touched on each successful getUpdates, a long poll of up to 100 s.
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "test $(($(date +%s) - $(stat -c %Y /tmp/alive))) -lt 300"]
+            periodSeconds: 60
           env:
             - name: Telegram__AccessToken
               valueFrom:

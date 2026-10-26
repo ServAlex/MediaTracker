@@ -4,6 +4,7 @@ using MediaTrackerTelegramBot;
 using MediaTrackerTelegramBot.DB;
 using MediaTrackerTelegramBot.Infrastructure;
 using MediaTrackerTelegramBot.Infrastructure.Capture;
+using MediaTrackerTelegramBot.Infrastructure.Liveness;
 using MediaTrackerTelegramBot.Infrastructure.Telemetry;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -49,6 +50,7 @@ if (settings.Telegram.UserIdWhitelist is not { Length: > 0 })
 serviceCollection.AddSingleton(new UserWhitelist(settings.Telegram.UserIdWhitelist));
 
 var bot = new TelegramBotClient(settings.Telegram.AccessToken);
+bot.AddPollingHeartbeat();
 serviceCollection.AddSingleton(bot);
 
 serviceCollection.AddHostedService<TelegramWorker>();
