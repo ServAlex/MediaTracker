@@ -80,6 +80,5 @@ images only as `core-image` and `bot-image`, which `images:` in `deploy/kustomiz
 image and the release tag;
 `build_and_push.sh [tag]` builds and pushes both, today's date by default.
 
-**How to apply:** a release sets both `newTag` in `deploy/kustomization.yaml`. Secrets
-(`media-tracker`: telegram-token, openrouter-key) are never in the
-repo.
+**How to apply:** a release sets both `newTag` in `deploy/kustomization.yaml`. The namespace and
+the secret `media-tracker` (telegram-token, openrouter-key; SOPS) live in cluster-configs, never here.
