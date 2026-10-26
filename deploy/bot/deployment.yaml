@@ -26,7 +26,7 @@ spec:
             - until nc -z bot-db 5432 && wget -q -O /dev/null http://core:8080/health; do sleep 2; done
       containers:
         - name: bot
-          image: registry.obelisk/media-tracker-telegram-bot
+          image: registry.obelisk/media-tracker-telegram-bot:2026.10.26
           # The heartbeat file is touched on each successful getUpdates, a long poll of up to 100 s.
           livenessProbe:
             exec:

@@ -12,9 +12,3 @@ resources:
   - bot-db/statefulset.yaml
   - arm-server/service.yaml
   - arm-server/statefulset.yaml
-# The release tag, the commit's date; both images are built from the same commit.
-images:
-  - name: registry.obelisk/media-tracker-core
-    newTag: 2026.10.26
-  - name: registry.obelisk/media-tracker-telegram-bot
-    newTag: 2026.10.26

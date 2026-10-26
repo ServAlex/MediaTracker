@@ -75,9 +75,10 @@ don't mention the frontend. Leave the rewrite to the user unless they ask for he
 
 A release tags the commit with its date (e.g. `2026.10.26`), builds images with that same tag and
 pushes them to `registry.obelisk`. The cluster is k3s with Flux; its configuration lives in a
-separate cluster-configs repo. This project's manifests are in `deploy/` (kustomize; the release tag
-is set once under `images:` in `deploy/kustomization.yaml`).
+separate cluster-configs repo. This project's manifests are in `deploy/` (kustomize), each image's tag written inline in its deployment;
+`build_and_push.sh [tag]` builds and pushes both, today's date by default.
 
-**How to apply:** a release bumps `newTag` in `deploy/kustomization.yaml` for both images. Secrets
+**How to apply:** a release sets the tag in `deploy/core/deployment.yaml` and
+`deploy/bot/deployment.yaml`. Secrets
 (`media-tracker`: telegram-token, openrouter-key) are never in the
 repo.

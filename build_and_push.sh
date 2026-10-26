@@ -1,22 +1,17 @@
 #!/bin/bash
 set -e
 
-# Use first argument as tag, default to "latest"
-TAG=${1:-latest}
+# The release tag: the commit's date, today unless given
+TAG=${1:-$(date +%Y.%m.%d)}
 
-IMAGE="registry.obelisk/url-notes-bot:${TAG}"
+git tag --points-at HEAD | grep -qx "$TAG" || echo "Warning: HEAD is not tagged ${TAG}"
 
-echo "Using tag: ${TAG}"
-echo "Building image: ${IMAGE}"
+for app in core:MediaTrackerCore telegram-bot:MediaTrackerTelegramBot; do
+  IMAGE="registry.obelisk/media-tracker-${app%%:*}:${TAG}"
+  echo "Building image: ${IMAGE}"
+  docker build -t "${IMAGE}" -f "${app#*:}/Dockerfile" .
+  echo "Pushing image: ${IMAGE}"
+  docker push "${IMAGE}"
+done
 
-sudo chmod -R a+rx dbdata
-
-docker build \
-  -t ${IMAGE} \
-  --build-arg APP_UID=1000 \
-  -f UrlNotesBot/Dockerfile .
-
-echo "Pushing image: ${IMAGE}"
-docker push ${IMAGE}
-
-echo "Done."
+echo "Done. Set ${TAG} in deploy/core/deployment.yaml and deploy/bot/deployment.yaml."
