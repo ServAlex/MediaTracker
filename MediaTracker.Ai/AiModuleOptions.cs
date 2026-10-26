@@ -17,7 +17,7 @@ public sealed class AiModuleOptions
 	[Required(AllowEmptyStrings = false)]
 	public string ApiKey { get; set; } = string.Empty;
 
-	/// <summary>Primary model slug, e.g. <c>nvidia/nemotron-3-super-120b-a12b:free</c>.</summary>
+	/// <summary>Primary model slug, e.g. <c>nvidia/nemotron-3.5-super-vl:free</c>.</summary>
 	[Required(AllowEmptyStrings = false)]
 	public string Model { get; set; } = string.Empty;
 

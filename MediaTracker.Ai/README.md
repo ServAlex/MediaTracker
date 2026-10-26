@@ -18,7 +18,7 @@ or inline:
 builder.Services.AddAiModule(options =>
 {
     options.ApiKey = builder.Configuration["OPENROUTER_API_KEY"]!;
-    options.Model  = "nvidia/nemotron-3-super-120b-a12b:free";
+    options.Model  = "nvidia/nemotron-3.5-super-vl:free";
 });
 ```
 
@@ -27,7 +27,7 @@ Configuration (`Ai` section):
 ```json
 {
   "Ai": {
-    "Model": "nvidia/nemotron-3-super-120b-a12b:free",
+    "Model": "nvidia/nemotron-3.5-super-vl:free",
     "FallbackModels": [],
     "RequestsPerMinute": 12,
     "MaxRateLimitRetries": 4,

@@ -133,7 +133,14 @@ Strict mode requires every property in `required` and `additionalProperties: fal
 
 ## Model selection
 
-**Selected: `nvidia/nemotron-3-super-120b-a12b:free`.** Across four eval runs it never produced an unparseable response, and its true latency (measured after the throttle gate) is roughly 1s against Gemma's 15–19s.
+**Selected: `nvidia/nemotron-3.5-super-vl:free`, falling back to `dots-studio/dots-3-note-preview:free`.**
+On 2026-10-27 the free endpoint of `nvidia/nemotron-3-super-120b-a12b:free`, its only one, began answering
+every call `404 Provider returned error`, and each forward failed. Its successor matched the old model's
+parse on the four captured posts (it dropped "II" from "Clevatess II", as the schema asks), in about 2 s
+each; dots matched too, but misspelled one Ukrainian word. OpenRouter's `models` fallback does take over
+from a dead primary. `xingchen-agi/xing4.0-29b-a4b:free` was rate-limited upstream after one call.
+
+**Previously: `nvidia/nemotron-3-super-120b-a12b:free`.** Across four eval runs it never produced an unparseable response, and its true latency (measured after the throttle gate) is roughly 1s against Gemma's 15–19s.
 
 `google/gemma-4-26b-a4b-it:free` scored comparably on field accuracy but returned an unparseable response in two of three runs, on a different case each time — which points at intermittent schema non-enforcement on that free endpoint rather than a hard case it can't handle. Not viable for an interactive bot at ~18s either way.
 
