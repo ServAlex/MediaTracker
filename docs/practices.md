@@ -187,7 +187,7 @@ so the same debate does not recur.
 |---|---|
 | bot → Core, in Compose, including Core's work | 2–7 ms (traced) |
 | a Core SQL query | 1–5 ms; ~80 ms the first time after a restart |
-| bot_db command | ~2 ms median |
+| bot-db command | ~2 ms median |
 | one call to api.telegram.org | ~50 ms typical, 40–160 ms, one of ~150 took 7 s |
 | a page button press, end to end | ~110 ms: edit the message, then answer the press — ~90 % Telegram |
 | a forwarded release | ~3 s, of which the model is ~330 ms and the rest the AI rate limit (3 s apart at 20/min) |

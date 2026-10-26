@@ -14,13 +14,13 @@ startup lines plus any error; it exits non-zero with the bot's log tail if the b
 Report what the log says. A successful build does not mean a working bot — DI and
 configuration failures only appear at startup.
 
-`telegram_bot` pulls in `core`, `bot_db`, `core_db` and `arm-server` through `depends_on`,
+`telegram_bot` pulls in `core`, `bot-db`, `core-db` and `arm-server` through `depends_on`,
 so starting it brings up the whole stack; the script names `core` too so Core is rebuilt.
 
 ## How it decides the stack is up
 
 `compose up -d` returns when containers start, before the apps are ready, so the script uses
-`--wait`: it holds until every healthcheck passes — `core_db`, `bot_db`, `arm-server`, and Core's
+`--wait`: it holds until every healthcheck passes — `core-db`, `bot-db`, `arm-server`, and Core's
 `/health`, which also checks Core's database. The bot has no healthcheck (it serves no HTTP), so
 its readiness is its `Application started` line, read from when Docker says the container last
 started. Never use a `--since` timestamp of your own without a zone: Compose reads it as local

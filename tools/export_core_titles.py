@@ -52,7 +52,7 @@ def main():
         sys.exit(__doc__)
 
     raw = subprocess.run(
-        ["docker", "compose", "exec", "-T", "core_db",
+        ["docker", "compose", "exec", "-T", "core-db",
          "psql", "-U", "postgres", "-d", "MediaTrackerCore", "-At", "-c", QUERY],
         check=True, capture_output=True, text=True).stdout
 

@@ -271,7 +271,7 @@ Because `AggregatedNames` is computed from sources, most of the merge is just st
 
 ## Notifications
 
-`Notification` lives in `core_db` and is exposed via the API. What the user wants from notifications is not settled — they matter once there is a web frontend — so this is the minimum, to be refined:
+`Notification` lives in `core-db` and is exposed via the API. What the user wants from notifications is not settled — they matter once there is a web frontend — so this is the minimum, to be refined:
 
 - **Raised** by duplicate detection when a pending pair first reaches `Strong`: created at that score, or lifted to it by a re-run. A re-run that leaves it `Strong` raises nothing. Kind `DuplicatesDetected`; the payload carries the candidate id, both title ids and the score.
 - **Dismissed** by `POST /notifications/{id}/dismiss`, which stamps `DismissedAt`. A dismissed notification is neither listed nor counted. Dismissing is the only state a notification has.

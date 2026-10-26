@@ -21,7 +21,7 @@ This file is the map. Detailed decisions live alongside it:
 ### 1. Backend — `Core`
 - Built with .NET 10.
 - Source of data for both the frontend and the Telegram bot.
-- Has its own PostgreSQL database: `core_db`, accessed via EF Core `DbContext` named `CoreContext`.
+- Has its own PostgreSQL database: `core-db`, accessed via EF Core `DbContext` named `CoreContext`.
 - Has its own EF Core migrations, applied on container start. When they still fail after three attempts Core exits rather than serve an old schema, which its health check would not notice.
 - API organized as vertical slices per feature (e.g. `Titles`, `TitleSources`), each with its own DTOs, mapper, and endpoints — one FastEndpoints class per endpoint.
 
@@ -33,7 +33,7 @@ This file is the map. Detailed decisions live alongside it:
 - Built with .NET 10.
 - Uses the [Telegram.Bot](https://github.com/TelegramBots/Telegram.Bot) library for Telegram Bot API integration.
 - Consumes data from the backend (`Core`) via a Refit-generated client, using the shared `MediaTrackerContracts` project.
-- Has its own PostgreSQL database: `bot_db`, accessed via EF Core `DbContext` named `BotContext`.
+- Has its own PostgreSQL database: `bot-db`, accessed via EF Core `DbContext` named `BotContext`.
 - Has its own EF Core migrations, applied on container start.
 - Arranged by feature. `Messaging/` is how updates arrive and replies go out: `Updates/` (the polling
   worker, routing, lanes, telemetry, the whitelist), `Commands/` and `Callbacks/` (dispatchers, the
@@ -61,8 +61,8 @@ This file is the map. Detailed decisions live alongside it:
 
 ## Persistence
 - Database engine: PostgreSQL.
-- `core_db` — used by the backend (`Core`).
-- `bot_db` — used by the Telegram bot.
+- `core-db` — used by the backend (`Core`).
+- `bot-db` — used by the Telegram bot.
 - Each database is independent, with its own EF Core migrations, applied on container start.
 
 ## Infrastructure & Deployment
@@ -70,7 +70,7 @@ This file is the map. Detailed decisions live alongside it:
 - During development: components are brought together via Docker Compose.
 - After development: deployment target is Kubernetes.
 - Inter-service calls (e.g. bot → `Core`) use the Compose service name as host (e.g. `http://core:8080`), not `localhost` — `localhost` inside a container refers to that container itself, not sibling services.
-- Healthchecks: `core_db` and `bot_db` (`pg_isready`), `arm-server` (an id lookup) and Core (`curl` on `/health`, which checks its database too — `curl` is installed in Core's image for this). Core waits for its database and arm-server to be healthy, the bot for its database and Core. The bot has no healthcheck: it serves no HTTP.
+- Healthchecks: `core-db` and `bot-db` (`pg_isready`), `arm-server` (an id lookup) and Core (`curl` on `/health`, which checks its database too — `curl` is installed in Core's image for this). Core waits for its database and arm-server to be healthy, the bot for its database and Core. The bot has no healthcheck: it serves no HTTP.
 - `./start_bot.sh` rebuilds and starts Core and the bot with `docker compose up --wait`, then waits for the bot's `Application started` line, read from the container's own start time; `./run_tests.sh` runs both test suites.
 
 ## Telemetry
