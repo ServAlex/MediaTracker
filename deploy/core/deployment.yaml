@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: core
-          image: registry.obelisk/media-tracker-core:2026.10.26
+          image: core
           ports:
             - containerPort: 8080
           # /health answers only once migrations have run, so the bot's init container waits on it.

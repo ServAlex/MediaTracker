@@ -14,4 +14,4 @@ for app in core:MediaTrackerCore telegram-bot:MediaTrackerTelegramBot; do
   docker push "${IMAGE}"
 done
 
-echo "Done. Set ${TAG} in deploy/core/deployment.yaml and deploy/bot/deployment.yaml."
+echo "Done. Set ${TAG} as both newTag in deploy/kustomization.yaml."
