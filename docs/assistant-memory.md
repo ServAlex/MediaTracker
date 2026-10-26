@@ -30,6 +30,9 @@ bot. When a commit is not wanted, it is said explicitly ("don't commit yet").
 **How to apply:** the last steps of a finished change are tests pass → commit → `start-bot` for
 user-facing bot changes. Skip the commit only when told to.
 
+This covers work that was asked for. When the request was only to investigate or check something and
+a fix turns up, ask before changing code and committing it.
+
 ## Working agreement: amend follow-up rework
 
 *Feedback, 2026-10-27.*
