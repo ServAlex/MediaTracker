@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: core-db
+  namespace: media-tracker
+spec:
+  selector:
+    app: core-db
+  ports:
+    - port: 5432
+      targetPort: 5432

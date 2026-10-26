@@ -68,3 +68,16 @@ don't keep Core endpoints alive or shaped for it, and don't add to-dos about it.
 
 **How to apply:** when a Core change affects what the frontend calls, decide for the bot alone and
 don't mention the frontend. Leave the rewrite to the user unless they ask for help with it.
+
+## Release and deploy
+
+*Project, 2026-10-26.*
+
+A release tags the commit with its date (e.g. `2026.10.26`), builds images with that same tag and
+pushes them to `registry.obelisk`. The cluster is k3s with Flux; its configuration lives in a
+separate cluster-configs repo. This project's manifests are in `deploy/` (kustomize; the release tag
+is set once under `images:` in `deploy/kustomization.yaml`).
+
+**How to apply:** a release bumps `newTag` in `deploy/kustomization.yaml` for both images. Secrets
+(`media-tracker`: telegram-token, openrouter-key) are never in the
+repo.

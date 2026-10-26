@@ -41,7 +41,7 @@ var coreApiBuilder = serviceCollection
 	.AddRefitGeneratedClient<ICoreApi>()
 	.ConfigureHttpClient(c => c.BaseAddress = new Uri(settings.CoreApi.BaseUrl));
 
-if (settings.Telegram.UserIdWhitelist.Length == 0)
+if (settings.Telegram.UserIdWhitelist is not { Length: > 0 })
 {
 	throw new Exception("Telegram:UserIdWhitelist is empty — the bot would answer nobody");
 }

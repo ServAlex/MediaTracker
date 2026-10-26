@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: arm-server
+  namespace: media-tracker
+spec:
+  serviceName: arm-server
+  replicas: 1
+  selector:
+    matchLabels:
+      app: arm-server
+  template:
+    metadata:
+      labels:
+        app: arm-server
+    spec:
+      containers:
+        - name: arm-server
+          image: ghcr.io/beeequeue/arm-server:latest
+          ports:
+            - containerPort: 3000
+          # First boot downloads and imports the mapping dataset; Core must not record null mappings meanwhile.
+          startupProbe:
+            httpGet:
+              path: /api/v2/ids?source=anilist&id=1
+              port: 3000
+            periodSeconds: 5
+            failureThreshold: 120
+          readinessProbe:
+            httpGet:
+              path: /api/v2/ids?source=anilist&id=1
+              port: 3000
+            periodSeconds: 30
+          volumeMounts:
+            - name: arm-data
+              mountPath: /app/data
+  volumeClaimTemplates:
+    - metadata:
+        name: arm-data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: local-path
+        resources:
+          requests:
+            storage: 500Mi

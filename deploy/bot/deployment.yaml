@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bot
+  namespace: media-tracker
+spec:
+  replicas: 1
+  # Telegram allows a single long-polling consumer; a rolling update would briefly run two.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: bot
+  template:
+    metadata:
+      labels:
+        app: bot
+    spec:
+      # The bot gives up on its database after about a second and calls Core on the first update.
+      initContainers:
+        - name: wait-for-dependencies
+          image: busybox:1.37
+          command:
+            - sh
+            - -c
+            - until nc -z bot-db 5432 && wget -q -O /dev/null http://core:8080/health; do sleep 2; done
+      containers:
+        - name: bot
+          image: registry.obelisk/media-tracker-telegram-bot
+          env:
+            - name: Telegram__AccessToken
+              valueFrom:
+                secretKeyRef:
+                  name: media-tracker
+                  key: telegram-token
+            - name: Telegram__UserIdWhitelist__0
+              value: "421490298"
+            - name: Ai__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: media-tracker
+                  key: openrouter-key

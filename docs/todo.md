@@ -18,10 +18,8 @@ Each item says where it came from and when, so its context can be found.
   plain text, and the bot token also showed up in traces on 2026-10-03. They live in the gitignored
   `MediaTrackerTelegramBot/appsettings.Development.json`. Rotate both before anything real.
   *(found 2026-09-25)*
-- **Kubernetes manifests for the bot.** Exactly one replica with the `Recreate` strategy: Telegram
-  allows a single long-polling consumer, and two pods — even briefly during a rolling update — get
-  conflicts and lose updates. No readiness or startup probe is needed (it takes no traffic, starts in
-  ~2 s). For liveness, have the worker touch a file after every successful poll and use an exec probe
+- **Liveness probe for the bot.** `deploy/bot/deployment.yaml` runs it as one replica with `Recreate`, without
+  probes (it takes no traffic, starts in ~2 s). For liveness, have the worker touch a file after every successful poll and use an exec probe
   on its age (`test $(($(date +%s) - $(stat -c %Y /tmp/alive))) -lt 120`): polling errors go to
   `HandleErrorAsync` and polling carries on, so a revoked token or a stuck call leaves the process
   running and idle, which only a probe notices. An HTTP endpoint is only worth adding if the bot moves
