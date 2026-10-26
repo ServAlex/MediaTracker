@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Threading.Channels;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot;
 using Telegram.Bot.Types;
@@ -30,11 +29,6 @@ public sealed class UpdateLanes(
 {
 	private readonly ForwardQueue _queue = queue ?? new ForwardQueue();
 
-	// Read by one loop, but not created as single-reader: that variant cannot count what is left,
-	// which the shutdown warning needs.
-	private readonly Channel<(ITelegramBotClient Client, Update Update, long Queued)> _forwards =
-		Channel.CreateUnbounded<(ITelegramBotClient, Update, long)>();
-
 	/// <summary>For the update loop: queues a forward, handles anything else now.</summary>
 	public async Task DispatchAsync(ITelegramBotClient client, Update update, CancellationToken ct)
 	{
@@ -44,17 +38,7 @@ public sealed class UpdateLanes(
 			return;
 		}
 
-		// Counted first: the reader may take it, and count it as started, before the write returns.
-		_queue.Queued();
-		try
-		{
-			await _forwards.Writer.WriteAsync((client, update, Stopwatch.GetTimestamp()), ct);
-		}
-		catch
-		{
-			_queue.NotQueued();
-			throw;
-		}
+		await _queue.Writer.WriteAsync((client, update, Stopwatch.GetTimestamp()), ct);
 	}
 
 	/// <summary>
@@ -65,7 +49,7 @@ public sealed class UpdateLanes(
 	{
 		try
 		{
-			await foreach (var (client, update, queued) in _forwards.Reader.ReadAllAsync(ct))
+			await foreach (var (client, update, queued) in _queue.Reader.ReadAllAsync(ct))
 			{
 				_queue.Started();
 				var succeeded = false;
@@ -87,8 +71,8 @@ public sealed class UpdateLanes(
 		catch (OperationCanceledException) when (ct.IsCancellationRequested)
 		{
 			// Telegram considers these delivered and will not send them again.
-			if (_forwards.Reader.Count > 0)
-				logger.LogWarning("Stopping with {Count} forwarded release(s) still queued; forward them again.", _forwards.Reader.Count);
+			if (_queue.Reader.Count > 0)
+				logger.LogWarning("Stopping with {Count} forwarded release(s) still queued; forward them again.", _queue.Reader.Count);
 		}
 	}
 }

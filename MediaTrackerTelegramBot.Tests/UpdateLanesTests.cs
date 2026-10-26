@@ -127,6 +127,47 @@ public sealed class UpdateLanesTests
 		await running;
 	}
 
+	[Fact]
+	public async Task Dropping_empties_the_queue_but_lets_the_running_forward_finish()
+	{
+		var queue = new ForwardQueue();
+		var handled = new List<int>();
+		var firstStarted = new TaskCompletionSource();
+		var releaseFirst = new TaskCompletionSource();
+		var laterHandled = new TaskCompletionSource();
+		var lanes = new UpdateLanes(
+			async (_, update, _, _) =>
+			{
+				var id = update.Message!.MessageId;
+				if (id == 1)
+				{
+					firstStarted.SetResult();
+					await releaseFirst.Task;
+				}
+				lock (handled) handled.Add(id);
+				if (id == 4) laterHandled.SetResult();
+			},
+			(_, _, _) => Task.CompletedTask,
+			NullLogger.Instance,
+			queue);
+		using var stop = new CancellationTokenSource();
+		var running = lanes.RunForwardsAsync(stop.Token);
+
+		foreach (var id in new[] { 1, 2, 3 })
+			await lanes.DispatchAsync(null!, Forward(id), CancellationToken.None);
+		await firstStarted.Task.WaitAsync(Patience);
+
+		Assert.Equal(2, queue.Drop());
+		Assert.Equal(0, queue.Waiting);
+
+		releaseFirst.SetResult();
+		await lanes.DispatchAsync(null!, Forward(4), CancellationToken.None);
+		await laterHandled.Task.WaitAsync(Patience);
+		Assert.Equal([1, 4], handled);
+		await stop.CancelAsync();
+		await running;
+	}
+
 	private static async Task WaitUntil(Func<bool> condition)
 	{
 		var deadline = DateTime.UtcNow + Patience;

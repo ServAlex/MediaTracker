@@ -199,8 +199,10 @@ handled as it arrives. A forward waits seconds on the AI rate limit — 3 s apar
 minute — so handled inline, twenty forwarded together held every button press behind them for a
 minute. One at a time because two forwards of one show handled together would both create a title;
 their order does not matter. Stopping drops what is still queued — Telegram will not resend it — and
-logs how many were left to forward again. `ForwardQueue`, a singleton the lane updates, counts what
+logs how many were left to forward again. `ForwardQueue`, a singleton holding the queue, counts what
 waits, what runs and what was handled since start; `/queue` shows it beside Core's `GET /status`.
+`/dropAll` empties the queue before resetting Core; the forward already running finishes, so it may
+leave one title behind.
 
 What adding a command or a button takes, prompts and redrawing (**Adding to the bot**), and the
 invariants the structure depends on (**Two invariants that the tests cannot defend**) are in
