@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: core
-          image: core
+          image: core-image
           ports:
             - containerPort: 8080
           # /health answers only once migrations have run, so the bot's init container waits on it.

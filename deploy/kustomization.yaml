@@ -12,11 +12,11 @@ resources:
   - bot-db/statefulset.yaml
   - arm-server/service.yaml
   - arm-server/statefulset.yaml
-# The deployments name their image only as "core" and "bot"; the release's date tag is set here.
+# The deployments name their image only as "core-image" and "bot-image"; the release's date tag is set here.
 images:
-  - name: core
+  - name: core-image
     newName: registry.obelisk/media-tracker-core
     newTag: 2026.10.26
-  - name: bot
+  - name: bot-image
     newName: registry.obelisk/media-tracker-telegram-bot
     newTag: 2026.10.26
