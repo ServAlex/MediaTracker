@@ -270,7 +270,8 @@ Rationale for the split:
 policies and validator — against one or more models, and scores them field by field; see its
 README. The first version, 16 hand-labelled cases, was lost; the current one (2026-10-27) holds 40
 real forwards. Its first run, Super VL with the season rules: 38 of 40 right, every season and part
-right, 3 repairs, median 0.9 s.
+right, 3 repairs, median 0.9 s. Runs used up the free day's 1000 requests, so the set was cut to 14:
+every case with a note, and two plain posts. Case ids are kept, so older notes still find them.
 
 Two scoring lessons worth keeping:
 

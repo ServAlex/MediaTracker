@@ -10,7 +10,7 @@ dotnet run --project MediaTracker.Ai.Eval -v q -- [--rounds N] [--case ID] [mode
 ```
 
 No model given runs the bot's `Ai:Model`. Each model runs alone, without fallbacks, through the real
-prompt, schema and validator. 40 cases take about 2½ minutes a model and a round; run it in the
+prompt, schema and validator. 14 cases take under a minute a model and a round; run it in the
 background when that is too long to wait for.
 
 - **A prompt, schema or validator change:** run before and after on the current model, and compare

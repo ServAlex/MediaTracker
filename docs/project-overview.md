@@ -255,7 +255,7 @@ driven into (an expired button, the parser returning nothing), and features adde
 capture session, whose Core answers are written rather than recorded.
 
 Five forwards from 2026-10-27, one per path — a new title, a season, a year, joining a title, the
-same channel's next post — are fixtures. The rest of that session's posts are cases in
+same channel's next post — are fixtures. The posts that check a parsing rule are cases in
 `MediaTracker.Ai.Eval`, which scores the parser against a model rather than pinning the handler.
 
 ## Open Items

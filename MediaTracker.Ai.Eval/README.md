@@ -12,7 +12,8 @@ dotnet run --project MediaTracker.Ai.Eval -- [--rounds N] [--case ID] [model ...
 - Settings and the key come from the bot's `appsettings.json` and `appsettings.Development.json`,
   or `Ai__ApiKey`.
 - Calls are paced at the bot's `RequestsPerMinute` outside the module, so a call's time is the
-  model's alone. 40 cases take about 2½ minutes a model and a round; the free limit is 1000 a day.
+  model's alone. 14 cases take under a minute a model and a round; the free limit is 1000 requests a day for
+  the whole account, the bots included.
 - `--rounds 3` shows which cases a model answers differently from run to run.
 
 The report: cases with every field right, each field's count, errors, the validator's repairs (output
