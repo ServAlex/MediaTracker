@@ -133,11 +133,29 @@ Strict mode requires every property in `required` and `additionalProperties: fal
 
 ## Model selection
 
-**Selected: `nvidia/nemotron-3.5-super-vl:free`, falling back to `dots-studio/dots-3-note-preview:free`.**
-On 2026-10-27 the free endpoint of `nvidia/nemotron-3-super-120b-a12b:free`, its only one, began answering
+**Selected: `nvidia/nemotron-3.5-super-vl:free`, falling back to `nvidia/nemotron-3-ultra-550b-a55b:free`.**
+
+Measured 2026-10-27 against the other fresh free Nemotrons, the bot's own request, the four captured
+posts three times each:
+
+| | Ultra 550B | Super VL | Lightning |
+|---|---|---|---|
+| `structured_outputs` | no | yes | no |
+| mean / median / max | 4.4 / 1.6 / 31.2 s | 0.9 / 0.9 / 1.1 s | 3.1 / 1.3 / 21.4 s |
+| usable parses | 12/12 | 12/12 | 6/12 |
+| uptime, last day | 100 % | 79 % | 100 % |
+
+Ultra and Super VL answered identically. Ultra returned clean JSON every time without an enforced
+schema, so it is the fallback for Super VL's uptime. Lightning transliterates Ukrainian names into
+Latin ("Клеватесс: legenda pro volodaria…") and is out. OpenRouter's latency and throughput figures
+rank Super VL last, but a parse is ~50 output tokens, where time to first token is all that counts.
+The free limits — 20 requests a minute, 1000 a day with credits bought — are per account, not per
+model.
+
+Why the model changed: on 2026-10-27 the free endpoint of `nvidia/nemotron-3-super-120b-a12b:free`, its only one, began answering
 every call `404 Provider returned error`, and each forward failed. Its successor matched the old model's
 parse on the four captured posts (it dropped "II" from "Clevatess II", as the schema asks), in about 2 s
-each; dots matched too, but misspelled one Ukrainian word. OpenRouter's `models` fallback does take over
+each. `dots-studio/dots-3-note-preview:free`, the first fallback, matched too but misspelled one Ukrainian word. OpenRouter's `models` fallback does take over
 from a dead primary. `xingchen-agi/xing4.0-29b-a4b:free` was rate-limited upstream after one call.
 
 **Previously: `nvidia/nemotron-3-super-120b-a12b:free`.** Across four eval runs it never produced an unparseable response, and its true latency (measured after the throttle gate) is roughly 1s against Gemma's 15–19s.
