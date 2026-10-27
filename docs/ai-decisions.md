@@ -162,10 +162,12 @@ from a dead primary. `xingchen-agi/xing4.0-29b-a4b:free` was rate-limited upstre
 
 A bare number right after the title (`Дівчина напрокат 5`) is the season, unless it belongs to the
 title (`Тацукі Фуджімото 17-26`). Without the rule Super VL read `…підземеллям 3` as season 1 every
-time. A part is not a season: asking the model to *act* on a part (report season 1, write the part
-into the name) made Super VL invent parts — `Монолог травниці (Сезон 3)` came back season 1 with
-`, сезон 3, частина 1` appended. Stating only what a part is not gave 48 of 48 seasons right on
-both models. Parts are then handled in code: the validator reads `частина N`, `Part N` or `Nth cour`
+time. Asking the model to *act* on a part (report season 1, write the part into the name) made
+Super VL invent parts — `Монолог травниці (Сезон 3)` came back season 1 with `, сезон 3, частина 1`
+appended. A prompt rule stating only what a part is not gave 48 of 48 seasons right on both models,
+but was taken out: without it `Чітосе… Частина 2` is season 2 (3 of 3 runs), which led matching to the
+right external id through the prequel walk, and with it `…підземеллям 2` lost its tag in 2 of 3 runs.
+The schema's season description still says a part is not a season. Parts are handled in code: the validator reads `частина N`, `Part N` or `Nth cour`
 (N ≥ 2) from the body as `ParsedRelease.Part`, and the bot never joins a part to an existing title
 unasked, since an earlier part or season shares its names and printed season.
 
