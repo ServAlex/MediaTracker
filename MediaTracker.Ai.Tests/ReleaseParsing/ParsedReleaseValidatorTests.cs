@@ -36,6 +36,16 @@ public sealed class ParsedReleaseValidatorTests
 		Assert.Equal(["Фрірен"], outcome.Value.Names);
 	}
 
+	[Theory]
+	[InlineData("Полум'яні вогнеборці (Сезон 3, частина 2)\n\nСерія 13", 2)]
+	[InlineData("Чітосе у пляшці рамуне/Chitose-kun wa Ramune Bin no Naka Частина 2 [13,5 з XX]", 2)]
+	[InlineData("Shingeki no Kyojin: The Final Season Part 3", 3)]
+	[InlineData("Dr. Stone 2nd cour", 2)]
+	[InlineData("Монолог травниці (сезон 3, частина 1, серія 1 з 12)", null)]
+	[InlineData("Монолог травниці (Сезон 3)\n\nСерія 2 — друга частина історії", null)]
+	public void A_second_or_later_part_is_read_from_the_body(string body, int? part) =>
+		Assert.Equal(part, ParsedReleaseValidator.Part(body));
+
 	[Fact]
 	public void A_name_grounded_in_a_tag_alone_is_kept() =>
 		Assert.Equal(

@@ -26,6 +26,9 @@ internal static partial class ParsedReleaseValidator
 		RegexOptions.IgnoreCase | RegexOptions.Compiled)]
 	private static partial Regex SeasonSuffix { get; }
 
+	[GeneratedRegex(@"\b(?:частина|part)\s*(\d+)|\b(\d+)(?:st|nd|rd|th)?\s*cour\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+	private static partial Regex PartMarker { get; }
+
 	[GeneratedRegex(@"(?<=\p{Ll})(?=\p{Lu})|(?<=\p{Lu})(?=\p{Lu}\p{Ll})", RegexOptions.Compiled)]
 	private static partial Regex CaseBoundary { get; }
 
@@ -146,10 +149,19 @@ internal static partial class ParsedReleaseValidator
 				Names = names,
 				Season = season,
 				Year = year,
-				Tags = keptTags
+				Tags = keptTags,
+				Part = Part(bodyText)
 			},
 			warnings);
 	}
+
+	/// <summary>A second or later part the post names; the first part is the season itself.</summary>
+	public static int? Part(string bodyText) =>
+		PartMarker.Matches(bodyText)
+			.Select(m => int.Parse(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value, CultureInfo.InvariantCulture))
+			.Where(n => n >= 2)
+			.Cast<int?>()
+			.FirstOrDefault();
 
 	/// <summary>Strips a trailing season marker and trailing punctuation from a name.</summary>
 	public static string Tidy(string name) =>

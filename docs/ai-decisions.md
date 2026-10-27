@@ -158,6 +158,17 @@ parse on the four captured posts (it dropped "II" from "Clevatess II", as the sc
 each. `dots-studio/dots-3-note-preview:free`, the first fallback, matched too but misspelled one Ukrainian word. OpenRouter's `models` fallback does take over
 from a dead primary. `xingchen-agi/xing4.0-29b-a4b:free` was rate-limited upstream after one call.
 
+### Season rules measured on 40 captured posts (2026-10-27)
+
+A bare number right after the title (`Дівчина напрокат 5`) is the season, unless it belongs to the
+title (`Тацукі Фуджімото 17-26`). Without the rule Super VL read `…підземеллям 3` as season 1 every
+time. A part is not a season: asking the model to *act* on a part (report season 1, write the part
+into the name) made Super VL invent parts — `Монолог травниці (Сезон 3)` came back season 1 with
+`, сезон 3, частина 1` appended. Stating only what a part is not gave 48 of 48 seasons right on
+both models. Parts are then handled in code: the validator reads `частина N`, `Part N` or `Nth cour`
+(N ≥ 2) from the body as `ParsedRelease.Part`, and the bot never joins a part to an existing title
+unasked, since an earlier part or season shares its names and printed season.
+
 **Previously: `nvidia/nemotron-3-super-120b-a12b:free`.** Across four eval runs it never produced an unparseable response, and its true latency (measured after the throttle gate) is roughly 1s against Gemma's 15–19s.
 
 `google/gemma-4-26b-a4b-it:free` scored comparably on field accuracy but returned an unparseable response in two of three runs, on a different case each time — which points at intermittent schema non-enforcement on that free endpoint rather than a hard case it can't handle. Not viable for an interactive bot at ~18s either way.

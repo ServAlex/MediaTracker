@@ -35,7 +35,10 @@ public sealed class ForwardedReleaseHandler(
 		var parsed = await parser.ParseAsync(ReleaseSource.ChannelName(originChat), text ?? "", ct);
 
 		var source = ReleaseSource.From(message, originChat, messageId, parsed);
-		var name = ReleaseSource.Name(message, source);
+		// No season number names a later part, so its title says which one it is.
+		var name = parsed?.Part is { } part
+			? $"{ReleaseSource.Name(message, source)}, частина {part}"
+			: ReleaseSource.Name(message, source);
 		var role = dbContext.ChatConfigs.FirstOrDefault(c => c.ChatId == message.Chat.Id)?.Role ?? ChatRole.Default;
 		var status = role.StatusToSet();
 
@@ -46,7 +49,9 @@ public sealed class ForwardedReleaseHandler(
 
 		var matches = await api.FindSameRelease(source.Names.Count > 0 ? source.Names : [name], source.ParsedSeason);
 
-		if (matches.Count > 1)
+		// A later part shares its names and printed season with an earlier part or season, so it is
+		// never joined to one unasked.
+		if (matches.Count > 1 || (matches.Count == 1 && parsed?.Part is not null))
 		{
 			var titles = matches.OrderBy(m => m.DisplayName, Alphabetical.Comparer).ToList();
 			var lines = titles.Select((t, i) => $"{i + 1}. <b>{Escape(t.DisplayName)}</b> (<b>{t.Status}</b>)");
@@ -63,7 +68,10 @@ public sealed class ForwardedReleaseHandler(
 
 			await botClient.SendMessage(
 				message.Chat.Id,
-				$"Matches several titles. Which one is this post for?\n\n{string.Join("\n", lines)}",
+				(matches.Count > 1
+					? "Matches several titles. Which one is this post for?"
+					: $"A part ({Escape(name)}) matches a title. Is this post for it?") +
+				$"\n\n{string.Join("\n", lines)}",
 				parseMode: ParseMode.Html,
 				replyMarkup: await keyboards.KeyboardAsync(rows),
 				cancellationToken: ct);

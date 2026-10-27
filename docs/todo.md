@@ -61,6 +61,10 @@ Each item says where it came from and when, so its context can be found.
   tags, so Extras → Reparse source parses the old post. Send the new post's text too, and decide
   whether its parse should replace the old one. *(found 2026-10-13)*
 
+- **A bracketed season stays in a name.** `Монолог травниці (сезон 3)` once came back from Super VL
+  with the marker in the name; the validator's season-suffix regex covers `, 3 сезон`, `сезон 3`,
+  `S3` but not the bracketed form. *(found 2026-10-27)*
+
 ## To build
 
 - **Treat a near tie as a tie.** A tie for first is now left unmatched for a human to pick from
@@ -81,6 +85,9 @@ Each item says where it came from and when, so its context can be found.
   it in `project-overview.md` or remove it. *(found 2026-10-11)*
 
 ## To evaluate
+
+- **The 2026-10-27 captures as fixtures.** 36 forwards, scrubbed into the gitignored
+  `captures/scrubbed/`, wait to become characterization fixtures. *(found 2026-10-27)*
 
 - **Year should outweigh season.** A stated year is precise and does not trip on how a prequel chain
   is numbered; today year is +10/−15 against season +10 (+8 depth against a stated season)/−20.

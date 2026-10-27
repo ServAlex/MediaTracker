@@ -80,6 +80,15 @@ Report the season number in the `season` field. Default to `1` when the text giv
 - body reads `Лицар-скелет в іншому світі, 2 сезон` → `name` is `Лицар-скелет в іншому світі`, `season` is `2`
 - body reads `Jidouhanbaiki ni Umarekawatta Ore wa Meikyuu o Samayou S3` → the name is `Jidouhanbaiki ni Umarekawatta Ore wa Meikyuu o Samayou`, `season` is `3`
 
+**A bare number right after the printed title is the season**, as a trailing number on a tag is:
+
+- body reads `Дівчина напрокат 5 [05 з 12]` → the name is `Дівчина напрокат`, `season` is `5`
+- body reads `Магічна битва 3 [01 з 12]` → the name is `Магічна битва`, `season` is `3`
+
+Except when the number is part of the title itself — `Mob Psycho 100`, `86`, `Kaiju No. 8`, `Тацукі Фуджімото 17-26` keep their numbers, and `season` is set as if they had none. A range such as `17-26` is never a season.
+
+**A part is not a season.** `частина 2`, `Part 2` and `2nd cour` never set the season, and are stripped from names like a season marker: `Сезон 3, частина 2` is season `3`, `Частина 2` alone is season `1`. `серія`, `серії` and `епізод` are episodes.
+
 Do not confuse episode counts with seasons. `серія 1 з 12`, `24 з 24 серій`, `Епізод 24/24`, and a bare leading number next to a tag are all episode information and never set the season.
 
 ## Year
