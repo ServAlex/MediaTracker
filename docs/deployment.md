@@ -57,6 +57,22 @@ fails loudly (`ImagePullBackOff` on `core-image:latest`), not silently.
 Flux deploys whatever `deploy/` says on Gitea's `master`. Pushing code changes nothing on the
 cluster until `newTag` changes.
 
+### What is deployed
+
+Two commits matter: the one Flux applied `deploy/` from, and the one the images were built from.
+
+```
+flux get sources git media-tracker     # REVISION: the master commit fetched
+flux get kustomizations media-tracker  # REVISION: the commit last applied, READY whether it took
+kubectl -n media-tracker get deploy -o custom-columns='NAME:.metadata.name,IMAGE:.spec.template.spec.containers[0].image'
+git rev-list -n 1 2026.10.27           # the commit a release tag names
+```
+
+`/system` in the bot answers what is actually running: the bot's and Core's version as
+`<release>+<commit>` (`-dirty` when built from uncommitted changes), their environment and start
+time, and the models parsing forwards. `build_and_push.sh` builds the release and commit into both
+images; a Compose build is `dev+<commit>`.
+
 ### Secrets and trust
 
 | Secret | Namespace | Holds | Source |

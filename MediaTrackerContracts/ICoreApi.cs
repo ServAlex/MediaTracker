@@ -126,6 +126,9 @@ public interface ICoreApi
 	[Get("/status")]
 	Task<CoreStatusDto> GetStatus();
 
+	[Get("/system")]
+	Task<SystemInfoDto> GetSystemInfo();
+
 	// DevTools
 	[Post("/dev/reset")]
 	Task ResetDatabase();

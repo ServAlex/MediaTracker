@@ -4,7 +4,7 @@
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,
-        "text": "/getChatRole \u2014 Show this chat\u0027s role\n\n/setChatRole \u2014 Set this chat\u0027s role\n\n/dbInfo \u2014 Show database info\n\n/migrations \u2014 Show database migration status\n\n/help \u2014 List all commands"
+        "text": "/getChatRole \u2014 Show this chat\u0027s role\n\n/setChatRole \u2014 Set this chat\u0027s role\n\n/system \u2014 Show versions, environment and models\n\n/dbInfo \u2014 Show database info\n\n/migrations \u2014 Show database migration status\n\n/help \u2014 List all commands"
       }
     }
   ],
