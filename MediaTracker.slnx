@@ -9,6 +9,7 @@
     <File Path="start_docker.sh" />
     <File Path="start_python_and_fe.sh" />
   </Folder>
+  <Project Path="MediaTracker.Ai.Eval/MediaTracker.Ai.Eval.csproj" />
   <Project Path="MediaTracker.Ai.Tests/MediaTracker.Ai.Tests.csproj" />
   <Project Path="MediaTracker.Ai/MediaTracker.Ai.csproj" />
   <Project Path="MediaTrackerContracts/MediaTrackerContracts.csproj" />

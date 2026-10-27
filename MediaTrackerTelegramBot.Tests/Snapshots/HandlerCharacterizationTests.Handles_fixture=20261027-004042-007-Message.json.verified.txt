@@ -1,0 +1,104 @@
+﻿{
+  "outbound": [
+    {
+      "method": "sendMessage",
+      "payload": {
+        "chat_id": -1000000001,
+        "text": "\u003Ci\u003ERegistered as a new title.\u003C/i\u003E\n\n\u003Cb\u003E\u0414\u043E\u0440\u043E\u0445\u0435\u0434\u043E\u0440\u043E, s2\u003C/b\u003E (\u003Cb\u003ENotDecided\u003C/b\u003E)\nClan Kaizoku | \u041A\u043B\u0430\u043D \u041A\u0430\u0439\u0437\u043E\u043A\u0443 - \u0430\u043D\u0456\u043C\u0435 \u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u043E\u044E\nhttps://t.me/clan_kaizoku/8586",
+        "parse_mode": "Html",
+        "link_preview_options": {
+          "is_disabled": true
+        },
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "Show details",
+                "callback_data": "td:71b75c164f34449dbdb1f50e8aa1ffc3"
+              },
+              {
+                "text": "Set status ...",
+                "callback_data": "tssm:71b75c164f34449dbdb1f50e8aa1ffc3"
+              }
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "coreCalls": [
+    {
+      "call": "GET /titles/same-release?names=%D0%94%D0%BE%D1%80%D0%BE%D1%85%D0%B5%D0%B4%D0%BE%D1%80%D0%BE\u0026names=Dorohedoro\u0026season=2",
+      "body": null
+    },
+    {
+      "call": "POST /titles",
+      "body": {
+        "name": "\u0414\u043E\u0440\u043E\u0445\u0435\u0434\u043E\u0440\u043E",
+        "status": "notDecided",
+        "alternativeNames": [],
+        "tags": [],
+        "externalLinks": [],
+        "sources": [
+          {
+            "link": "https://t.me/clan_kaizoku/8586",
+            "releaserName": "Clan Kaizoku | \u041A\u043B\u0430\u043D \u041A\u0430\u0439\u0437\u043E\u043A\u0443 - \u0430\u043D\u0456\u043C\u0435 \u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u043E\u044E",
+            "channelId": "clan_kaizoku",
+            "parsedSeason": 2,
+            "year": null,
+            "originalDate": "2026-05-17T10:25:22Z",
+            "names": [
+              "\u0414\u043E\u0440\u043E\u0445\u0435\u0434\u043E\u0440\u043E",
+              "Dorohedoro"
+            ],
+            "links": [
+              "https://t.me/chimuteaminfo",
+              "https://t.me/helgavictim",
+              "https://t.me/hibiki_team",
+              "https://t.me/ChernenkoMark",
+              "https://t.me/PTS_Regis",
+              "https://t.me/Klaptuk_Shosetsuma",
+              "https://t.me/chimuteaminfo",
+              "https://t.me/chimuteaminfo",
+              "https://t.me/helgavictim",
+              "https://t.me/chimuteaminfo",
+              "https://t.me/ck_video_anime/6037",
+              "https://t.me/ck_video_anime/6038",
+              "https://t.me/clan_kaizoku_bot?start=6596_d12",
+              "https://t.me/clan_kaizoku_bot?start=13304_d9",
+              "https://www.aniage.net/watch?wid=22e739a1-0004-48a0-81a9-b3c0dc23bd1d\u0026publishedAt=2023-08-20T18:48:07.386Z",
+              "https://linktr.ee/clan_kaizoku"
+            ],
+            "tags": [
+              "#\u0414\u043E\u0440\u043E\u0445\u0435\u0434\u043E\u0440\u043E"
+            ],
+            "postText": "\uD83E\uDD5F \u0414\u043E\u0440\u043E\u0445\u0435\u0434\u043E\u0440\u043E (\u0441\u0435\u0437\u043E\u043D 2) / Dorohedoro (season II) \uD83E\uDEC0\n9 (21) \u0441\u0435\u0440\u0456\u044F \n\n\uD83D\uDD1E \u041F\u0440\u0438\u0441\u0443\u0442\u043D\u0456 \u0491\u0440\u043E\u0442\u0435\u0441\u043A\u043D\u0456 \u0441\u0446\u0435\u043D\u0438 \u0442\u0430 \u0431\u0440\u0443\u0442\u0430\u043B\u044C\u043D\u0430 \u043B\u0430\u0439\u043A\u0430. \uD83D\uDC79\n\u203C\uFE0F \u0414\u0456\u0442\u044F\u043C \u041D\u0415 \u0434\u0438\u0432\u0438\u0442\u0438\u0441\u044F! \u203C\uFE0F\n\n\uD83E\uDEDF \u041F\u0435\u0440\u0435\u043A\u043B\u0430\u0434: \uD835\uDD71\uD835\uDD86\uD835\uDD91\uD835\uDD90\uD835\uDD8A \uD835\uDD89\uD835\uDD8A\uD835\uDD98 \uD835\uDD77\uD835\uDD8E\uD835\uDD88\uD835\uDD8D\uD835\uDD99\uD835\uDD98\n\uD83E\uDEDF \u0420\u043E\u043B\u0456 \u0432\u0438\u043A\u043E\u043D\u0443\u0432\u0430\u043B\u0438: Helga Victim, sovenya, Fanat22012, Mark Chernenko \u0442\u0430 R\u0113\u0E87i\u015F\n\uD83E\uDEDF \u0420\u043E\u0431\u043E\u0442\u0430 \u0437\u0456 \u0437\u0432\u0443\u043A\u043E\u043C: Fanat22012\n\uD83E\uDEDF \u041A\u043E\u043D\u0442\u0440\u043E\u043B\u044C \u044F\u043A\u043E\u0441\u0442\u0456: Helga Victim\n\n\uD83E\uDD1D \u041F\u0440\u043E\u0454\u043A\u0442 \u043F\u0456\u0434\u0433\u043E\u0442\u043E\u0432\u0430\u043D\u043E \u0441\u043F\u0456\u043B\u044C\u043D\u043E \u0437 ChimuTeam \uD83C\uDF38\n\n\uD83D\uDCFA \u0414\u0438\u0432\u0438\u0442\u0438\u0441\u044F \u0437 \u0441\u0443\u0431\u0442\u0438\u0442\u0440\u0430\u043C\u0438 \u2604\uFE0F\n\uD83D\uDCFA \u0414\u0438\u0432\u0438\u0442\u0438\u0441\u044F \u0437 \u043E\u0437\u0432\u0443\u0447\u0435\u043D\u043D\u044F\u043C \u2604\uFE0F\n\n\uD83E\uDD16 \u041F\u0435\u0440\u0435\u0433\u043B\u044F\u0434 \u0432 \u0431\u043E\u0442\u0456 \n\n\uD83D\uDCBF \u0422\u043E\u043B\u043E\u043A\u0430: https://toloka.to/t695526\n\uD83D\uDCC0 FEX: https://fex.net/uk/s/vnzb08r\n\n\uD83D\uDDA4 \u0421\u043F\u043E\u0434\u043E\u0431\u0430\u043B\u0430\u0441\u044C \u0441\u0435\u0440\u0456\u044F? \u041F\u043E\u0434\u044F\u043A\u0443\u0439 \u0442\u0443\u0442! \uD83E\uDE99\n\n#\u0414\u043E\u0440\u043E\u0445\u0435\u0434\u043E\u0440\u043E"
+          }
+        ]
+      }
+    },
+    {
+      "call": "GET /titles/71b75c16-4f34-449d-bdb1-f50e8aa1ffc3",
+      "body": null
+    }
+  ],
+  "parserCalls": [
+    "Clan Kaizoku | \u041A\u043B\u0430\u043D \u041A\u0430\u0439\u0437\u043E\u043A\u0443 - \u0430\u043D\u0456\u043C\u0435 \u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u043E\u044E"
+  ],
+  "botDbAfter": {
+    "chatConfigs": [
+      {
+        "chatId": -1000000001,
+        "role": "NotDecided",
+        "chatName": "Test Chat"
+      },
+      {
+        "chatId": 100000001,
+        "role": "Watching",
+        "chatName": "testuser"
+      }
+    ],
+    "callbackDataCache": []
+  },
+  "exception": null
+}

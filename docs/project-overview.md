@@ -254,6 +254,10 @@ Fixtures named `synthesized-*` are hand-built from recorded ones: states the bot
 driven into (an expired button, the parser returning nothing), and features added since the last
 capture session, whose Core answers are written rather than recorded.
 
+Five forwards from 2026-10-27, one per path — a new title, a season, a year, joining a title, the
+same channel's next post — are fixtures. The rest of that session's posts are cases in
+`MediaTracker.Ai.Eval`, which scores the parser against a model rather than pinning the handler.
+
 ## Open Items
 
 Open work — to do, to evaluate, to check — is in **`todo.md`**.

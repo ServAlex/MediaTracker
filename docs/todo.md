@@ -86,9 +86,6 @@ Each item says where it came from and when, so its context can be found.
 
 ## To evaluate
 
-- **The 2026-10-27 captures as fixtures.** 36 forwards, scrubbed into the gitignored
-  `captures/scrubbed/`, wait to become characterization fixtures. *(found 2026-10-27)*
-
 - **Year should outweigh season.** A stated year is precise and does not trip on how a prequel chain
   is numbered; today year is +10/−15 against season +10 (+8 depth against a stated season)/−20.
   Retune with the labelled set. When the year becomes editable, an edit should queue both resolution

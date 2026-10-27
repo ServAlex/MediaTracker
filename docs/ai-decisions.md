@@ -264,16 +264,18 @@ Rationale for the split:
 
 ## Evaluation
 
-`MediaTracker.Ai.Eval` — a standalone console project, outside the solution's dependency graph. Runs 16 labelled cases against N candidate models, scores field by field, and writes a comparison report. See its README.
+`MediaTracker.Ai.Eval` runs labelled posts through the real `IReleaseParser` — prompt, schema,
+policies and validator — against one or more models, and scores them field by field; see its
+README. The first version, 16 hand-labelled cases, was lost; the current one (2026-10-27) holds 40
+real forwards. Its first run, Super VL with the season rules: 38 of 40 right, every season and part
+right, 3 repairs, median 0.9 s.
 
 Two scoring lessons worth keeping:
 
 - **Errored cases must score as fully failed**, not as zero fields out of zero. The first report silently flattered the model that failed hardest, because its unparseable responses shrank its own denominator.
 - **Latency must be measured after the throttle gate.** Folding the module's own queueing into the number made a 0.9s model look like 4.9s — exactly the throttle interval.
 
-Declared parameter support does not predict quality on this task; the eval set decides. Canary cases: **#4** (input is a single hashtag, requires word-splitting into a title), **#8** (Ukrainian name available only from a tag, commonly mistranscribed as Russian), **#16** (PascalCase splitting in two scripts plus discarding a generic tag).
-
-A tests/eval project for `MediaTracker.Ai` itself is deferred. `InternalsVisibleTo` is already declared for `MediaTracker.Ai.Tests` and `MediaTracker.Ai.Eval` so the deterministic stages can be driven directly when that happens.
+Declared parameter support does not predict quality on this task; the eval set decides. Canary cases of the lost set, worth labelling again when such posts turn up: **#4** (input is a single hashtag, requires word-splitting into a title), **#8** (Ukrainian name available only from a tag, commonly mistranscribed as Russian), **#16** (PascalCase splitting in two scripts plus discarding a generic tag).
 
 ## Open items
 
