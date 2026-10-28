@@ -30,6 +30,8 @@ AniList is free, designed for search, matches across romaji / English / native /
 
 Resolution therefore costs **one AniList query**; every other ID is a local lookup. No AniDB rate limit, no ban risk, no cache-invalidation design.
 
+Where arm-server has no MAL id, the one AniList gives the entry (`idMal`) is kept. Fribb's lists miss some entries AniList links to MAL — *Joleobban* (2016), a Korean film, had none — and a MAL link also opens where AniList hides an adult entry from a visitor who is not logged in, showing 404. *(2026-10-28)*
+
 **Risk to monitor:** `manami-project/anime-offline-database`, a major upstream input to Fribb's lists, reportedly stopped updating around July 2026. Fribb's repository still showed recent activity as of August 2026. Verify both are current before depending on them; self-hosting arm-server means a degraded upstream fails gradually rather than suddenly.
 
 ### Resolution state

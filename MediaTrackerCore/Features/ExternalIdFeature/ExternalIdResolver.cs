@@ -48,7 +48,7 @@ public sealed class ExternalIdResolver(
 			return;
 		}
 
-		var candidates = await GatherCandidatesAsync(input, cancellationToken);
+		var (candidates, found) = await GatherCandidatesAsync(input, cancellationToken);
 
 		title.ResolutionCandidates = candidates
 			.OrderByDescending(c => c.Score)
@@ -72,7 +72,7 @@ public sealed class ExternalIdResolver(
 		}
 		else
 		{
-			await ApplyWinnerAsync(title, winner, cancellationToken);
+			await ApplyWinnerAsync(title, winner, found[winner.AniListId].IdMal, cancellationToken);
 		}
 
 		await context.SaveChangesAsync(cancellationToken);
@@ -92,7 +92,7 @@ public sealed class ExternalIdResolver(
 		var media = await aniList.GetWithRelationsAsync(aniListId, cancellationToken);
 		if (media is null) return false;
 
-		await ApplyWinnerAsync(title, ChosenByHand(media), cancellationToken);
+		await ApplyWinnerAsync(title, ChosenByHand(media), media.IdMal, cancellationToken);
 
 		await context.SaveChangesAsync(cancellationToken);
 		return true;
@@ -113,7 +113,7 @@ public sealed class ExternalIdResolver(
 		};
 		context.Titles.Add(title);
 
-		await ApplyWinnerAsync(title, ChosenByHand(media), cancellationToken);
+		await ApplyWinnerAsync(title, ChosenByHand(media), media.IdMal, cancellationToken);
 
 		await context.SaveChangesAsync(cancellationToken);
 		return title.Id;
@@ -192,7 +192,7 @@ public sealed class ExternalIdResolver(
 	/// evidence, while a season-3 rival could. Restricting depth to the leaders instead gives
 	/// every finalist the same evidence available to it, and issues fewer queries than before.
 	/// </remarks>
-	private async Task<List<ExternalIdCandidate>> GatherCandidatesAsync(
+	private async Task<(List<ExternalIdCandidate> Candidates, Dictionary<int, AniListMedia> Found)> GatherCandidatesAsync(
 		ResolutionInput input,
 		CancellationToken cancellationToken)
 	{
@@ -267,7 +267,7 @@ public sealed class ExternalIdResolver(
 			});
 		}
 
-		return candidates;
+		return (candidates, found);
 	}
 
 	/// <summary>AniList holds no Cyrillic titles, so such a name only spends a query.</summary>
@@ -319,7 +319,8 @@ public sealed class ExternalIdResolver(
 			yield return string.Join(' ', words.Take(3));
 	}
 
-	private async Task ApplyWinnerAsync(Title title, ExternalIdCandidate winner, CancellationToken cancellationToken)
+	/// <param name="aniListMalId">The MAL id AniList itself gives the entry, for when arm-server has none.</param>
+	private async Task ApplyWinnerAsync(Title title, ExternalIdCandidate winner, int? aniListMalId, CancellationToken cancellationToken)
 	{
 		// Written even when another title holds the same id: only approved ids are unique, and a
 		// shared provisional id is the strongest duplicate evidence there is.
@@ -345,7 +346,7 @@ public sealed class ExternalIdResolver(
 
 		title.SequelDepth = winner.SequelDepth;
 
-		await CrossMapAsync(title, winner.AniListId, cancellationToken);
+		await CrossMapAsync(title, winner.AniListId, aniListMalId, cancellationToken);
 
 		title.ExternalNames = [.. new[] { winner.RomajiTitle, winner.EnglishTitle }
 			.Where(n => !string.IsNullOrWhiteSpace(n))
@@ -357,8 +358,11 @@ public sealed class ExternalIdResolver(
 			title.Id, winner.AniListId, winner.Score);
 	}
 
-	private async Task CrossMapAsync(Title title, int aniListId, CancellationToken cancellationToken)
+	private async Task CrossMapAsync(Title title, int aniListId, int? aniListMalId, CancellationToken cancellationToken)
 	{
+		// arm-server misses entries AniList itself links to MAL, such as some Korean films; its MAL
+		// link also opens where AniList hides an adult entry from a visitor not logged in.
+		title.ExternalIds.MalId = aniListMalId;
 		try
 		{
 			// Null body, not 404, when arm-server has no mapping for this id.
@@ -369,12 +373,12 @@ public sealed class ExternalIdResolver(
 				return;
 			}
 
-			title.ExternalIds.MalId = ids.MyAnimeList;
+			title.ExternalIds.MalId = ids.MyAnimeList ?? aniListMalId;
 			title.ExternalIds.AniDbId = ids.AniDb;
 		}
 		catch (Exception ex)
 		{
-			// Cross-mapping is enrichment. Losing the MAL and AniDB links is a cosmetic failure;
+			// Cross-mapping is enrichment. Losing the AniDB link is a cosmetic failure;
 			// failing the whole job would discard a good AniList resolution over it.
 			logger.LogWarning(ex, "arm-server lookup failed for AniList {AniListId}; ids left unset.", aniListId);
 		}

@@ -61,6 +61,20 @@ public sealed class SetExternalIdTests(CoreFixture core)
 		Assert.Equal((777, 888), (set.ExternalIds.MalId, set.ExternalIds.AniDbId));
 	}
 
+	[Fact]
+	public async Task Takes_the_mal_id_from_AniList_when_arm_server_has_none()
+	{
+		var chosen = AddEntry("Joleobban", 2016);
+		core.AniList.Entries[chosen] = core.AniList.Entries[chosen] with { IdMal = 36021 };
+		var title = await AddTitleAsync(ResolutionState.NoMatch);
+
+		await SetAsync(title.Id, chosen);
+
+		await using var db = core.NewContext();
+		var set = await db.Titles.SingleAsync(t => t.Id == title.Id);
+		Assert.Equal((36021, (int?)null), (set.ExternalIds.MalId, set.ExternalIds.AniDbId));
+	}
+
 	[Theory]
 	[InlineData(ExternalIdSource.MyAnimeList)]
 	[InlineData(ExternalIdSource.AniDb)]
