@@ -74,7 +74,8 @@ public static class TitleDetailsText
 			}
 		}
 
-		var others = sources.Where(s => !s.IsPrimary).Select(s => Unlinked(s.ReleaserName)).ToList();
+		// Each linked to its post, to compare what was joined with the main source.
+		var others = sources.Where(s => !s.IsPrimary).Select(s => $"<a href=\"{Escape(s.Link)}\">{Escape(s.ReleaserName)}</a>").ToList();
 		if (others.Count > 0)
 		{
 			sb.AppendLine();

@@ -31,12 +31,12 @@
           "type": "group",
           "title": "Test Chat"
         },
-        "text": "Add tag to title t9dKCEq320OONR7BH7u4cQ|913|3:Watching:::\nclevatess 2\n\nReply to this message",
+        "text": "Add tag to title t9dKCEq320OONR7BH7u4cQ|913|3:Watching::::\nclevatess 2\n\nReply to this message",
         "entities": [
           {
             "type": "spoiler",
             "offset": 17,
-            "length": 39
+            "length": 40
           }
         ]
       },

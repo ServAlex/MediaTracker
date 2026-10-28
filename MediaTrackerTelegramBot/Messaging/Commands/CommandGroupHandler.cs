@@ -52,7 +52,7 @@ public sealed class ListGroupHandler(IServiceProvider services) : CommandGroupHa
 
 public sealed class RegisterGroupHandler(IServiceProvider services) : CommandGroupHandler(
 	services, "/register", "Add titles, sort out their ids and duplicates", 1,
-	typeof(AddHandler), typeof(ListPendingIdHandler), typeof(DuplicatesHandler), typeof(ListNoIdHandler));
+	typeof(AddHandler), typeof(ListPendingIdHandler), typeof(DuplicatesHandler), typeof(ListNoIdHandler), typeof(ListMultipleSourcesHandler));
 
 public sealed class AdminGroupHandler(IServiceProvider services) : CommandGroupHandler(
 	services, "/admin", "Chat role, diagnostics and help", 2,

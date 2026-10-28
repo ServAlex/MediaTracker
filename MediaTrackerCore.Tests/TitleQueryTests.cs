@@ -70,6 +70,21 @@ public sealed class TitleQueryTests(CoreFixture core)
 		Assert.Equal([wanted.Id], found.Select(t => t.Id));
 	}
 
+	[Fact]
+	public async Task Search_narrows_to_titles_with_at_least_so_many_sources()
+	{
+		var token = Token();
+		var joined = Title($"Joined {token}");
+		joined.Sources = [Source([$"Joined {token}"]), Source([$"Joined {token}"])];
+		var single = Title($"Single {token}");
+		single.Sources = [Source([$"Single {token}"])];
+		await SaveAsync(joined, single);
+
+		var found = await SearchAsync($"?query={token}&minSources=2");
+
+		Assert.Equal([(joined.Id, 2)], found.Select(t => (t.Id, t.SourceCount)));
+	}
+
 	[Theory]
 	[InlineData("Kusuriya no Hitorigoto", 2, true)]
 	[InlineData("KUSURIYA-NO  hitorigoto!", 2, true)]

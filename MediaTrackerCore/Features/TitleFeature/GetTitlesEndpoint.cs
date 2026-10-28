@@ -13,6 +13,8 @@ public sealed record GetTitlesRequest
 	[QueryParam] public TitleStatus? Status { get; init; }
 
 	[QueryParam] public ResolutionState? ExternalIdState { get; init; }
+
+	[QueryParam] public int? MinSources { get; init; }
 }
 
 public sealed class GetTitlesEndpoint(CoreContext db, TitleMapper mapper) : Endpoint<GetTitlesRequest, Ok<List<TitleDto>>>
@@ -38,6 +40,11 @@ public sealed class GetTitlesEndpoint(CoreContext db, TitleMapper mapper) : Endp
 		if (req.ExternalIdState is not null)
 		{
 			titlesQuery = titlesQuery.Where(t => t.ExternalIds.State == req.ExternalIdState);
+		}
+
+		if (req.MinSources is { } minSources)
+		{
+			titlesQuery = titlesQuery.Where(t => t.Sources.Count >= minSources);
 		}
 
 		if (!string.IsNullOrWhiteSpace(req.Query))

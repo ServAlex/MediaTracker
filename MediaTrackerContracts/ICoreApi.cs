@@ -14,7 +14,8 @@ public interface ICoreApi
 	Task<List<TitleDto>> GetTitles(
 		[Query] string? query = null,
 		[Query] TitleStatus? status = null,
-		[Query] ResolutionState? externalIdState = null);
+		[Query] ResolutionState? externalIdState = null,
+		[Query] int? minSources = null);
 
 	[Get("/titles/{id}")]
 	Task<TitleDto> GetTitle(Guid id);

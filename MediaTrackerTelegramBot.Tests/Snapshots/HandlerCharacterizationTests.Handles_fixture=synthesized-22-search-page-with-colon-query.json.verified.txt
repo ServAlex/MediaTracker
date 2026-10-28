@@ -11,23 +11,23 @@
             [
               {
                 "text": "1",
-                "callback_data": "tdl:0:::Fate: UBW"
+                "callback_data": "tdl:0::::Fate: UBW"
               },
               {
                 "text": "2",
-                "callback_data": "tdl:1:::Fate: UBW"
+                "callback_data": "tdl:1::::Fate: UBW"
               },
               {
                 "text": "3",
-                "callback_data": "tdl:2:::Fate: UBW"
+                "callback_data": "tdl:2::::Fate: UBW"
               },
               {
                 "text": "4",
-                "callback_data": "tdl:3:::Fate: UBW"
+                "callback_data": "tdl:3::::Fate: UBW"
               },
               {
                 "text": "5",
-                "callback_data": "tdl:4:::Fate: UBW"
+                "callback_data": "tdl:4::::Fate: UBW"
               }
             ],
             [

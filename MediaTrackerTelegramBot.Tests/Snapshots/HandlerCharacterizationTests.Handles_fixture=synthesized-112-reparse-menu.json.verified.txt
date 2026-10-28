@@ -14,19 +14,19 @@
             [
               {
                 "text": "1. Shiwa \u2014 \u0410\u043D\u0456\u043C\u0435 \u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u043E\u044E",
-                "callback_data": "rsp:jtWgAV4ocn-JWJCfQu-GIQ:913:3:Watching::"
+                "callback_data": "rsp:jtWgAV4ocn-JWJCfQu-GIQ:913:3:Watching:::"
               }
             ],
             [
               {
                 "text": "2. FanVoxUA",
-                "callback_data": "rsp:jtWgAV4ocn-JWJCfQu-GIg:913:3:Watching::"
+                "callback_data": "rsp:jtWgAV4ocn-JWJCfQu-GIg:913:3:Watching:::"
               }
             ],
             [
               {
                 "text": "3. No \u003Clink\u003E team",
-                "callback_data": "rsp:jtWgAV4ocn-JWJCfQu-GIw:913:3:Watching::"
+                "callback_data": "rsp:jtWgAV4ocn-JWJCfQu-GIw:913:3:Watching:::"
               }
             ]
           ]

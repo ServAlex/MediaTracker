@@ -38,6 +38,16 @@ public record TitleListPageData(int Page, string? Query, TitleStatus? Status) : 
 			: null;
 }
 
+/// <summary>A page of the titles with several sources.</summary>
+[ButtonTag("tlpm")]
+public record TitleListSeveralSourcesPageData(int Page) : ReplyData
+{
+	public override string[] Values => [Page.ToString()];
+
+	public static ReplyData? Parse(string rest) =>
+		int.TryParse(rest, out var page) ? new TitleListSeveralSourcesPageData(page) : null;
+}
+
 /// <summary>The titles whose AniList id is in one state, as a new message: paging is <see cref="TitleListByExternalIdPageData"/>.</summary>
 [ButtonTag("lxs")]
 public record ExternalIdListData(ResolutionState State) : ReplyData

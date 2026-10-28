@@ -8,7 +8,7 @@
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,
-        "text": "Add tag to title \u003Ctg-spoiler\u003Et9dKCEq320OONR7BH7u4cQ|923|3:Watching::\u003C/tg-spoiler\u003E:\n\u003Cb\u003Eclevatess 2\u003C/b\u003E\n\nReply with @sample_media_tracker_bot #, then the start of a tag, to pick an existing one, or type a new tag",
+        "text": "Add tag to title \u003Ctg-spoiler\u003Et9dKCEq320OONR7BH7u4cQ|923|3:Watching:::\u003C/tg-spoiler\u003E:\n\u003Cb\u003Eclevatess 2\u003C/b\u003E\n\nReply with @sample_media_tracker_bot #, then the start of a tag, to pick an existing one, or type a new tag",
         "parse_mode": "Html",
         "reply_markup": {
           "force_reply": true,

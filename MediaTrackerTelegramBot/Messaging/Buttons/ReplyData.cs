@@ -67,17 +67,19 @@ public record DetailsOrigin(int MessageId, ListPosition? In)
 /// Which title list a title was opened from, and where in it: the same filter a list page carries,
 /// and a position rather than a title id, so stepping finds what is there now.
 /// </summary>
-public record TitleListFilter(string? Query, TitleStatus? Status, ResolutionState? State)
+public record TitleListFilter(string? Query, TitleStatus? Status, ResolutionState? State, bool SeveralSources = false)
 {
-	public static TitleListFilter Of(string? query, TitleStatus? status, ResolutionState? state) =>
-		new(string.IsNullOrWhiteSpace(query) ? null : query, status, state);
+	private const string Several = "s";
+
+	public static TitleListFilter Of(string? query, TitleStatus? status, ResolutionState? state, bool severalSources = false) =>
+		new(string.IsNullOrWhiteSpace(query) ? null : query, status, state, severalSources);
 
 	// The query is free text, so it goes last and needs no escaping.
-	public string[] Values => [Status?.ToString() ?? "", State?.ToString() ?? "", Query ?? ""];
+	public string[] Values => [Status?.ToString() ?? "", State?.ToString() ?? "", SeveralSources ? Several : "", Query ?? ""];
 
-	public static TitleListFilter? Parse(string status, string state, string query) =>
-		(Value.OptionalEnum<TitleStatus>(status), Value.OptionalEnum<ResolutionState>(state)) is ((true, var s), (true, var r))
-			? Of(query, s, r)
+	public static TitleListFilter? Parse(string status, string state, string several, string query) =>
+		(Value.OptionalEnum<TitleStatus>(status), Value.OptionalEnum<ResolutionState>(state), several) is ((true, var s), (true, var r), "" or Several)
+			? Of(query, s, r, several == Several)
 			: null;
 }
 
@@ -88,9 +90,9 @@ public record ListPosition(int At, TitleListFilter Filter)
 	public string[] Values => [At.ToString(), .. Filter.Values];
 
 	public static ListPosition? Parse(string rest) =>
-		rest.Split(':', 4) is [var at, var status, var state, var query]
+		rest.Split(':', 5) is [var at, var status, var state, var several, var query]
 		&& int.TryParse(at, out var position) && position >= 0
-		&& TitleListFilter.Parse(status, state, query) is { } filter
+		&& TitleListFilter.Parse(status, state, several, query) is { } filter
 			? new ListPosition(position, filter)
 			: null;
 }

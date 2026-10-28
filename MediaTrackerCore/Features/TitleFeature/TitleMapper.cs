@@ -11,6 +11,8 @@ public partial class TitleMapper
 	[MapperIgnoreSource(nameof(Title.Sources))]      // Sources not exposed on TitleDto — deliberate, not yet needed there
 	[MapperIgnoreTarget(nameof(TitleDto.MainSourceName))]
 	[MapperIgnoreTarget(nameof(TitleDto.MainSourceLink))]
+	[MapperIgnoreTarget(nameof(TitleDto.SourceCount))]
+	[MapperIgnoreTarget(nameof(TitleDto.LastSourceAddedAt))]
 	[MapPropertyFromSource(nameof(TitleDto.DisplayName), Use = nameof(DisplayNameOf))]
 	[MapperRequiredMapping(RequiredMappingStrategy.Target)] // the DTO shows part of the entity
 	private partial TitleDto ToDto(Title entity);
@@ -24,6 +26,8 @@ public partial class TitleMapper
 		{
 			MainSourceName = primary?.ReleaserName,
 			MainSourceLink = primary?.Link,
+			SourceCount = entity.Sources.Count,
+			LastSourceAddedAt = entity.Sources.Count == 0 ? null : entity.Sources.Max(s => s.RegisteredDate),
 			ExternalIds = dto.ExternalIds with
 			{
 				Candidates = entity.ResolutionCandidates.Count,

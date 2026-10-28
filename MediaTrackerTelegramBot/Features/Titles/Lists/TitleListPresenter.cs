@@ -25,11 +25,12 @@ public sealed class TitleListPresenter(ICoreApi api, Keyboards keyboards, TitleD
 		string? query,
 		TitleStatus? status,
 		int page,
-		ResolutionState? externalIdState = null)
+		ResolutionState? externalIdState = null,
+		bool severalSources = false)
 	{
 		// The inline codec cannot tell an absent string from an empty one, and Core reads
 		// null as "no filter".
-		var filter = TitleListFilter.Of(query, status, externalIdState);
+		var filter = TitleListFilter.Of(query, status, externalIdState, severalSources);
 		query = filter.Query;
 
 		var titles = await LoadAsync(filter);
@@ -45,9 +46,9 @@ public sealed class TitleListPresenter(ICoreApi api, Keyboards keyboards, TitleD
 		// Filtering by status makes every line's status the same, so it moves to a heading.
 		var heading = FilterHeading(filter) is { } line ? new[] { line, "" } : [];
 		var lines = onPage.Select((title, index) =>
-			status is null
-				? $"{firstNumber + index}. <b>{Escape(title.DisplayName)}</b> (<b>{title.Status}</b>)"
-				: $"{firstNumber + index}. <b>{Escape(title.DisplayName)}</b>");
+			$"{firstNumber + index}. <b>{Escape(title.DisplayName)}</b>" +
+			(status is null ? $" (<b>{title.Status}</b>)" : "") +
+			(severalSources ? $" — {title.SourceCount} sources" : ""));
 
 		List<(string Text, ReplyData Data)> numbers =
 		[
@@ -59,17 +60,27 @@ public sealed class TitleListPresenter(ICoreApi api, Keyboards keyboards, TitleD
 		List<List<(string Text, ReplyData Data)>> rows =
 		[
 			.. numbers.Chunk(ButtonsPerRow).Select(row => row.ToList()),
-			Pager.Row(page, pageCount, target => externalIdState is { } state
-				? new TitleListByExternalIdPageData(target, state)
-				: new TitleListPageData(target, query, status))
+			Pager.Row(page, pageCount, target => (externalIdState, severalSources) switch
+			{
+				({ } state, _) => new TitleListByExternalIdPageData(target, state),
+				(_, true) => new TitleListSeveralSourcesPageData(target),
+				_ => new TitleListPageData(target, query, status)
+			})
 		];
 
 		return new(string.Join("\n", heading.Concat(lines)), await keyboards.KeyboardAsync(rows));
 	}
 
 	/// <summary>The list's titles in the order it numbers them; details step through the same order.</summary>
-	public async Task<List<TitleDto>> LoadAsync(TitleListFilter filter) =>
-		(await api.GetTitles(filter.Query, filter.Status, filter.State)).OrderBy(t => t.DisplayName, Alphabetical.Comparer).ToList();
+	public async Task<List<TitleDto>> LoadAsync(TitleListFilter filter)
+	{
+		var titles = await api.GetTitles(filter.Query, filter.Status, filter.State, filter.SeveralSources ? 2 : null);
+
+		// Titles with several sources are reviewed for wrong joins, so the newest join comes first.
+		return filter.SeveralSources
+			? titles.OrderByDescending(t => t.LastSourceAddedAt).ThenBy(t => t.DisplayName, Alphabetical.Comparer).ToList()
+			: titles.OrderBy(t => t.DisplayName, Alphabetical.Comparer).ToList();
+	}
 
 	/// <summary>What a list is, for title details opened from it: its heading, or the search or "all" it lacks.</summary>
 	public static string Heading(TitleListFilter filter) =>
@@ -77,6 +88,7 @@ public sealed class TitleListPresenter(ICoreApi api, Keyboards keyboards, TitleD
 
 	private static string? FilterHeading(TitleListFilter filter) => filter switch
 	{
+		{ SeveralSources: true } => "Titles with several sources, newest join first:",
 		{ Status: { } s } => $"List by <b>{s}</b>:",
 		{ State: ResolutionState.Provisional } => "AniList id waiting for approval:",
 		{ State: ResolutionState.NoMatch } => "No AniList id found:",
