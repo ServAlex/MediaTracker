@@ -4,7 +4,7 @@
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,
-        "text": "\u003Ci\u003EThe only title found.\u003C/i\u003E\n\n\u003Cb\u003E\u041D\u0435\u0432\u043B\u043E\u0432\u0438\u043C\u0438\u0439 \u0441\u0430\u043C\u0443\u0440\u0430\u0439, 2 \u0441\u0435\u0437\u043E\u043D\u003C/b\u003E\nstatus: \u003Cb\u003EToWatch\u003C/b\u003E\n\ntags:\n#\u041D\u0435\u0432\u043B\u043E\u0432\u0438\u043C\u0438\u0439_\u0441\u0430\u043C\u0443\u0440\u0430\u0439\n\nalternative names:\nNige Jouzu no Wakagimi 2nd Season\nThe Elusive Samurai Season 2\n\nexternal databases (Unresolved):\nnot looked up on AniList yet\n\nmain source: CK | \u0410\u043D\u0456\u043C\u0435 | \u0412\u0456\u0434\u0435\u043E\nhttps://t.me/ck_video_anime/6184\n\n\n",
+        "text": "\u003Ci\u003EThe only title found.\u003C/i\u003E\n\n\u003Cb\u003E\u041D\u0435\u0432\u043B\u043E\u0432\u0438\u043C\u0438\u0439 \u0441\u0430\u043C\u0443\u0440\u0430\u0439, 2 \u0441\u0435\u0437\u043E\u043D\u003C/b\u003E\nstatus: \u003Cb\u003EToWatch\u003C/b\u003E\n\ntags:\n#\u041D\u0435\u0432\u043B\u043E\u0432\u0438\u043C\u0438\u0439_\u0441\u0430\u043C\u0443\u0440\u0430\u0439\n\nalternative names:\nNige Jouzu no Wakagimi 2nd Season\nThe Elusive Samurai Season 2\n\nexternal databases (Unresolved):\nnot looked up on AniList yet\n\nmain source: CK | \u0410\u043D\u0456\u043C\u0435 | \u0412\u0456\u0434\u0435\u043E\nhttps://t.me/ck_video_anime/6184\n",
         "parse_mode": "Html",
         "link_preview_options": {},
         "reply_markup": {

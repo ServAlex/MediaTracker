@@ -81,6 +81,6 @@ public sealed class ReleaseRegistrar(ICoreApi api, TitleMessageSender titleMessa
 
 	/// <summary>What the model read from the post, for a chat that only registers.</summary>
 	private static string Parsed(CreateTitleSourceDto source) =>
-		$"names: {Escape(string.Join("; ", source.Names))}\n" +
+		(source.Names.Count > 1 ? $"names:\n{Escape(string.Join("\n", source.Names))}\n" : "") +
 		$"season: {source.ParsedSeason}, year: {source.Year?.ToString() ?? "not stated"}";
 }

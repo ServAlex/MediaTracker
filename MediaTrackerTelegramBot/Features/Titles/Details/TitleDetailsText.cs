@@ -67,16 +67,18 @@ public static class TitleDetailsText
 			sb.AppendLine();
 			sb.AppendLine($"main source: {Unlinked(primarySource.ReleaserName)}");
 			sb.AppendLine(Escape(primarySource.Link));
-			sb.AppendLine();
-			sb.AppendLine(Escape(string.Join(", ", primarySource.Tags.Sorted())));
+			if (primarySource.Tags.Count > 0)
+			{
+				sb.AppendLine();
+				sb.AppendLine(Escape(string.Join(", ", primarySource.Tags.Sorted())));
+			}
 		}
 
-		if (sources.Any(s => !s.IsPrimary))
+		var others = sources.Where(s => !s.IsPrimary).Select(s => Unlinked(s.ReleaserName)).ToList();
+		if (others.Count > 0)
 		{
 			sb.AppendLine();
-			sb.AppendLine($"other sources: {Unlinked(string.Join(", ", sources
-				.Where(s => !s.IsPrimary)
-				.Select(s => s.ReleaserName)))}");
+			sb.AppendLine(others.Count == 1 ? $"other sources: {others[0]}" : $"other sources:\n{string.Join("\n", others)}");
 		}
 
 		return sb.ToString();
