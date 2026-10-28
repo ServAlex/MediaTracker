@@ -273,6 +273,13 @@ real forwards. Its first run, Super VL with the season rules: 38 of 40 right, ev
 right, 3 repairs, median 0.9 s. Runs used up the free day's 1000 requests, so the set was cut to 14:
 every case with a note, and two plain posts. Case ids are kept, so older notes still find them.
 
+The model's own judgement does not flag doubtful posts (2026-10-28, Super VL). A `doubt` sentence
+was raised only where the prompt named the pattern (`Частина 2`), so it was a rule in disguise. A
+0–100 `confidence` came back 95 or 100: never 100 on a wrong or part post, but 95 on most right
+ones too. A `clarity` rating of the post spread wider, 60–100, and was lowest on thin posts
+(`01 Нія Лістон - DUB`, a lone `#…ірумо4`), yet scored part posts like plain ones; narrowed to the
+season it fell back to 90–100. Doubtful posts are caught in code instead.
+
 Two scoring lessons worth keeping:
 
 - **Errored cases must score as fully failed**, not as zero fields out of zero. The first report silently flattered the model that failed hardest, because its unparseable responses shrank its own denominator.

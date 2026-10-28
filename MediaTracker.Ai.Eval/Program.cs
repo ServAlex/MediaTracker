@@ -8,9 +8,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-// dotnet run --project MediaTracker.Ai.Eval -- [--rounds N] [--case ID] [model ...]
+// dotnet run --project MediaTracker.Ai.Eval -- [--rounds N] [--case ID] [--cases PATH] [model ...]
 var rounds = 1;
 string? only = null;
+string? casesPath = null;
 var models = new List<string>();
 for (var i = 0; i < args.Length; i++)
 {
@@ -18,6 +19,7 @@ for (var i = 0; i < args.Length; i++)
 	{
 		case "--rounds": rounds = int.Parse(args[++i], CultureInfo.InvariantCulture); break;
 		case "--case": only = args[++i]; break;
+		case "--cases": casesPath = Path.GetFullPath(args[++i]); break;
 		default: models.Add(args[i]); break;
 	}
 }
@@ -33,7 +35,7 @@ var ai = configuration.GetSection(AiModuleOptions.SectionName);
 if (models.Count == 0) models.Add(ai[nameof(AiModuleOptions.Model)]!);
 
 var cases = JsonSerializer.Deserialize<List<EvalCase>>(
-		File.ReadAllText(Path.Combine(root, "MediaTracker.Ai.Eval", "Cases", "release-parsing.json")),
+		File.ReadAllText(casesPath ?? Path.Combine(root, "MediaTracker.Ai.Eval", "Cases", "release-parsing.json")),
 		JsonSerializerOptions.Web)!
 	.Where(c => only is null || c.Id == only)
 	.ToList();
