@@ -64,10 +64,6 @@ Each item says where it came from and when, so its context can be found.
 
 ## To build
 
-- **Undo a merge.** Take a merged title back out whole from its `TitleMergeRecord`: recreate it
-  under its old id with its own fields and sources, and give the winner back what it took. Records
-  hold the winner's side only from 2026-10-28; older ones need a guess from the remaining sources.
-  "Split off source" stays for a single source. *(raised 2026-10-28)*
 - **Set a title's season and year by hand.** Both come only from the parser, per source; a wrong one
   is fixed today by reparsing, which may answer the same. An edit should queue resolution and
   detection again (see "Year should outweigh season"). *(raised 2026-10-28)*

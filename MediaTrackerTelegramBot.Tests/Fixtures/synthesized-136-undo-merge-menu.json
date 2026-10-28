@@ -1,0 +1,124 @@
+{
+  "capturedAt": "2026-09-24T22:38:18.5355041+00:00",
+  "update": {
+    "update_id": 634680003,
+    "callback_query": {
+      "id": "1810287047277154075",
+      "from": {
+        "id": 100000001,
+        "first_name": "Test",
+        "last_name": "User",
+        "username": "testuser",
+        "language_code": "en"
+      },
+      "message": {
+        "message_id": 923,
+        "from": {
+          "id": 7000000001,
+          "is_bot": true,
+          "first_name": "Personal Media Tracker",
+          "username": "sample_media_tracker_bot"
+        },
+        "date": 1790289362,
+        "chat": {
+          "id": -1000000001,
+          "type": "group",
+          "title": "Test Chat"
+        },
+        "text": "clevatess 2 details",
+        "link_preview_options": {
+          "is_disabled": true
+        },
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "Rename ...",
+                "callback_data": "tr:084ad7b7b74a43db8e351ec11fbbb871"
+              }
+            ],
+            [
+              {
+                "text": "Select primary source",
+                "callback_data": "psm:084ad7b7b74a43db8e351ec11fbbb871"
+              }
+            ]
+          ]
+        }
+      },
+      "chat_instance": "-3466859342716728763",
+      "data": "umm:t9dKCEq320OONR7BH7u4cQ:923"
+    }
+  },
+  "botDbBefore": {
+    "chatConfigs": [
+      {
+        "ChatId": -1000000001,
+        "Role": 2,
+        "ChatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": []
+  },
+  "parserCalls": [],
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": {
+        "id": "084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+        "name": "clevatess 2",
+        "displayName": "clevatess 2",
+        "status": "Watching",
+        "alternativeNames": [
+          "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+          "Clevatess Season 2"
+        ],
+        "aggregatedNames": [
+          "Clevatess II: Majuu no Ou to Itsuwari no Yuusha Denshou",
+          "Clevatess Season 2",
+          "Клеватесс: легенда про володаря демонів і фальшиву героїню",
+          "Clevatess"
+        ],
+        "externalNames": [],
+        "externalIds": {
+          "aniListId": null,
+          "malId": null,
+          "aniDbId": null,
+          "state": "Unresolved",
+          "resolvedAt": null,
+          "approvedBy": null
+        },
+        "tags": [
+          "#клеватесс",
+          "#clevatess"
+        ],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "mainSourceName": "Shiwa — Аніме українською",
+        "mainSourceLink": "https://t.me/shiwa_anime/677"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871/merges",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": [
+        {
+          "id": "e1000000-0000-4000-8000-000000000136",
+          "loserTitleId": "5b1e0000-0000-4000-8000-000000000137",
+          "loserName": "Клеватесс <нарізка>",
+          "sourceCount": 2,
+          "mergedAt": "2026-10-27T18:05:00Z",
+          "mergedBy": "telegram:100000001"
+        }
+      ]
+    }
+  ],
+  "botDbAfter": null,
+  "exception": null,
+  "outboundTelegram": []
+}

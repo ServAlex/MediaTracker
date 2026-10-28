@@ -1,0 +1,50 @@
+﻿{
+  "outbound": [
+    {
+      "method": "sendMessage",
+      "payload": {
+        "chat_id": -1000000001,
+        "text": "Take a merged title back out of\n\u003Cb\u003Eclevatess 2\u003C/b\u003E\nwith its sources:\n\n1. \u003Cb\u003E\u041A\u043B\u0435\u0432\u0430\u0442\u0435\u0441\u0441 \u0026lt;\u043D\u0430\u0440\u0456\u0437\u043A\u0430\u0026gt;\u003C/b\u003E, merged 2026-10-27, 2 sources\n",
+        "parse_mode": "Html",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "1. \u041A\u043B\u0435\u0432\u0430\u0442\u0435\u0441\u0441 \u003C\u043D\u0430\u0440\u0456\u0437\u043A\u0430\u003E",
+                "callback_data": "ump:AAAA4QAAAECAAAAAAAABNg:t9dKCEq320OONR7BH7u4cQ:923"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "payload": {
+        "callback_query_id": "1810287047277154075"
+      }
+    }
+  ],
+  "coreCalls": [
+    {
+      "call": "GET /titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+      "body": null
+    },
+    {
+      "call": "GET /titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871/merges",
+      "body": null
+    }
+  ],
+  "parserCalls": [],
+  "botDbAfter": {
+    "chatConfigs": [
+      {
+        "chatId": -1000000001,
+        "role": "ToWatch",
+        "chatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": []
+  },
+  "exception": null
+}

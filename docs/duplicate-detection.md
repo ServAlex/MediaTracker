@@ -164,7 +164,7 @@ Secondary benefit: every imported post becomes a candidate case for the parser e
 
 ### What a bad merge costs
 
-Sources survive a merge intact, each with its post text, so a wrongly merged title can be rebuilt by moving its sources back and re-deriving from them — no re-forwarding. What only the loser held — its `Status`, `Name`, curated `Tags`, external ids and their approval, and which sources were its — is in the `TitleMergeRecord` snapshot, beside one of the winner as it was before taking any of it. The record has no foreign key to either title, so it outlives a winner later merged on. Undoing a merge is not built; the two snapshots are what it would read.
+Sources survive a merge intact, each with its post text, so a wrongly merged title can be rebuilt by moving its sources back and re-deriving from them — no re-forwarding. What only the loser held — its `Status`, `Name`, curated `Tags`, external ids and their approval, and which sources were its — is in the `TitleMergeRecord` snapshot, beside one of the winner as it was before taking any of it. The record has no foreign key to either title, so it outlives a winner later merged on. A merge is undone from it — see *Undoing a merge*.
 
 ---
 
@@ -268,6 +268,21 @@ The whole sequence runs in one transaction; step 8 runs after the commit, becaus
 Because `AggregatedNames` is computed from sources, most of the merge is just step 1.
 
 **Merging improves future matching.** The surviving title now carries both fan translations, so later candidates matching either name will hit.
+
+### Undoing a merge
+
+`TitleMergeUndoer` takes the loser back out of the winner, in one transaction:
+
+1. The loser is recreated **under its old id** with its own name, alternative names, status, tags and links. Its verdicts, which have no foreign key, apply again, and so do records of merges into it.
+2. Its sources still on the winner go back, its primary again when that is among them, else the earliest. Sources it had that left since — split off, deleted — stay where they are. When the winner's main source was one of them, its old main source takes over again, else its earliest.
+3. **External ids.** When the winner took the loser's approved id, it goes back, and the winner gets its own from its snapshot, or looks one up. Otherwise the loser gets its ids back, downgraded to Provisional if another title holds them approved since — unless they are the winner's: then they are what merged the two, as approving an id another title holds does, and are looked up afresh.
+4. The winner gives back what the merge gave it: the loser's names, tags and links that its snapshot does not have, and `NotDecided` when it took the loser's status and still has it.
+5. The copies of the loser's verdicts the merge made are deleted, matched by the other title and when and by whom they were decided, and the two are recorded as not duplicates.
+6. The record is marked undone. Both titles' matching is queued again after the commit.
+
+A record written before the winner's snapshot was kept (2026-10-28) is undone all the same, with a guess for step 4: what the winner's remaining sources also carry is kept, and its status is left alone. Only merges into a title that still exists are offered; a merge into a title since merged on is reached by undoing that later merge first. With none of its sources left on the winner, there is nothing to take out.
+
+Entry points: `GET /titles/{id}/merges` lists what can be undone, `POST /merges/{id}/undo` undoes one; in the bot, title details' `Extras` → `Undo merge ...`.
 
 ---
 

@@ -263,6 +263,12 @@ namespace MediaTrackerCore.DB.Migrations
                     b.Property<int?>("ScoreAtMerge")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("UndoneAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UndoneBy")
+                        .HasColumnType("text");
+
                     b.Property<string>("WinnerSnapshot")
                         .HasColumnType("jsonb");
 

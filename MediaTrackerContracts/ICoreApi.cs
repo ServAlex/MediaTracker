@@ -59,6 +59,12 @@ public interface ICoreApi
 	[Post("/titles/{id}/merge-into/{targetId}")]
 	Task<TitleDto> MergeTitle(Guid id, Guid targetId, [Body] MergeTitlesDto dto);
 
+	[Get("/titles/{id}/merges")]
+	Task<List<MergeRecordDto>> GetMerges(Guid id);
+
+	[Post("/merges/{id}/undo")]
+	Task<TitleDto> UndoMerge(Guid id, [Body] UndoMergeDto dto);
+
 	[Post("/titles/{id}/external-id")]
 	Task<ApproveExternalIdsResultDto> SetExternalId(Guid id, [Body] SetExternalIdDto dto);
 

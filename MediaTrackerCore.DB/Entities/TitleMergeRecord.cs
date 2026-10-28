@@ -29,4 +29,9 @@ public class TitleMergeRecord
 	public DateTime MergedAt { get; set; }
 
 	public string? MergedBy { get; set; }
+
+	/// <summary>Set once the loser has been taken back out, so the merge is not offered again.</summary>
+	public DateTime? UndoneAt { get; set; }
+
+	public string? UndoneBy { get; set; }
 }

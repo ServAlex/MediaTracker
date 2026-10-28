@@ -1,5 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using MediaTrackerContracts.Titles;
 using MediaTrackerCore.Features.DuplicateDetection;
 using MediaTrackerCore.DB;
@@ -22,11 +20,6 @@ public enum MergeOutcome
 /// </summary>
 public sealed class TitleMerger(CoreContext db, IBackgroundJobQueue queue)
 {
-	private static readonly JsonSerializerOptions SnapshotOptions = new()
-	{
-		Converters = { new JsonStringEnumConverter() }
-	};
-
 	/// <param name="scoreAtMerge">The detection score, when detection proposed the merge.</param>
 	public async Task<MergeOutcome> MergeAsync(
 		Guid loserId, Guid winnerId, string? mergedBy, int? scoreAtMerge, CancellationToken ct)
@@ -47,7 +40,7 @@ public sealed class TitleMerger(CoreContext db, IBackgroundJobQueue queue)
 
 			if (winner is null || loser is null) return MergeOutcome.NotFound;
 
-			var winnerSnapshot = JsonSerializer.Serialize(Snapshot(winner), SnapshotOptions);
+			var winnerSnapshot = MergeSnapshot.Of(winner).Serialize();
 
 			// One statement both demotes and relinks: a row leaves the partial "one primary per
 			// title" index as it moves, so the winner never briefly holds two primaries. The index
@@ -89,7 +82,7 @@ public sealed class TitleMerger(CoreContext db, IBackgroundJobQueue queue)
 			{
 				WinnerTitleId = winnerId,
 				LoserTitleId = loserId,
-				LoserSnapshot = JsonSerializer.Serialize(Snapshot(loser), SnapshotOptions),
+				LoserSnapshot = MergeSnapshot.Of(loser).Serialize(),
 				WinnerSnapshot = winnerSnapshot,
 				MergedAt = DateTime.UtcNow,
 				MergedBy = mergedBy,
@@ -166,31 +159,4 @@ public sealed class TitleMerger(CoreContext db, IBackgroundJobQueue queue)
 		winner.SequelDepth = loser.SequelDepth;
 		winner.ExternalNames = loser.ExternalNames;
 	}
-
-	/// <summary>A side's own fields as they were before the merge, and which sources were its.</summary>
-	private static object Snapshot(Title title) => new
-	{
-		title.Name,
-		title.AlternativeNames,
-		title.ExternalNames,
-		title.Status,
-		title.Tags,
-		title.ExternalLinks,
-		ExternalIds = new
-		{
-			title.ExternalIds.AniListId,
-			title.ExternalIds.MalId,
-			title.ExternalIds.AniDbId,
-			title.ExternalIds.State,
-			title.ExternalIds.ResolvedAt,
-			title.ExternalIds.ApprovedBy
-		},
-		title.AiringSeason,
-		title.AiringYear,
-		title.SequelDepth,
-		title.AiringStartDate,
-		title.CreatedAt,
-		PrimarySourceId = title.Sources.FirstOrDefault(s => s.IsPrimary)?.Id,
-		SourceIds = title.Sources.Select(s => s.Id).ToList()
-	};
 }
