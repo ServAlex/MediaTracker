@@ -64,10 +64,9 @@ Each item says where it came from and when, so its context can be found.
 
 ## To build
 
-- **Split a source off a title.** A wrong join — automatic, chosen, or a merge — cannot be undone
-  from the bot: Core can delete a source, but nothing moves one to a title of its own, which would
-  then get its own AniList lookup and duplicate check. Without it, reviewing `/listMultipleSources`
-  finds mistakes it cannot fix. *(raised 2026-10-28)*
+- **Restore a merged title's name and status on a split.** "Split off source" names the new title
+  from the source and sets NotDecided. When the source came from a merge, `TitleMergeRecord` keeps
+  the merged title's name and status, which could be given back. *(raised 2026-10-28)*
 - **Set a title's season and year by hand.** Both come only from the parser, per source; a wrong one
   is fixed today by reparsing, which may answer the same. An edit should queue resolution and
   detection again (see "Year should outweigh season"). *(raised 2026-10-28)*

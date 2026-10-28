@@ -88,6 +88,9 @@ public interface ICoreApi
 	[Post("/title-sources/{sourceId}/promote")]
 	Task<TitleSourceDto> PromoteSource(Guid sourceId);
 
+	[Post("/title-sources/{sourceId}/split")]
+	Task<TitleDto> SplitSource(Guid sourceId, [Body] SplitSourceDto dto);
+
 	[Post("/title-sources/{sourceId}/parsed")]
 	Task SetSourceParsed(Guid sourceId, [Body] ParsedSourceDto dto);
 

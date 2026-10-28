@@ -316,6 +316,7 @@ Sources are listed/created under their parent title, but read/updated/deleted as
 | `POST` | `/title-sources/{sourceId}/post` | point the source at a newer post from its channel, via `SourcePostDto { Link, ReleaserName, OriginalDate }`; what was parsed, the tags and the kept post text stay |
 | `DELETE` | `/title-sources/{sourceId}` | delete a source (if it was primary, the oldest remaining source is auto-promoted) |
 | `POST` | `/title-sources/{sourceId}/promote` | make this source primary, demoting the current primary; idempotent |
+| `POST` | `/title-sources/{sourceId}/split` | move a wrongly joined or merged source to a new title named from it, via `SplitSourceDto { SplitBy }`: the new title is looked up afresh, the old one's matching re-queued, and the pair recorded as not duplicates. Returns the new `TitleDto`; 409 for the main source |
 | `POST` | `/title-sources/{sourceId}/parsed` | replace what parsing gave the source — names, season, year, tags — via `ParsedSourceDto`, after the bot reparses its post; queues what matching needs |
 
 ### `AniList`

@@ -1,0 +1,59 @@
+﻿{
+  "outbound": [
+    {
+      "method": "sendMessage",
+      "payload": {
+        "chat_id": -1000000001,
+        "text": "Split a source off\n\u003Cb\u003Eclevatess 2\u003C/b\u003E\ninto a title of its own:\n\n1. \u003Ca href=\u0022https://t.me/second_releaser/1\u0022\u003ESecond Releaser\u003C/a\u003E\n2. \u003Ca href=\u0022https://t.me/fish_chips/3\u0022\u003EFish \u0026amp; \u0026lt;Chips\u0026gt;\u003C/a\u003E\n",
+        "parse_mode": "Html",
+        "link_preview_options": {
+          "is_disabled": true
+        },
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "1. Second Releaser",
+                "callback_data": "ssp:jtWwAl4ocn-JWJCfQu-GIg:923"
+              }
+            ],
+            [
+              {
+                "text": "2. Fish \u0026 \u003CChips\u003E",
+                "callback_data": "ssp:jtXAA14ocn-JWJCfQu-GIw:923"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "payload": {
+        "callback_query_id": "1810287047277154073"
+      }
+    }
+  ],
+  "coreCalls": [
+    {
+      "call": "GET /titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+      "body": null
+    },
+    {
+      "call": "GET /titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871/sources",
+      "body": null
+    }
+  ],
+  "parserCalls": [],
+  "botDbAfter": {
+    "chatConfigs": [
+      {
+        "chatId": -1000000001,
+        "role": "ToWatch",
+        "chatName": "Test Chat"
+      }
+    ],
+    "callbackDataCache": []
+  },
+  "exception": null
+}

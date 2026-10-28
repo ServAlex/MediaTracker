@@ -63,6 +63,12 @@
             ],
             [
               {
+                "text": "Split off source ...",
+                "callback_data": "ssm:t9dKCEq320OONR7BH7u4cQ"
+              }
+            ],
+            [
+              {
                 "text": "Review duplicate candidates (2)",
                 "callback_data": "drs:t9dKCEq320OONR7BH7u4cQ:"
               }

@@ -43,6 +43,12 @@
                 "text": "Select primary source",
                 "callback_data": "psm:AAAfXgAAAECAAAAAAAAAqg"
               }
+            ],
+            [
+              {
+                "text": "Split off source ...",
+                "callback_data": "ssm:AAAfXgAAAECAAAAAAAAAqg"
+              }
             ]
           ]
         }
