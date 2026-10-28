@@ -44,7 +44,7 @@
             ],
             [
               {
-                "text": "Extras (1)",
+                "text": "Extras (2)",
                 "callback_data": "tx:t9dKCEq320OONR7BH7u4cQ"
               }
             ],
@@ -109,6 +109,10 @@
     },
     {
       "call": "GET /duplicates/verdicts?titleId=084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+      "body": null
+    },
+    {
+      "call": "GET /titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871/merges",
       "body": null
     }
   ],

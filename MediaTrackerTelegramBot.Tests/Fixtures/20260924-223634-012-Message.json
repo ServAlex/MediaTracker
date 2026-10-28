@@ -162,6 +162,13 @@
       "requestBody": null,
       "statusCode": 200,
       "responseBody": []
+    },
+    {
+      "method": "GET",
+      "path": "/titles/80b28c1c-f2df-4620-a51e-af6daf6268ae/merges",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": []
     }
   ],
   "outboundTelegram": [

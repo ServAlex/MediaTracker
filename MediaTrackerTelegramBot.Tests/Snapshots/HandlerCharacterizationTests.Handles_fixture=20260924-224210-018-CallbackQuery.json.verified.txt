@@ -74,6 +74,10 @@
     {
       "call": "GET /duplicates/verdicts?titleId=80b28c1c-f2df-4620-a51e-af6daf6268ae",
       "body": null
+    },
+    {
+      "call": "GET /titles/80b28c1c-f2df-4620-a51e-af6daf6268ae/merges",
+      "body": null
     }
   ],
   "parserCalls": [],

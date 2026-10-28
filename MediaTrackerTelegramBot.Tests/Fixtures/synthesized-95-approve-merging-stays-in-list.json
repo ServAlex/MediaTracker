@@ -400,6 +400,13 @@
       "requestBody": null,
       "statusCode": 200,
       "responseBody": []
+    },
+    {
+      "method": "GET",
+      "path": "/titles/00000000-0000-4000-8000-000000000013/merges",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": []
     }
   ],
   "outboundTelegram": [

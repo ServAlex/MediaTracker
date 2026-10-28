@@ -284,6 +284,22 @@
           "decidedBy": null
         }
       ]
+    },
+    {
+      "method": "GET",
+      "path": "/titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871/merges",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": [
+        {
+          "id": "e1000000-0000-4000-8000-000000000138",
+          "loserTitleId": "5b1e0000-0000-4000-8000-000000000138",
+          "loserName": "Clevatess OVA",
+          "sourceCount": 1,
+          "mergedAt": "2026-10-20T09:00:00Z",
+          "mergedBy": "telegram:100000001"
+        }
+      ]
     }
   ],
   "botDbAfter": null,

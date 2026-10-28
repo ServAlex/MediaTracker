@@ -102,6 +102,13 @@
     },
     {
       "method": "GET",
+      "path": "/titles/2b09ad9d-c4be-49b6-bcd7-f020c5572050/merges",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": []
+    },
+    {
+      "method": "GET",
       "path": "/titles/2b09ad9d-c4be-49b6-bcd7-f020c5572050",
       "requestBody": null,
       "statusCode": 200,

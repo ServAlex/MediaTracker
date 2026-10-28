@@ -30,11 +30,12 @@ public sealed class TitleDetailsView(ICoreApi api, Keyboards keyboards)
 		var sources = await api.GetSourcesForTitle(titleId);
 		var candidates = await api.GetDuplicates(titleId: titleId);
 		var verdicts = await api.GetVerdicts(titleId);
+		var merges = await api.GetMerges(titleId);
 
 		return (
 			title,
 			TitleDetailsText.Render(title, sources),
-			await keyboards.KeyboardAsync(TitleDetailsMenu.Rows(title, sources, candidates.Count, verdicts.Count, from, footer)),
+			await keyboards.KeyboardAsync(TitleDetailsMenu.Rows(title, sources, candidates.Count, verdicts.Count, merges.Count, from, footer)),
 			TitleDetailsText.Preview);
 	}
 }

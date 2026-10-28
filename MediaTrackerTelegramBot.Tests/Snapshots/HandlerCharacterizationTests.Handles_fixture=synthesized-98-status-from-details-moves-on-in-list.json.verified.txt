@@ -120,6 +120,10 @@
     {
       "call": "GET /duplicates/verdicts?titleId=00000000-0000-4000-8000-000000000013",
       "body": null
+    },
+    {
+      "call": "GET /titles/00000000-0000-4000-8000-000000000013/merges",
+      "body": null
     }
   ],
   "parserCalls": [],

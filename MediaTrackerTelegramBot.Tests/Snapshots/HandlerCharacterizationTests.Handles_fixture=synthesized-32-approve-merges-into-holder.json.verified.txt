@@ -81,6 +81,10 @@
     {
       "call": "GET /duplicates/verdicts?titleId=5e1f0000-0000-4000-8000-0000000000aa",
       "body": null
+    },
+    {
+      "call": "GET /titles/5e1f0000-0000-4000-8000-0000000000aa/merges",
+      "body": null
     }
   ],
   "parserCalls": [],

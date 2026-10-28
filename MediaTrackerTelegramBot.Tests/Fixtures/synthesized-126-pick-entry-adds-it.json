@@ -145,6 +145,13 @@
       "requestBody": null,
       "statusCode": 200,
       "responseBody": []
+    },
+    {
+      "method": "GET",
+      "path": "/titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871/merges",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": []
     }
   ],
   "botDbAfter": null,

@@ -16,10 +16,11 @@ public static class TitleDetailsMenu
 {
 	/// <param name="candidates">Pending duplicate candidates involving the title.</param>
 	/// <param name="verdicts">"Not a duplicate" verdicts involving the title.</param>
+	/// <param name="merges">Merges into the title that can be undone.</param>
 	/// <param name="from">The list the details were opened from: the id buttons come back to it.</param>
 	/// <param name="footer">A last row, the steps through that list.</param>
 	public static List<List<(string Text, ReplyData Data)>> Rows(
-		TitleDto title, List<TitleSourceDto> sources, int candidates, int verdicts,
+		TitleDto title, List<TitleSourceDto> sources, int candidates, int verdicts, int merges,
 		ListPosition? from = null, List<(string Text, ReplyData Data)>? footer = null)
 	{
 		List<List<(string, ReplyData)>> rows =
@@ -42,8 +43,9 @@ public static class TitleDetailsMenu
 			rows.Add(ids);
 
 		rows.Add([("Add source ...", new AddSourceData(title.Id, from))]);
-		// The count is of what waits there for a look; only verdicts do so far.
-		rows.Add([(verdicts > 0 ? $"Extras ({verdicts})" : "Extras", new TitleExtrasData(title.Id, from))]);
+		// The count is of the buttons there only when something waits for a look.
+		var waiting = (verdicts > 0 ? 1 : 0) + (merges > 0 ? 1 : 0);
+		rows.Add([(waiting > 0 ? $"Extras ({waiting})" : "Extras", new TitleExtrasData(title.Id, from))]);
 
 		if (sources.Count > 1)
 			rows.Add([("Select primary source", new PrimarySourceMenuData(title.Id, from))]);
