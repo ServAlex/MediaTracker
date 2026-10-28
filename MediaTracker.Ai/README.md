@@ -68,7 +68,8 @@ post" case, not an error — callers should skip rather than log a failure.
 
 | Service | Lifetime | Notes |
 |---|---|---|
-| `IReleaseParser` | Singleton | The only type callers need |
+| `IReleaseParser` | Singleton | The type callers parse with |
+| `IRequestQuota` | Singleton | The account's free-model requests left today, from OpenRouter's `/key`, which costs none |
 | `RequestThrottle` | Singleton | One gate for the module — OpenRouter's free-model limit is per **account**, not per model |
 | `IChatClient` | Keyed singleton | Keyed on `AiModuleKeys.ChatClient` so this module never replaces an `IChatClient` the host app owns |
 

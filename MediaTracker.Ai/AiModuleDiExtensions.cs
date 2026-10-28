@@ -2,6 +2,7 @@ using System.ClientModel;
 using System.ClientModel.Primitives;
 using MediaTracker.Ai.Infrastructure;
 using MediaTracker.Ai.ReleaseParsing;
+using MediaTracker.Ai.RequestQuota;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -106,6 +107,10 @@ public static class AiModuleDiExtensions
 		});
 
 		services.TryAddSingleton<IReleaseParser, LlmReleaseParser>();
+		services.TryAddSingleton<IRequestQuota>(sp => new OpenRouterRequestQuota(
+			sp.GetRequiredService<IOptions<AiModuleOptions>>(),
+			new HttpClient { Timeout = TimeSpan.FromSeconds(10) },
+			TimeProvider.System));
 
 		return services;
 	}
