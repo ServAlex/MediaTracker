@@ -163,6 +163,7 @@ public enum TitleStatus
 	ToWatch,
 	Watching,
 	Completed,
+	Paused,
 	Dropped,
 	Skip
 }

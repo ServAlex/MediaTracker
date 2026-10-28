@@ -33,6 +33,12 @@
             ],
             [
               {
+                "text": "Paused (0)",
+                "callback_data": "ls:Paused"
+              }
+            ],
+            [
+              {
                 "text": "Dropped (0)",
                 "callback_data": "ls:Dropped"
               }
