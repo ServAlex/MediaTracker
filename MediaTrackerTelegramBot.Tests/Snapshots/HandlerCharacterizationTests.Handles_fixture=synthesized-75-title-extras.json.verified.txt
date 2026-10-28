@@ -43,8 +43,20 @@
             ],
             [
               {
+                "text": "Split off source ...",
+                "callback_data": "ssm:t9dKCEq320OONR7BH7u4cQ:923"
+              }
+            ],
+            [
+              {
                 "text": "Find duplicate to absorb",
                 "callback_data": "abp:084ad7b7b74a43db8e351ec11fbbb871"
+              }
+            ],
+            [
+              {
+                "text": "Not-duplicate verdicts (1)",
+                "callback_data": "vrs:t9dKCEq320OONR7BH7u4cQ"
               }
             ]
           ]
@@ -65,6 +77,10 @@
     },
     {
       "call": "GET /titles/084ad7b7-b74a-43db-8e35-1ec11fbbb871/sources",
+      "body": null
+    },
+    {
+      "call": "GET /duplicates/verdicts?titleId=084ad7b7-b74a-43db-8e35-1ec11fbbb871",
       "body": null
     }
   ],

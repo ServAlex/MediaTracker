@@ -38,7 +38,7 @@ public sealed class SplitSourceMenuHandler(ICoreApi api, Keyboards keyboards)
 				// numbered to match the message's list, since groups can repeat
 				sources.Select((source, i) => (
 					$"{i + 1}. {source.ReleaserName}",
-					(ReplyData)new SplitSourceData(source.Id, new DetailsOrigin(context.MessageId, data.In))))),
+					(ReplyData)new SplitSourceData(source.Id, data.Origin)))),
 			linkPreviewOptions: new LinkPreviewOptions { IsDisabled = true },
 			cancellationToken: ct);
 	}

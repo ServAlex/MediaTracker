@@ -2,7 +2,6 @@ using MediaTrackerContracts.Titles;
 using MediaTrackerContracts.TitleSources;
 using MediaTrackerTelegramBot.Messaging.Buttons;
 using MediaTrackerTelegramBot.Features.Duplicates;
-using MediaTrackerTelegramBot.Features.Duplicates.Verdicts;
 using MediaTrackerTelegramBot.Features.ExternalIds;
 using MediaTrackerTelegramBot.Features.Sources;
 using MediaTrackerTelegramBot.Features.Titles.Extras;
@@ -43,20 +42,15 @@ public static class TitleDetailsMenu
 			rows.Add(ids);
 
 		rows.Add([("Add source ...", new AddSourceData(title.Id, from))]);
-		rows.Add([("Extras", new TitleExtrasData(title.Id, from))]);
+		// The count is of what waits there for a look; only verdicts do so far.
+		rows.Add([(verdicts > 0 ? $"Extras ({verdicts})" : "Extras", new TitleExtrasData(title.Id, from))]);
 
 		if (sources.Count > 1)
-		{
 			rows.Add([("Select primary source", new PrimarySourceMenuData(title.Id, from))]);
-			rows.Add([("Split off source ...", new SplitSourceMenuData(title.Id, from))]);
-		}
 
 		if (candidates > 0)
 			rows.Add([($"Review duplicate candidates ({candidates})",
 				new DuplicateReviewStartData(new ReviewScope(title.Id, null)))]);
-
-		if (verdicts > 0)
-			rows.Add([($"Not-duplicate verdicts ({verdicts})", new VerdictReviewStartData(title.Id))]);
 
 		if (footer is not null)
 			rows.Add(footer);

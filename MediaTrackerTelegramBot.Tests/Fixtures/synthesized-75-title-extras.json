@@ -188,6 +188,28 @@
           ]
         }
       ]
+    },
+    {
+      "method": "GET",
+      "path": "/duplicates/verdicts?titleId=084ad7b7-b74a-43db-8e35-1ec11fbbb871",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": [
+        {
+          "id": "d1000000-0000-4000-8000-000000000009",
+          "titleA": {
+            "id": "a1155294-be2e-4032-a399-18141b322243",
+            "name": "Сто дівчат, які дуже-дуже-дуже мене кохають, 3 сезон"
+          },
+          "titleB": {
+            "id": "2b09ad9d-c4be-49b6-bcd7-f020c5572050",
+            "name": "Я переродився в торговий автомат і тепер блукаю підземеллям, 3 сезон"
+          },
+          "scoreAtDecision": 20,
+          "decidedAt": "2026-10-01T18:30:00Z",
+          "decidedBy": null
+        }
+      ]
     }
   ],
   "botDbAfter": null,

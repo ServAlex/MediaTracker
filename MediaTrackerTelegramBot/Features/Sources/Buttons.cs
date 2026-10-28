@@ -52,9 +52,16 @@ public record SetPrimarySourceData(Guid SourceId, DetailsOrigin? Origin = null) 
 
 /// <summary>A message with a button per source of the title other than the main one, each splitting it off.</summary>
 [ButtonTag("ssm")]
-public record SplitSourceMenuData(Guid Id, ListPosition? In = null) : TitleInListReplyData(Id, In)
+public record SplitSourceMenuData(Guid Id, DetailsOrigin? Origin = null) : ReplyData
 {
-	public static ReplyData? Parse(string rest) => Read(rest) is var (id, at) ? new SplitSourceMenuData(id, at) : null;
+	public override string[] Values => [ShortId.Write(Id), .. Origin?.Values ?? []];
+
+	public static ReplyData? Parse(string rest) =>
+		rest.Split(':', 2) is [var id, .. var origin]
+		&& ShortId.Read(id) is { } titleId
+		&& DetailsOrigin.ParseOptional(origin.FirstOrDefault()) is (true, var from)
+			? new SplitSourceMenuData(titleId, from)
+			: null;
 }
 
 /// <summary>Carries the source, not its title, as <see cref="SetPrimarySourceData"/> does.</summary>
