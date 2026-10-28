@@ -11,18 +11,17 @@ using static MediaTrackerTelegramBot.Messaging.TelegramHtml;
 
 namespace MediaTrackerTelegramBot.Features.Duplicates.UndoMerge;
 
-/// <summary>Takes the merged title back out, redraws the one it was in, and offers the way to both.</summary>
+/// <summary>Takes the merged title back out, redraws the one it was in, and offers the details of both.</summary>
 public sealed class UndoMergeHandler(ICoreApi api, Keyboards keyboards, TitleDetailsInList details)
 	: CallbackHandler<UndoMergeData>
 {
 	protected override async Task HandleAsync(UndoMergeData data, CallbackContext context, CancellationToken ct)
 	{
-		Guid? restoredId = null;
+		TitleDto? restored = null;
 		string outcome;
 		try
 		{
-			var restored = await api.UndoMerge(data.RecordId, new UndoMergeDto($"telegram:{context.SenderId}"));
-			restoredId = restored.Id;
+			restored = await api.UndoMerge(data.RecordId, new UndoMergeDto($"telegram:{context.SenderId}"));
 			outcome = $"took <b>{Escape(restored.DisplayName)}</b> back out, with its sources";
 		}
 		catch (ApiException e) when (e.StatusCode is HttpStatusCode.Conflict or HttpStatusCode.NotFound)
@@ -31,16 +30,19 @@ public sealed class UndoMergeHandler(ICoreApi api, Keyboards keyboards, TitleDet
 		}
 
 		var title = await api.GetTitle(data.TitleId);
-		var redrawn = restoredId is not null
-			&& data.Origin is { } origin
-			&& await details.TryRedrawAsync(
+		if (restored is not null && data.Origin is { } origin)
+			await details.TryRedrawAsync(
 				context.Bot, context.ChatId, origin, title.Id, new ChangeNote($"<i>{Escape(title.DisplayName)}\n{outcome}</i>", $"<i>{outcome}</i>"), ct);
 
-		List<Guid> shown = restoredId is { } id ? redrawn ? [id] : [title.Id, id] : [title.Id];
+		// Both, numbered as the buttons are, whether or not the one it was in got redrawn.
+		var record = restored is null
+			? $"<b>{Escape(title.DisplayName)}</b>\n{outcome}"
+			: $"Took a merged title back out, with its sources:\n1. <b>{Escape(title.DisplayName)}</b>, the title it was in\n2. <b>{Escape(restored.DisplayName)}</b>";
+		List<Guid> shown = restored is null ? [title.Id] : [title.Id, restored.Id];
 		await context.Bot.EditMessageText(
 			context.ChatId,
 			context.MessageId,
-			$"<b>{Escape(title.DisplayName)}</b>\n{outcome}",
+			record,
 			parseMode: ParseMode.Html,
 			replyMarkup: await keyboards.RowAsync(TitleDetailsButtons.Row(shown)),
 			cancellationToken: ct);

@@ -63,13 +63,17 @@
       "payload": {
         "chat_id": -1000000001,
         "message_id": 923,
-        "text": "\u003Cb\u003Eclevatess 2\u003C/b\u003E\ntook \u003Cb\u003E\u041A\u043B\u0435\u0432\u0430\u0442\u0435\u0441\u0441 \u0026lt;\u043D\u0430\u0440\u0456\u0437\u043A\u0430\u0026gt;\u003C/b\u003E back out, with its sources",
+        "text": "Took a merged title back out, with its sources:\n1. \u003Cb\u003Eclevatess 2\u003C/b\u003E, the title it was in\n2. \u003Cb\u003E\u041A\u043B\u0435\u0432\u0430\u0442\u0435\u0441\u0441 \u0026lt;\u043D\u0430\u0440\u0456\u0437\u043A\u0430\u0026gt;\u003C/b\u003E",
         "parse_mode": "Html",
         "reply_markup": {
           "inline_keyboard": [
             [
               {
-                "text": "Show details",
+                "text": "1 details",
+                "callback_data": "td:084ad7b7b74a43db8e351ec11fbbb871"
+              },
+              {
+                "text": "2 details",
                 "callback_data": "td:5b1e0000000040008000000000000137"
               }
             ]
