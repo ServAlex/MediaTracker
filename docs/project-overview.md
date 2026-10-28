@@ -163,6 +163,7 @@ public enum TitleStatus
 	ToWatch,
 	Watching,
 	Completed,
+	Paused,
 	Dropped,
 	Skip
 }
@@ -253,6 +254,10 @@ database by `tools/export_core_titles.py`, the raw material for labelled matchin
 Fixtures named `synthesized-*` are hand-built from recorded ones: states the bot cannot easily be
 driven into (an expired button, the parser returning nothing), and features added since the last
 capture session, whose Core answers are written rather than recorded.
+
+Five forwards from 2026-10-27, one per path — a new title, a season, a year, joining a title, the
+same channel's next post — are fixtures. The posts that check a parsing rule are cases in
+`MediaTracker.Ai.Eval`, which scores the parser against a model rather than pinning the handler.
 
 ## Open Items
 

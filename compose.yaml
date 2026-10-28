@@ -4,6 +4,8 @@
     build:
       context: .
       dockerfile: MediaTrackerTelegramBot/Dockerfile
+      args:
+        COMMIT: ${COMMIT:-unknown}
     environment:
       - DOTNET_ENVIRONMENT=Development
       # CAPTURE=true records each handled update as a replayable fixture in ./captures
@@ -42,6 +44,8 @@
     build:
       context: .
       dockerfile: MediaTrackerCore/Dockerfile
+      args:
+        COMMIT: ${COMMIT:-unknown}
     environment:
       - DOTNET_ENVIRONMENT=Development
       - ExternalIds__ArmServerBaseUrl=http://arm-server:3000

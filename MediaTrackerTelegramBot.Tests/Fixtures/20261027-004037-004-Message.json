@@ -1,0 +1,385 @@
+{
+  "capturedAt": "2026-10-27T00:40:37.2820569+00:00",
+  "update": {
+    "update_id": 313043099,
+    "message": {
+      "message_id": 33,
+      "from": {
+        "id": 100000001,
+        "first_name": "Test",
+        "last_name": "User",
+        "username": "testuser",
+        "language_code": "en"
+      },
+      "date": 1793061629,
+      "chat": {
+        "id": -1000000001,
+        "type": "group",
+        "title": "Test Chat"
+      },
+      "forward_origin": {
+        "type": "channel",
+        "chat": {
+          "id": -1001026876229,
+          "type": "channel",
+          "title": "Glass Moon - озвучення та субтитри до аніме",
+          "username": "gwean_maslinka"
+        },
+        "message_id": 11990,
+        "date": 1783630204
+      },
+      "photo": [
+        {
+          "width": 90,
+          "height": 51,
+          "file_id": "AgACAgIAAxkBAAMhat_y_KnO_LXEOf5mI1Ufp6-_YxAAAv0daxvpCYBK8zuc5xZIikYBAAMCAANzAAM9BA",
+          "file_unique_id": "AQAD_R1rG-kJgEp4",
+          "file_size": 1311
+        },
+        {
+          "width": 320,
+          "height": 180,
+          "file_id": "AgACAgIAAxkBAAMhat_y_KnO_LXEOf5mI1Ufp6-_YxAAAv0daxvpCYBK8zuc5xZIikYBAAMCAANtAAM9BA",
+          "file_unique_id": "AQAD_R1rG-kJgEpy",
+          "file_size": 16936
+        },
+        {
+          "width": 800,
+          "height": 450,
+          "file_id": "AgACAgIAAxkBAAMhat_y_KnO_LXEOf5mI1Ufp6-_YxAAAv0daxvpCYBK8zuc5xZIikYBAAMCAAN4AAM9BA",
+          "file_unique_id": "AQAD_R1rG-kJgEp9",
+          "file_size": 61313
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "file_id": "AgACAgIAAxkBAAMhat_y_KnO_LXEOf5mI1Ufp6-_YxAAAv0daxvpCYBK8zuc5xZIikYBAAMCAAN5AAM9BA",
+          "file_unique_id": "AQAD_R1rG-kJgEp-",
+          "file_size": 103422
+        }
+      ],
+      "caption": "🚬Кішка-куряга | Yani Neko (2026)\n\n✔️ Додано 2 серію!\n\n🎙 Озвучення: Kaeru, Валто\n✏️ Переклад: Iceblood\n\n🔗  FEX    🔗  toloka\n\n🎥  ONLINE (озвучення) \n🎥  ONLINE (MINI) \n🎥  ONLINE (субтитри) \n\n❤️ Донати на підтримку команди:\n💲MONOбанка | Крипта\n💲Patreon \n\n#кішка_куряга\n#кішка_куряга@gm_video\n#кішка_куряга@gm_mini\n#кішка_куряга@gm_onlysubs",
+      "caption_entities": [
+        {
+          "type": "bold",
+          "offset": 2,
+          "length": 24
+        },
+        {
+          "type": "bold",
+          "offset": 44,
+          "length": 9
+        },
+        {
+          "type": "bold",
+          "offset": 58,
+          "length": 9
+        },
+        {
+          "type": "text_link",
+          "offset": 69,
+          "length": 5,
+          "url": "https://t.me/did_ta_jaba"
+        },
+        {
+          "type": "text_link",
+          "offset": 76,
+          "length": 5,
+          "url": "https://t.me/gwean_maslinka"
+        },
+        {
+          "type": "bold",
+          "offset": 85,
+          "length": 8
+        },
+        {
+          "type": "text_link",
+          "offset": 95,
+          "length": 8,
+          "url": "https://t.me/gwean_maslinka"
+        },
+        {
+          "type": "text_link",
+          "offset": 109,
+          "length": 3,
+          "url": "https://fex.net/uk/s/dm7zmm1"
+        },
+        {
+          "type": "text_link",
+          "offset": 120,
+          "length": 6,
+          "url": "https://toloka.to/t698509"
+        },
+        {
+          "type": "text_link",
+          "offset": 132,
+          "length": 19,
+          "url": "https://t.me/gm_video/4651"
+        },
+        {
+          "type": "text_link",
+          "offset": 156,
+          "length": 14,
+          "url": "https://t.me/gm_mini/3430"
+        },
+        {
+          "type": "text_link",
+          "offset": 175,
+          "length": 18,
+          "url": "https://t.me/gm_onlysubs/2226"
+        },
+        {
+          "type": "text_link",
+          "offset": 195,
+          "length": 2,
+          "url": "https://www.buymeacoffee.com/gweanmaslinka/membership"
+        },
+        {
+          "type": "text_link",
+          "offset": 227,
+          "length": 2,
+          "url": "https://www.patreon.com/gwean_maslinka"
+        },
+        {
+          "type": "text_link",
+          "offset": 229,
+          "length": 9,
+          "url": "https://send.monobank.ua/jar/9SLxg2Khh"
+        },
+        {
+          "type": "text_link",
+          "offset": 241,
+          "length": 6,
+          "url": "https://telegra.ph/Donati-10-11"
+        },
+        {
+          "type": "text_link",
+          "offset": 250,
+          "length": 7,
+          "url": "https://www.patreon.com/gwean_maslinka"
+        },
+        {
+          "type": "hashtag",
+          "offset": 260,
+          "length": 13
+        },
+        {
+          "type": "hashtag",
+          "offset": 274,
+          "length": 22
+        },
+        {
+          "type": "hashtag",
+          "offset": 297,
+          "length": 21
+        },
+        {
+          "type": "hashtag",
+          "offset": 319,
+          "length": 25
+        }
+      ]
+    }
+  },
+  "botDbBefore": {
+    "chatConfigs": [
+      {
+        "ChatId": -1000000001,
+        "Role": 1,
+        "ChatName": "Test Chat"
+      },
+      {
+        "ChatId": 100000001,
+        "Role": 3,
+        "ChatName": "testuser"
+      }
+    ],
+    "callbackDataCache": []
+  },
+  "parserCalls": [
+    {
+      "channelName": "Glass Moon - озвучення та субтитри до аніме",
+      "text": "🚬Кішка-куряга | Yani Neko (2026)\n\n✔️ Додано 2 серію!\n\n🎙 Озвучення: Kaeru, Валто\n✏️ Переклад: Iceblood\n\n🔗  FEX    🔗  toloka\n\n🎥  ONLINE (озвучення) \n🎥  ONLINE (MINI) \n🎥  ONLINE (субтитри) \n\n❤️ Донати на підтримку команди:\n💲MONOбанка | Крипта\n💲Patreon \n\n#кішка_куряга\n#кішка_куряга@gm_video\n#кішка_куряга@gm_mini\n#кішка_куряга@gm_onlysubs",
+      "result": {
+        "Names": [
+          "Кішка-куряга",
+          "Yani Neko"
+        ],
+        "Season": 1,
+        "Year": 2026,
+        "Tags": [
+          "#кішка_куряга"
+        ],
+        "PrimaryName": "Кішка-куряга"
+      }
+    }
+  ],
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/titles/same-release?names=%D0%9A%D1%96%D1%88%D0%BA%D0%B0-%D0%BA%D1%83%D1%80%D1%8F%D0%B3%D0%B0&names=Yani%20Neko&season=1",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": []
+    },
+    {
+      "method": "POST",
+      "path": "/titles",
+      "requestBody": {
+        "name": "Кішка-куряга",
+        "status": "notDecided",
+        "alternativeNames": [],
+        "tags": [],
+        "externalLinks": [],
+        "sources": [
+          {
+            "link": "https://t.me/gwean_maslinka/11990",
+            "releaserName": "Glass Moon - озвучення та субтитри до аніме",
+            "channelId": "gwean_maslinka",
+            "parsedSeason": 1,
+            "year": 2026,
+            "originalDate": "2026-07-09T20:50:04Z",
+            "names": [
+              "Кішка-куряга",
+              "Yani Neko"
+            ],
+            "links": [
+              "https://t.me/did_ta_jaba",
+              "https://t.me/gwean_maslinka",
+              "https://t.me/gwean_maslinka",
+              "https://fex.net/uk/s/dm7zmm1",
+              "https://toloka.to/t698509",
+              "https://t.me/gm_video/4651",
+              "https://t.me/gm_mini/3430",
+              "https://t.me/gm_onlysubs/2226",
+              "https://www.buymeacoffee.com/gweanmaslinka/membership",
+              "https://www.patreon.com/gwean_maslinka",
+              "https://send.monobank.ua/jar/9SLxg2Khh",
+              "https://telegra.ph/Donati-10-11",
+              "https://www.patreon.com/gwean_maslinka"
+            ],
+            "tags": [
+              "#кішка_куряга"
+            ],
+            "postText": "🚬Кішка-куряга | Yani Neko (2026)\n\n✔️ Додано 2 серію!\n\n🎙 Озвучення: Kaeru, Валто\n✏️ Переклад: Iceblood\n\n🔗  FEX    🔗  toloka\n\n🎥  ONLINE (озвучення) \n🎥  ONLINE (MINI) \n🎥  ONLINE (субтитри) \n\n❤️ Донати на підтримку команди:\n💲MONOбанка | Крипта\n💲Patreon \n\n#кішка_куряга\n#кішка_куряга@gm_video\n#кішка_куряга@gm_mini\n#кішка_куряга@gm_onlysubs"
+          }
+        ]
+      },
+      "statusCode": 201,
+      "responseBody": {
+        "id": "8fe245ac-6f8a-438f-819f-035105223c78",
+        "name": "Кішка-куряга",
+        "status": "NotDecided",
+        "alternativeNames": [],
+        "aggregatedNames": [
+          "Кішка-куряга",
+          "Yani Neko"
+        ],
+        "externalNames": [],
+        "tags": [],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "externalIds": {
+          "aniListId": null,
+          "malId": null,
+          "aniDbId": null,
+          "state": "Unresolved",
+          "resolvedAt": null,
+          "approvedBy": null,
+          "candidates": 0,
+          "bestScore": null,
+          "tied": false,
+          "lookup": null
+        },
+        "displayName": "Кішка-куряга, 2026",
+        "mainSourceName": "Glass Moon - озвучення та субтитри до аніме",
+        "mainSourceLink": "https://t.me/gwean_maslinka/11990",
+        "airingSeason": null,
+        "airingYear": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/titles/8fe245ac-6f8a-438f-819f-035105223c78",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": {
+        "id": "8fe245ac-6f8a-438f-819f-035105223c78",
+        "name": "Кішка-куряга",
+        "status": "NotDecided",
+        "alternativeNames": [],
+        "aggregatedNames": [
+          "Кішка-куряга",
+          "Yani Neko"
+        ],
+        "externalNames": [],
+        "tags": [],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "externalIds": {
+          "aniListId": null,
+          "malId": null,
+          "aniDbId": null,
+          "state": "Unresolved",
+          "resolvedAt": null,
+          "approvedBy": null,
+          "candidates": 0,
+          "bestScore": null,
+          "tied": false,
+          "lookup": {
+            "state": "Queued",
+            "error": null
+          }
+        },
+        "displayName": "Кішка-куряга, 2026",
+        "mainSourceName": "Glass Moon - озвучення та субтитри до аніме",
+        "mainSourceLink": "https://t.me/gwean_maslinka/11990",
+        "airingSeason": null,
+        "airingYear": null
+      }
+    }
+  ],
+  "outboundTelegram": [
+    {
+      "method": "sendMessage",
+      "payload": {
+        "chat_id": -1000000001,
+        "text": "<i>Registered as a new title.</i>\n\n<b>Кішка-куряга, 2026</b> (<b>NotDecided</b>)\nGlass Moon - озвучення та субтитри до аніме\nhttps://t.me/gwean_maslinka/11990",
+        "parse_mode": "Html",
+        "link_preview_options": {
+          "is_disabled": true
+        },
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "Show details",
+                "callback_data": "td:8fe245ac6f8a438f819f035105223c78"
+              },
+              {
+                "text": "Set status ...",
+                "callback_data": "tssm:8fe245ac6f8a438f819f035105223c78"
+              }
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "botDbAfter": {
+    "chatConfigs": [
+      {
+        "ChatId": -1000000001,
+        "Role": 1,
+        "ChatName": "Test Chat"
+      },
+      {
+        "ChatId": 100000001,
+        "Role": 3,
+        "ChatName": "testuser"
+      }
+    ],
+    "callbackDataCache": []
+  },
+  "exception": null
+}

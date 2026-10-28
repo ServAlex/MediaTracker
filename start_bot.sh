@@ -7,6 +7,9 @@
 set -e
 cd "$(dirname "$0")"
 
+# The commit /system reports, marked when the tree has changes not committed.
+export COMMIT="$(git rev-parse --short HEAD)$(git diff --quiet HEAD || echo -dirty)"
+
 docker compose up -d --build --wait core telegram_bot
 
 # Logs are read from when each container last started, as Docker records it. A timestamp of our

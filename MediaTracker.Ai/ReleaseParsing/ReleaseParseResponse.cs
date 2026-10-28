@@ -28,8 +28,9 @@ internal sealed record ReleaseParseResponse
 	[JsonPropertyName("season")]
 	[Description(
 		"Season number, reported here and never inside a name. Defaults to 1 when the text does " +
-		"not indicate one. 'S2', '2 сезон' and a trailing '_2' on a tag all mean 2. Episode " +
-		"counts such as 'серія 1 з 12' or '24/24' never set the season.")]
+		"not indicate one. 'S2', '2 сезон', a trailing '_2' on a tag and a bare number right after " +
+		"the title all mean 2, unless the number is part of the title. Episode counts such as " +
+		"'серія 1 з 12' or '24/24' never set the season, and neither does a part ('частина 2', 'Part 2').")]
 	public required int Season { get; init; }
 
 	[JsonPropertyName("year")]

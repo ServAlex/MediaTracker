@@ -7,6 +7,7 @@ public enum ChatRole
 	ToWatch,
 	Watching,
 	Completed,
+	Paused,
 	Dropped,
 	Skip
 }

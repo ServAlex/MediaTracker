@@ -4,7 +4,7 @@
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,
-        "text": "\u003Ci\u003ERegistered as a new title.\u003C/i\u003E\nnames: \u0414\u0443\u0445 \u0432 \u041E\u0431\u043E\u043B\u043E\u043D\u0446\u0456; Koukaku Kidoutai; THE GHOST IN THE SHELL\nseason: 1, year: not stated\n\n\u003Cb\u003E\u0414\u0443\u0445 \u0432 \u041E\u0431\u043E\u043B\u043E\u043D\u0446\u0456\u003C/b\u003E (\u003Cb\u003ENotDecided\u003C/b\u003E)\nFanVoxUA\nhttps://t.me/fanvoxua_re/8138",
+        "text": "\u003Ci\u003ERegistered as a new title.\u003C/i\u003E\nnames:\n\u0414\u0443\u0445 \u0432 \u041E\u0431\u043E\u043B\u043E\u043D\u0446\u0456\nKoukaku Kidoutai\nTHE GHOST IN THE SHELL\nseason: 1, year: not stated\n\n\u003Cb\u003E\u0414\u0443\u0445 \u0432 \u041E\u0431\u043E\u043B\u043E\u043D\u0446\u0456\u003C/b\u003E (\u003Cb\u003ENotDecided\u003C/b\u003E)\nFanVoxUA\nhttps://t.me/fanvoxua_re/8138",
         "parse_mode": "Html",
         "link_preview_options": {
           "is_disabled": true

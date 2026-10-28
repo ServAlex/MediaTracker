@@ -39,6 +39,12 @@
             ],
             [
               {
+                "text": "Paused",
+                "callback_data": "setRole:Paused"
+              }
+            ],
+            [
+              {
                 "text": "Dropped",
                 "callback_data": "setRole:Dropped"
               }

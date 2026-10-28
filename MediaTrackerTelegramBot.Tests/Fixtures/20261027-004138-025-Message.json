@@ -1,0 +1,527 @@
+{
+  "capturedAt": "2026-10-27T00:41:38.3581017+00:00",
+  "update": {
+    "update_id": 313043120,
+    "message": {
+      "message_id": 54,
+      "from": {
+        "id": 100000001,
+        "first_name": "Test",
+        "last_name": "User",
+        "username": "testuser",
+        "language_code": "en"
+      },
+      "date": 1793061629,
+      "chat": {
+        "id": -1000000001,
+        "type": "group",
+        "title": "Test Chat"
+      },
+      "forward_origin": {
+        "type": "channel",
+        "chat": {
+          "id": -1001176959174,
+          "type": "channel",
+          "title": "FanVoxUA",
+          "username": "fanvoxua_re"
+        },
+        "message_id": 8364,
+        "date": 1791991291
+      },
+      "photo": [
+        {
+          "width": 90,
+          "height": 51,
+          "file_id": "AgACAgIAAxkBAAM2at_y_JLCqPCRUA6VIpDcATtmkcAAAi0faxu-GnlKgDj1dBf4zoMBAAMCAANzAAM9BA",
+          "file_unique_id": "AQADLR9rG74aeUp4",
+          "file_size": 1548
+        },
+        {
+          "width": 320,
+          "height": 180,
+          "file_id": "AgACAgIAAxkBAAM2at_y_JLCqPCRUA6VIpDcATtmkcAAAi0faxu-GnlKgDj1dBf4zoMBAAMCAANtAAM9BA",
+          "file_unique_id": "AQADLR9rG74aeUpy",
+          "file_size": 23457
+        },
+        {
+          "width": 800,
+          "height": 450,
+          "file_id": "AgACAgIAAxkBAAM2at_y_JLCqPCRUA6VIpDcATtmkcAAAi0faxu-GnlKgDj1dBf4zoMBAAMCAAN4AAM9BA",
+          "file_unique_id": "AQADLR9rG74aeUp9",
+          "file_size": 95868
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "file_id": "AgACAgIAAxkBAAM2at_y_JLCqPCRUA6VIpDcATtmkcAAAi0faxu-GnlKgDj1dBf4zoMBAAMCAAN5AAM9BA",
+          "file_unique_id": "AQADLR9rG74aeUp-",
+          "file_size": 163877
+        }
+      ],
+      "caption": "🔴 Екстрасенс Чьоджьо-семпай / Choujun! Choujo-senpai (серії 1-2 з 12) \n\nЕпізод 2 - Старший офіцер з розшуку котів\n\nРейтинг FanVoxUA: ⭐⭐⭐🌟🌟\n\n🌚 Переклад: Surgeon\n\n🐙 Озвучення: Jercy, Ainary, Schmetterling, Tarasuke\n\n🔽 Завантажити | 🐭 Торент | ▶ Онлайн\n\n💋 4k для патронів\n\n😻 ДИВИТИСЯ В БОТІ\n\nПідтримати:\nБанка | Patreon | Buymeacoffee\n\n#екстрасенс_чьоджьо_семпай",
+      "caption_entities": [
+        {
+          "type": "custom_emoji",
+          "offset": 0,
+          "length": 2,
+          "custom_emoji_id": "5235798230289105558"
+        },
+        {
+          "type": "bold",
+          "offset": 3,
+          "length": 67
+        },
+        {
+          "type": "bold",
+          "offset": 116,
+          "length": 18
+        },
+        {
+          "type": "bold",
+          "offset": 134,
+          "length": 1
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 134,
+          "length": 1,
+          "custom_emoji_id": "5474682606190625254"
+        },
+        {
+          "type": "bold",
+          "offset": 135,
+          "length": 1
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 135,
+          "length": 1,
+          "custom_emoji_id": "5474682606190625254"
+        },
+        {
+          "type": "bold",
+          "offset": 136,
+          "length": 1
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 136,
+          "length": 1,
+          "custom_emoji_id": "5474682606190625254"
+        },
+        {
+          "type": "bold",
+          "offset": 137,
+          "length": 2
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 137,
+          "length": 2,
+          "custom_emoji_id": "5188608874852157092"
+        },
+        {
+          "type": "bold",
+          "offset": 139,
+          "length": 2
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 139,
+          "length": 2,
+          "custom_emoji_id": "5188608874852157092"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 143,
+          "length": 2,
+          "custom_emoji_id": "5424856402826924936"
+        },
+        {
+          "type": "bold",
+          "offset": 146,
+          "length": 9
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 165,
+          "length": 2,
+          "custom_emoji_id": "5424722249523435893"
+        },
+        {
+          "type": "bold",
+          "offset": 168,
+          "length": 10
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 219,
+          "length": 2,
+          "custom_emoji_id": "5235662225854710578"
+        },
+        {
+          "type": "text_link",
+          "offset": 221,
+          "length": 1,
+          "url": "https://t.me/fvua_mkv/2656"
+        },
+        {
+          "type": "bold",
+          "offset": 221,
+          "length": 1
+        },
+        {
+          "type": "text_link",
+          "offset": 222,
+          "length": 12,
+          "url": "https://t.me/fvua_mkv/3248"
+        },
+        {
+          "type": "bold",
+          "offset": 222,
+          "length": 12
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 236,
+          "length": 2,
+          "custom_emoji_id": "5422872389929177130"
+        },
+        {
+          "type": "text_link",
+          "offset": 238,
+          "length": 1,
+          "url": "https://toloka.to/t691142"
+        },
+        {
+          "type": "bold",
+          "offset": 238,
+          "length": 1
+        },
+        {
+          "type": "text_link",
+          "offset": 239,
+          "length": 6,
+          "url": "https://toloka.to/t700766"
+        },
+        {
+          "type": "bold",
+          "offset": 239,
+          "length": 6
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 248,
+          "length": 1,
+          "custom_emoji_id": "5235757393740055597"
+        },
+        {
+          "type": "text_link",
+          "offset": 250,
+          "length": 6,
+          "url": "https://t.me/fanvoxua_video/6054"
+        },
+        {
+          "type": "bold",
+          "offset": 250,
+          "length": 6
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 258,
+          "length": 2,
+          "custom_emoji_id": "5424637020192410745"
+        },
+        {
+          "type": "text_link",
+          "offset": 261,
+          "length": 15,
+          "url": "https://t.me/c/4402539046/198"
+        },
+        {
+          "type": "bold",
+          "offset": 261,
+          "length": 15
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 278,
+          "length": 2,
+          "custom_emoji_id": "5422480066141525288"
+        },
+        {
+          "type": "text_link",
+          "offset": 281,
+          "length": 15,
+          "url": "https://t.me/fanvoxua_bot?start=gfi_e_qKex1M3KK5M4mjL6"
+        },
+        {
+          "type": "bold",
+          "offset": 281,
+          "length": 15
+        },
+        {
+          "type": "bold",
+          "offset": 298,
+          "length": 12
+        },
+        {
+          "type": "text_link",
+          "offset": 310,
+          "length": 5,
+          "url": "https://send.monobank.ua/jar/2znWwQabyq"
+        },
+        {
+          "type": "bold",
+          "offset": 310,
+          "length": 5
+        },
+        {
+          "type": "bold",
+          "offset": 315,
+          "length": 1
+        },
+        {
+          "type": "bold",
+          "offset": 317,
+          "length": 1
+        },
+        {
+          "type": "text_link",
+          "offset": 318,
+          "length": 7,
+          "url": "https://www.patreon.com/fvua"
+        },
+        {
+          "type": "bold",
+          "offset": 318,
+          "length": 7
+        },
+        {
+          "type": "text_link",
+          "offset": 328,
+          "length": 12,
+          "url": "https://www.buymeacoffee.com/fanvoxua"
+        },
+        {
+          "type": "bold",
+          "offset": 328,
+          "length": 12
+        },
+        {
+          "type": "hashtag",
+          "offset": 342,
+          "length": 26
+        }
+      ]
+    }
+  },
+  "botDbBefore": {
+    "chatConfigs": [
+      {
+        "ChatId": -1000000001,
+        "Role": 1,
+        "ChatName": "Test Chat"
+      },
+      {
+        "ChatId": 100000001,
+        "Role": 3,
+        "ChatName": "testuser"
+      }
+    ],
+    "callbackDataCache": []
+  },
+  "parserCalls": [
+    {
+      "channelName": "FanVoxUA",
+      "text": "🔴 Екстрасенс Чьоджьо-семпай / Choujun! Choujo-senpai (серії 1-2 з 12) \n\nЕпізод 2 - Старший офіцер з розшуку котів\n\nРейтинг FanVoxUA: ⭐⭐⭐🌟🌟\n\n🌚 Переклад: Surgeon\n\n🐙 Озвучення: Jercy, Ainary, Schmetterling, Tarasuke\n\n🔽 Завантажити | 🐭 Торент | ▶ Онлайн\n\n💋 4k для патронів\n\n😻 ДИВИТИСЯ В БОТІ\n\nПідтримати:\nБанка | Patreon | Buymeacoffee\n\n#екстрасенс_чьоджьо_семпай",
+      "result": {
+        "Names": [
+          "Екстрасенс Чьоджьо-семпай",
+          "Choujun! Choujo-senpai"
+        ],
+        "Season": 1,
+        "Year": null,
+        "Tags": [
+          "#екстрасенс_чьоджьо_семпай"
+        ],
+        "PrimaryName": "Екстрасенс Чьоджьо-семпай"
+      }
+    }
+  ],
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/titles/same-release?names=%D0%95%D0%BA%D1%81%D1%82%D1%80%D0%B0%D1%81%D0%B5%D0%BD%D1%81%20%D0%A7%D1%8C%D0%BE%D0%B4%D0%B6%D1%8C%D0%BE-%D1%81%D0%B5%D0%BC%D0%BF%D0%B0%D0%B9&names=Choujun%21%20Choujo-senpai&season=1",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": [
+        {
+          "id": "96e780ba-ef11-4fef-abb5-9822fe0d716b",
+          "name": "Екстрасенс Чьоджьо-семпай",
+          "status": "NotDecided",
+          "alternativeNames": [],
+          "aggregatedNames": [
+            "Екстрасенс Чьоджьо-семпай",
+            "Choujun! Choujo-senpai"
+          ],
+          "externalNames": [],
+          "tags": [],
+          "externalLinks": [],
+          "airingStartDate": null,
+          "externalIds": {
+            "aniListId": null,
+            "malId": null,
+            "aniDbId": null,
+            "state": "Unresolved",
+            "resolvedAt": null,
+            "approvedBy": null,
+            "candidates": 0,
+            "bestScore": null,
+            "tied": false,
+            "lookup": null
+          },
+          "displayName": "Екстрасенс Чьоджьо-семпай",
+          "mainSourceName": "FanVoxUA",
+          "mainSourceLink": "https://t.me/fanvoxua_re/8328",
+          "airingSeason": null,
+          "airingYear": null
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/titles/96e780ba-ef11-4fef-abb5-9822fe0d716b/sources",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": [
+        {
+          "id": "01a17ace-0b7a-7299-b37f-6f7ad5a67e2a",
+          "titleId": "96e780ba-ef11-4fef-abb5-9822fe0d716b",
+          "isPrimary": true,
+          "link": "https://t.me/fanvoxua_re/8328",
+          "releaserName": "FanVoxUA",
+          "channelId": "fanvoxua_re",
+          "parsedSeason": 1,
+          "year": null,
+          "registeredDate": "2026-10-27T00:41:26.137704Z",
+          "originalDate": "2026-10-06T19:07:35Z",
+          "names": [
+            "Екстрасенс Чьоджьо-семпай",
+            "Choujun! Choujo-senpai"
+          ],
+          "links": [
+            "https://t.me/fvua_mkv/2656",
+            "https://t.me/fvua_mkv/3229",
+            "https://toloka.to/t691142",
+            "https://toloka.to/t700766",
+            "https://t.me/fanvoxua_video/6021",
+            "https://t.me/c/4402539046/198",
+            "https://t.me/fanvoxua_bot?start=gfi_e_qKex1M3KK5M4mjL6",
+            "https://send.monobank.ua/jar/2znWwQabyq",
+            "https://www.patreon.com/fvua",
+            "https://www.buymeacoffee.com/fanvoxua"
+          ],
+          "tags": [
+            "#екстрасенс_чьоджьо_семпай"
+          ],
+          "postText": null
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/title-sources/01a17ace-0b7a-7299-b37f-6f7ad5a67e2a/post",
+      "requestBody": {
+        "link": "https://t.me/fanvoxua_re/8364",
+        "releaserName": "FanVoxUA",
+        "originalDate": "2026-10-14T15:21:31Z"
+      },
+      "statusCode": 204,
+      "responseBody": null
+    },
+    {
+      "method": "GET",
+      "path": "/titles/96e780ba-ef11-4fef-abb5-9822fe0d716b",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": {
+        "id": "96e780ba-ef11-4fef-abb5-9822fe0d716b",
+        "name": "Екстрасенс Чьоджьо-семпай",
+        "status": "NotDecided",
+        "alternativeNames": [],
+        "aggregatedNames": [
+          "Екстрасенс Чьоджьо-семпай",
+          "Choujun! Choujo-senpai"
+        ],
+        "externalNames": [],
+        "tags": [],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "externalIds": {
+          "aniListId": null,
+          "malId": null,
+          "aniDbId": null,
+          "state": "Unresolved",
+          "resolvedAt": null,
+          "approvedBy": null,
+          "candidates": 0,
+          "bestScore": null,
+          "tied": false,
+          "lookup": {
+            "state": "Queued",
+            "error": null
+          }
+        },
+        "displayName": "Екстрасенс Чьоджьо-семпай",
+        "mainSourceName": "FanVoxUA",
+        "mainSourceLink": "https://t.me/fanvoxua_re/8364",
+        "airingSeason": null,
+        "airingYear": null
+      }
+    }
+  ],
+  "outboundTelegram": [
+    {
+      "method": "sendMessage",
+      "payload": {
+        "chat_id": -1000000001,
+        "text": "<i>Updated the post from this channel.</i>\n\n<b>Екстрасенс Чьоджьо-семпай</b> (<b>NotDecided</b>)\nFanVoxUA\nhttps://t.me/fanvoxua_re/8364",
+        "parse_mode": "Html",
+        "link_preview_options": {
+          "is_disabled": true
+        },
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "Show details",
+                "callback_data": "td:96e780baef114fefabb59822fe0d716b"
+              },
+              {
+                "text": "Set status ...",
+                "callback_data": "tssm:96e780baef114fefabb59822fe0d716b"
+              }
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "botDbAfter": {
+    "chatConfigs": [
+      {
+        "ChatId": -1000000001,
+        "Role": 1,
+        "ChatName": "Test Chat"
+      },
+      {
+        "ChatId": 100000001,
+        "Role": 3,
+        "ChatName": "testuser"
+      }
+    ],
+    "callbackDataCache": []
+  },
+  "exception": null
+}

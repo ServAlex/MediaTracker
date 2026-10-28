@@ -133,12 +133,44 @@ Strict mode requires every property in `required` and `additionalProperties: fal
 
 ## Model selection
 
-**Selected: `nvidia/nemotron-3.5-super-vl:free`, falling back to `dots-studio/dots-3-note-preview:free`.**
-On 2026-10-27 the free endpoint of `nvidia/nemotron-3-super-120b-a12b:free`, its only one, began answering
+**Selected: `nvidia/nemotron-3.5-super-vl:free`, falling back to `nvidia/nemotron-3-ultra-550b-a55b:free`.**
+
+Measured 2026-10-27 against the other fresh free Nemotrons, the bot's own request, the four captured
+posts three times each:
+
+| | Ultra 550B | Super VL | Lightning |
+|---|---|---|---|
+| `structured_outputs` | no | yes | no |
+| mean / median / max | 4.4 / 1.6 / 31.2 s | 0.9 / 0.9 / 1.1 s | 3.1 / 1.3 / 21.4 s |
+| usable parses | 12/12 | 12/12 | 6/12 |
+| uptime, last day | 100 % | 79 % | 100 % |
+
+Ultra and Super VL answered identically. Ultra returned clean JSON every time without an enforced
+schema, so it is the fallback for Super VL's uptime. Lightning transliterates Ukrainian names into
+Latin ("Клеватесс: legenda pro volodaria…") and is out. OpenRouter's latency and throughput figures
+rank Super VL last, but a parse is ~50 output tokens, where time to first token is all that counts.
+The free limits — 20 requests a minute, 1000 a day with credits bought — are per account, not per
+model.
+
+Why the model changed: on 2026-10-27 the free endpoint of `nvidia/nemotron-3-super-120b-a12b:free`, its only one, began answering
 every call `404 Provider returned error`, and each forward failed. Its successor matched the old model's
 parse on the four captured posts (it dropped "II" from "Clevatess II", as the schema asks), in about 2 s
-each; dots matched too, but misspelled one Ukrainian word. OpenRouter's `models` fallback does take over
+each. `dots-studio/dots-3-note-preview:free`, the first fallback, matched too but misspelled one Ukrainian word. OpenRouter's `models` fallback does take over
 from a dead primary. `xingchen-agi/xing4.0-29b-a4b:free` was rate-limited upstream after one call.
+
+### Season rules measured on 40 captured posts (2026-10-27)
+
+A bare number right after the title (`Дівчина напрокат 5`) is the season, unless it belongs to the
+title (`Тацукі Фуджімото 17-26`). Without the rule Super VL read `…підземеллям 3` as season 1 every
+time. Asking the model to *act* on a part (report season 1, write the part into the name) made
+Super VL invent parts — `Монолог травниці (Сезон 3)` came back season 1 with `, сезон 3, частина 1`
+appended. A prompt rule stating only what a part is not gave 48 of 48 seasons right on both models,
+but was taken out: without it `Чітосе… Частина 2` is season 2 (3 of 3 runs), which led matching to the
+right external id through the prequel walk, and with it `…підземеллям 2` lost its tag in 2 of 3 runs.
+The schema's season description still says a part is not a season. Parts are handled in code: the validator reads a part of 2 or more from the body as `ParsedRelease.Part` —
+`частина 2`, `2-а частина`, `Part II`, `2nd cour`, `cour 2`, and `друга частина` where it ends a
+phrase, as `друга частина історії` names an episode, and the bot never joins a part to an existing title
+unasked, since an earlier part or season shares its names and printed season.
 
 **Previously: `nvidia/nemotron-3-super-120b-a12b:free`.** Across four eval runs it never produced an unparseable response, and its true latency (measured after the throttle gate) is roughly 1s against Gemma's 15–19s.
 
@@ -235,16 +267,26 @@ Rationale for the split:
 
 ## Evaluation
 
-`MediaTracker.Ai.Eval` — a standalone console project, outside the solution's dependency graph. Runs 16 labelled cases against N candidate models, scores field by field, and writes a comparison report. See its README.
+`MediaTracker.Ai.Eval` runs labelled posts through the real `IReleaseParser` — prompt, schema,
+policies and validator — against one or more models, and scores them field by field; see its
+README. The first version, 16 hand-labelled cases, was lost; the current one (2026-10-27) holds 40
+real forwards. Its first run, Super VL with the season rules: 38 of 40 right, every season and part
+right, 3 repairs, median 0.9 s. Runs used up the free day's 1000 requests, so the set was cut to 14:
+every case with a note, and two plain posts. Case ids are kept, so older notes still find them.
+
+The model's own judgement does not flag doubtful posts (2026-10-28, Super VL). A `doubt` sentence
+was raised only where the prompt named the pattern (`Частина 2`), so it was a rule in disguise. A
+0–100 `confidence` came back 95 or 100: never 100 on a wrong or part post, but 95 on most right
+ones too. A `clarity` rating of the post spread wider, 60–100, and was lowest on thin posts
+(`01 Нія Лістон - DUB`, a lone `#…ірумо4`), yet scored part posts like plain ones; narrowed to the
+season it fell back to 90–100. Doubtful posts are caught in code instead.
 
 Two scoring lessons worth keeping:
 
 - **Errored cases must score as fully failed**, not as zero fields out of zero. The first report silently flattered the model that failed hardest, because its unparseable responses shrank its own denominator.
 - **Latency must be measured after the throttle gate.** Folding the module's own queueing into the number made a 0.9s model look like 4.9s — exactly the throttle interval.
 
-Declared parameter support does not predict quality on this task; the eval set decides. Canary cases: **#4** (input is a single hashtag, requires word-splitting into a title), **#8** (Ukrainian name available only from a tag, commonly mistranscribed as Russian), **#16** (PascalCase splitting in two scripts plus discarding a generic tag).
-
-A tests/eval project for `MediaTracker.Ai` itself is deferred. `InternalsVisibleTo` is already declared for `MediaTracker.Ai.Tests` and `MediaTracker.Ai.Eval` so the deterministic stages can be driven directly when that happens.
+Declared parameter support does not predict quality on this task; the eval set decides. Canary cases of the lost set, worth labelling again when such posts turn up: **#4** (input is a single hashtag, requires word-splitting into a title), **#8** (Ukrainian name available only from a tag, commonly mistranscribed as Russian), **#16** (PascalCase splitting in two scripts plus discarding a generic tag).
 
 ## Open items
 

@@ -11,7 +11,8 @@ Projects should follow vertical slices architecture.
 
 Skills for the common tasks live in `.claude/skills/`: `start-bot` (rebuild images and run),
 `stop-bot`, `run-tests` (including what to do with a changed snapshot), `inspect-code` (ReSharper's
-inspections over the solution).
+inspections over the solution), `evaluate-parser` (release parsing scored against labelled posts
+with a real model).
 
 `.githooks/pre-commit` formats the staged C# files before each commit. Git uses it once a clone has
 run `git config core.hooksPath .githooks`.

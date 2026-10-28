@@ -25,6 +25,12 @@ public sealed record ParsedRelease
 	/// <summary>Release year, or <see langword="null"/> when the text does not state one.</summary>
 	public required int? Year { get; init; }
 
+	/// <summary>
+	/// A second or later part (<c>частина 2</c>, <c>Part 2</c>), or <see langword="null"/>. No season
+	/// number names it: <see cref="Season"/> is whatever the post printed beside it.
+	/// </summary>
+	public int? Part { get; init; }
+
 	/// <summary>Tags belonging to this title, verbatim from the post, including the leading '#'.</summary>
 	public required IReadOnlyList<string> Tags { get; init; }
 

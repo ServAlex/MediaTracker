@@ -1,0 +1,240 @@
+[
+	{
+		"id": "01",
+		"channel": "CK | Аніме | Відео",
+		"text": "⚔️ Невловимий самурай / Nige Jouzu no Wakagimi\n2-ий сезон\n01 серія\n\n‼️ОЗВУЧЕННЯ КЛАНУ КАЙЗОКУ\n\n✨Сподобалась серія? Подякуй тут! ❣️\n\n#Невловимий_самурай",
+		"expected": {
+			"names": [
+				"Невловимий самурай",
+				"Nige Jouzu no Wakagimi"
+			],
+			"season": 2,
+			"year": null,
+			"tags": [
+				"#Невловимий_самурай"
+			],
+			"part": null
+		}
+	},
+	{
+		"id": "05",
+		"channel": "Рідний Голос",
+		"text": "Я переродився в торговий автомат і тепер блукаю підземеллям 3 [12 з 12] [WEBRip Ai Rem 1080p x265 AAC 2.0] [UKR MVO, UKR SUB]\n\nДодано десяту, одинадцяту та дванадцяту серії з озвученням!\n\nРеліз завершено!\n\nОнлайн в телеграм: https://t.me/RH_MediaLib/17627\n\nЗавантаження: https://fex.net/uk/s/adlxzpy (1080p і 2160p)\n\nПідтримати нашу команду:\n🌸 Patreon\n🌸 Buymeacoffee\n🌸 Приват24 (Підтримка команди) \n🌸 MonoBank (Підтримка озвучень)\n🌸 MonoBank (Підтримка перекладів)\n🌸 USDT (trc20) TLWBxpB17HfrUx5z4Y77MwPUVeTfL9iLAr\n\nПереклад: Ейдж\nРолі озвучили: Ейдж, Alitrix, NinjaNya, Inna, Va'al, Reymon\nРобота зі звуком: Kotyavr\nПостер: VortexD\n\n#Торговий_автомат_MVO #Jidou_Hanbaiki_MVO #Робота_Голосом_MVO",
+		"expected": {
+			"names": [
+				"Я переродився в торговий автомат і тепер блукаю підземеллям",
+				"Jidou Hanbaiki"
+			],
+			"season": 3,
+			"year": null,
+			"tags": [
+				"#Торговий_автомат_MVO",
+				"#Jidou_Hanbaiki_MVO"
+			],
+			"part": null
+		},
+		"note": "bare number after the title is the season"
+	},
+	{
+		"id": "10",
+		"channel": "Glass Moon - озвучення та субтитри до аніме",
+		"text": "❇️ Монолог травниці (сезон 3) | Kusuriya no Hitorigoto (season 3) (2026)\n✔️ Додано 1 серію!\n\n🎙 Озвучення: Bitari, Smile2You\n🖍 Переклад: Maslinka\n\n🔗  FEX    🔗  toloka\n\n🎥  ONLINE (озвучення)\n🎥  ONLINE (субтитри) \n\n❤️ Донати на підтримку команди:\n💲MONOбанка | Крипта\n💲Patreon\n\n#монолог_травниці",
+		"expected": {
+			"names": [
+				"Монолог травниці",
+				"Kusuriya no Hitorigoto"
+			],
+			"season": 3,
+			"year": 2026,
+			"tags": [
+				"#монолог_травниці"
+			],
+			"part": null
+		},
+		"note": "bracketed season marker stays out of the names"
+	},
+	{
+		"id": "11",
+		"channel": "FanVoxUA",
+		"text": "🔴 Монолог травниці / Kusuriya no Hitorigoto (сезон 3, частина 1, серія 1 з 12) \n\nЕпізод 1 - Сарана\n\nРейтинг FanVoxUA: ⭐️⭐️⭐️⭐️⭐️\n\n⚠️ ТРИВАЄ ЗБІР НА ДУБЛЯЖ ⚠️\n\n🌚 Переклад: Surgeon\n\n🐙 Дубляж: Idzanami, Crupt, Eternal Rage, Freeving, Amaterasu, Surgeon\n\n🔽 Завантажити | 🐭 Торент| ▶Онлайн\n\n💋 4k для патронів\n\n😻 ДИВИТИСЯ В БОТІ\n\nПідтримати:\nБанка | Patreon | Buymeacoffee\n\n#монолог_травниці3",
+		"expected": {
+			"names": [
+				"Монолог травниці",
+				"Kusuriya no Hitorigoto"
+			],
+			"season": 3,
+			"year": null,
+			"tags": [
+				"#монолог_травниці3"
+			],
+			"part": null
+		},
+		"note": "частина 1 is the season itself"
+	},
+	{
+		"id": "12",
+		"channel": "Kioto anime",
+		"text": "🔔Повнометражне Аніме: \"Про моє переродження в слиз: Сльози лазурного моря\"\n\n💙 Підтримати 💛\n• Моно-банка • Patreon\n\n🎙Серію озвучили: михайлістви, Genk1to, DeT, Янлі, Mika, Snow Art\n📝Переклад: Рей Рей\n🖋Локалізація постера: P1RST1\n\n➡️Дивитися у телеграмі\n➡️Толока (згодом)\n\n#слиз_фільм",
+		"expected": {
+			"names": [
+				"Про моє переродження в слиз: Сльози лазурного моря"
+			],
+			"season": 1,
+			"year": null,
+			"tags": [
+				"#слиз_фільм"
+			],
+			"part": null
+		},
+		"note": "a tag that shortens the title is not a name"
+	},
+	{
+		"id": "13",
+		"channel": "Далі Буде — Дубляж українською",
+		"text": "Монолог травниці (Сезон 3)\n\nСерія 1 — Сарана\n\n🎬 Дивитися в боті\n\nПереклад: AngelBagel\nРолі дублювали: Spalah, Bodya500icq, Suni, DedrDs, Yudgi, Boni, saintvitosius, Alisand, SoN, АА, Krerast\nЗвукорежисер: Bodya500icq\nРежисерка гуртівки: Suni\nПостер: shelkin\n\n🤝 Підтримати на Монобазі • Одноразовий донат\n\n🎥 4к для спонсорів\n\n• Канал релізів • \n• Завантажити Торрент •\n\n@dali_budebot",
+		"expected": {
+			"names": [
+				"Монолог травниці"
+			],
+			"season": 3,
+			"year": null,
+			"tags": [],
+			"part": null
+		},
+		"note": "season in brackets; серія is an episode"
+	},
+	{
+		"id": "14",
+		"channel": "ShiWa - аніме онлайн (озвучення)",
+		"text": "S02 E08 #клеватес\n\n📌Назва аніме: \"Клеватесс: легенда про володаря демонів і фальшиву героїню\"\n\n🗂Серія 8: Спогади про друга\n\n07 серія ⬅️|➡️ серія 09\n\n➡️ Підписати на канал\n➡️ Подякувати команді",
+		"expected": {
+			"names": [
+				"Клеватесс: легенда про володаря демонів і фальшиву героїню"
+			],
+			"season": 2,
+			"year": null,
+			"tags": [
+				"#клеватес"
+			],
+			"part": null
+		},
+		"note": "a tag that shortens the title is not a name"
+	},
+	{
+		"id": "20",
+		"channel": "FanVoxUA",
+		"text": "🔴 Перероджений дворянином: Піднесення через навичку оцінки  / Tensei Kizoku, Kantei Skill de Nariagaru (сезон 3, серії 1-2 з 12)\n\nЕпізод 2 - Канарре в небезпеці\n\nРейтинг FanVoxUA: ⭐⭐⭐⭐🌟\n\n🌚 Переклад: Surgeon\n\n🐙 Дубляж: Irinniada, Mairon, Amaterasu, Yona, Surgeon, Jercy\n\n🔽 Завантажити | 🐭 Торент | ▶ Онлайн\n\n💋 4k для патронів\n\n😻 ДИВИТИСЯ В БОТІ\n\nПідтримати:\nБанка | Patreon | Buymeacoffee\n\n#перероджений_дворянином",
+		"expected": {
+			"names": [
+				"Перероджений дворянином: Піднесення через навичку оцінки",
+				"Tensei Kizoku, Kantei Skill de Nariagaru"
+			],
+			"season": 3,
+			"year": null,
+			"tags": [
+				"#перероджений_дворянином"
+			],
+			"part": null
+		},
+		"note": "серії 1-2 з 12 is episodes, not a part"
+	},
+	{
+		"id": "24",
+		"channel": "Рідний Голос",
+		"text": "🎙️💬 Чітосе у пляшці рамуне/Chitose-kun wa Ramune Bin no Naka Частина 2 [13,5 з XX]\n\nДоданий рекап першої частини з озвученням та субтитрами\n\n▶️Озвучення\n▶️Субтитри\n\nПідтримати нашу команду:\n💳Монобаза 💜Patreon\n🕒Приват24 💜MonoBank\nUSDT(trc20)TLWBxpB17HfrUx5z4Y77MwPUVeTfL9iLAr\n\n🌐Переклад: MadMax\n👥Озвучили: Akane, Davust, Nokimono, NoOne, Tanchik, Teya, Vivienne, Йоль\n🎚️Звук: RazyRx\n🖼️Постер: VortexD\n\n#Чітосе_у_пляшці_рамуне_MVO #Чітосе_у_пляшці_рамуне_SUB",
+		"expected": {
+			"names": [
+				"Чітосе у пляшці рамуне",
+				"Chitose-kun wa Ramune Bin no Naka"
+			],
+			"season": 1,
+			"year": null,
+			"tags": [
+				"#Чітосе_у_пляшці_рамуне_MVO"
+			],
+			"part": 2
+		},
+		"note": "a part alone is not a season"
+	},
+	{
+		"id": "28",
+		"channel": "Didko Studio",
+		"text": "📝Назва: Хибні Спогади / False Memory \n🎬Жанр:  #Наукова_фантастика #Екшн #Містика\n📅Рік: 2026\n🎲Додано епізод: 4 з 7\n\n👺Дивитись в застосунку👺\n\n❗️Для перегляду необхідно підписатися на бібліотеку\n\nУсі дубльовані епізоди:\n01, 02, 03, 04\n\n📝Переклад та візуал: Наївний\n🎧 Робота зі звуком: antoxer\n🖼Постер: Andrulik_original\n\n🎙Ролі дублювали:\nKINEL - Гуань Чао\nChisana - Бай Джун\nDubr - Хуй Хо\nvormariie - Фан Тан\nНаївний - Статист\nДамбест - Акрукс\n\nПідтримати нас донатом:\n🏦monobank",
+		"expected": {
+			"names": [
+				"Хибні Спогади",
+				"False Memory"
+			],
+			"season": 1,
+			"year": 2026,
+			"tags": [],
+			"part": null
+		}
+	},
+	{
+		"id": "34",
+		"channel": "Кіото аніме архів",
+		"text": "S02 E18 #автоматик\n\n⛔️Я переродився у торговий автомат і тепер блукаю підземеллям 2⛔️\n\n🍙Епізод 18🍙\n\n<<<< серія 17 | 19 серія >>>>",
+		"expected": {
+			"names": [
+				"Я переродився у торговий автомат і тепер блукаю підземеллям"
+			],
+			"season": 2,
+			"year": null,
+			"tags": [
+				"#автоматик"
+			],
+			"part": null
+		},
+		"note": "bare number after the title, with S02 too"
+	},
+	{
+		"id": "36",
+		"channel": "Amanogawa — Аніме українською",
+		"text": "Тацукі Фуджімото 17-26 (Сезон 1)\n\nСерія 4 — Шікаку\n\n💙 Підтримати 💛\n• Base by Mono • Аманобанка • Patreon • Crypto •\n\nПереклад: Серафікус, Andr, Furunze, AngelBagel, taero\nРолі дублювали: Rainy984, Bodya500icq, DedrDs, Krerast, Nutix, Alisand, AA, saintvitosius, SoN, Suni, Spalah, Yudgi, Boni, Yunko, maira\nЗвукорежисер: Rainy984\n\n🎬 • Дивитися • 👈\n\n🍀 • 4К для спонсорів • 👈\n\n• Торрент 1080p • \n• Канал релізів •\n\n@amanogawa_ua_bot",
+		"expected": {
+			"names": [
+				"Тацукі Фуджімото 17-26"
+			],
+			"season": 1,
+			"year": null,
+			"tags": [],
+			"part": null
+		},
+		"note": "the number belongs to the title"
+	},
+	{
+		"id": "37",
+		"channel": "Amanogawa — Аніме українською",
+		"text": "Полум'яні вогнеборці (Сезон 3, частина 2)\n\nСерія 13 — Історія героя\n\n✅ Проєкт завершено! ✅\n\n💙 Підтримати 💛\n• Base by Mono • Аманобанка • Patreon • Crypto •\n\nПереклад: Furunze\nРолі дублювали: Alisand, Bodya500icq, Boni, DedrDs, maira, Nutix, Spalah, Suni, Yudgi, Yunko, saintvitosius, Krerast, AA\nЗвукорежисер: Bodya500icq\n\n🎬 • Дивитися • 👈\n\n🍀 • 4К для спонсорів • 👈\n\n• Торрент 1080p • \n• Канал релізів •\n\n@amanogawa_ua_bot",
+		"expected": {
+			"names": [
+				"Полум'яні вогнеборці"
+			],
+			"season": 3,
+			"year": null,
+			"tags": [],
+			"part": 2
+		},
+		"note": "a part beside a season keeps the season"
+	},
+	{
+		"id": "40",
+		"channel": "Рідний Голос",
+		"text": "Дівчина напрокат 5 [05 з 12] [WEBRip Ai Rem 2160p x265 AAC 2.0] [UKR MVO, UKR SUB]\n\nДодано п'яту серію з озвученням!\n\nОнлайн в телеграм: https://t.me/RH_MediaLib/17837\n\nЗавантаження: https://fex.net/uk/s/p7oxtvt (2160p і 1080p)\n\nПідтримати нашу команду:\n🌸 Patreon\n🌸 Buymeacoffee\n🌸 Приват24 (Підтримка команди) \n🌸 MonoBank (Підтримка озвучень)\n🌸 MonoBank (Підтримка перекладів)\n🌸 USDT (trc20) TLWBxpB17HfrUx5z4Y77MwPUVeTfL9iLAr\n\nПереклад: Optimist\nРолі озвучили: NoOne, Lea, Aliceinhunterlnd, Nesty, Reymon\nРобота зі звуком: Kotyavr\nПостер: VortexD\n\n#Дівчина_напрокат_5_MVO #Rent_a_Girlfriend_MVO #Робота_Голосом_MVO #Крінжа5",
+		"expected": {
+			"names": [
+				"Дівчина напрокат",
+				"Rent a Girlfriend"
+			],
+			"season": 5,
+			"year": null,
+			"tags": [
+				"#Дівчина_напрокат_5_MVO",
+				"#Rent_a_Girlfriend_MVO"
+			],
+			"part": null
+		},
+		"note": "bare number after the title is the season"
+	}
+]

@@ -26,6 +26,19 @@ internal static partial class ParsedReleaseValidator
 		RegexOptions.IgnoreCase | RegexOptions.Compiled)]
 	private static partial Regex SeasonSuffix { get; }
 
+	// "частина 2", "Part II", "cour 2".
+	[GeneratedRegex(@"\b(?:частин[аи]|часть|part|cour)\s*(\d+|[IVXІХ]+)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+	private static partial Regex NumberAfterPart { get; }
+
+	// "2 частина", "2-а частина", "2nd cour"; "друга частина" and "частина друга" only where they end
+	// a phrase, as "друга частина історії" is an episode's name.
+	[GeneratedRegex(
+		@"\b(\d+)(?:-?[а-яіїє]{1,3}|st|nd|rd|th)?\s*(?:частин[аиі]|часть|part|cour)\b" +
+		@"|\b(друг\w*|трет\w*|четверт\w*|п['’ʼ]?ят\w*|second|third|fourth|fifth)\s+(?:частин[аиі]|часть|part|cour)(?=\s*(?:$|[)\]\[(.,;:!?|/—–-]))" +
+		@"|\b(?:частин[аи]|часть|part)\s+(друг\w*|трет\w*|четверт\w*|п['’ʼ]?ят\w*|second|third|fourth|fifth)(?=\s*(?:$|[)\]\[(.,;:!?|/—–-]))",
+		RegexOptions.IgnoreCase | RegexOptions.Multiline | RegexOptions.Compiled)]
+	private static partial Regex NumberBeforePart { get; }
+
 	[GeneratedRegex(@"(?<=\p{Ll})(?=\p{Lu})|(?<=\p{Lu})(?=\p{Lu}\p{Ll})", RegexOptions.Compiled)]
 	private static partial Regex CaseBoundary { get; }
 
@@ -146,9 +159,38 @@ internal static partial class ParsedReleaseValidator
 				Names = names,
 				Season = season,
 				Year = year,
-				Tags = keptTags
+				Tags = keptTags,
+				Part = Part(bodyText)
 			},
 			warnings);
+	}
+
+	/// <summary>A second or later part the post names; the first part is the season itself.</summary>
+	public static int? Part(string bodyText)
+	{
+		// A number after the word settles it: "Сезон 3 частина 2" is part 2, not 3.
+		var after = NumberAfterPart.Matches(bodyText);
+		var matches = after.Count > 0 ? after : NumberBeforePart.Matches(bodyText);
+		return matches
+			.Select(m => PartNumber(m.Groups.Values.Skip(1).First(g => g.Success).Value))
+			.Where(n => n >= 2)
+			.Cast<int?>()
+			.FirstOrDefault();
+	}
+
+	private static int PartNumber(string text)
+	{
+		if (char.IsDigit(text[0])) return int.Parse(text, CultureInfo.InvariantCulture);
+
+		var lower = text.ToLowerInvariant();
+		if (lower.StartsWith("друг") || lower == "second") return 2;
+		if (lower.StartsWith("трет") || lower == "third") return 3;
+		if (lower.StartsWith("четверт") || lower == "fourth") return 4;
+		if (lower.StartsWith('п') || lower == "fifth") return 5;
+
+		// Roman, in Latin or the Cyrillic letters Ukrainian posts write it with.
+		var digits = lower.Replace('і', 'i').Replace('х', 'x').Select(c => c switch { 'i' => 1, 'v' => 5, _ => 10 }).ToList();
+		return digits.Select((d, i) => i + 1 < digits.Count && d < digits[i + 1] ? -d : d).Sum();
 	}
 
 	/// <summary>Strips a trailing season marker and trailing punctuation from a name.</summary>

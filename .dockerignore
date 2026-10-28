@@ -34,3 +34,6 @@ docs
 frontend
 .claude
 deploy
+
+# the model evaluation: its cases are not part of either image
+MediaTracker.Ai.Eval

@@ -1,0 +1,624 @@
+{
+  "capturedAt": "2026-10-27T00:40:42.1182761+00:00",
+  "update": {
+    "update_id": 313043101,
+    "message": {
+      "message_id": 35,
+      "from": {
+        "id": 100000001,
+        "first_name": "Test",
+        "last_name": "User",
+        "username": "testuser",
+        "language_code": "en"
+      },
+      "date": 1793061629,
+      "chat": {
+        "id": -1000000001,
+        "type": "group",
+        "title": "Test Chat"
+      },
+      "forward_origin": {
+        "type": "channel",
+        "chat": {
+          "id": -1001404983592,
+          "type": "channel",
+          "title": "Clan Kaizoku | Клан Кайзоку - аніме українською",
+          "username": "clan_kaizoku"
+        },
+        "message_id": 8586,
+        "date": 1779013522
+      },
+      "photo": [
+        {
+          "width": 90,
+          "height": 51,
+          "file_id": "AgACAgIAAxkBAAMjat_y_D6gxTW85fdOjW1asuRxXy0AAo4Zaxtz7FBIJGXSzn5Q13QBAAMCAANzAAM9BA",
+          "file_unique_id": "AQADjhlrG3PsUEh4",
+          "file_size": 1727
+        },
+        {
+          "width": 320,
+          "height": 180,
+          "file_id": "AgACAgIAAxkBAAMjat_y_D6gxTW85fdOjW1asuRxXy0AAo4Zaxtz7FBIJGXSzn5Q13QBAAMCAANtAAM9BA",
+          "file_unique_id": "AQADjhlrG3PsUEhy",
+          "file_size": 28898
+        },
+        {
+          "width": 800,
+          "height": 450,
+          "file_id": "AgACAgIAAxkBAAMjat_y_D6gxTW85fdOjW1asuRxXy0AAo4Zaxtz7FBIJGXSzn5Q13QBAAMCAAN4AAM9BA",
+          "file_unique_id": "AQADjhlrG3PsUEh9",
+          "file_size": 136427
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "file_id": "AgACAgIAAxkBAAMjat_y_D6gxTW85fdOjW1asuRxXy0AAo4Zaxtz7FBIJGXSzn5Q13QBAAMCAAN5AAM9BA",
+          "file_unique_id": "AQADjhlrG3PsUEh-",
+          "file_size": 258884
+        }
+      ],
+      "caption": "🥟 Дорохедоро (сезон 2) / Dorohedoro (season II) 🫀\n9 (21) серія \n\n🔞 Присутні ґротескні сцени та брутальна лайка. 👹\n‼️ Дітям НЕ дивитися! ‼️\n\n🫟 Переклад: 𝕱𝖆𝖑𝖐𝖊 𝖉𝖊𝖘 𝕷𝖎𝖈𝖍𝖙𝖘\n🫟 Ролі виконували: Helga Victim, sovenya, Fanat22012, Mark Chernenko та Rēງiş\n🫟 Робота зі звуком: Fanat22012\n🫟 Контроль якості: Helga Victim\n\n🤝 Проєкт підготовано спільно з ChimuTeam 🌸\n\n📺 Дивитися з субтитрами ☄️\n📺 Дивитися з озвученням ☄️\n\n🤖 Перегляд в боті \n\n💿 Толока: https://toloka.to/t695526\n📀 FEX: https://fex.net/uk/s/vnzb08r\n\n🖤 Сподобалась серія? Подякуй тут! 🪙\n\n#Дорохедоро",
+      "caption_entities": [
+        {
+          "type": "bold",
+          "offset": 0,
+          "length": 3
+        },
+        {
+          "type": "bold",
+          "offset": 3,
+          "length": 11
+        },
+        {
+          "type": "italic",
+          "offset": 3,
+          "length": 10
+        },
+        {
+          "type": "bold",
+          "offset": 14,
+          "length": 12
+        },
+        {
+          "type": "italic",
+          "offset": 14,
+          "length": 9
+        },
+        {
+          "type": "bold",
+          "offset": 26,
+          "length": 10
+        },
+        {
+          "type": "italic",
+          "offset": 26,
+          "length": 10
+        },
+        {
+          "type": "bold",
+          "offset": 37,
+          "length": 11
+        },
+        {
+          "type": "italic",
+          "offset": 37,
+          "length": 11
+        },
+        {
+          "type": "code",
+          "offset": 52,
+          "length": 12
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 67,
+          "length": 2,
+          "custom_emoji_id": "5296739315093619710"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 115,
+          "length": 2,
+          "custom_emoji_id": "5372951839018850336"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 118,
+          "length": 2,
+          "custom_emoji_id": "5467890025217661107"
+        },
+        {
+          "type": "bold",
+          "offset": 127,
+          "length": 2
+        },
+        {
+          "type": "underline",
+          "offset": 127,
+          "length": 2
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 140,
+          "length": 2,
+          "custom_emoji_id": "5467890025217661107"
+        },
+        {
+          "type": "bold",
+          "offset": 143,
+          "length": 1
+        },
+        {
+          "type": "bold",
+          "offset": 146,
+          "length": 10
+        },
+        {
+          "type": "text_link",
+          "offset": 157,
+          "length": 33,
+          "url": "https://t.me/chimuteaminfo"
+        },
+        {
+          "type": "bold",
+          "offset": 191,
+          "length": 17
+        },
+        {
+          "type": "text_link",
+          "offset": 208,
+          "length": 13,
+          "url": "https://t.me/helgavictim"
+        },
+        {
+          "type": "text_link",
+          "offset": 222,
+          "length": 8,
+          "url": "https://t.me/hibiki_team"
+        },
+        {
+          "type": "text_link",
+          "offset": 243,
+          "length": 14,
+          "url": "https://t.me/ChernenkoMark"
+        },
+        {
+          "type": "text_link",
+          "offset": 261,
+          "length": 5,
+          "url": "https://t.me/PTS_Regis"
+        },
+        {
+          "type": "text_link",
+          "offset": 266,
+          "length": 1,
+          "url": "https://t.me/Klaptuk_Shosetsuma"
+        },
+        {
+          "type": "text_link",
+          "offset": 267,
+          "length": 2,
+          "url": "https://t.me/chimuteaminfo"
+        },
+        {
+          "type": "bold",
+          "offset": 270,
+          "length": 17
+        },
+        {
+          "type": "text_link",
+          "offset": 299,
+          "length": 2,
+          "url": "https://t.me/chimuteaminfo"
+        },
+        {
+          "type": "bold",
+          "offset": 302,
+          "length": 16
+        },
+        {
+          "type": "text_link",
+          "offset": 319,
+          "length": 12,
+          "url": "https://t.me/helgavictim"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 333,
+          "length": 2,
+          "custom_emoji_id": "5336819370079299297"
+        },
+        {
+          "type": "italic",
+          "offset": 336,
+          "length": 28
+        },
+        {
+          "type": "text_link",
+          "offset": 365,
+          "length": 9,
+          "url": "https://t.me/chimuteaminfo"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 375,
+          "length": 2,
+          "custom_emoji_id": "5440354006335495210"
+        },
+        {
+          "type": "bold",
+          "offset": 378,
+          "length": 1
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 379,
+          "length": 2,
+          "custom_emoji_id": "5373330964372004748"
+        },
+        {
+          "type": "text_link",
+          "offset": 382,
+          "length": 22,
+          "url": "https://t.me/ck_video_anime/6037"
+        },
+        {
+          "type": "bold",
+          "offset": 382,
+          "length": 22
+        },
+        {
+          "type": "bold",
+          "offset": 404,
+          "length": 2
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 404,
+          "length": 2,
+          "custom_emoji_id": "5224607267797606837"
+        },
+        {
+          "type": "bold",
+          "offset": 406,
+          "length": 1
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 407,
+          "length": 2,
+          "custom_emoji_id": "5373330964372004748"
+        },
+        {
+          "type": "text_link",
+          "offset": 409,
+          "length": 23,
+          "url": "https://t.me/ck_video_anime/6038"
+        },
+        {
+          "type": "bold",
+          "offset": 410,
+          "length": 22
+        },
+        {
+          "type": "bold",
+          "offset": 432,
+          "length": 2
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 432,
+          "length": 2,
+          "custom_emoji_id": "5224607267797606837"
+        },
+        {
+          "type": "bold",
+          "offset": 434,
+          "length": 1
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 436,
+          "length": 2,
+          "custom_emoji_id": "5296447931627352804"
+        },
+        {
+          "type": "text_link",
+          "offset": 438,
+          "length": 1,
+          "url": "https://t.me/clan_kaizoku_bot?start=6596_d12"
+        },
+        {
+          "type": "bold",
+          "offset": 438,
+          "length": 1
+        },
+        {
+          "type": "text_link",
+          "offset": 439,
+          "length": 16,
+          "url": "https://t.me/clan_kaizoku_bot?start=13304_d9"
+        },
+        {
+          "type": "bold",
+          "offset": 460,
+          "length": 8
+        },
+        {
+          "type": "url",
+          "offset": 468,
+          "length": 25
+        },
+        {
+          "type": "italic",
+          "offset": 468,
+          "length": 25
+        },
+        {
+          "type": "bold",
+          "offset": 493,
+          "length": 9
+        },
+        {
+          "type": "url",
+          "offset": 502,
+          "length": 28
+        },
+        {
+          "type": "italic",
+          "offset": 502,
+          "length": 28
+        },
+        {
+          "type": "text_link",
+          "offset": 530,
+          "length": 2,
+          "url": "https://www.aniage.net/watch?wid=22e739a1-0004-48a0-81a9-b3c0dc23bd1d&publishedAt=2023-08-20T18:48:07.386Z"
+        },
+        {
+          "type": "bold",
+          "offset": 530,
+          "length": 2
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 532,
+          "length": 2,
+          "custom_emoji_id": "5269768213259892762"
+        },
+        {
+          "type": "bold",
+          "offset": 535,
+          "length": 19
+        },
+        {
+          "type": "text_link",
+          "offset": 554,
+          "length": 12,
+          "url": "https://linktr.ee/clan_kaizoku"
+        },
+        {
+          "type": "bold",
+          "offset": 554,
+          "length": 12
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 567,
+          "length": 2,
+          "custom_emoji_id": "5379600444098093058"
+        },
+        {
+          "type": "hashtag",
+          "offset": 571,
+          "length": 11
+        }
+      ]
+    }
+  },
+  "botDbBefore": {
+    "chatConfigs": [
+      {
+        "ChatId": -1000000001,
+        "Role": 1,
+        "ChatName": "Test Chat"
+      },
+      {
+        "ChatId": 100000001,
+        "Role": 3,
+        "ChatName": "testuser"
+      }
+    ],
+    "callbackDataCache": []
+  },
+  "parserCalls": [
+    {
+      "channelName": "Clan Kaizoku | Клан Кайзоку - аніме українською",
+      "text": "🥟 Дорохедоро (сезон 2) / Dorohedoro (season II) 🫀\n9 (21) серія \n\n🔞 Присутні ґротескні сцени та брутальна лайка. 👹\n‼️ Дітям НЕ дивитися! ‼️\n\n🫟 Переклад: 𝕱𝖆𝖑𝖐𝖊 𝖉𝖊𝖘 𝕷𝖎𝖈𝖍𝖙𝖘\n🫟 Ролі виконували: Helga Victim, sovenya, Fanat22012, Mark Chernenko та Rēງiş\n🫟 Робота зі звуком: Fanat22012\n🫟 Контроль якості: Helga Victim\n\n🤝 Проєкт підготовано спільно з ChimuTeam 🌸\n\n📺 Дивитися з субтитрами ☄️\n📺 Дивитися з озвученням ☄️\n\n🤖 Перегляд в боті \n\n💿 Толока: https://toloka.to/t695526\n📀 FEX: https://fex.net/uk/s/vnzb08r\n\n🖤 Сподобалась серія? Подякуй тут! 🪙\n\n#Дорохедоро",
+      "result": {
+        "Names": [
+          "Дорохедоро",
+          "Dorohedoro"
+        ],
+        "Season": 2,
+        "Year": null,
+        "Tags": [
+          "#Дорохедоро"
+        ],
+        "PrimaryName": "Дорохедоро"
+      }
+    }
+  ],
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/titles/same-release?names=%D0%94%D0%BE%D1%80%D0%BE%D1%85%D0%B5%D0%B4%D0%BE%D1%80%D0%BE&names=Dorohedoro&season=2",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": []
+    },
+    {
+      "method": "POST",
+      "path": "/titles",
+      "requestBody": {
+        "name": "Дорохедоро",
+        "status": "notDecided",
+        "alternativeNames": [],
+        "tags": [],
+        "externalLinks": [],
+        "sources": [
+          {
+            "link": "https://t.me/clan_kaizoku/8586",
+            "releaserName": "Clan Kaizoku | Клан Кайзоку - аніме українською",
+            "channelId": "clan_kaizoku",
+            "parsedSeason": 2,
+            "year": null,
+            "originalDate": "2026-05-17T10:25:22Z",
+            "names": [
+              "Дорохедоро",
+              "Dorohedoro"
+            ],
+            "links": [
+              "https://t.me/chimuteaminfo",
+              "https://t.me/helgavictim",
+              "https://t.me/hibiki_team",
+              "https://t.me/ChernenkoMark",
+              "https://t.me/PTS_Regis",
+              "https://t.me/Klaptuk_Shosetsuma",
+              "https://t.me/chimuteaminfo",
+              "https://t.me/chimuteaminfo",
+              "https://t.me/helgavictim",
+              "https://t.me/chimuteaminfo",
+              "https://t.me/ck_video_anime/6037",
+              "https://t.me/ck_video_anime/6038",
+              "https://t.me/clan_kaizoku_bot?start=6596_d12",
+              "https://t.me/clan_kaizoku_bot?start=13304_d9",
+              "https://www.aniage.net/watch?wid=22e739a1-0004-48a0-81a9-b3c0dc23bd1d&publishedAt=2023-08-20T18:48:07.386Z",
+              "https://linktr.ee/clan_kaizoku"
+            ],
+            "tags": [
+              "#Дорохедоро"
+            ],
+            "postText": "🥟 Дорохедоро (сезон 2) / Dorohedoro (season II) 🫀\n9 (21) серія \n\n🔞 Присутні ґротескні сцени та брутальна лайка. 👹\n‼️ Дітям НЕ дивитися! ‼️\n\n🫟 Переклад: 𝕱𝖆𝖑𝖐𝖊 𝖉𝖊𝖘 𝕷𝖎𝖈𝖍𝖙𝖘\n🫟 Ролі виконували: Helga Victim, sovenya, Fanat22012, Mark Chernenko та Rēງiş\n🫟 Робота зі звуком: Fanat22012\n🫟 Контроль якості: Helga Victim\n\n🤝 Проєкт підготовано спільно з ChimuTeam 🌸\n\n📺 Дивитися з субтитрами ☄️\n📺 Дивитися з озвученням ☄️\n\n🤖 Перегляд в боті \n\n💿 Толока: https://toloka.to/t695526\n📀 FEX: https://fex.net/uk/s/vnzb08r\n\n🖤 Сподобалась серія? Подякуй тут! 🪙\n\n#Дорохедоро"
+          }
+        ]
+      },
+      "statusCode": 201,
+      "responseBody": {
+        "id": "71b75c16-4f34-449d-bdb1-f50e8aa1ffc3",
+        "name": "Дорохедоро",
+        "status": "NotDecided",
+        "alternativeNames": [],
+        "aggregatedNames": [
+          "Дорохедоро",
+          "Dorohedoro"
+        ],
+        "externalNames": [],
+        "tags": [],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "externalIds": {
+          "aniListId": null,
+          "malId": null,
+          "aniDbId": null,
+          "state": "Unresolved",
+          "resolvedAt": null,
+          "approvedBy": null,
+          "candidates": 0,
+          "bestScore": null,
+          "tied": false,
+          "lookup": null
+        },
+        "displayName": "Дорохедоро, s2",
+        "mainSourceName": "Clan Kaizoku | Клан Кайзоку - аніме українською",
+        "mainSourceLink": "https://t.me/clan_kaizoku/8586",
+        "airingSeason": null,
+        "airingYear": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/titles/71b75c16-4f34-449d-bdb1-f50e8aa1ffc3",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": {
+        "id": "71b75c16-4f34-449d-bdb1-f50e8aa1ffc3",
+        "name": "Дорохедоро",
+        "status": "NotDecided",
+        "alternativeNames": [],
+        "aggregatedNames": [
+          "Дорохедоро",
+          "Dorohedoro"
+        ],
+        "externalNames": [],
+        "tags": [],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "externalIds": {
+          "aniListId": null,
+          "malId": null,
+          "aniDbId": null,
+          "state": "Unresolved",
+          "resolvedAt": null,
+          "approvedBy": null,
+          "candidates": 0,
+          "bestScore": null,
+          "tied": false,
+          "lookup": {
+            "state": "Queued",
+            "error": null
+          }
+        },
+        "displayName": "Дорохедоро, s2",
+        "mainSourceName": "Clan Kaizoku | Клан Кайзоку - аніме українською",
+        "mainSourceLink": "https://t.me/clan_kaizoku/8586",
+        "airingSeason": null,
+        "airingYear": null
+      }
+    }
+  ],
+  "outboundTelegram": [
+    {
+      "method": "sendMessage",
+      "payload": {
+        "chat_id": -1000000001,
+        "text": "<i>Registered as a new title.</i>\n\n<b>Дорохедоро, s2</b> (<b>NotDecided</b>)\nClan Kaizoku | Клан Кайзоку - аніме українською\nhttps://t.me/clan_kaizoku/8586",
+        "parse_mode": "Html",
+        "link_preview_options": {
+          "is_disabled": true
+        },
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "Show details",
+                "callback_data": "td:71b75c164f34449dbdb1f50e8aa1ffc3"
+              },
+              {
+                "text": "Set status ...",
+                "callback_data": "tssm:71b75c164f34449dbdb1f50e8aa1ffc3"
+              }
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "botDbAfter": {
+    "chatConfigs": [
+      {
+        "ChatId": -1000000001,
+        "Role": 1,
+        "ChatName": "Test Chat"
+      },
+      {
+        "ChatId": 100000001,
+        "Role": 3,
+        "ChatName": "testuser"
+      }
+    ],
+    "callbackDataCache": []
+  },
+  "exception": null
+}

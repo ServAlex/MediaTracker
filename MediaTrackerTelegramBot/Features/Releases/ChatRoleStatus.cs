@@ -12,6 +12,7 @@ public static class ChatRoleStatus
 		ChatRole.ToWatch => TitleStatus.ToWatch,
 		ChatRole.Watching => TitleStatus.Watching,
 		ChatRole.Completed => TitleStatus.Completed,
+		ChatRole.Paused => TitleStatus.Paused,
 		ChatRole.Dropped => TitleStatus.Dropped,
 		ChatRole.Skip => TitleStatus.Skip,
 		_ => null

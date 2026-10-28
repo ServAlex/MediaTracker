@@ -1,0 +1,368 @@
+{
+  "capturedAt": "2026-10-27T01:37:59.0701962+00:00",
+  "update": {
+    "update_id": 313043138,
+    "message": {
+      "message_id": 108,
+      "from": {
+        "id": 100000001,
+        "first_name": "Test",
+        "last_name": "User",
+        "username": "testuser",
+        "language_code": "en"
+      },
+      "date": 1793065072,
+      "chat": {
+        "id": -1000000001,
+        "type": "group",
+        "title": "Test Chat"
+      },
+      "forward_origin": {
+        "type": "channel",
+        "chat": {
+          "id": -1001080493907,
+          "type": "channel",
+          "title": "Рідний Голос",
+          "username": "ridnyiholos"
+        },
+        "message_id": 8566,
+        "date": 1778151522
+      },
+      "photo": [
+        {
+          "width": 60,
+          "height": 90,
+          "file_id": "AgACAgIAAxkBAANsauAAAW-2miLIS8C0xMDxxYFsZ7shAAJNEmsbLvToS064Xrfor_gJAQADAgADcwADPQQ",
+          "file_unique_id": "AQADTRJrGy706Et4",
+          "file_size": 1765
+        },
+        {
+          "width": 213,
+          "height": 320,
+          "file_id": "AgACAgIAAxkBAANsauAAAW-2miLIS8C0xMDxxYFsZ7shAAJNEmsbLvToS064Xrfor_gJAQADAgADbQADPQQ",
+          "file_unique_id": "AQADTRJrGy706Ety",
+          "file_size": 25846
+        },
+        {
+          "width": 533,
+          "height": 800,
+          "file_id": "AgACAgIAAxkBAANsauAAAW-2miLIS8C0xMDxxYFsZ7shAAJNEmsbLvToS064Xrfor_gJAQADAgADeAADPQQ",
+          "file_unique_id": "AQADTRJrGy706Et9",
+          "file_size": 112883
+        },
+        {
+          "width": 853,
+          "height": 1280,
+          "file_id": "AgACAgIAAxkBAANsauAAAW-2miLIS8C0xMDxxYFsZ7shAAJNEmsbLvToS064Xrfor_gJAQADAgADeQADPQQ",
+          "file_unique_id": "AQADTRJrGy706Et-",
+          "file_size": 219112
+        }
+      ],
+      "caption": "Дівчина напрокат 5 [05 з 12] [WEBRip Ai Rem 2160p x265 AAC 2.0] [UKR MVO, UKR SUB]\n\nДодано п'яту серію з озвученням!\n\nОнлайн в телеграм: https://t.me/RH_MediaLib/17837\n\nЗавантаження: https://fex.net/uk/s/p7oxtvt (2160p і 1080p)\n\nПідтримати нашу команду:\n🌸 Patreon\n🌸 Buymeacoffee\n🌸 Приват24 (Підтримка команди) \n🌸 MonoBank (Підтримка озвучень)\n🌸 MonoBank (Підтримка перекладів)\n🌸 USDT (trc20) TLWBxpB17HfrUx5z4Y77MwPUVeTfL9iLAr\n\nПереклад: Optimist\nРолі озвучили: NoOne, Lea, Aliceinhunterlnd, Nesty, Reymon\nРобота зі звуком: Kotyavr\nПостер: VortexD\n\n#Дівчина_напрокат_5_MVO #Rent_a_Girlfriend_MVO #Робота_Голосом_MVO #Крінжа5",
+      "caption_entities": [
+        {
+          "type": "url",
+          "offset": 137,
+          "length": 30
+        },
+        {
+          "type": "url",
+          "offset": 183,
+          "length": 28
+        },
+        {
+          "type": "text_link",
+          "offset": 257,
+          "length": 7,
+          "url": "https://www.patreon.com/robotaholosom"
+        },
+        {
+          "type": "text_link",
+          "offset": 268,
+          "length": 16,
+          "url": "https://www.buymeacoffee.com/robotaholosom"
+        },
+        {
+          "type": "text_link",
+          "offset": 284,
+          "length": 28,
+          "url": "https://www.privat24.ua/send/hjzq3"
+        },
+        {
+          "type": "text_link",
+          "offset": 313,
+          "length": 4,
+          "url": "https://www.buymeacoffee.com/robotaholosom"
+        },
+        {
+          "type": "text_link",
+          "offset": 317,
+          "length": 29,
+          "url": "https://send.monobank.ua/jar/hiy9kVCe2"
+        },
+        {
+          "type": "text_link",
+          "offset": 346,
+          "length": 1,
+          "url": "https://www.buymeacoffee.com/robotaholosom"
+        },
+        {
+          "type": "text_link",
+          "offset": 350,
+          "length": 31,
+          "url": "https://send.monobank.ua/jar/8SdQurMXmg"
+        },
+        {
+          "type": "code",
+          "offset": 398,
+          "length": 34
+        },
+        {
+          "type": "text_link",
+          "offset": 475,
+          "length": 3,
+          "url": "https://www.tiktok.com/@lea_dubbing?_t=8qb4YYMzfiD&_r=1"
+        },
+        {
+          "type": "text_link",
+          "offset": 480,
+          "length": 16,
+          "url": "https://t.me/aliceinhunterlnd"
+        },
+        {
+          "type": "text_link",
+          "offset": 498,
+          "length": 5,
+          "url": "https://t.me/nesty_dub4soul"
+        },
+        {
+          "type": "text_link",
+          "offset": 530,
+          "length": 7,
+          "url": "https://t.me/KotyarRH"
+        },
+        {
+          "type": "hashtag",
+          "offset": 555,
+          "length": 23
+        },
+        {
+          "type": "hashtag",
+          "offset": 579,
+          "length": 22
+        },
+        {
+          "type": "hashtag",
+          "offset": 602,
+          "length": 19
+        },
+        {
+          "type": "hashtag",
+          "offset": 622,
+          "length": 8
+        }
+      ]
+    }
+  },
+  "botDbBefore": {
+    "chatConfigs": [
+      {
+        "ChatId": -1000000001,
+        "Role": 1,
+        "ChatName": "Test Chat"
+      },
+      {
+        "ChatId": 100000001,
+        "Role": 3,
+        "ChatName": "testuser"
+      }
+    ],
+    "callbackDataCache": []
+  },
+  "parserCalls": [
+    {
+      "channelName": "Рідний Голос",
+      "text": "Дівчина напрокат 5 [05 з 12] [WEBRip Ai Rem 2160p x265 AAC 2.0] [UKR MVO, UKR SUB]\n\nДодано п'яту серію з озвученням!\n\nОнлайн в телеграм: https://t.me/RH_MediaLib/17837\n\nЗавантаження: https://fex.net/uk/s/p7oxtvt (2160p і 1080p)\n\nПідтримати нашу команду:\n🌸 Patreon\n🌸 Buymeacoffee\n🌸 Приват24 (Підтримка команди) \n🌸 MonoBank (Підтримка озвучень)\n🌸 MonoBank (Підтримка перекладів)\n🌸 USDT (trc20) TLWBxpB17HfrUx5z4Y77MwPUVeTfL9iLAr\n\nПереклад: Optimist\nРолі озвучили: NoOne, Lea, Aliceinhunterlnd, Nesty, Reymon\nРобота зі звуком: Kotyavr\nПостер: VortexD\n\n#Дівчина_напрокат_5_MVO #Rent_a_Girlfriend_MVO #Робота_Голосом_MVO #Крінжа5",
+      "result": {
+        "Names": [
+          "Дівчина напрокат",
+          "Rent a Girlfriend"
+        ],
+        "Season": 5,
+        "Year": null,
+        "Tags": [
+          "#Дівчина_напрокат_5_MVO",
+          "#Rent_a_Girlfriend_MVO"
+        ],
+        "PrimaryName": "Дівчина напрокат"
+      }
+    }
+  ],
+  "coreCalls": [
+    {
+      "method": "GET",
+      "path": "/titles/same-release?names=%D0%94%D1%96%D0%B2%D1%87%D0%B8%D0%BD%D0%B0%20%D0%BD%D0%B0%D0%BF%D1%80%D0%BE%D0%BA%D0%B0%D1%82&names=Rent%20a%20Girlfriend&season=5",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": []
+    },
+    {
+      "method": "POST",
+      "path": "/titles",
+      "requestBody": {
+        "name": "Дівчина напрокат",
+        "status": "notDecided",
+        "alternativeNames": [],
+        "tags": [],
+        "externalLinks": [],
+        "sources": [
+          {
+            "link": "https://t.me/ridnyiholos/8566",
+            "releaserName": "Рідний Голос",
+            "channelId": "ridnyiholos",
+            "parsedSeason": 5,
+            "year": null,
+            "originalDate": "2026-05-07T10:58:42Z",
+            "names": [
+              "Дівчина напрокат",
+              "Rent a Girlfriend"
+            ],
+            "links": [
+              "https://www.patreon.com/robotaholosom",
+              "https://www.buymeacoffee.com/robotaholosom",
+              "https://www.privat24.ua/send/hjzq3",
+              "https://www.buymeacoffee.com/robotaholosom",
+              "https://send.monobank.ua/jar/hiy9kVCe2",
+              "https://www.buymeacoffee.com/robotaholosom",
+              "https://send.monobank.ua/jar/8SdQurMXmg",
+              "https://www.tiktok.com/@lea_dubbing?_t=8qb4YYMzfiD&_r=1",
+              "https://t.me/aliceinhunterlnd",
+              "https://t.me/nesty_dub4soul",
+              "https://t.me/KotyarRH"
+            ],
+            "tags": [
+              "#Дівчина_напрокат_5_MVO",
+              "#Rent_a_Girlfriend_MVO"
+            ],
+            "postText": "Дівчина напрокат 5 [05 з 12] [WEBRip Ai Rem 2160p x265 AAC 2.0] [UKR MVO, UKR SUB]\n\nДодано п'яту серію з озвученням!\n\nОнлайн в телеграм: https://t.me/RH_MediaLib/17837\n\nЗавантаження: https://fex.net/uk/s/p7oxtvt (2160p і 1080p)\n\nПідтримати нашу команду:\n🌸 Patreon\n🌸 Buymeacoffee\n🌸 Приват24 (Підтримка команди) \n🌸 MonoBank (Підтримка озвучень)\n🌸 MonoBank (Підтримка перекладів)\n🌸 USDT (trc20) TLWBxpB17HfrUx5z4Y77MwPUVeTfL9iLAr\n\nПереклад: Optimist\nРолі озвучили: NoOne, Lea, Aliceinhunterlnd, Nesty, Reymon\nРобота зі звуком: Kotyavr\nПостер: VortexD\n\n#Дівчина_напрокат_5_MVO #Rent_a_Girlfriend_MVO #Робота_Голосом_MVO #Крінжа5"
+          }
+        ]
+      },
+      "statusCode": 201,
+      "responseBody": {
+        "id": "e5443c7f-7af4-4d10-9cf0-d2f6c18b18d1",
+        "name": "Дівчина напрокат",
+        "status": "NotDecided",
+        "alternativeNames": [],
+        "aggregatedNames": [
+          "Дівчина напрокат",
+          "Rent a Girlfriend"
+        ],
+        "externalNames": [],
+        "tags": [],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "externalIds": {
+          "aniListId": null,
+          "malId": null,
+          "aniDbId": null,
+          "state": "Unresolved",
+          "resolvedAt": null,
+          "approvedBy": null,
+          "candidates": 0,
+          "bestScore": null,
+          "tied": false,
+          "lookup": null
+        },
+        "displayName": "Дівчина напрокат, s5",
+        "mainSourceName": "Рідний Голос",
+        "mainSourceLink": "https://t.me/ridnyiholos/8566",
+        "airingSeason": null,
+        "airingYear": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/titles/e5443c7f-7af4-4d10-9cf0-d2f6c18b18d1",
+      "requestBody": null,
+      "statusCode": 200,
+      "responseBody": {
+        "id": "e5443c7f-7af4-4d10-9cf0-d2f6c18b18d1",
+        "name": "Дівчина напрокат",
+        "status": "NotDecided",
+        "alternativeNames": [],
+        "aggregatedNames": [
+          "Дівчина напрокат",
+          "Rent a Girlfriend"
+        ],
+        "externalNames": [],
+        "tags": [],
+        "externalLinks": [],
+        "airingStartDate": null,
+        "externalIds": {
+          "aniListId": null,
+          "malId": null,
+          "aniDbId": null,
+          "state": "Unresolved",
+          "resolvedAt": null,
+          "approvedBy": null,
+          "candidates": 0,
+          "bestScore": null,
+          "tied": false,
+          "lookup": {
+            "state": "Running",
+            "error": null
+          }
+        },
+        "displayName": "Дівчина напрокат, s5",
+        "mainSourceName": "Рідний Голос",
+        "mainSourceLink": "https://t.me/ridnyiholos/8566",
+        "airingSeason": null,
+        "airingYear": null
+      }
+    }
+  ],
+  "outboundTelegram": [
+    {
+      "method": "sendMessage",
+      "payload": {
+        "chat_id": -1000000001,
+        "text": "<i>Registered as a new title.</i>\n\n<b>Дівчина напрокат, s5</b> (<b>NotDecided</b>)\nРідний Голос\nhttps://t.me/ridnyiholos/8566",
+        "parse_mode": "Html",
+        "link_preview_options": {
+          "is_disabled": true
+        },
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "Show details",
+                "callback_data": "td:e5443c7f7af44d109cf0d2f6c18b18d1"
+              },
+              {
+                "text": "Set status ...",
+                "callback_data": "tssm:e5443c7f7af44d109cf0d2f6c18b18d1"
+              }
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "botDbAfter": {
+    "chatConfigs": [
+      {
+        "ChatId": -1000000001,
+        "Role": 1,
+        "ChatName": "Test Chat"
+      },
+      {
+        "ChatId": 100000001,
+        "Role": 3,
+        "ChatName": "testuser"
+      }
+    ],
+    "callbackDataCache": []
+  },
+  "exception": null
+}
