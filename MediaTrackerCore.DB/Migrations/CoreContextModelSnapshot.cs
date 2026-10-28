@@ -263,6 +263,9 @@ namespace MediaTrackerCore.DB.Migrations
                     b.Property<int?>("ScoreAtMerge")
                         .HasColumnType("integer");
 
+                    b.Property<string>("WinnerSnapshot")
+                        .HasColumnType("jsonb");
+
                     b.Property<Guid>("WinnerTitleId")
                         .HasColumnType("uuid");
 
@@ -470,17 +473,6 @@ namespace MediaTrackerCore.DB.Migrations
                     b.Navigation("TitleA");
 
                     b.Navigation("TitleB");
-                });
-
-            modelBuilder.Entity("MediaTrackerCore.DB.Entities.TitleMergeRecord", b =>
-                {
-                    b.HasOne("MediaTrackerCore.DB.Entities.Title", "WinnerTitle")
-                        .WithMany()
-                        .HasForeignKey("WinnerTitleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("WinnerTitle");
                 });
 
             modelBuilder.Entity("MediaTrackerCore.DB.Entities.TitleSource", b =>

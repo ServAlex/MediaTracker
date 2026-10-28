@@ -164,7 +164,7 @@ Secondary benefit: every imported post becomes a candidate case for the parser e
 
 ### What a bad merge costs
 
-Sources survive a merge intact, each with its post text, so a wrongly merged title can be rebuilt by moving its sources back and re-deriving from them — no re-forwarding. What only the loser held — its `Status`, `Name`, curated `Tags`, external ids and their approval, and which sources were its — is in the `TitleMergeRecord` snapshot. Undoing a merge is not built; the snapshot is what it would read.
+Sources survive a merge intact, each with its post text, so a wrongly merged title can be rebuilt by moving its sources back and re-deriving from them — no re-forwarding. What only the loser held — its `Status`, `Name`, curated `Tags`, external ids and their approval, and which sources were its — is in the `TitleMergeRecord` snapshot, beside one of the winner as it was before taking any of it. The record has no foreign key to either title, so it outlives a winner later merged on. Undoing a merge is not built; the two snapshots are what it would read.
 
 ---
 
@@ -256,7 +256,7 @@ Sources stay separate and relink to the surviving title:
 2. Winner's `AlternativeNames` gains the loser's `AlternativeNames` and the loser's `Name`, de-duplicated case-insensitively. Whether `Name` was edited is not tracked and does not need to be: an unedited one is a source name the winner now has anyway. The loser's `ExternalNames` belong to its match and are not kept.
 3. `Title.Tags` (curated) and `Title.ExternalLinks` are unioned.
 4. `Status` — winner's, unless the winner is `NotDecided` and the loser is not. **External ids** — winner's, unless the loser's are `Approved` and the winner's are not: then the winner takes the loser's ids, approval, `ExternalNames`, airing season, year and start date, and sequel depth. A merge says the two are one title and an approval says someone checked the id, so a checked id survives whichever side it was on. Two different approved ids cannot both be right; the winner's stays, the loser's is in the snapshot.
-5. `TitleMergeRecord` written with a pre-merge snapshot: the loser's own fields, its external ids and approval, and which sources were its. `ScoreAtMerge` is null unless detection proposed the merge.
+5. `TitleMergeRecord` written with pre-merge snapshots of both sides: each one's own fields, external ids and approval, and which sources were its. `ScoreAtMerge` is null unless detection proposed the merge.
 6. The loser's `NotDuplicate` verdicts are copied to the winner — "not a duplicate of X" said of the loser holds for the winner, since they are one title. Copied, not moved, so the original stays on record. Skipped when the pair already has a verdict, and when X is the winner itself: merging a pair once judged distinct overrules that verdict. Detection removes a pending candidate whose pair has since gained a verdict.
 7. Loser deleted, last. If the winner takes the loser's approved id, the loser first gives up its approval, since only one title may hold an id approved; the snapshot still records it as approved.
 8. `DetectDuplicates` enqueued for the winner — its names changed.

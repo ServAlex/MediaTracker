@@ -89,6 +89,37 @@ public sealed class MergeTests(CoreFixture core)
 	}
 
 	[Fact]
+	public async Task Records_what_the_winner_was_before_taking_anything()
+	{
+		var winner = await AddTitleAsync("Winner", tags: ["#own"]);
+		var loser = await AddTitleAsync("Loser", status: TitleStatus.Dropped, tags: ["#mine"]);
+
+		await MergeAsync(loser.Id, winner.Id);
+
+		await using var db = core.NewContext();
+		var record = await db.TitleMergeRecords.SingleAsync(r => r.LoserTitleId == loser.Id);
+		var snapshot = JsonDocument.Parse(record.WinnerSnapshot!).RootElement;
+		Assert.Equal("NotDecided", snapshot.GetProperty("Status").GetString());
+		Assert.Equal(["#own"], snapshot.GetProperty("Tags").EnumerateArray().Select(t => t.GetString()));
+		Assert.Empty(snapshot.GetProperty("AlternativeNames").EnumerateArray());
+		Assert.Equal(winner.Sources[0].Id, snapshot.GetProperty("PrimarySourceId").GetGuid());
+	}
+
+	[Fact]
+	public async Task A_record_outlives_its_winner_merged_on()
+	{
+		var first = await AddTitleAsync("First");
+		var second = await AddTitleAsync("Second");
+		var third = await AddTitleAsync("Third");
+
+		await MergeAsync(first.Id, second.Id);
+		await MergeAsync(second.Id, third.Id);
+
+		await using var db = core.NewContext();
+		Assert.True(await db.TitleMergeRecords.AnyAsync(r => r.LoserTitleId == first.Id && r.WinnerTitleId == second.Id));
+	}
+
+	[Fact]
 	public async Task Takes_the_losers_approved_id_when_the_winners_is_not_approved()
 	{
 		var winner = await AddTitleAsync("Winner", ids: (1001, ResolutionState.Provisional), airingYear: 2020, externalNames: ["Wrong Entry"]);

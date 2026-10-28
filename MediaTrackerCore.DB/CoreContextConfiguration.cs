@@ -92,12 +92,9 @@ internal static class CoreContextConfiguration
 		modelBuilder.Entity<TitleMergeRecord>(record =>
 		{
 			record.Property(r => r.LoserSnapshot).HasColumnType("jsonb");
+			record.Property(r => r.WinnerSnapshot).HasColumnType("jsonb");
 
-			record.HasOne(r => r.WinnerTitle)
-				.WithMany()
-				.HasForeignKey(r => r.WinnerTitleId)
-				.OnDelete(DeleteBehavior.Cascade);
-
+			record.HasIndex(r => r.WinnerTitleId);
 			record.HasIndex(r => r.LoserTitleId);
 		});
 

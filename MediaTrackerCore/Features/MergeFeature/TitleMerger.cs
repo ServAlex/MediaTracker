@@ -36,6 +36,7 @@ public sealed class TitleMerger(CoreContext db, IBackgroundJobQueue queue)
 		await using (var transaction = await db.Database.BeginTransactionAsync(ct))
 		{
 			var winner = await db.Titles
+				.Include(t => t.Sources)
 				.Include(t => t.ExternalIds)
 				.FirstOrDefaultAsync(t => t.Id == winnerId, ct);
 			var loser = await db.Titles
@@ -45,6 +46,8 @@ public sealed class TitleMerger(CoreContext db, IBackgroundJobQueue queue)
 				.FirstOrDefaultAsync(t => t.Id == loserId, ct);
 
 			if (winner is null || loser is null) return MergeOutcome.NotFound;
+
+			var winnerSnapshot = JsonSerializer.Serialize(Snapshot(winner), SnapshotOptions);
 
 			// One statement both demotes and relinks: a row leaves the partial "one primary per
 			// title" index as it moves, so the winner never briefly holds two primaries. The index
@@ -87,6 +90,7 @@ public sealed class TitleMerger(CoreContext db, IBackgroundJobQueue queue)
 				WinnerTitleId = winnerId,
 				LoserTitleId = loserId,
 				LoserSnapshot = JsonSerializer.Serialize(Snapshot(loser), SnapshotOptions),
+				WinnerSnapshot = winnerSnapshot,
 				MergedAt = DateTime.UtcNow,
 				MergedBy = mergedBy,
 				ScoreAtMerge = scoreAtMerge
@@ -163,28 +167,30 @@ public sealed class TitleMerger(CoreContext db, IBackgroundJobQueue queue)
 		winner.ExternalNames = loser.ExternalNames;
 	}
 
-	/// <summary>What the merge destroys: the loser's own fields, and which sources were its.</summary>
-	private static object Snapshot(Title loser) => new
+	/// <summary>A side's own fields as they were before the merge, and which sources were its.</summary>
+	private static object Snapshot(Title title) => new
 	{
-		loser.Name,
-		loser.AlternativeNames,
-		loser.ExternalNames,
-		loser.Status,
-		loser.Tags,
-		loser.ExternalLinks,
+		title.Name,
+		title.AlternativeNames,
+		title.ExternalNames,
+		title.Status,
+		title.Tags,
+		title.ExternalLinks,
 		ExternalIds = new
 		{
-			loser.ExternalIds.AniListId,
-			loser.ExternalIds.MalId,
-			loser.ExternalIds.AniDbId,
-			loser.ExternalIds.State,
-			loser.ExternalIds.ApprovedBy
+			title.ExternalIds.AniListId,
+			title.ExternalIds.MalId,
+			title.ExternalIds.AniDbId,
+			title.ExternalIds.State,
+			title.ExternalIds.ResolvedAt,
+			title.ExternalIds.ApprovedBy
 		},
-		loser.AiringSeason,
-		loser.AiringYear,
-		loser.SequelDepth,
-		loser.AiringStartDate,
-		PrimarySourceId = loser.Sources.FirstOrDefault(s => s.IsPrimary)?.Id,
-		SourceIds = loser.Sources.Select(s => s.Id).ToList()
+		title.AiringSeason,
+		title.AiringYear,
+		title.SequelDepth,
+		title.AiringStartDate,
+		title.CreatedAt,
+		PrimarySourceId = title.Sources.FirstOrDefault(s => s.IsPrimary)?.Id,
+		SourceIds = title.Sources.Select(s => s.Id).ToList()
 	};
 }
