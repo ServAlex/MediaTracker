@@ -52,9 +52,6 @@ Each item says where it came from and when, so its context can be found.
   Making `Season` nullable through the parser, contracts and entity would separate them and let an
   explicit 1 score as a confirmed match. Ripples through `MediaTracker.Ai`, the eval set,
   `MediaTrackerContracts` and a migration. *(duplicate-detection)*
-- **Bare trailing digits are not read as seasons.** `Оші но ко 3` parses as season 1. A prompt rule
-  is risky — `Steins;Gate 0` and `Mob Psycho 100` end in numbers that belong to the title — so this
-  needs an eval case before a rule. *(duplicate-detection)*
 
 - **A source pointed at a newer post keeps the old post's text.** `POST /title-sources/{id}/post`
   changes the link, releaser and date, as the `PUT` it replaced did, but not `PostText`, names or
@@ -66,6 +63,14 @@ Each item says where it came from and when, so its context can be found.
   `S3` but not the bracketed form. *(found 2026-10-27)*
 
 ## To build
+
+- **Split a source off a title.** A wrong join — automatic, chosen, or a merge — cannot be undone
+  from the bot: Core can delete a source, but nothing moves one to a title of its own, which would
+  then get its own AniList lookup and duplicate check. Without it, reviewing `/listMultipleSources`
+  finds mistakes it cannot fix. *(raised 2026-10-28)*
+- **Set a title's season and year by hand.** Both come only from the parser, per source; a wrong one
+  is fixed today by reparsing, which may answer the same. An edit should queue resolution and
+  detection again (see "Year should outweigh season"). *(raised 2026-10-28)*
 
 - **Treat a near tie as a tie.** A tie for first is now left unmatched for a human to pick from
   the candidates; a winner only a few points ahead is as arbitrary. Choose the margin from the
@@ -110,6 +115,10 @@ Each item says where it came from and when, so its context can be found.
   `RequireStructuredOutputProvider` be turned on. *(ai-decisions)*
 - **Expose the validator's repairs to callers** (today `Debug` logs only), if the bot ever needs to
   flag a low-confidence parse. *(ai-decisions)*
+- **A "looks right" mark for `/listMultipleSources`,** so a reviewed title leaves the list until it
+  gets another source. Details know which list opened them, so the button can show only there and
+  not on every title with several sources. Newest join first may make it unnecessary.
+  *(raised 2026-10-28)*
 - **Duplicate review message design** is a first draft, to be refined. *(duplicate-detection)*
 - **`/queue`'s two kinds of "failed".** Forwards count failures since the bot started; Core's jobs
   count those still failed now. Rename the forwards one ("failed since start") if it misleads.
