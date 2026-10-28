@@ -167,8 +167,9 @@ Super VL invent parts — `Монолог травниці (Сезон 3)` came 
 appended. A prompt rule stating only what a part is not gave 48 of 48 seasons right on both models,
 but was taken out: without it `Чітосе… Частина 2` is season 2 (3 of 3 runs), which led matching to the
 right external id through the prequel walk, and with it `…підземеллям 2` lost its tag in 2 of 3 runs.
-The schema's season description still says a part is not a season. Parts are handled in code: the validator reads `частина N`, `Part N` or `Nth cour`
-(N ≥ 2) from the body as `ParsedRelease.Part`, and the bot never joins a part to an existing title
+The schema's season description still says a part is not a season. Parts are handled in code: the validator reads a part of 2 or more from the body as `ParsedRelease.Part` —
+`частина 2`, `2-а частина`, `Part II`, `2nd cour`, `cour 2`, and `друга частина` where it ends a
+phrase, as `друга частина історії` names an episode, and the bot never joins a part to an existing title
 unasked, since an earlier part or season shares its names and printed season.
 
 **Previously: `nvidia/nemotron-3-super-120b-a12b:free`.** Across four eval runs it never produced an unparseable response, and its true latency (measured after the throttle gate) is roughly 1s against Gemma's 15–19s.
