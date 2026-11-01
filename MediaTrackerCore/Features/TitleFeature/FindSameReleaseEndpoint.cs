@@ -7,10 +7,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MediaTrackerCore.Features.TitleFeature;
 
+/// <remarks>
+/// Names are read from the query as sent: bound to a property, a value is split at its commas, and
+/// a name with a comma found nothing.
+/// </remarks>
 public sealed record FindSameReleaseRequest
 {
-	[QueryParam] public string[] Names { get; init; } = [];
-
 	[QueryParam(IsRequired = true)] public int Season { get; init; }
 }
 
@@ -28,8 +30,8 @@ public sealed class FindSameReleaseEndpoint(CoreContext db, TitleMapper mapper) 
 
 	public override async Task<Ok<List<TitleDto>>> ExecuteAsync(FindSameReleaseRequest req, CancellationToken ct)
 	{
-		var wanted = req.Names
-			.Select(NameNormalizer.NormalizeCompact)
+		var wanted = HttpContext.Request.Query["names"]
+			.Select(n => NameNormalizer.NormalizeCompact(n!))
 			.Where(n => n.Length > 0)
 			.ToHashSet();
 

@@ -105,6 +105,21 @@ public sealed class TitleQueryTests(CoreFixture core)
 	}
 
 	[Fact]
+	public async Task Same_release_keeps_a_name_with_a_comma_whole()
+	{
+		var token = Token();
+		var name = $"Відплата святої, покритої рубцями {token}";
+		var title = Title(name);
+		title.Sources = [Source([name])];
+		await SaveAsync(title);
+
+		var matches = await core.Client.GetFromJsonAsync<List<TitleDto>>(
+			$"/titles/same-release?names={Uri.EscapeDataString(name)}&season=1", CoreFixture.Json);
+
+		Assert.Contains(matches!, t => t.Id == title.Id);
+	}
+
+	[Fact]
 	public async Task Tags_suggest_curated_ones_first_then_the_sources_once_ignoring_case()
 	{
 		var token = Token();
