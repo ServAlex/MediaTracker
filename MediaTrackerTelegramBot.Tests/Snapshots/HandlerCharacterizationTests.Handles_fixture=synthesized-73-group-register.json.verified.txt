@@ -4,7 +4,7 @@
       "method": "sendMessage",
       "payload": {
         "chat_id": -1000000001,
-        "text": "/add name or link \u2014 Add a title by name, or from an AniList, MyAnimeList or AniDB link\n\n/listPendingId \u2014 List titles whose AniList id awaits approval\n\n/duplicates [name] \u2014 Review possible duplicate titles\n\n/listNoId \u2014 List titles with no AniList id found\n\n/listMultipleSources \u2014 List titles with several sources, to check joins"
+        "text": "/add name or link \u2014 Add a title by name, or from an AniList, MyAnimeList or AniDB link\n\n/statusReview \u2014 Set statuses title by title\n\n/listPendingId \u2014 List titles whose AniList id awaits approval\n\n/duplicates [name] \u2014 Review possible duplicate titles\n\n/listNoId \u2014 List titles with no AniList id found\n\n/listMultipleSources \u2014 List titles with several sources, to check joins"
       }
     }
   ],

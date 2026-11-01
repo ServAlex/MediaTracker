@@ -10,7 +10,7 @@
           },
           {
             "command": "register",
-            "description": "Add titles, sort out their ids and duplicates"
+            "description": "Add titles, sort out their statuses, ids and duplicates"
           },
           {
             "command": "admin",

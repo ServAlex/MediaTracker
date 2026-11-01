@@ -7,6 +7,7 @@ using MediaTrackerTelegramBot.Features.Duplicates;
 using MediaTrackerTelegramBot.Features.ExternalIds.Add;
 using MediaTrackerTelegramBot.Features.Inline;
 using MediaTrackerTelegramBot.Features.Titles.Lists;
+using MediaTrackerTelegramBot.Features.Titles.StatusReview;
 
 namespace MediaTrackerTelegramBot.Messaging.Commands;
 
@@ -51,8 +52,8 @@ public sealed class ListGroupHandler(IServiceProvider services) : CommandGroupHa
 }
 
 public sealed class RegisterGroupHandler(IServiceProvider services) : CommandGroupHandler(
-	services, "/register", "Add titles, sort out their ids and duplicates", 1,
-	typeof(AddHandler), typeof(ListPendingIdHandler), typeof(DuplicatesHandler), typeof(ListNoIdHandler), typeof(ListMultipleSourcesHandler));
+	services, "/register", "Add titles, sort out their statuses, ids and duplicates", 1,
+	typeof(AddHandler), typeof(StatusReviewHandler), typeof(ListPendingIdHandler), typeof(DuplicatesHandler), typeof(ListNoIdHandler), typeof(ListMultipleSourcesHandler));
 
 public sealed class AdminGroupHandler(IServiceProvider services) : CommandGroupHandler(
 	services, "/admin", "Chat role, diagnostics and help", 2,
