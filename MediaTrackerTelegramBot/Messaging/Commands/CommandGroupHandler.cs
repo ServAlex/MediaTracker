@@ -57,5 +57,5 @@ public sealed class RegisterGroupHandler(IServiceProvider services) : CommandGro
 
 public sealed class AdminGroupHandler(IServiceProvider services) : CommandGroupHandler(
 	services, "/admin", "Chat role, diagnostics and help", 2,
-	typeof(GetChatRoleHandler), typeof(SetChatRoleHandler), typeof(SystemHandler), typeof(RequestLimitsHandler), typeof(DbInfoHandler), typeof(MigrationsHandler),
+	typeof(GetChatRoleHandler), typeof(SetChatRoleHandler), typeof(SystemHandler), typeof(AiStatusHandler), typeof(DbInfoHandler), typeof(MigrationsHandler),
 	typeof(HelpHandler));

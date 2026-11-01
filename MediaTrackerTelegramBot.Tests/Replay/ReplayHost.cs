@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using MediaTracker.Ai.ReleaseParsing;
+using MediaTracker.Ai.ModelStatus;
 using MediaTracker.Ai.RequestQuota;
 using MediaTrackerContracts;
 using MediaTrackerTelegramBot.DB;
@@ -41,6 +42,7 @@ public static class ReplayHost
 		services.AddSingleton(new UserWhitelist([TestUserId]));
 		services.AddSingleton<IReleaseParser>(parser);
 		services.AddSingleton<IRequestQuota>(new UnusedRequestQuota());
+		services.AddSingleton<IModelStatus>(new UnusedModelStatus());
 		// The bot's own registration, so a new service cannot be missing here. The worker and
 		// the cache sweeper it also adds are never resolved or started without a host.
 		services.AddBot();
