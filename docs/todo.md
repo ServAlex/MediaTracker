@@ -115,6 +115,12 @@ Each item says where it came from and when, so its context can be found.
   gets another source. Details know which list opened them, so the button can show only there and
   not on every title with several sources. Newest join first may make it unnecessary.
   *(raised 2026-10-28)*
+- **The video's file name as a parser hint.** A post whose file is a video carries its `file_name`;
+  photos do not. About half hold a romaji title, often with season and episode
+  (`Kizu darake Seijo yori Houfuku wo Komete S01E01.mp4`, `ShiWa&майже_студія_Line'O_Clevatess_Ii_S02S08.mp4`),
+  the rest a code (`iruma4_01-online.mp4`) or the Ukrainian name again. Passing it to the model, marked
+  as noisy, could give AniList a name it finds and the season a caption leaves out. Score it with
+  `evaluate-parser`; the eval cases need the file names first. *(raised 2026-11-01)*
 - **Duplicate review message design** is a first draft, to be refined. *(duplicate-detection)*
 - **`/queue`'s two kinds of "failed".** Forwards count failures since the bot started; Core's jobs
   count those still failed now. Rename the forwards one ("failed since start") if it misleads.
