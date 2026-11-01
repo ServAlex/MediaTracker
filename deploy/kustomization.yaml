@@ -15,7 +15,7 @@ resources:
 images:
   - name: core-image
     newName: registry.obelisk/media-tracker-core
-    newTag: 2026.10.28.1
+    newTag: 2026.11.01
   - name: bot-image
     newName: registry.obelisk/media-tracker-telegram-bot
-    newTag: 2026.10.28.1
+    newTag: 2026.11.01
