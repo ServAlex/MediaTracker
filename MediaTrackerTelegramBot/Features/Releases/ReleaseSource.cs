@@ -12,14 +12,14 @@ namespace MediaTrackerTelegramBot.Features.Releases;
 public static class ReleaseSource
 {
 	/// <param name="parsed">Null, or without names, when the model found nothing usable.</param>
-	public static CreateTitleSourceDto From(Message message, Chat originChat, int messageId, ParsedRelease? parsed)
+	public static CreateTitleSourceDto From(Message message, Chat originChat, int? messageId, ParsedRelease? parsed)
 	{
 		var text = message.Text ?? message.Caption;
 
 		return new CreateTitleSourceDto(
 			Link(originChat, messageId),
 			ChannelName(originChat),
-			originChat.Username ?? originChat.Id.ToString(),
+			ChannelId(originChat),
 			parsed?.Season ?? 1,
 			parsed?.Year,
 			message.ForwardDate ?? message.Date,
@@ -40,14 +40,19 @@ public static class ReleaseSource
 
 	public static string ChannelName(Chat originChat) => originChat.Title ?? originChat.Username!;
 
-	/// <summary>A chat without a public username is linked by its id, less the -100 a channel's carries; it opens for members.</summary>
-	private static string Link(Chat chat, int messageId)
-	{
-		if (chat.Username is { } username) return $"https://t.me/{username}/{messageId}";
+	/// <summary>False for a group's post, which carries no id: the link is the group's, shared by all its posts.</summary>
+	public static bool LinksPost(CreateTitleSourceDto source) => source.Link != ChatLink(source.ChannelId);
 
-		var id = chat.Id.ToString();
-		return $"https://t.me/c/{(id.StartsWith("-100") ? id[4..] : id.TrimStart('-'))}/{messageId}";
-	}
+	private static string ChannelId(Chat chat) => chat.Username ?? chat.Id.ToString();
+
+	private static string Link(Chat chat, int? messageId) =>
+		messageId is { } id ? $"{ChatLink(ChannelId(chat))}/{id}" : ChatLink(ChannelId(chat));
+
+	/// <summary>A chat without a public username is linked by its id, less the -100 a channel's carries; it opens for members.</summary>
+	private static string ChatLink(string channelId) =>
+		channelId.StartsWith('-')
+			? $"https://t.me/c/{(channelId.StartsWith("-100") ? channelId[4..] : channelId[1..])}"
+			: $"https://t.me/{channelId}";
 
 	private static IEnumerable<string> Hashtags(Message message)
 	{

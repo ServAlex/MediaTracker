@@ -20,4 +20,19 @@ public sealed class ReleaseSourceTests
 		Assert.Equal(channelId, source.ChannelId);
 		Assert.Equal("a list", source.ReleaserName);
 	}
+
+	[Theory]
+	[InlineData("mediareser", -1003992941498, "https://t.me/mediareser")]
+	[InlineData(null, -1003992941498, "https://t.me/c/3992941498")]
+	public void Links_a_group_post_by_its_group(string? username, long chatId, string link)
+	{
+		var chat = new Chat { Id = chatId, Type = ChatType.Supergroup, Title = "a group", Username = username };
+		var message = new Message { Text = "post", Date = DateTime.UtcNow };
+
+		var source = ReleaseSource.From(message, chat, messageId: null, parsed: null);
+
+		Assert.Equal(link, source.Link);
+		Assert.False(ReleaseSource.LinksPost(source));
+		Assert.True(ReleaseSource.LinksPost(ReleaseSource.From(message, chat, 5, parsed: null)));
+	}
 }

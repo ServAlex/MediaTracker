@@ -19,8 +19,7 @@ public class TelegramWorkerUpdateHandler(
 {
 	/// <summary>A forwarded release: the same test the first arms of the switch below make.</summary>
 	public static bool IsForwardedRelease(Update update) =>
-		update is { Message: { ForwardFromChat: not null, ForwardFromMessageId: not null } }
-			or { ChannelPost: { ForwardFromChat: not null, ForwardFromMessageId: not null } };
+		update is { Message.ForwardFromChat: not null } or { ChannelPost.ForwardFromChat: not null };
 
 	public async Task HandleUpdateAsync(
 		ITelegramBotClient botClient,
@@ -38,10 +37,11 @@ public class TelegramWorkerUpdateHandler(
 		{
 			await (update switch
 			{
-				{ Message: { ForwardFromChat: { } originChat, ForwardFromMessageId: { } messageId } message } =>
-					forwarded.HandleAsync(botClient, message, originChat, messageId, cancellationToken),
-				{ ChannelPost: { ForwardFromChat: { } originChat, ForwardFromMessageId: { } messageId } message } =>
-					forwarded.HandleAsync(botClient, message, originChat, messageId, cancellationToken),
+				// A group's post carries no id; only a channel's does.
+				{ Message: { ForwardFromChat: { } originChat } message } =>
+					forwarded.HandleAsync(botClient, message, originChat, message.ForwardFromMessageId, cancellationToken),
+				{ ChannelPost: { ForwardFromChat: { } originChat } message } =>
+					forwarded.HandleAsync(botClient, message, originChat, message.ForwardFromMessageId, cancellationToken),
 
 				{
 					Message:

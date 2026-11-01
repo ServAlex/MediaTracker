@@ -28,7 +28,7 @@ public sealed class ForwardedReleaseHandler(
 		ITelegramBotClient botClient,
 		Message message,
 		Chat originChat,
-		int messageId,
+		int? messageId,
 		CancellationToken ct)
 	{
 		var text = message.Text ?? message.Caption;
@@ -43,9 +43,12 @@ public sealed class ForwardedReleaseHandler(
 		var status = role.StatusToSet();
 
 		// Registered all the same, under a stand-in name, so it can be found and given its id by hand.
-		var note = source.Names.Count == 0
-			? "<i>The parser found no names; named after the post's first hashtag, or its link.</i>"
-			: null;
+		List<string> notes = [];
+		if (source.Names.Count == 0)
+			notes.Add("<i>The parser found no names; named after the post's first hashtag, or its link.</i>");
+		if (messageId is null)
+			notes.Add("<i>Forwarded from a group, which gives no post link; linked to the group.</i>");
+		var note = notes.Count > 0 ? string.Join("\n", notes) : null;
 
 		var matches = await api.FindSameRelease(source.Names.Count > 0 ? source.Names : [name], source.ParsedSeason);
 

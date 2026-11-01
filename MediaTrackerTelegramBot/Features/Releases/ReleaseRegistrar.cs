@@ -39,7 +39,8 @@ public sealed class ReleaseRegistrar(ICoreApi api, TitleMessageSender titleMessa
 			var sources = await api.GetSourcesForTitle(existing);
 			if (sources.FirstOrDefault(s => s.ChannelId == source.ChannelId) is { } known)
 			{
-				if (known.Link == source.Link)
+				if (known.Link == source.Link &&
+					(ReleaseSource.LinksPost(source) || known.OriginalDate == source.OriginalDate))
 				{
 					notes.Add("<i>Already has this post.</i>");
 				}
