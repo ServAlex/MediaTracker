@@ -1,4 +1,5 @@
 using MediaTracker.Ai.ReleaseParsing;
+using MediaTracker.Ai.ModelStatus;
 using MediaTracker.Ai.RequestQuota;
 using MediaTrackerContracts;
 using MediaTrackerTelegramBot.DB;
@@ -43,6 +44,7 @@ public sealed class CommandGroupTests
 		services.AddSingleton(new UserWhitelist([1]));
 		services.AddSingleton<IReleaseParser>(new RecordedReleaseParser([]));
 		services.AddSingleton<IRequestQuota>(new UnusedRequestQuota());
+		services.AddSingleton<IModelStatus>(new UnusedModelStatus());
 		services.AddBot();
 		// Constructed, never connected to.
 		services.AddDbContext<BotContext>(o => o.UseNpgsql("Host=unused"));

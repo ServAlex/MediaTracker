@@ -1,6 +1,7 @@
 using System.ClientModel;
 using System.ClientModel.Primitives;
 using MediaTracker.Ai.Infrastructure;
+using MediaTracker.Ai.ModelStatus;
 using MediaTracker.Ai.ReleaseParsing;
 using MediaTracker.Ai.RequestQuota;
 using Microsoft.Extensions.AI;
@@ -111,6 +112,9 @@ public static class AiModuleDiExtensions
 			sp.GetRequiredService<IOptions<AiModuleOptions>>(),
 			new HttpClient { Timeout = TimeSpan.FromSeconds(10) },
 			TimeProvider.System));
+		services.TryAddSingleton<IModelStatus>(sp => new OpenRouterModelStatus(
+			sp.GetRequiredService<IOptions<AiModuleOptions>>(),
+			new HttpClient { Timeout = TimeSpan.FromSeconds(10) }));
 
 		return services;
 	}
