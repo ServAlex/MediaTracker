@@ -22,19 +22,19 @@ public sealed class TitleSetStatusHandler(ICoreApi api, Keyboards keyboards, Tit
 		// In a list by status the title leaves it, and the details move on to the next.
 		var move = $"{title.Status} -> <b>{data.S}</b>";
 		var record = $"<b>{Escape(title.DisplayName)}</b>\n{move}";
-		var redrawn = data.Origin is { } origin
-			&& await details.TryRedrawAsync(
+		if (data.Origin is { } origin)
+			await details.TryRedrawAsync(
 				context.Bot, context.ChatId, origin, title.Id, new ChangeNote($"<i>{Escape(title.DisplayName)}\n{move}</i>", $"<i>{move}</i>"), ct);
 
 		// The menu has done its job; it becomes the record of the move, without buttons that
-		// would set a status the message no longer describes — only the way to the title, unless
-		// the details it was opened from show it already.
+		// would set a status the message no longer describes — only the way to the title, which
+		// a list by status has moved on from.
 		await context.Bot.EditMessageText(
 			context.ChatId,
 			context.MessageId,
 			record,
 			parseMode: ParseMode.Html,
-			replyMarkup: redrawn ? null : await keyboards.RowAsync(TitleDetailsButtons.Row(title.Id)),
+			replyMarkup: await keyboards.RowAsync(TitleDetailsButtons.Row(title.Id)),
 			cancellationToken: ct);
 	}
 }
