@@ -52,7 +52,7 @@
     "chatConfigs": [
       {
         "ChatId": -1000000001,
-        "Role": 4,
+        "Role": "Completed",
         "ChatName": "Test Chat"
       }
     ],
@@ -64,7 +64,7 @@
       },
       {
         "Id": "7a1c0000-0000-4000-8000-000000000001",
-        "Payload": "{\"t\": \"rr\", \"TitleId\": \"5e1f0000-0000-4000-8000-000000000002\", \"Status\": 3, \"Name\": \"Клеватесс: легенда про володаря демонів і фальшиву героїню\", \"Source\": {\"Link\": \"https://t.me/shiwa_anime/677\", \"ReleaserName\": \"Shiwa — Аніме українською\", \"ChannelId\": \"shiwa_anime\", \"ParsedSeason\": 2, \"Year\": null, \"OriginalDate\": \"2026-09-24T22:30:00Z\", \"Names\": [\"Клеватесс: легенда про володаря демонів і фальшиву героїню\", \"Clevatess\"], \"Links\": [], \"Tags\": [\"#клеватесс\"], \"PostText\": \"S02 E01 #клеватесс\"}}",
+        "Payload": "{\"t\": \"rr\", \"TitleId\": \"5e1f0000-0000-4000-8000-000000000002\", \"Status\": 4, \"Name\": \"Клеватесс: легенда про володаря демонів і фальшиву героїню\", \"Source\": {\"Link\": \"https://t.me/shiwa_anime/677\", \"ReleaserName\": \"Shiwa — Аніме українською\", \"ChannelId\": \"shiwa_anime\", \"ParsedSeason\": 2, \"Year\": null, \"OriginalDate\": \"2026-09-24T22:30:00Z\", \"Names\": [\"Клеватесс: легенда про володаря демонів і фальшиву героїню\", \"Clevatess\"], \"Links\": [], \"Tags\": [\"#клеватесс\"], \"PostText\": \"S02 E01 #клеватесс\"}}",
         "ExpiresAt": "2099-01-01T00:00:00Z"
       }
     ]

@@ -11,6 +11,7 @@ public static class ChatRoleStatus
 		ChatRole.NotDecided => TitleStatus.NotDecided,
 		ChatRole.ToWatch => TitleStatus.ToWatch,
 		ChatRole.Watching => TitleStatus.Watching,
+		ChatRole.CatchingUp => TitleStatus.CatchingUp,
 		ChatRole.Completed => TitleStatus.Completed,
 		ChatRole.Paused => TitleStatus.Paused,
 		ChatRole.Dropped => TitleStatus.Dropped,

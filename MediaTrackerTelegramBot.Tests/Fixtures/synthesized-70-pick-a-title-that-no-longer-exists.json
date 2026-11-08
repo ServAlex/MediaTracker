@@ -52,7 +52,7 @@
     "chatConfigs": [
       {
         "ChatId": -1000000001,
-        "Role": 4,
+        "Role": "Completed",
         "ChatName": "Test Chat"
       }
     ],

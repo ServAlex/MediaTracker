@@ -64,7 +64,17 @@
         "chat_id": -1000000001,
         "message_id": 915,
         "text": "\u003Cb\u003Eclevatess 2\u003C/b\u003E\nWatching -\u003E \u003Cb\u003ECompleted\u003C/b\u003E",
-        "parse_mode": "Html"
+        "parse_mode": "Html",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "Show details",
+                "callback_data": "td:084ad7b7b74a43db8e351ec11fbbb871"
+              }
+            ]
+          ]
+        }
       }
     },
     {
