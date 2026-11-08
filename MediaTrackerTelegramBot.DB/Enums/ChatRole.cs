@@ -6,6 +6,7 @@ public enum ChatRole
 	NotDecided,
 	ToWatch,
 	Watching,
+	CatchingUp,
 	Completed,
 	Paused,
 	Dropped,

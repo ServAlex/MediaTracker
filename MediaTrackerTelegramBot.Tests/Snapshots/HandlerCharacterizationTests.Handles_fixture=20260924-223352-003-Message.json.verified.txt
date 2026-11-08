@@ -27,6 +27,12 @@
             ],
             [
               {
+                "text": "CatchingUp (0)",
+                "callback_data": "ls:CatchingUp"
+              }
+            ],
+            [
+              {
                 "text": "Completed (0)",
                 "callback_data": "ls:Completed"
               }

@@ -33,6 +33,12 @@
             ],
             [
               {
+                "text": "CatchingUp",
+                "callback_data": "setRole:CatchingUp"
+              }
+            ],
+            [
+              {
                 "text": "Completed",
                 "callback_data": "setRole:Completed"
               }
