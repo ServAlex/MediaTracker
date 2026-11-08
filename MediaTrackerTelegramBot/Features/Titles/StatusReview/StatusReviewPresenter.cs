@@ -12,7 +12,8 @@ namespace MediaTrackerTelegramBot.Features.Titles.StatusReview;
 /// </summary>
 public sealed class StatusReviewPresenter(ICoreApi api, Keyboards keyboards, TitleListPresenter lists)
 {
-	private const int StatusesPerRow = 3;
+	// Not decided and to watch, the two being watched, then the four that are done with.
+	private static readonly int[] StatusRowSizes = [2, 2, 4];
 
 	/// <param name="note">An HTML line under the heading saying what was just done.</param>
 	public async Task<TitleListMessage> RenderAsync(int at, TitleStatus of, string? note = null)
@@ -26,12 +27,13 @@ public sealed class StatusReviewPresenter(ICoreApi api, Keyboards keyboards, Tit
 		var title = await api.GetTitle(id);
 		var sources = await api.GetSourcesForTitle(id);
 
+		var statuses = Enum.GetValues<TitleStatus>()
+			.Select(status => (Enum.GetName(status) ?? "noname", (ReplyData)new StatusReviewSetData(id, status, at, of)))
+			.ToList();
+
 		List<List<(string Text, ReplyData Data)>> rows =
 		[
-			.. Enum.GetValues<TitleStatus>()
-				.Select(status => (Enum.GetName(status) ?? "noname", (ReplyData)new StatusReviewSetData(id, status, at, of)))
-				.Chunk(StatusesPerRow)
-				.Select(row => row.ToList()),
+			.. StatusRowSizes.Select((size, i) => statuses.Skip(StatusRowSizes.Take(i).Sum()).Take(size).ToList()),
 			[("Show details", new TitleDetailsData(id))],
 			Pager.Row(at, titles.Count, target => new StatusReviewPageData(target, of))
 		];
